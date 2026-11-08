@@ -1,4 +1,3 @@
-
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -41,13 +40,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   void initState() {
     super.initState();
 
-    for (final controller in [
-      firstName,
-      lastName,
-      email,
-      phone,
-      password,
-    ]) {
+    for (final controller in [firstName, lastName, email, phone, password]) {
       controller.addListener(_refresh);
     }
   }
@@ -70,55 +63,38 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   // Email validation
   bool get validEmail {
-    return RegExp(
-      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-    ).hasMatch(email.text.trim());
+    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email.text.trim());
   }
 
   // Basic international phone validation
   bool get validPhone {
-    final number = phone.text.trim().replaceAll(
-      RegExp(r'[\s()-]'),
-      '',
-    );
+    final number = phone.text.trim().replaceAll(RegExp(r'[\s()-]'), '');
 
     return RegExp(r'^\d{6,15}$').hasMatch(number);
   }
 
   String get fullPhoneNumber {
-    final number = phone.text.trim().replaceAll(
-      RegExp(r'[\s()-]'),
-      '',
-    );
+    final number = phone.text.trim().replaceAll(RegExp(r'[\s()-]'), '');
 
-    final normalized = number.replaceFirst(
-      RegExp(r'^0+'),
-      '',
-    );
+    final normalized = number.replaceFirst(RegExp(r'^0+'), '');
 
     return '$selectedCountryCode$normalized';
   }
 
   // Password validation
   bool get passwordLength =>
-      password.text.length >= 8 &&
-      password.text.length <= 16;
+      password.text.length >= 8 && password.text.length <= 16;
 
   bool get passwordCase =>
       RegExp(r'[A-Z]').hasMatch(password.text) &&
       RegExp(r'[a-z]').hasMatch(password.text);
 
-  bool get passwordNumber =>
-      RegExp(r'[0-9]').hasMatch(password.text);
+  bool get passwordNumber => RegExp(r'[0-9]').hasMatch(password.text);
 
-  bool get passwordSymbol =>
-      RegExp(r'[^A-Za-z0-9]').hasMatch(password.text);
+  bool get passwordSymbol => RegExp(r'[^A-Za-z0-9]').hasMatch(password.text);
 
   bool get validPassword =>
-      passwordLength &&
-      passwordCase &&
-      passwordNumber &&
-      passwordSymbol;
+      passwordLength && passwordCase && passwordNumber && passwordSymbol;
 
   bool get canContinue =>
       firstName.text.trim().isNotEmpty &&
@@ -142,10 +118,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       lower[random.nextInt(lower.length)],
       digits[random.nextInt(digits.length)],
       symbols[random.nextInt(symbols.length)],
-      ...List.generate(
-        10,
-        (_) => all[random.nextInt(all.length)],
-      ),
+      ...List.generate(10, (_) => all[random.nextInt(all.length)]),
     ]..shuffle(random);
 
     password.text = chars.join();
@@ -166,8 +139,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     });
 
     try {
-      final response =
-          await Supabase.instance.client.auth.signUp(
+      final response = await Supabase.instance.client.auth.signUp(
         email: email.text.trim(),
         password: password.text,
         data: {
@@ -183,38 +155,28 @@ class _SignUpScreenState extends State<SignUpScreen> {
         // Email confirmation is disabled
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-            builder: (_) => const InterestsScreen(),
-          ),
+          MaterialPageRoute(builder: (_) => const InterestsScreen()),
         );
       } else {
         // Email confirmation is enabled
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => OtpVerificationScreen(
-              email: email.text.trim(),
-            ),
+            builder: (_) => OtpVerificationScreen(email: email.text.trim()),
           ),
         );
       }
     } on AuthException catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error.message),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.message)));
     } catch (error) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Could not sign up. Please try again.',
-          ),
-        ),
+        const SnackBar(content: Text('Could not sign up. Please try again.')),
       );
     } finally {
       if (mounted) {
@@ -255,16 +217,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
         obscureText: isPassword && !showPassword,
         autocorrect: false,
         enableSuggestions: !isPassword,
-        style: const TextStyle(
-          color: dark,
-          fontSize: 13,
-        ),
+        style: const TextStyle(color: dark, fontSize: 13),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(
-            color: Color(0xFFB5B0A8),
-            fontSize: 12,
-          ),
+          hintStyle: const TextStyle(color: Color(0xFFB5B0A8), fontSize: 12),
           filled: true,
           fillColor: Colors.white,
           suffixIcon: suffix,
@@ -274,9 +230,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(11),
-            borderSide: const BorderSide(
-              color: borderColor,
-            ),
+            borderSide: const BorderSide(color: borderColor),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(11),
@@ -287,10 +241,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(11),
-            borderSide: BorderSide(
-              color: error ? accent : dark,
-              width: 1.3,
-            ),
+            borderSide: BorderSide(color: error ? accent : dark, width: 1.3),
           ),
         ),
       ),
@@ -304,18 +255,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
         children: [
           Icon(
             passed ? Icons.check : Icons.close,
-            color: passed
-                ? const Color(0xFF839879)
-                : accent,
+            color: passed ? const Color(0xFF839879) : accent,
             size: 15,
           ),
           const SizedBox(width: 7),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 11,
-              color: passed ? muted : accent,
-            ),
+            style: TextStyle(fontSize: 11, color: passed ? muted : accent),
           ),
         ],
       ),
@@ -330,24 +276,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(11),
-        border: Border.all(
-          color: borderColor,
-        ),
+        border: Border.all(color: borderColor),
       ),
       child: CountryCodePicker(
         onChanged: (country) {
           setState(() {
-            selectedCountryCode =
-                country.dialCode ?? '+962';
+            selectedCountryCode = country.dialCode ?? '+962';
           });
         },
         initialSelection: 'JO',
-        favorite: const [
-          'JO',
-          'SA',
-          'AE',
-          'PS',
-        ],
+        favorite: const ['JO', 'SA', 'AE', 'PS'],
         showFlag: false,
         showFlagDialog: false,
         showCountryOnly: false,
@@ -355,16 +293,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
         showDropDownButton: true,
         alignLeft: false,
         padding: EdgeInsets.zero,
-        textStyle: const TextStyle(
-          color: dark,
-          fontSize: 12,
-        ),
-        dialogTextStyle: const TextStyle(
-          color: dark,
-        ),
-        searchStyle: const TextStyle(
-          color: dark,
-        ),
+        textStyle: const TextStyle(color: dark, fontSize: 12),
+        dialogTextStyle: const TextStyle(color: dark),
+        searchStyle: const TextStyle(color: dark),
         dialogBackgroundColor: background,
       ),
     );
@@ -380,15 +311,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
       resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            24,
-            18,
-            24,
-            28,
-          ),
+          padding: const EdgeInsets.fromLTRB(24, 18, 24, 28),
           child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header
               Row(
@@ -399,9 +324,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: borderColor,
-                      ),
+                      border: Border.all(color: borderColor),
                     ),
                     child: IconButton(
                       padding: EdgeInsets.zero,
@@ -433,10 +356,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     child: Text(
                       '1 of 3',
                       textAlign: TextAlign.right,
-                      style: TextStyle(
-                        color: accent,
-                        fontSize: 11,
-                      ),
+                      style: TextStyle(color: accent, fontSize: 11),
                     ),
                   ),
                 ],
@@ -460,10 +380,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
               const Text(
                 'Start your journey through Jordan.',
-                style: TextStyle(
-                  color: muted,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: muted, fontSize: 12),
               ),
 
               const SizedBox(height: 27),
@@ -473,15 +390,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 children: [
                   Expanded(
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         fieldLabel('First name'),
                         inputField(
                           controller: firstName,
                           hint: 'First name',
-                          error: submitted &&
-                              firstName.text.trim().isEmpty,
+                          error: submitted && firstName.text.trim().isEmpty,
                         ),
                       ],
                     ),
@@ -491,15 +406,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                   Expanded(
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         fieldLabel('Last name'),
                         inputField(
                           controller: lastName,
                           hint: 'Last name',
-                          error: submitted &&
-                              lastName.text.trim().isEmpty,
+                          error: submitted && lastName.text.trim().isEmpty,
                         ),
                       ],
                     ),
@@ -515,8 +428,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               inputField(
                 controller: email,
                 hint: 'name@example.com',
-                keyboardType:
-                    TextInputType.emailAddress,
+                keyboardType: TextInputType.emailAddress,
                 error: emailError,
               ),
 
@@ -524,10 +436,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 const SizedBox(height: 5),
                 const Text(
                   'Enter a valid email address',
-                  style: TextStyle(
-                    color: accent,
-                    fontSize: 11,
-                  ),
+                  style: TextStyle(color: accent, fontSize: 11),
                 ),
               ],
 
@@ -546,8 +455,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     child: inputField(
                       controller: phone,
                       hint: 'Phone number',
-                      keyboardType:
-                          TextInputType.phone,
+                      keyboardType: TextInputType.phone,
                       error: phoneError,
                     ),
                   ),
@@ -558,10 +466,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 const SizedBox(height: 5),
                 const Text(
                   'Enter a valid phone number',
-                  style: TextStyle(
-                    color: accent,
-                    fontSize: 11,
-                  ),
+                  style: TextStyle(color: accent, fontSize: 11),
                 ),
               ],
 
@@ -594,37 +499,20 @@ class _SignUpScreenState extends State<SignUpScreen> {
               const SizedBox(height: 10),
 
               // Password Requirements
-              if (password.text.isEmpty &&
-                  !submitted)
+              if (password.text.isEmpty && !submitted)
                 const Text(
                   '8–16 characters, uppercase, lowercase, '
                   'number & symbol',
-                  style: TextStyle(
-                    color: muted,
-                    fontSize: 10,
-                  ),
+                  style: TextStyle(color: muted, fontSize: 10),
                 )
               else
                 Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    passwordRule(
-                      '8–16 characters',
-                      passwordLength,
-                    ),
-                    passwordRule(
-                      'Uppercase & lowercase',
-                      passwordCase,
-                    ),
-                    passwordRule(
-                      'A number',
-                      passwordNumber,
-                    ),
-                    passwordRule(
-                      'A special character',
-                      passwordSymbol,
-                    ),
+                    passwordRule('8–16 characters', passwordLength),
+                    passwordRule('Uppercase & lowercase', passwordCase),
+                    passwordRule('A number', passwordNumber),
+                    passwordRule('A special character', passwordSymbol),
                   ],
                 ),
 
@@ -645,11 +533,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ),
                       ),
                     ),
-                    Icon(
-                      Icons.refresh,
-                      color: accent,
-                      size: 23,
-                    ),
+                    Icon(Icons.refresh, color: accent, size: 23),
                   ],
                 ),
               ),
@@ -665,9 +549,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     child: Checkbox(
                       value: savePassword,
                       activeColor: accent,
-                      side: const BorderSide(
-                        color: Color(0xFFB99B82),
-                      ),
+                      side: const BorderSide(color: Color(0xFFB99B82)),
                       onChanged: (value) {
                         setState(() {
                           savePassword = value ?? false;
@@ -680,10 +562,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                   const Text(
                     'Save password',
-                    style: TextStyle(
-                      color: muted,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: muted, fontSize: 12),
                   ),
                 ],
               ),
@@ -695,22 +574,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 width: double.infinity,
                 height: 52,
                 child: ElevatedButton(
-                  onPressed: isLoading
-                      ? null
-                      : continueSignup,
+                  onPressed: isLoading ? null : continueSignup,
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
-                    backgroundColor:
-                        canContinue && !isLoading
-                            ? dark
-                            : buttonDisabled,
-                    foregroundColor:
-                        canContinue && !isLoading
-                            ? Colors.white
-                            : const Color(0xFF77716A),
+                    backgroundColor: canContinue && !isLoading
+                        ? dark
+                        : buttonDisabled,
+                    foregroundColor: canContinue && !isLoading
+                        ? Colors.white
+                        : const Color(0xFF77716A),
                     shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(13),
+                      borderRadius: BorderRadius.circular(13),
                     ),
                   ),
                   child: isLoading
@@ -740,10 +614,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   children: [
                     const Text(
                       'Already have an account?',
-                      style: TextStyle(
-                        color: dark,
-                        fontSize: 11,
-                      ),
+                      style: TextStyle(color: dark, fontSize: 11),
                     ),
 
                     TextButton(
@@ -753,8 +624,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               Navigator.pushReplacement(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) =>
-                                      const LoginScreen(),
+                                  builder: (context) => const LoginScreen(),
                                 ),
                               );
                             },

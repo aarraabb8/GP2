@@ -1,41 +1,44 @@
-
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'interests_screen.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
   final String email;
 
-  const OtpVerificationScreen({
-    super.key,
-    required this.email,
-  });
+  const OtpVerificationScreen({super.key, required this.email});
 
   @override
-  State<OtpVerificationScreen> createState() =>
-      _OtpVerificationScreenState();
+  State<OtpVerificationScreen> createState() => _OtpVerificationScreenState();
 }
 
-class _OtpVerificationScreenState
-    extends State<OtpVerificationScreen> {
+class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   static const background = Color(0xFFF8F5EE);
   static const dark = Color(0xFF292724);
   static const accent = Color(0xFFB75A3C);
   static const muted = Color(0xFF8B857B);
   static const borderColor = Color(0xFFE6DED1);
 
-  final List<TextEditingController> controllers =
-      List.generate(6, (_) => TextEditingController());
+  final List<TextEditingController> controllers = List.generate(
+    6,
+    (_) => TextEditingController(),
+  );
 
-  final List<FocusNode> focusNodes =
-      List.generate(6, (_) => FocusNode());
+  final List<FocusNode> focusNodes = List.generate(6, (_) => FocusNode());
 
   Timer? timer;
   int secondsRemaining = 60;
-  bool showError = false;
 
-  String get otpCode =>
-      controllers.map((controller) => controller.text).join();
+  bool showError = false;
+  bool isVerifying = false;
+  bool isResending = false;
+
+  String errorMessage = 'Please enter the complete 6-digit code.';
+
+  String get otpCode => controllers.map((controller) => controller.text).join();
 
   bool get isComplete => otpCode.length == 6;
 
@@ -47,63 +50,142 @@ class _OtpVerificationScreenState
 
   void startTimer() {
     timer?.cancel();
-    secondsRemaining = 60;
 
-    timer = Timer.periodic(
-      const Duration(seconds: 1),
-      (timer) {
-        if (!mounted) return;
+    setState(() {
+      secondsRemaining = 60;
+    });
 
-        if (secondsRemaining > 0) {
-          setState(() {
-            secondsRemaining--;
-          });
-        } else {
-          timer.cancel();
-        }
-      },
-    );
+    timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+
+      if (secondsRemaining > 0) {
+        setState(() {
+          secondsRemaining--;
+        });
+      } else {
+        timer.cancel();
+      }
+    });
   }
 
-  void resendCode() {
-    if (secondsRemaining > 0) return;
-
-    for (final controller in controllers) {
-      controller.clear();
+  // Resend verification code using Supabase
+  Future<void> resendCode() async {
+    if (secondsRemaining > 0 || isResending || isVerifying) {
+      return;
     }
 
     setState(() {
+      isResending = true;
       showError = false;
     });
 
-    startTimer();
-    focusNodes.first.requestFocus();
+    try {
+      await Supabase.instance.client.auth.resend(
+        type: OtpType.signup,
+        email: widget.email.trim(),
+      );
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Resend requested. Email service is not connected yet.',
+      if (!mounted) return;
+
+      for (final controller in controllers) {
+        controller.clear();
+      }
+
+      startTimer();
+      focusNodes.first.requestFocus();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('A new verification code has been sent.')),
+      );
+    } on AuthException catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.message)));
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not resend the code. Please try again.'),
         ),
-      ),
-    );
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isResending = false;
+        });
+      }
+    }
   }
 
-  void verifyCode() {
+  // Verify OTP using Supabase
+  Future<void> verifyCode() async {
+    if (isVerifying || isResending) return;
+
     if (!isComplete) {
       setState(() {
         showError = true;
+        errorMessage = 'Please enter the complete 6-digit code.';
       });
       return;
     }
 
-    // TODO: Send OTP to backend for verification.
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Code entered. Backend verification is not connected yet.',
-        ),
-      ),
-    );
+    setState(() {
+      isVerifying = true;
+      showError = false;
+    });
+
+    try {
+      final response = await Supabase.instance.client.auth.verifyOTP(
+        email: widget.email.trim(),
+        token: otpCode,
+        type: OtpType.signup,
+      );
+
+      if (!mounted) return;
+
+      if (response.session != null) {
+        timer?.cancel();
+
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const InterestsScreen()),
+          (route) => false,
+        );
+      } else {
+        setState(() {
+          showError = true;
+          errorMessage =
+              'Verification did not create a session. '
+              'Please try again.';
+        });
+      }
+    } on AuthException catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        showError = true;
+        errorMessage = error.message;
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        showError = true;
+        errorMessage = 'Verification failed. Please try again.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          isVerifying = false;
+        });
+      }
+    }
   }
 
   Widget otpField(int index) {
@@ -113,13 +195,12 @@ class _OtpVerificationScreenState
       child: TextField(
         controller: controllers[index],
         focusNode: focusNodes[index],
+        enabled: !isVerifying && !isResending,
         keyboardType: TextInputType.number,
         textAlign: TextAlign.center,
         textAlignVertical: TextAlignVertical.center,
         maxLength: 1,
-        inputFormatters: [
-          FilteringTextInputFormatter.digitsOnly,
-        ],
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         style: const TextStyle(
           fontSize: 23,
           fontWeight: FontWeight.w600,
@@ -132,22 +213,15 @@ class _OtpVerificationScreenState
           contentPadding: EdgeInsets.zero,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(
-              color: borderColor,
-            ),
+            borderSide: const BorderSide(color: borderColor),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: showError ? accent : borderColor,
-            ),
+            borderSide: BorderSide(color: showError ? accent : borderColor),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(
-              color: accent,
-              width: 1.7,
-            ),
+            borderSide: const BorderSide(color: accent, width: 1.7),
           ),
         ),
         onChanged: (value) {
@@ -189,9 +263,7 @@ class _OtpVerificationScreenState
       resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            24, 18, 24, 30,
-          ),
+          padding: const EdgeInsets.fromLTRB(24, 18, 24, 30),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -204,13 +276,13 @@ class _OtpVerificationScreenState
                     decoration: BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: borderColor,
-                      ),
+                      border: Border.all(color: borderColor),
                     ),
                     child: IconButton(
                       padding: EdgeInsets.zero,
-                      onPressed: () => Navigator.pop(context),
+                      onPressed: isVerifying || isResending
+                          ? null
+                          : () => Navigator.pop(context),
                       icon: const Icon(
                         Icons.chevron_left,
                         color: dark,
@@ -218,6 +290,7 @@ class _OtpVerificationScreenState
                       ),
                     ),
                   ),
+
                   const Expanded(
                     child: Text(
                       'Verification',
@@ -229,15 +302,13 @@ class _OtpVerificationScreenState
                       ),
                     ),
                   ),
+
                   const SizedBox(
                     width: 42,
                     child: Text(
                       '2 of 3',
                       textAlign: TextAlign.right,
-                      style: TextStyle(
-                        color: accent,
-                        fontSize: 11,
-                      ),
+                      style: TextStyle(color: accent, fontSize: 11),
                     ),
                   ),
                 ],
@@ -282,10 +353,7 @@ class _OtpVerificationScreenState
                 child: Text(
                   'We sent a 6-digit verification code to',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: muted,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: muted, fontSize: 13),
                 ),
               ),
 
@@ -318,22 +386,15 @@ class _OtpVerificationScreenState
 
               // Six OTP fields
               Row(
-                mainAxisAlignment:
-                    MainAxisAlignment.spaceBetween,
-                children: List.generate(
-                  6,
-                  (index) => otpField(index),
-                ),
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: List.generate(6, (index) => otpField(index)),
               ),
 
               if (showError) ...[
                 const SizedBox(height: 12),
-                const Text(
-                  'Please enter the complete 6-digit code.',
-                  style: TextStyle(
-                    color: accent,
-                    fontSize: 12,
-                  ),
+                Text(
+                  errorMessage,
+                  style: const TextStyle(color: accent, fontSize: 12),
                 ),
               ],
 
@@ -345,24 +406,24 @@ class _OtpVerificationScreenState
                   children: [
                     const Text(
                       "Didn't receive the code?",
-                      style: TextStyle(
-                        color: muted,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: muted, fontSize: 12),
                     ),
+
                     const SizedBox(height: 7),
+
                     TextButton(
-                      onPressed: secondsRemaining == 0
+                      onPressed:
+                          secondsRemaining == 0 && !isResending && !isVerifying
                           ? resendCode
                           : null,
                       child: Text(
-                        secondsRemaining > 0
+                        isResending
+                            ? 'Sending...'
+                            : secondsRemaining > 0
                             ? 'Resend code in 00:${secondsRemaining.toString().padLeft(2, '0')}'
                             : 'Resend code',
                         style: TextStyle(
-                          color: secondsRemaining == 0
-                              ? accent
-                              : muted,
+                          color: secondsRemaining == 0 ? accent : muted,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
@@ -379,24 +440,35 @@ class _OtpVerificationScreenState
                 width: double.infinity,
                 height: 54,
                 child: ElevatedButton(
-                  onPressed: verifyCode,
+                  onPressed: isVerifying || isResending ? null : verifyCode,
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
-                    backgroundColor:
-                        isComplete ? dark : const Color(0xFFEDE7DA),
-                    foregroundColor:
-                        isComplete ? Colors.white : muted,
+                    backgroundColor: isComplete && !isVerifying
+                        ? dark
+                        : const Color(0xFFEDE7DA),
+                    foregroundColor: isComplete && !isVerifying
+                        ? Colors.white
+                        : muted,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(13),
                     ),
                   ),
-                  child: const Text(
-                    'Verify & Continue',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  child: isVerifying
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: dark,
+                          ),
+                        )
+                      : const Text(
+                          'Verify & Continue',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                 ),
               ),
 
@@ -404,7 +476,9 @@ class _OtpVerificationScreenState
 
               Center(
                 child: TextButton(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: isVerifying || isResending
+                      ? null
+                      : () => Navigator.pop(context),
                   child: const Text(
                     'Change email address',
                     style: TextStyle(

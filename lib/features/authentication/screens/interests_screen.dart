@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'where_to_screen.dart';
 
@@ -16,10 +15,8 @@ class _InterestsScreenState extends State<InterestsScreen> {
   static const Color border = Color(0xFFE6DED1);
   static const Color muted = Color(0xFF8B857B);
 
-  // Selected interests
   final Set<String> selectedInterests = {};
 
-  // Images using Image.network
   final List<Map<String, String>> interests = [
     {
       'name': 'Hiking',
@@ -53,7 +50,6 @@ class _InterestsScreenState extends State<InterestsScreen> {
     },
   ];
 
-  // Select or unselect an interest
   void toggleInterest(String name) {
     setState(() {
       if (selectedInterests.contains(name)) {
@@ -64,24 +60,25 @@ class _InterestsScreenState extends State<InterestsScreen> {
     });
   }
 
-  // NEXT -> Where to?
+  // NEXT -> Send selected interests to WhereToScreen.
   void goNext() {
     if (selectedInterests.isEmpty) return;
 
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => const WhereToScreen(),
+        builder: (context) =>
+            WhereToScreen(selectedInterests: selectedInterests.toList()),
       ),
     );
   }
 
-  // SKIP -> Where to?
+  // SKIP -> Continue with no selected interests.
   void skip() {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => const WhereToScreen(),
+        builder: (context) => const WhereToScreen(selectedInterests: []),
       ),
     );
   }
@@ -106,15 +103,10 @@ class _InterestsScreenState extends State<InterestsScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Interest image
               Image.network(
                 imageUrl,
                 fit: BoxFit.cover,
-                loadingBuilder: (
-                  context,
-                  child,
-                  loadingProgress,
-                ) {
+                loadingBuilder: (context, child, loadingProgress) {
                   if (loadingProgress == null) {
                     return child;
                   }
@@ -126,11 +118,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
                     ),
                   );
                 },
-                errorBuilder: (
-                  context,
-                  error,
-                  stackTrace,
-                ) {
+                errorBuilder: (context, error, stackTrace) {
                   return Container(
                     color: const Color(0xFFE9DED1),
                     child: const Icon(
@@ -142,22 +130,17 @@ class _InterestsScreenState extends State<InterestsScreen> {
                 },
               ),
 
-              // Dark gradient behind text
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Color(0xCC000000),
-                    ],
+                    colors: [Colors.transparent, Color(0xCC000000)],
                     stops: [0.45, 1],
                   ),
                 ),
               ),
 
-              // Interest name
               Positioned(
                 left: 10,
                 bottom: 10,
@@ -167,17 +150,11 @@ class _InterestsScreenState extends State<InterestsScreen> {
                     color: Colors.white,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    shadows: [
-                      Shadow(
-                        color: Colors.black54,
-                        blurRadius: 5,
-                      ),
-                    ],
+                    shadows: [Shadow(color: Colors.black54, blurRadius: 5)],
                   ),
                 ),
               ),
 
-              // Selected check mark
               if (isSelected)
                 const Positioned(
                   top: 7,
@@ -190,11 +167,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
                     child: SizedBox(
                       width: 24,
                       height: 24,
-                      child: Icon(
-                        Icons.check,
-                        color: Colors.white,
-                        size: 16,
-                      ),
+                      child: Icon(Icons.check, color: Colors.white, size: 16),
                     ),
                   ),
                 ),
@@ -211,35 +184,21 @@ class _InterestsScreenState extends State<InterestsScreen> {
       backgroundColor: background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 24,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Progress indicator
               Row(
                 children: [
-                  Expanded(
-                    child: Container(
-                      height: 3,
-                      color: dark,
-                    ),
-                  ),
+                  Expanded(child: Container(height: 3, color: dark)),
                   const SizedBox(width: 6),
-                  Expanded(
-                    child: Container(
-                      height: 3,
-                      color: border,
-                    ),
-                  ),
+                  Expanded(child: Container(height: 3, color: border)),
                 ],
               ),
 
               const SizedBox(height: 22),
 
-              // Title
               const Text(
                 'What do you love?',
                 style: TextStyle(
@@ -252,13 +211,11 @@ class _InterestsScreenState extends State<InterestsScreen> {
 
               const SizedBox(height: 17),
 
-              // Interest images grid
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: interests.length,
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
@@ -276,12 +233,10 @@ class _InterestsScreenState extends State<InterestsScreen> {
                 width: double.infinity,
                 height: 52,
                 child: ElevatedButton(
-                  onPressed:
-                      selectedInterests.isEmpty ? null : goNext,
+                  onPressed: selectedInterests.isEmpty ? null : goNext,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: dark,
-                    disabledBackgroundColor:
-                        const Color(0xFFEDE7DA),
+                    disabledBackgroundColor: const Color(0xFFEDE7DA),
                     foregroundColor: Colors.white,
                     disabledForegroundColor: muted,
                     elevation: 0,
@@ -291,10 +246,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
                   ),
                   child: const Text(
                     'Next',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),

@@ -1,6 +1,5 @@
-
 import 'package:flutter/material.dart';
-import 'welcome_screen.dart';
+import 'auth_gate.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -13,19 +12,17 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    _openWelcome();
+    _openAuthGate();
   }
 
-  Future<void> _openWelcome() async {
+  Future<void> _openAuthGate() async {
     await Future.delayed(const Duration(seconds: 3));
 
     if (!mounted) return;
 
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (context) => const WelcomeScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const AuthGate()),
     );
   }
 
@@ -35,14 +32,9 @@ class _SplashScreenState extends State<SplashScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/images/jordan.png.jpg',
-            fit: BoxFit.cover,
-          ),
+          Image.asset('assets/images/jordan.png.jpg', fit: BoxFit.cover),
 
-          Container(
-            color: Colors.black.withValues(alpha: 0.30),
-          ),
+          Container(color: Colors.black.withValues(alpha: 0.30)),
 
           SafeArea(
             child: Align(
@@ -69,10 +61,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   const Text(
                     'Discover the hidden side of Jordan',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                    ),
+                    style: TextStyle(color: Colors.white, fontSize: 16),
                   ),
                 ],
               ),

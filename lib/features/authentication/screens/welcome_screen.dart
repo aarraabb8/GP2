@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'signup_screen.dart';
 import 'login_screen.dart';
@@ -13,23 +12,15 @@ class WelcomeScreen extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           // Background Image
-          Image.asset(
-            'assets/images/jordan.png.jpg',
-            fit: BoxFit.cover,
-          ),
+          Image.asset('assets/images/jordan.png.jpg', fit: BoxFit.cover),
 
           // Dark Overlay
-          Container(
-            color: Colors.black.withValues(alpha: 0.40),
-          ),
+          Container(color: Colors.black.withValues(alpha: 0.40)),
 
           // Welcome Content
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 28,
-                vertical: 35,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 35),
               child: Column(
                 children: [
                   const Spacer(flex: 2),
@@ -60,10 +51,7 @@ class WelcomeScreen extends StatelessWidget {
                   const Text(
                     'Discover the hidden side of Jordan',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                    ),
+                    style: TextStyle(color: Colors.white, fontSize: 16),
                   ),
 
                   const Spacer(flex: 3),
@@ -73,14 +61,14 @@ class WelcomeScreen extends StatelessWidget {
                     width: double.infinity,
                     height: 55,
                     child: ElevatedButton(
-    onPressed: () {
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => const SignUpScreen(),
-    ),
-  );
-},
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const SignUpScreen(),
+                          ),
+                        );
+                      },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFC76B45),
                         foregroundColor: Colors.white,
@@ -105,20 +93,17 @@ class WelcomeScreen extends StatelessWidget {
                     width: double.infinity,
                     height: 55,
                     child: OutlinedButton(
-                     onPressed: () {
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => const LoginScreen(),
-    ),
-  );
-},
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const LoginScreen(),
+                          ),
+                        );
+                      },
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.white,
-                        side: const BorderSide(
-                          color: Colors.white,
-                          width: 1.5,
-                        ),
+                        side: const BorderSide(color: Colors.white, width: 1.5),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
