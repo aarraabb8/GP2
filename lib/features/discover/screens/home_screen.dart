@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../models/place_data.dart';
 import '../widgets/discover_widgets.dart';
 import 'search_screen.dart';
@@ -16,6 +18,35 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   String category = 'All';
+
+  // Get the logged-in user's name from Supabase.
+  String getUserName() {
+    final user = Supabase.instance.client.auth.currentUser;
+
+    if (user == null) {
+      return 'Explorer';
+    }
+
+    final metadata = user.userMetadata ?? {};
+
+    final rawName =
+        metadata['full_name'] ?? metadata['name'] ?? metadata['username'];
+
+    final name = rawName?.toString().trim() ?? '';
+
+    if (name.isNotEmpty) {
+      return name.split(RegExp(r'\s+')).first;
+    }
+
+    // Fallback if the name was not saved during sign up.
+    final email = user.email?.trim() ?? '';
+
+    if (email.isNotEmpty) {
+      return email.split('@').first;
+    }
+
+    return 'Explorer';
+  }
 
   void open(Widget page) {
     Navigator.push(context, MaterialPageRoute(builder: (_) => page));
@@ -46,18 +77,19 @@ class _HomeScreenState extends State<HomeScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 25),
           children: [
+            // Header with dynamic user name
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Marhaba, Sara',
-                        style: TextStyle(color: soft, fontSize: 11),
+                        'Marhaba, ${getUserName()} 👋',
+                        style: const TextStyle(color: soft, fontSize: 11),
                       ),
-                      SizedBox(height: 4),
-                      Text(
+                      const SizedBox(height: 4),
+                      const Text(
                         'Explore Jordan',
                         style: TextStyle(
                           fontFamily: 'Georgia',
@@ -70,8 +102,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 IconButton(
-                  onPressed: () =>
-                      showDiscoverPending(context, 'Notifications'),
+                  onPressed: () {
+                    showDiscoverPending(context, 'Notifications');
+                  },
                   icon: const Icon(
                     Icons.notifications_none_outlined,
                     color: ink,
@@ -82,6 +115,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 19),
 
+            // Search bar
             InkWell(
               onTap: () => open(const SearchScreen()),
               child: Container(
@@ -114,6 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 13),
 
+            // Categories
             SizedBox(
               height: 34,
               child: ListView(
@@ -147,6 +182,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 17),
 
+            // Hidden gems section
             Row(
               children: [
                 const Expanded(
@@ -182,6 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       fit: StackFit.expand,
                       children: [
                         placePhoto(hero.image),
+
                         const DecoratedBox(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
@@ -191,6 +228,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                         ),
+
+                        // Favorite button
                         Positioned(
                           top: 12,
                           right: 12,
@@ -217,6 +256,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             },
                           ),
                         ),
+
+                        // Place information
                         Positioned(
                           left: 14,
                           right: 14,
@@ -238,7 +279,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                   style: TextStyle(fontSize: 10, color: ink),
                                 ),
                               ),
+
                               const SizedBox(height: 8),
+
                               Text(
                                 hero.name,
                                 style: const TextStyle(
@@ -248,7 +291,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                   color: Colors.white,
                                 ),
                               ),
+
                               const SizedBox(height: 4),
+
                               Text(
                                 '⌖ ${hero.region}',
                                 style: const TextStyle(
@@ -256,7 +301,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                   fontSize: 11,
                                 ),
                               ),
+
                               const SizedBox(height: 8),
+
                               Row(
                                 children: [
                                   Text(
@@ -303,6 +350,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 16),
 
+            // Near you section
             Row(
               children: [
                 const Expanded(
@@ -348,6 +396,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             width: 190,
                             child: placePhoto(p.image),
                           ),
+
                           Padding(
                             padding: const EdgeInsets.fromLTRB(8, 5, 8, 0),
                             child: Text(
@@ -360,6 +409,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                           ),
+
                           Padding(
                             padding: const EdgeInsets.only(left: 8),
                             child: Text(
