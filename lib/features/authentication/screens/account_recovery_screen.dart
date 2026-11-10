@@ -1,0 +1,640 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+// JordanSide A2 — Account Recovery (8 Figma states).
+// UI demo only: connect the actions to Supabase Auth before production.
+class AccountRecoveryScreen extends StatefulWidget {
+  const AccountRecoveryScreen({super.key, this.demoPage = 1});
+
+  // 1–8 selects the initial Figma frame for UI preview.
+  final int demoPage;
+
+  @override
+  State<AccountRecoveryScreen> createState() => _AccountRecoveryScreenState();
+}
+
+enum _RecoveryStep {
+  email,
+  code,
+  wrongCode,
+  locked,
+  newPassword,
+  success,
+  notFound,
+  deactivated,
+}
+
+class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
+  static const _bg = Color(0xFFF7F3EA);
+  static const _ink = Color(0xFF25221F);
+  static const _muted = Color(0xFF857D72);
+  static const _line = Color(0xFFCFC4AE);
+  static const _red = Color(0xFFC23E2B);
+  static const _redBg = Color(0xFFF8E5E1);
+
+  final _email = TextEditingController(text: 'sara@mail.com');
+  final _password = TextEditingController();
+  final _confirm = TextEditingController();
+  final _code = List.generate(6, (_) => TextEditingController());
+  final _focus = List.generate(6, (_) => FocusNode());
+  _RecoveryStep _step = _RecoveryStep.email;
+  int _attempts = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.demoPage >= 1 &&
+        widget.demoPage <= _RecoveryStep.values.length) {
+      _step = _RecoveryStep.values[widget.demoPage - 1];
+    }
+    if (_step == _RecoveryStep.wrongCode) _attempts = 1;
+  }
+
+  String? _passwordError;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    _confirm.dispose();
+    for (final controller in _code) {
+      controller.dispose();
+    }
+    for (final node in _focus) {
+      node.dispose();
+    }
+    super.dispose();
+  }
+
+  void _go(_RecoveryStep step) {
+    FocusScope.of(context).unfocus();
+    setState(() => _step = step);
+  }
+
+  void _back() {
+    switch (_step) {
+      case _RecoveryStep.email:
+        Navigator.of(context).maybePop();
+      case _RecoveryStep.code:
+      case _RecoveryStep.wrongCode:
+        _go(_RecoveryStep.email);
+      case _RecoveryStep.newPassword:
+        _go(_RecoveryStep.code);
+      default:
+        _go(_RecoveryStep.email);
+    }
+  }
+
+  void _sendCode() {
+    final value = _email.text.trim();
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a valid email address')),
+      );
+      return;
+    }
+    _attempts = 0;
+    for (final controller in _code) {
+      controller.clear();
+    }
+    _go(_RecoveryStep.code);
+  }
+
+  void _verify() {
+    final value = _code.map((e) => e.text).join();
+    if (value.length != 6) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Enter the 6-digit code')));
+      return;
+    }
+    // DEMO ONLY: 482170 is a sample code for previewing the next screen.
+    // Replace this branch with Supabase verifyOTP and error handling.
+    if (value == '482170') {
+      _go(_RecoveryStep.newPassword);
+      return;
+    }
+    _attempts++;
+    _go(_attempts >= 3 ? _RecoveryStep.locked : _RecoveryStep.wrongCode);
+  }
+
+  void _updatePassword() {
+    final password = _password.text;
+    final valid =
+        password.length >= 8 &&
+        password.length <= 16 &&
+        RegExp(r'[A-Z]').hasMatch(password) &&
+        RegExp(r'[a-z]').hasMatch(password) &&
+        RegExp(r'\d').hasMatch(password) &&
+        RegExp(r'[^A-Za-z0-9]').hasMatch(password);
+    if (!valid || password != _confirm.text) {
+      setState(
+        () => _passwordError = !valid
+            ? 'Please meet all password requirements'
+            : 'Both passwords must match.',
+      );
+      return;
+    }
+    setState(() => _passwordError = null);
+    // DEMO ONLY: no password is actually updated.
+    _go(_RecoveryStep.success);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final showBottom = {
+      _RecoveryStep.email,
+      _RecoveryStep.code,
+      _RecoveryStep.wrongCode,
+      _RecoveryStep.newPassword,
+    }.contains(_step);
+    return Scaffold(
+      backgroundColor: _bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            _header(),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: _content(),
+              ),
+            ),
+            if (showBottom)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                child: _primary(_bottomLabel(), _bottomAction),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _header() {
+    final title = switch (_step) {
+      _RecoveryStep.email => 'Forgot password',
+      _RecoveryStep.code || _RecoveryStep.wrongCode => 'Check your email',
+      _RecoveryStep.locked => 'Verification',
+      _RecoveryStep.newPassword => 'New password',
+      _RecoveryStep.success => '',
+      _RecoveryStep.notFound || _RecoveryStep.deactivated => 'Log in',
+    };
+    return SizedBox(
+      height: 60,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: _ink,
+            ),
+          ),
+          if (_step != _RecoveryStep.success)
+            Positioned(
+              left: 20,
+              child: InkWell(
+                onTap: _back,
+                borderRadius: BorderRadius.circular(50),
+                child: Container(
+                  height: 44,
+                  width: 44,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFFDF8),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: _line),
+                  ),
+                  child: const Icon(Icons.chevron_left, size: 22, color: _ink),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _content() {
+    switch (_step) {
+      case _RecoveryStep.email:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 3),
+            _heading('Reset your password'),
+            const SizedBox(height: 13),
+            _hint("We'll email you a code"),
+            const SizedBox(height: 12),
+            _fieldLabel('Email'),
+            const SizedBox(height: 6),
+            _input(_email, hint: 'Email', keyboard: TextInputType.emailAddress),
+          ],
+        );
+      case _RecoveryStep.code:
+      case _RecoveryStep.wrongCode:
+        final wrong = _step == _RecoveryStep.wrongCode;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 3),
+            _heading('Enter the code'),
+            const SizedBox(height: 13),
+            if (!wrong) _hint('Sent to ${_email.text.trim()}'),
+            if (wrong) ...[
+              const SizedBox(height: 5),
+              _alert('Wrong code - ${3 - _attempts} tries left'),
+            ],
+            const SizedBox(height: 14),
+            _otp(wrong),
+            const SizedBox(height: 13),
+            GestureDetector(
+              onTap: () {
+                for (final controller in _code) {
+                  controller.clear();
+                }
+                _go(_RecoveryStep.code);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Demo: code reset. No email was sent.'),
+                  ),
+                );
+              },
+              child: const Text(
+                'Resend code',
+                style: TextStyle(color: _red, fontSize: 13),
+              ),
+            ),
+          ],
+        );
+      case _RecoveryStep.locked:
+        return Column(
+          children: [
+            const SizedBox(height: 0),
+            _alert('Too many tries - session locked'),
+            const SizedBox(height: 40),
+            _roundIcon(Icons.lock_outline),
+            const SizedBox(height: 15),
+            _centerTitle('Try again later'),
+            const SizedBox(height: 13),
+            _hint('Request a new code in 15 minutes', centered: true),
+            const SizedBox(height: 37),
+            _secondary(
+              'Back to log in',
+              () => Navigator.of(context).maybePop(),
+            ),
+          ],
+        );
+      case _RecoveryStep.newPassword:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 10),
+            _fieldLabel('New password'),
+            const SizedBox(height: 6),
+            _input(
+              _password,
+              hint: 'New password',
+              obscure: true,
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 15),
+            _fieldLabel('Confirm new password'),
+            const SizedBox(height: 6),
+            _input(
+              _confirm,
+              hint: 'Confirm new password',
+              obscure: true,
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 11),
+            _hint('Both passwords must match.'),
+            if (_passwordError != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                _passwordError!,
+                style: const TextStyle(color: _red, fontSize: 12),
+              ),
+            ],
+            const SizedBox(height: 12),
+            const Text(
+              'Suggest a strong password',
+              style: TextStyle(
+                color: _red,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFDF8),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Column(
+                children: [
+                  _requirement(
+                    '8–16 characters',
+                    _password.text.length >= 8 && _password.text.length <= 16,
+                  ),
+                  _requirement(
+                    'Uppercase letter',
+                    RegExp(r'[A-Z]').hasMatch(_password.text),
+                  ),
+                  _requirement(
+                    'Lowercase letter',
+                    RegExp(r'[a-z]').hasMatch(_password.text),
+                  ),
+                  _requirement(
+                    'Number',
+                    RegExp(r'\d').hasMatch(_password.text),
+                  ),
+                  _requirement(
+                    'Special character',
+                    RegExp(r'[^A-Za-z0-9]').hasMatch(_password.text),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      case _RecoveryStep.success:
+        return Column(
+          children: [
+            const SizedBox(height: 23),
+            _roundIcon(Icons.check, success: true),
+            const SizedBox(height: 16),
+            _centerTitle('Password updated'),
+            const SizedBox(height: 13),
+            _hint('Log in with your new password', centered: true),
+            const SizedBox(height: 30),
+            _primary('Log in', () => Navigator.of(context).maybePop()),
+          ],
+        );
+      case _RecoveryStep.notFound:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 10),
+            _fieldLabel('Email'),
+            const SizedBox(height: 6),
+            _input(
+              _email,
+              hint: 'Email',
+              keyboard: TextInputType.emailAddress,
+              error: true,
+            ),
+            const SizedBox(height: 7),
+            const Text(
+              'No account found',
+              style: TextStyle(color: _red, fontSize: 12),
+            ),
+            const SizedBox(height: 18),
+            _primary(
+              'Create account',
+              () => _demoMessage('Connect to your sign-up screen'),
+            ),
+            const SizedBox(height: 12),
+            _secondary('Try another email', () => _go(_RecoveryStep.email)),
+          ],
+        );
+      case _RecoveryStep.deactivated:
+        return Column(
+          children: [
+            _alert('Account deactivated'),
+            const SizedBox(height: 40),
+            _roundIcon(Icons.person_outline),
+            const SizedBox(height: 16),
+            _centerTitle('Contact support'),
+            const SizedBox(height: 12),
+            _hint('Your account is deactivated', centered: true),
+            const SizedBox(height: 35),
+            _primary(
+              'Contact support',
+              () => _demoMessage('Connect to your support channel'),
+            ),
+          ],
+        );
+    }
+  }
+
+  Widget _otp(bool wrong) => Row(
+    children: List.generate(6, (index) {
+      return Expanded(
+        child: Padding(
+          padding: EdgeInsets.only(right: index == 5 ? 0 : 8),
+          child: SizedBox(
+            height: 56,
+            child: TextField(
+              controller: _code[index],
+              focusNode: _focus[index],
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+              maxLength: 1,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              style: const TextStyle(
+                color: _ink,
+                fontWeight: FontWeight.bold,
+                fontSize: 19,
+              ),
+              decoration: InputDecoration(
+                counterText: '',
+                contentPadding: EdgeInsets.zero,
+                filled: true,
+                fillColor: wrong ? _redBg : const Color(0xFFFFFDF8),
+                enabledBorder: _otpBorder(wrong ? _red : _line),
+                focusedBorder: _otpBorder(_ink),
+              ),
+              onChanged: (value) {
+                if (value.isNotEmpty && index < 5) {
+                  _focus[index + 1].requestFocus();
+                } else if (value.isEmpty && index > 0) {
+                  _focus[index - 1].requestFocus();
+                }
+              },
+            ),
+          ),
+        ),
+      );
+    }),
+  );
+
+  OutlineInputBorder _otpBorder(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(10),
+    borderSide: BorderSide(color: color),
+  );
+
+  Widget _input(
+    TextEditingController controller, {
+    required String hint,
+    bool obscure = false,
+    bool error = false,
+    TextInputType? keyboard,
+    ValueChanged<String>? onChanged,
+  }) => SizedBox(
+    height: 52,
+    child: TextField(
+      controller: controller,
+      obscureText: obscure,
+      keyboardType: keyboard,
+      onChanged: onChanged,
+      style: const TextStyle(color: _ink, fontSize: 14),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(color: _muted),
+        filled: true,
+        fillColor: const Color(0xFFFFFDF8),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 15),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(11),
+          borderSide: BorderSide(color: error ? _red : _ink),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(11),
+          borderSide: const BorderSide(color: _ink, width: 1.5),
+        ),
+      ),
+    ),
+  );
+
+  Widget _heading(String text) => Text(
+    text,
+    style: const TextStyle(
+      fontFamily: 'Georgia',
+      fontSize: 30,
+      fontWeight: FontWeight.w600,
+      height: 1.12,
+      color: _ink,
+    ),
+  );
+  Widget _centerTitle(String text) => Text(
+    text,
+    textAlign: TextAlign.center,
+    style: const TextStyle(
+      fontFamily: 'Georgia',
+      fontSize: 23,
+      fontWeight: FontWeight.w600,
+      color: _ink,
+    ),
+  );
+  Widget _hint(String text, {bool centered = false}) => Text(
+    text,
+    textAlign: centered ? TextAlign.center : TextAlign.start,
+    style: const TextStyle(color: _muted, fontSize: 13),
+  );
+  Widget _fieldLabel(String text) =>
+      Text(text, style: const TextStyle(color: _muted, fontSize: 12));
+
+  Widget _alert(String text) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+    decoration: BoxDecoration(
+      color: _redBg,
+      border: Border.all(color: _red),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Row(
+      children: [
+        const Icon(Icons.warning_amber_outlined, color: _red, size: 19),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Text(text, style: const TextStyle(color: _ink, fontSize: 12)),
+        ),
+      ],
+    ),
+  );
+
+  Widget _roundIcon(IconData icon, {bool success = false}) => Container(
+    width: 76,
+    height: 76,
+    decoration: BoxDecoration(
+      color: success ? const Color(0xFFE3EAD7) : const Color(0xFFEFE8DC),
+      shape: BoxShape.circle,
+    ),
+    child: Icon(
+      icon,
+      color: success ? const Color(0xFF537445) : _red,
+      size: 28,
+    ),
+  );
+
+  Widget _requirement(String label, bool valid) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      children: [
+        Icon(
+          valid ? Icons.check : Icons.close,
+          color: valid ? const Color(0xFF537445) : _red,
+          size: 16,
+        ),
+        const SizedBox(width: 10),
+        Text(label, style: const TextStyle(color: _ink, fontSize: 12)),
+      ],
+    ),
+  );
+
+  Widget _primary(String label, VoidCallback action) => SizedBox(
+    width: double.infinity,
+    height: 52,
+    child: ElevatedButton(
+      onPressed: action,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: _ink,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+      ),
+    ),
+  );
+
+  Widget _secondary(String label, VoidCallback action) => SizedBox(
+    width: double.infinity,
+    height: 52,
+    child: OutlinedButton(
+      onPressed: action,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: _ink,
+        side: const BorderSide(color: _line),
+        backgroundColor: const Color(0xFFFFFDF8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+      ),
+    ),
+  );
+
+  String _bottomLabel() => switch (_step) {
+    _RecoveryStep.email => 'Send code',
+    _RecoveryStep.code || _RecoveryStep.wrongCode => 'Verify',
+    _RecoveryStep.newPassword => 'Update password',
+    _ => '',
+  };
+
+  void _bottomAction() {
+    switch (_step) {
+      case _RecoveryStep.email:
+        _sendCode();
+      case _RecoveryStep.code:
+      case _RecoveryStep.wrongCode:
+        _verify();
+      case _RecoveryStep.newPassword:
+        _updatePassword();
+      default:
+        break;
+    }
+  }
+
+  void _demoMessage(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+}

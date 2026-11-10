@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'account_recovery_screen.dart';
 import 'signup_screen.dart';
 import 'interests_screen.dart';
 
@@ -56,8 +57,6 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       if (response.session != null && response.user != null) {
-        // Temporary destination until the Home screen
-        // and onboarding-completion check are connected.
         Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(builder: (_) => const InterestsScreen()),
@@ -93,6 +92,15 @@ class _LoginScreenState extends State<LoginScreen> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void openAccountRecovery() {
+    if (isLoading) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AccountRecoveryScreen()),
+    );
   }
 
   InputDecoration inputDecoration({
@@ -240,7 +248,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   onChanged: (_) {
-                    if (submitted) setState(() {});
+                    if (submitted) {
+                      setState(() {});
+                    }
                   },
                   decoration: inputDecoration(
                     hint: 'name@example.com',
@@ -270,7 +280,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => login(),
                   onChanged: (_) {
-                    if (submitted) setState(() {});
+                    if (submitted) {
+                      setState(() {});
+                    }
                   },
                   decoration: inputDecoration(
                     hint: 'Enter password',
@@ -303,12 +315,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 12),
 
+              // Forgot Password
               Align(
                 alignment: Alignment.centerLeft,
                 child: GestureDetector(
-                  onTap: isLoading
-                      ? null
-                      : () => showNotConnected('Forgot password'),
+                  onTap: isLoading ? null : openAccountRecovery,
                   child: const Text(
                     'Forgot password?',
                     style: TextStyle(
@@ -322,7 +333,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 28),
 
-              // Login button
+              // Login Button
               SizedBox(
                 width: double.infinity,
                 height: 53,
@@ -358,7 +369,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 19),
 
-              // OR divider
+              // OR Divider
               const Row(
                 children: [
                   Expanded(child: Divider(color: border)),
@@ -386,7 +397,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     color: Color(0xFF4285F4),
                   ),
                 ),
-                onPressed: () => showNotConnected('Google Sign-In'),
+                onPressed: () {
+                  showNotConnected('Google Sign-In');
+                },
               ),
 
               const SizedBox(height: 12),
@@ -395,12 +408,14 @@ class _LoginScreenState extends State<LoginScreen> {
               socialButton(
                 label: 'Continue with Apple',
                 icon: const Icon(Icons.apple, color: dark, size: 22),
-                onPressed: () => showNotConnected('Apple Sign-In'),
+                onPressed: () {
+                  showNotConnected('Apple Sign-In');
+                },
               ),
 
               const SizedBox(height: 22),
 
-              // Sign Up link
+              // Sign Up
               Center(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
