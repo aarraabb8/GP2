@@ -7,11 +7,14 @@ import 'reviews_screen.dart';
 class ProviderDetailsScreen extends StatelessWidget {
   final LocalService service;
 
-  ProviderDetailsScreen({super.key, LocalService? service})
-    : service = service ?? transportServices.first;
+  const ProviderDetailsScreen({super.key, required this.service});
 
   @override
   Widget build(BuildContext context) {
+    final isTransport = transportServices.any(
+      (item) => item.title == service.title,
+    );
+
     return GpPage(
       title: service.title,
       children: [
@@ -19,74 +22,138 @@ class ProviderDetailsScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           child: gpPhoto(service.image, height: 240),
         ),
-        const SizedBox(height: 12),
-        gpChip('Verified'),
-        const SizedBox(height: 9),
-        gpTitle(service.title),
-        gpText(service.subtitle, color: gpSoft),
-        const SizedBox(height: 15),
+
+        const SizedBox(height: 14),
+
         Row(
           children: [
-            for (final x in ['4.8', '6', 'JOD ${service.price}'])
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.only(right: 6),
-                  padding: const EdgeInsets.all(13),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Column(
-                    children: [
-                      gpText(x, weight: FontWeight.bold),
-                      gpText(
-                        x == '4.8'
-                            ? 'Rating'
-                            : x == '6'
-                            ? 'Seats'
-                            : 'Per person',
-                        size: 10,
-                        color: gpSoft,
-                      ),
-                    ],
-                  ),
-                ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                color: gpGreen,
+                borderRadius: BorderRadius.circular(20),
               ),
+              child: gpText('✓ Verified', size: 11, color: gpInk),
+            ),
           ],
         ),
-        const SizedBox(height: 16),
+
+        const SizedBox(height: 12),
+
+        gpTitle(service.title, size: 24),
+
+        const SizedBox(height: 7),
+
+        gpText(service.subtitle, color: gpSoft),
+
+        const SizedBox(height: 18),
+
         Row(
           children: [
-            gpText('Reviews', weight: FontWeight.bold, size: 16),
+            _infoCard('4.8', 'Rating'),
+            const SizedBox(width: 9),
+            _infoCard(
+              isTransport ? '6' : 'Local',
+              isTransport ? 'Seats' : 'Food',
+            ),
+            const SizedBox(width: 9),
+            _infoCard('JOD ${service.price}', 'Price'),
+          ],
+        ),
+
+        const SizedBox(height: 22),
+
+        gpText('About this provider', size: 17, weight: FontWeight.bold),
+
+        const SizedBox(height: 10),
+
+        gpText(
+          isTransport
+              ? 'Explore Jordan with a local transport provider. '
+                    'Choose a comfortable ride for your trip.'
+              : 'Enjoy authentic local food near Wadi Musa. '
+                    'Discover traditional flavors during your trip.',
+          size: 12,
+          color: gpSoft,
+        ),
+
+        const SizedBox(height: 22),
+
+        Row(
+          children: [
+            gpText('Reviews', size: 17, weight: FontWeight.bold),
             const Spacer(),
             TextButton(
-              onPressed: () => gpOpen(context, const ReviewsScreen()),
+              onPressed: () {
+                gpOpen(context, const ReviewsScreen());
+              },
               child: const Text('See all', style: TextStyle(color: gpClay)),
             ),
           ],
         ),
-        const GpReviewCard(name: 'Jan P.', comment: 'On time, great driver.'),
+
+        GpReviewCard(
+          name: 'Jan P.',
+          comment: isTransport
+              ? 'On time, great driver.'
+              : 'Delicious local food and lovely service.',
+        ),
+
+        const SizedBox(height: 15),
       ],
       bottom: Row(
         children: [
           Expanded(
-            child: gpText(
-              'JOD ${service.price}',
-              size: 16,
-              weight: FontWeight.bold,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                gpText('Price', size: 10, color: gpSoft),
+                const SizedBox(height: 4),
+                gpText(
+                  'JOD ${service.price}',
+                  size: 18,
+                  weight: FontWeight.bold,
+                ),
+              ],
             ),
           ),
           Expanded(
             flex: 2,
-            child: gpButton(
-              'Add to trip',
-              () => gpNotice(
+            child: gpButton('Add to trip', () {
+              gpNotice(
                 context,
-                'Trip saving will be connected to Supabase later',
-              ),
-            ),
+                '${service.title} selected. '
+                'Trip saving will be connected later.',
+              );
+            }),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _infoCard(String value, String label) {
+    return Expanded(
+      child: Container(
+        height: 78,
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(color: gpLine),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: gpText(value, size: 15, weight: FontWeight.bold),
+            ),
+            const SizedBox(height: 7),
+            gpText(label, size: 10, color: gpSoft),
+          ],
+        ),
       ),
     );
   }

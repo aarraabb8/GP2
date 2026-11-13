@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 // JordanSide A2 — Account Recovery (8 Figma states).
-// UI demo only: connect the actions to Supabase Auth before production.
+// Supabase Auth recovery flow. demoPage is only for Figma previews.
 class AccountRecoveryScreen extends StatefulWidget {
   const AccountRecoveryScreen({super.key, this.demoPage = 1});
 
@@ -32,13 +33,16 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
   static const _red = Color(0xFFC23E2B);
   static const _redBg = Color(0xFFF8E5E1);
 
-  final _email = TextEditingController(text: 'sara@mail.com');
+  final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   final _code = List.generate(6, (_) => TextEditingController());
   final _focus = List.generate(6, (_) => FocusNode());
   _RecoveryStep _step = _RecoveryStep.email;
   int _attempts = 0;
+  bool _busy = false;
+  bool _verified = false;
+  DateTime? _resendAvailableAt;
 
   @override
   void initState() {
@@ -79,46 +83,97 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
       case _RecoveryStep.wrongCode:
         _go(_RecoveryStep.email);
       case _RecoveryStep.newPassword:
-        _go(_RecoveryStep.code);
+        _message('Finish updating your password to continue.');
       default:
         _go(_RecoveryStep.email);
     }
   }
 
-  void _sendCode() {
+  void _message(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _sendCode({bool resend = false}) async {
+    if (_busy) return;
     final value = _email.text.trim();
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid email address')),
-      );
+      _message('Please enter a valid email address');
       return;
     }
-    _attempts = 0;
-    for (final controller in _code) {
-      controller.clear();
+    if (_resendAvailableAt != null &&
+        DateTime.now().isBefore(_resendAvailableAt!)) {
+      _message('Please wait before requesting another code.');
+      return;
     }
-    _go(_RecoveryStep.code);
+    setState(() => _busy = true);
+    try {
+      await Supabase.instance.client.auth.resetPasswordForEmail(value);
+      if (!mounted) return;
+      for (final controller in _code) {
+        controller.clear();
+      }
+      _attempts = 0;
+      _verified = false;
+      _resendAvailableAt = DateTime.now().add(const Duration(seconds: 60));
+      _go(_RecoveryStep.code);
+      _message(
+        resend
+            ? 'If the address is registered, a new code has been sent.'
+            : 'If the address is registered, check your email for the code.',
+      );
+    } on AuthException catch (error) {
+      _message(error.message);
+    } catch (_) {
+      _message('Could not request a code. Check your connection.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
-  void _verify() {
+  Future<void> _verify() async {
+    if (_busy || _attempts >= 3) return;
     final value = _code.map((e) => e.text).join();
     if (value.length != 6) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Enter the 6-digit code')));
+      _message('Enter the 6-digit code');
       return;
     }
-    // DEMO ONLY: 482170 is a sample code for previewing the next screen.
-    // Replace this branch with Supabase verifyOTP and error handling.
-    if (value == '482170') {
+    setState(() => _busy = true);
+    try {
+      final response = await Supabase.instance.client.auth.verifyOTP(
+        email: _email.text.trim(),
+        token: value,
+        type: OtpType.recovery,
+      );
+      if (!mounted) return;
+      if (response.user == null ||
+          Supabase.instance.client.auth.currentSession == null) {
+        _message('Verification did not complete. Please try again.');
+        return;
+      }
+      _verified = true;
       _go(_RecoveryStep.newPassword);
-      return;
+    } on AuthException catch (error) {
+      if (!mounted) return;
+      _attempts++;
+      _go(_attempts >= 3 ? _RecoveryStep.locked : _RecoveryStep.wrongCode);
+      _message(error.message);
+    } catch (_) {
+      _message('Could not verify the code. Check your connection.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    _attempts++;
-    _go(_attempts >= 3 ? _RecoveryStep.locked : _RecoveryStep.wrongCode);
   }
 
-  void _updatePassword() {
+  Future<void> _updatePassword() async {
+    if (_busy ||
+        !_verified ||
+        Supabase.instance.client.auth.currentSession == null) {
+      _message('Please verify your email code first.');
+      return;
+    }
     final password = _password.text;
     final valid =
         password.length >= 8 &&
@@ -135,9 +190,28 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
       );
       return;
     }
-    setState(() => _passwordError = null);
-    // DEMO ONLY: no password is actually updated.
-    _go(_RecoveryStep.success);
+    setState(() {
+      _passwordError = null;
+      _busy = true;
+    });
+    try {
+      await Supabase.instance.client.auth.updateUser(
+        UserAttributes(password: password),
+      );
+      if (!mounted) return;
+      _verified = false;
+      _password.clear();
+      _confirm.clear();
+      _go(_RecoveryStep.success);
+      // Leave the recovery session before returning to the login screen.
+      await Supabase.instance.client.auth.signOut();
+    } on AuthException catch (error) {
+      _message(error.message);
+    } catch (_) {
+      _message('Could not update password. Please try again.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -163,7 +237,10 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
             if (showBottom)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                child: _primary(_bottomLabel(), _bottomAction),
+                child: _primary(
+                  _busy ? 'Please wait...' : _bottomLabel(),
+                  _bottomAction,
+                ),
               ),
           ],
         ),
@@ -250,17 +327,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
             _otp(wrong),
             const SizedBox(height: 13),
             GestureDetector(
-              onTap: () {
-                for (final controller in _code) {
-                  controller.clear();
-                }
-                _go(_RecoveryStep.code);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Demo: code reset. No email was sent.'),
-                  ),
-                );
-              },
+              onTap: _busy ? null : () => _sendCode(resend: true),
               child: const Text(
                 'Resend code',
                 style: TextStyle(color: _red, fontSize: 13),
@@ -278,7 +345,10 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
             const SizedBox(height: 15),
             _centerTitle('Try again later'),
             const SizedBox(height: 13),
-            _hint('Request a new code in 15 minutes', centered: true),
+            _hint(
+              'Too many attempts in this session. Try requesting a new code later.',
+              centered: true,
+            ),
             const SizedBox(height: 37),
             _secondary(
               'Back to log in',
@@ -579,7 +649,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
     width: double.infinity,
     height: 52,
     child: ElevatedButton(
-      onPressed: action,
+      onPressed: _busy ? null : action,
       style: ElevatedButton.styleFrom(
         backgroundColor: _ink,
         foregroundColor: Colors.white,
@@ -619,6 +689,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
   };
 
   void _bottomAction() {
+    if (_busy) return;
     switch (_step) {
       case _RecoveryStep.email:
         _sendCode();

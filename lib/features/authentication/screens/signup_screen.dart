@@ -28,10 +28,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final email = TextEditingController();
   final phone = TextEditingController();
   final password = TextEditingController();
+  final confirmPassword = TextEditingController();
 
   String selectedCountryCode = '+962';
 
   bool showPassword = false;
+  bool showConfirmPassword = false;
   bool savePassword = false;
   bool submitted = false;
   bool isLoading = false;
@@ -40,7 +42,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
   void initState() {
     super.initState();
 
-    for (final controller in [firstName, lastName, email, phone, password]) {
+    for (final controller in [
+      firstName,
+      lastName,
+      email,
+      phone,
+      password,
+      confirmPassword,
+    ]) {
       controller.addListener(_refresh);
     }
   }
@@ -58,6 +67,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     email.dispose();
     phone.dispose();
     password.dispose();
+    confirmPassword.dispose();
     super.dispose();
   }
 
@@ -66,7 +76,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email.text.trim());
   }
 
-  // Basic international phone validation
+  // Phone validation
   bool get validPhone {
     final number = phone.text.trim().replaceAll(RegExp(r'[\s()-]'), '');
 
@@ -96,14 +106,19 @@ class _SignUpScreenState extends State<SignUpScreen> {
   bool get validPassword =>
       passwordLength && passwordCase && passwordNumber && passwordSymbol;
 
+  // Confirm password validation
+  bool get passwordsMatch =>
+      confirmPassword.text.isNotEmpty && password.text == confirmPassword.text;
+
   bool get canContinue =>
       firstName.text.trim().isNotEmpty &&
       lastName.text.trim().isNotEmpty &&
       validEmail &&
       validPhone &&
-      validPassword;
+      validPassword &&
+      passwordsMatch;
 
-  // Generate a strong random password
+  // Suggest strong password
   void suggestPassword() {
     final random = Random.secure();
 
@@ -121,10 +136,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
       ...List.generate(10, (_) => all[random.nextInt(all.length)]),
     ]..shuffle(random);
 
-    password.text = chars.join();
+    final suggested = chars.join();
+
+    password.text = suggested;
+    confirmPassword.text = suggested;
   }
 
-  // SIGN UP WITH SUPABASE
+  // Sign up with Supabase
   Future<void> continueSignup() async {
     if (isLoading) return;
 
@@ -152,13 +170,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
       if (!mounted) return;
 
       if (response.session != null) {
-        // Email confirmation is disabled
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (_) => const InterestsScreen()),
         );
       } else {
-        // Email confirmation is enabled
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -206,6 +222,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     required String hint,
     TextInputType? keyboardType,
     bool isPassword = false,
+    bool passwordVisible = false,
     bool error = false,
     Widget? suffix,
   }) {
@@ -214,7 +231,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       child: TextField(
         controller: controller,
         keyboardType: keyboardType,
-        obscureText: isPassword && !showPassword,
+        obscureText: isPassword && !passwordVisible,
         autocorrect: false,
         enableSuggestions: !isPassword,
         style: const TextStyle(color: dark, fontSize: 13),
@@ -268,7 +285,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 
-  // Country code picker without flags
   Widget countryCodeField() {
     return Container(
       height: 46,
@@ -305,6 +321,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget build(BuildContext context) {
     final emailError = submitted && !validEmail;
     final phoneError = submitted && !validPhone;
+
+    final confirmError =
+        (submitted || confirmPassword.text.isNotEmpty) && !passwordsMatch;
 
     return Scaffold(
       backgroundColor: background,
@@ -479,6 +498,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 controller: password,
                 hint: 'Enter password',
                 isPassword: true,
+                passwordVisible: showPassword,
                 error: submitted && !validPassword,
                 suffix: IconButton(
                   onPressed: () {
@@ -495,6 +515,41 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                 ),
               ),
+
+              const SizedBox(height: 16),
+
+              // Confirm Password
+              fieldLabel('Confirm password'),
+
+              inputField(
+                controller: confirmPassword,
+                hint: 'Confirm password',
+                isPassword: true,
+                passwordVisible: showConfirmPassword,
+                error: confirmError,
+                suffix: IconButton(
+                  onPressed: () {
+                    setState(() {
+                      showConfirmPassword = !showConfirmPassword;
+                    });
+                  },
+                  icon: Icon(
+                    showConfirmPassword
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    color: const Color(0xFFB88A69),
+                    size: 20,
+                  ),
+                ),
+              ),
+
+              if (confirmError) ...[
+                const SizedBox(height: 5),
+                const Text(
+                  'Passwords do not match',
+                  style: TextStyle(color: accent, fontSize: 11),
+                ),
+              ],
 
               const SizedBox(height: 10),
 

@@ -17,36 +17,47 @@ class _InterestsScreenState extends State<InterestsScreen> {
 
   final Set<String> selectedInterests = {};
 
+  // Tourism interests in Jordan
   final List<Map<String, String>> interests = [
     {
-      'name': 'Hiking',
+      'name': 'Hidden Gems',
+      'image':
+          'https://images.unsplash.com/photo-1548013146-72479768bada?w=500&q=85',
+    },
+    {
+      'name': 'Hiking & Nature',
       'image':
           'https://images.unsplash.com/photo-1551632811-561732d1e306?w=500&q=85',
     },
     {
-      'name': 'Camping',
+      'name': 'Camping & Stargazing',
       'image':
           'https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?w=500&q=85',
     },
     {
-      'name': 'Culture',
+      'name': 'History & Heritage',
       'image':
           'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=500&q=85',
     },
     {
-      'name': 'Safari',
-      'image':
-          'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=500&q=85',
-    },
-    {
-      'name': 'Local food',
+      'name': 'Local Food',
       'image':
           'https://images.unsplash.com/photo-1547592180-85f173990554?w=500&q=85',
     },
     {
-      'name': 'Dead Sea',
+      'name': 'Adventure',
       'image':
-          'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=500&q=85',
+          'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=500&q=85',
+    },
+    {
+      'name': 'Culture & Traditions',
+      'image':
+          'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=500&q=85',
+    },
+    {
+      'name': 'Desert Experiences',
+      'image':
+          'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=500&q=85',
     },
   ];
 
@@ -60,7 +71,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
     });
   }
 
-  // NEXT -> Send selected interests to WhereToScreen.
+  // NEXT -> Send selected interests to WhereToScreen
   void goNext() {
     if (selectedInterests.isEmpty) return;
 
@@ -73,7 +84,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
     );
   }
 
-  // SKIP -> Continue with no selected interests.
+  // SKIP -> Continue without selected interests
   void skip() {
     Navigator.push(
       context,
@@ -130,6 +141,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
                 },
               ),
 
+              // Dark overlay
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -141,11 +153,15 @@ class _InterestsScreenState extends State<InterestsScreen> {
                 ),
               ),
 
+              // Interest name
               Positioned(
                 left: 10,
                 bottom: 10,
+                right: 8,
                 child: Text(
                   name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 12,
@@ -155,6 +171,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
                 ),
               ),
 
+              // Selected checkmark
               if (isSelected)
                 const Positioned(
                   top: 7,
@@ -199,6 +216,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
 
               const SizedBox(height: 22),
 
+              // Title
               const Text(
                 'What do you love?',
                 style: TextStyle(
@@ -209,8 +227,16 @@ class _InterestsScreenState extends State<InterestsScreen> {
                 ),
               ),
 
+              const SizedBox(height: 8),
+
+              const Text(
+                'Choose the experiences you love in Jordan.',
+                style: TextStyle(fontSize: 12, color: muted),
+              ),
+
               const SizedBox(height: 17),
 
+              // Interests grid
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),

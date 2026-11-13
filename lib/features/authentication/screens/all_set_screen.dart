@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../discover/screens/home_screen.dart';
+import 'onboarding_storage.dart';
 
 class AllSetScreen extends StatefulWidget {
   final List<String> selectedDestinations;
@@ -24,16 +27,16 @@ class _AllSetScreenState extends State<AllSetScreen> {
   static const Color muted = Color(0xFF8B857B);
 
   final Set<String> favorites = {};
+  bool isSavingOnboarding = false;
 
-  // Temporary demo data.
-  // Replace with Supabase data later.
+  // Temporary frontend recommendations.
   static const List<Map<String, dynamic>> places = [
     {
       'id': 'amman_downtown',
       'name': 'Downtown Heritage Walk',
       'governorate': 'Amman',
       'areas': ['Downtown Amman', 'Jabal Amman', 'Rainbow Street'],
-      'interests': ['Culture', 'Local food'],
+      'interests': ['Culture & Traditions', 'Local Food'],
       'level': 'Easy',
       'image': '',
     },
@@ -42,7 +45,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Iraq Al Amir Exploration',
       'governorate': 'Amman',
       'areas': ['Iraq Al Amir', 'Naour'],
-      'interests': ['Culture', 'Hiking'],
+      'interests': ['Hidden Gems', 'History & Heritage', 'Hiking & Nature'],
       'level': 'Moderate',
       'image': '',
     },
@@ -51,7 +54,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Jabal Al Weibdeh Art Walk',
       'governorate': 'Amman',
       'areas': ['Jabal Al Weibdeh'],
-      'interests': ['Culture', 'Local food'],
+      'interests': ['Culture & Traditions', 'Local Food'],
       'level': 'Easy',
       'image': '',
     },
@@ -60,7 +63,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Umm Qais Heritage Walk',
       'governorate': 'Irbid',
       'areas': ['Umm Qais', 'Bani Kinana'],
-      'interests': ['Culture', 'Hiking'],
+      'interests': ['History & Heritage', 'Hiking & Nature'],
       'level': 'Easy',
       'image': '',
     },
@@ -69,7 +72,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Pella Archaeological Visit',
       'governorate': 'Irbid',
       'areas': ['Pella', 'Al Aghwar Al Shamaliyah'],
-      'interests': ['Culture'],
+      'interests': ['History & Heritage', 'Hidden Gems'],
       'level': 'Easy',
       'image': '',
     },
@@ -78,7 +81,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Azraq Wetland Visit',
       'governorate': 'Zarqa',
       'areas': ['Azraq'],
-      'interests': ['Hiking', 'Culture'],
+      'interests': ['Hiking & Nature', 'Hidden Gems'],
       'level': 'Easy',
       'image': '',
     },
@@ -87,7 +90,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Desert Castles Discovery',
       'governorate': 'Zarqa',
       'areas': ['Qasr Amra', 'Qasr Al Hallabat'],
-      'interests': ['Culture', 'Safari'],
+      'interests': ['History & Heritage', 'Desert Experiences'],
       'level': 'Easy',
       'image': '',
     },
@@ -96,7 +99,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'As Salt Heritage Walk',
       'governorate': 'Balqa',
       'areas': ['As Salt'],
-      'interests': ['Culture', 'Local food'],
+      'interests': ['Culture & Traditions', 'Local Food'],
       'level': 'Easy',
       'image': '',
     },
@@ -105,7 +108,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Zai Countryside Walk',
       'governorate': 'Balqa',
       'areas': ['Zai', 'Allan'],
-      'interests': ['Hiking', 'Camping'],
+      'interests': ['Hiking & Nature', 'Camping & Stargazing'],
       'level': 'Moderate',
       'image': '',
     },
@@ -114,7 +117,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Mount Nebo Visit',
       'governorate': 'Madaba',
       'areas': ['Mount Nebo', 'Faisaliyah'],
-      'interests': ['Culture'],
+      'interests': ['History & Heritage'],
       'level': 'Easy',
       'image': '',
     },
@@ -123,7 +126,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Mukawir Hill Exploration',
       'governorate': 'Madaba',
       'areas': ['Mukawir', 'Dhiban'],
-      'interests': ['Hiking', 'Culture'],
+      'interests': ['Hiking & Nature', 'History & Heritage'],
       'level': 'Moderate',
       'image': '',
     },
@@ -132,7 +135,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Karak Castle Discovery',
       'governorate': 'Karak',
       'areas': ['Karak City', 'Karak Castle'],
-      'interests': ['Culture'],
+      'interests': ['History & Heritage'],
       'level': 'Easy',
       'image': '',
     },
@@ -141,7 +144,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Wadi Mujib Adventure',
       'governorate': 'Karak',
       'areas': ['Wadi Mujib'],
-      'interests': ['Hiking'],
+      'interests': ['Adventure', 'Hiking & Nature'],
       'level': 'Challenging',
       'image': '',
     },
@@ -150,7 +153,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Dana Village Trail',
       'governorate': 'Tafilah',
       'areas': ['Dana', 'Dana Village', 'Qadisiyah'],
-      'interests': ['Hiking', 'Culture'],
+      'interests': ['Hiking & Nature', 'Hidden Gems', 'Culture & Traditions'],
       'level': 'Moderate',
       'image': 'assets/images/dana.png',
     },
@@ -159,7 +162,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Afra Springs Visit',
       'governorate': 'Tafilah',
       'areas': ['Afra'],
-      'interests': ['Culture'],
+      'interests': ['Hidden Gems', 'Hiking & Nature'],
       'level': 'Easy',
       'image': '',
     },
@@ -168,7 +171,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Petra Heritage Exploration',
       'governorate': 'Ma an',
       'areas': ['Petra', 'Wadi Musa', 'Little Petra'],
-      'interests': ['Culture', 'Hiking'],
+      'interests': ['History & Heritage', 'Hiking & Nature'],
       'level': 'Moderate',
       'image': '',
     },
@@ -177,7 +180,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Shobak Castle Visit',
       'governorate': 'Ma an',
       'areas': ['Shobak', 'Shobak Castle'],
-      'interests': ['Culture'],
+      'interests': ['History & Heritage', 'Hidden Gems'],
       'level': 'Easy',
       'image': '',
     },
@@ -186,7 +189,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Wadi Rum Sunset',
       'governorate': 'Aqaba',
       'areas': ['Wadi Rum', 'Rum Village', 'Disi'],
-      'interests': ['Safari', 'Camping'],
+      'interests': ['Desert Experiences', 'Camping & Stargazing', 'Adventure'],
       'level': 'Easy',
       'image': 'assets/images/wadi_rum.png',
     },
@@ -195,7 +198,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Aqaba Coastal Escape',
       'governorate': 'Aqaba',
       'areas': ['Aqaba City', 'South Beach', 'Tala Bay', 'Ayla'],
-      'interests': ['Culture', 'Local food'],
+      'interests': ['Adventure', 'Local Food'],
       'level': 'Easy',
       'image': '',
     },
@@ -204,7 +207,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Umm Al Jimal Heritage Visit',
       'governorate': 'Mafraq',
       'areas': ['Umm Al Jimal'],
-      'interests': ['Culture'],
+      'interests': ['History & Heritage', 'Hidden Gems'],
       'level': 'Easy',
       'image': '',
     },
@@ -213,7 +216,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Eastern Desert Exploration',
       'governorate': 'Mafraq',
       'areas': ['Al Safawi', 'Al Ruwaished'],
-      'interests': ['Safari'],
+      'interests': ['Desert Experiences', 'Adventure'],
       'level': 'Moderate',
       'image': '',
     },
@@ -222,7 +225,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Jerash Ancient City Walk',
       'governorate': 'Jerash',
       'areas': ['Jerash City', 'Jerash Archaeological Site'],
-      'interests': ['Culture'],
+      'interests': ['History & Heritage'],
       'level': 'Easy',
       'image': '',
     },
@@ -231,7 +234,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Dibbeen Forest Walk',
       'governorate': 'Jerash',
       'areas': ['Dibbeen', 'Burma'],
-      'interests': ['Hiking', 'Camping'],
+      'interests': ['Hiking & Nature', 'Camping & Stargazing'],
       'level': 'Moderate',
       'image': '',
     },
@@ -240,7 +243,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Ajloun Forest Walk',
       'governorate': 'Ajloun',
       'areas': ['Ajloun Forest', 'Rasoun', 'Orjan'],
-      'interests': ['Hiking', 'Camping'],
+      'interests': ['Hiking & Nature', 'Camping & Stargazing'],
       'level': 'Easy',
       'image': 'assets/images/ajloun.png',
     },
@@ -249,7 +252,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'name': 'Ajloun Castle Heritage Visit',
       'governorate': 'Ajloun',
       'areas': ['Ajloun City', 'Ajloun Castle', 'Anjara'],
-      'interests': ['Culture'],
+      'interests': ['History & Heritage'],
       'level': 'Easy',
       'image': 'assets/images/ajloun.png',
     },
@@ -272,7 +275,6 @@ class _AllSetScreenState extends State<AllSetScreen> {
     }
   }
 
-  // Filter and rank places based on user preferences.
   List<Map<String, dynamic>> get recommendations {
     final destinations = widget.selectedDestinations.map(normalize).toSet();
 
@@ -339,8 +341,8 @@ class _AllSetScreenState extends State<AllSetScreen> {
   Widget buildRecommendationCard(Map<String, dynamic> item) {
     final id = item['id'] as String;
     final name = item['name'] as String;
-    final isFavorite = favorites.contains(id);
     final imagePath = item['image'] as String;
+    final isFavorite = favorites.contains(id);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -392,9 +394,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
                       color: muted,
                       size: 14,
                     ),
-
                     const SizedBox(width: 3),
-
                     Expanded(
                       child: Text(
                         item['governorate'] as String,
@@ -441,12 +441,45 @@ class _AllSetScreenState extends State<AllSetScreen> {
     );
   }
 
-  void startExploring() {
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
-      (route) => false,
-    );
+  Future<void> startExploring() async {
+    if (isSavingOnboarding) return;
+
+    final user = Supabase.instance.client.auth.currentUser;
+
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please log in to continue.')),
+      );
+      return;
+    }
+
+    setState(() => isSavingOnboarding = true);
+
+    try {
+      await OnboardingStorage.saveInterests(user.id, widget.selectedInterests);
+
+      await OnboardingStorage.markCompleted(user.id);
+
+      if (!mounted) return;
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
+        (route) => false,
+      );
+    } catch (_) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not save your preferences. Try again.'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => isSavingOnboarding = false);
+      }
+    }
   }
 
   @override
@@ -507,9 +540,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
                   child: const Column(
                     children: [
                       Icon(Icons.travel_explore, size: 36, color: accent),
-
                       SizedBox(height: 12),
-
                       Text(
                         'No matching places yet',
                         style: TextStyle(
@@ -517,9 +548,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-
                       SizedBox(height: 8),
-
                       Text(
                         'Try other areas or a different activity level.',
                         textAlign: TextAlign.center,
@@ -537,7 +566,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
                 width: double.infinity,
                 height: 52,
                 child: ElevatedButton(
-                  onPressed: startExploring,
+                  onPressed: isSavingOnboarding ? null : startExploring,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: dark,
                     foregroundColor: Colors.white,
@@ -546,10 +575,22 @@ class _AllSetScreenState extends State<AllSetScreen> {
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: const Text(
-                    'Start exploring',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                  ),
+                  child: isSavingOnboarding
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          'Start exploring',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                 ),
               ),
             ],

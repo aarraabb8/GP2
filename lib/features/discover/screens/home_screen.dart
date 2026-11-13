@@ -7,7 +7,7 @@ import 'search_screen.dart';
 import 'explore_screen.dart';
 import 'saved_screen.dart';
 import 'place_details_screen.dart';
-import 'map_screen.dart';
+import '../../authentication/screens/onboarding_storage.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -19,7 +19,47 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   String category = 'All';
 
-  // Get the logged-in user's name from Supabase.
+  List<String> selectedInterests = [];
+  bool loadingInterests = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadInterests();
+  }
+
+  Future<void> loadInterests() async {
+    final user = Supabase.instance.client.auth.currentUser;
+
+    if (user == null) {
+      if (!mounted) return;
+
+      setState(() {
+        selectedInterests = [];
+        loadingInterests = false;
+      });
+      return;
+    }
+
+    try {
+      final interests = await OnboardingStorage.getInterests(user.id);
+
+      if (!mounted) return;
+
+      setState(() {
+        selectedInterests = interests;
+        loadingInterests = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        selectedInterests = [];
+        loadingInterests = false;
+      });
+    }
+  }
+
   String getUserName() {
     final user = Supabase.instance.client.auth.currentUser;
 
@@ -38,7 +78,6 @@ class _HomeScreenState extends State<HomeScreen> {
       return name.split(RegExp(r'\s+')).first;
     }
 
-    // Fallback if the name was not saved during sign up.
     final email = user.email?.trim() ?? '';
 
     if (email.isNotEmpty) {
@@ -70,6 +109,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final hero = filtered.isEmpty ? null : filtered.first;
 
+    final forYouPlaces = recommendedPlaces(selectedInterests);
+
     return Scaffold(
       backgroundColor: cream,
       bottomNavigationBar: DiscoverNav(selected: 0, onTap: nav),
@@ -77,7 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 25),
           children: [
-            // Header with dynamic user name
+            // Header
             Row(
               children: [
                 Expanded(
@@ -88,7 +129,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         'Marhaba, ${getUserName()} 👋',
                         style: const TextStyle(color: soft, fontSize: 11),
                       ),
+
                       const SizedBox(height: 4),
+
                       const Text(
                         'Explore Jordan',
                         style: TextStyle(
@@ -101,6 +144,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                 ),
+
                 IconButton(
                   onPressed: () {
                     showDiscoverPending(context, 'Notifications');
@@ -350,12 +394,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 16),
 
-            // Near you section
+            // For You - personalized recommendations
             Row(
               children: [
                 const Expanded(
                   child: Text(
-                    'Near you',
+                    'For You',
                     style: TextStyle(
                       color: ink,
                       fontWeight: FontWeight.bold,
@@ -364,7 +408,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 TextButton(
-                  onPressed: () => open(const MapScreen()),
+                  onPressed: () => open(const ExploreScreen()),
                   child: const Text(
                     'See all',
                     style: TextStyle(color: clay, fontSize: 11),
@@ -373,57 +417,64 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
 
-            SizedBox(
-              height: 170,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: filtered.map((p) {
-                  return InkWell(
-                    onTap: () => open(PlaceDetailsScreen(place: p)),
-                    child: Container(
-                      width: 190,
-                      margin: const EdgeInsets.only(right: 10),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            height: 116,
-                            width: 190,
-                            child: placePhoto(p.image),
-                          ),
-
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(8, 5, 8, 0),
-                            child: Text(
-                              p.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
+            if (loadingInterests)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(child: CircularProgressIndicator(color: clay)),
+              )
+            else
+              SizedBox(
+                height: 170,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: forYouPlaces.map((p) {
+                    return InkWell(
+                      onTap: () => open(PlaceDetailsScreen(place: p)),
+                      child: Container(
+                        width: 190,
+                        margin: const EdgeInsets.only(right: 10),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(
+                              height: 116,
+                              width: 190,
+                              child: placePhoto(p.image),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(8, 5, 8, 0),
+                              child: Text(
+                                p.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
-                          ),
-
-                          Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: Text(
-                              p.region,
-                              style: const TextStyle(fontSize: 10, color: soft),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8),
+                              child: Text(
+                                p.region,
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  color: soft,
+                                ),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                }).toList(),
+                    );
+                  }).toList(),
+                ),
               ),
-            ),
           ],
         ),
       ),

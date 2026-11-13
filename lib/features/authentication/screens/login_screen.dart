@@ -4,6 +4,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'account_recovery_screen.dart';
 import 'signup_screen.dart';
 import 'interests_screen.dart';
+import '../../discover/screens/home_screen.dart';
+import 'onboarding_storage.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -57,9 +59,18 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       if (response.session != null && response.user != null) {
+        final completed = await OnboardingStorage.isCompleted(
+          response.user!.id,
+        );
+
+        if (!mounted) return;
+
         Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(builder: (_) => const InterestsScreen()),
+          MaterialPageRoute(
+            builder: (_) =>
+                completed ? const HomeScreen() : const InterestsScreen(),
+          ),
           (route) => false,
         );
       } else {
@@ -185,7 +196,6 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
               Row(
                 children: [
                   Container(
@@ -225,7 +235,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 28),
 
-              // Title
               const Text(
                 'Welcome back',
                 style: TextStyle(
@@ -238,7 +247,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 24),
 
-              // Email
               fieldLabel('Email'),
               SizedBox(
                 height: 49,
@@ -248,9 +256,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   onChanged: (_) {
-                    if (submitted) {
-                      setState(() {});
-                    }
+                    if (submitted) setState(() {});
                   },
                   decoration: inputDecoration(
                     hint: 'name@example.com',
@@ -269,7 +275,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 18),
 
-              // Password
               fieldLabel('Password'),
               SizedBox(
                 height: 49,
@@ -280,9 +285,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => login(),
                   onChanged: (_) {
-                    if (submitted) {
-                      setState(() {});
-                    }
+                    if (submitted) setState(() {});
                   },
                   decoration: inputDecoration(
                     hint: 'Enter password',
@@ -315,7 +318,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 12),
 
-              // Forgot Password
               Align(
                 alignment: Alignment.centerLeft,
                 child: GestureDetector(
@@ -333,7 +335,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 28),
 
-              // Login Button
               SizedBox(
                 width: double.infinity,
                 height: 53,
@@ -369,7 +370,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 19),
 
-              // OR Divider
               const Row(
                 children: [
                   Expanded(child: Divider(color: border)),
@@ -386,7 +386,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 19),
 
-              // Google
               socialButton(
                 label: 'Continue with Google',
                 icon: const Text(
@@ -404,7 +403,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 12),
 
-              // Apple
               socialButton(
                 label: 'Continue with Apple',
                 icon: const Icon(Icons.apple, color: dark, size: 22),
@@ -415,7 +413,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 22),
 
-              // Sign Up
               Center(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
