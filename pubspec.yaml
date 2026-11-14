@@ -37,6 +37,7 @@ dependencies:
   country_code_picker: ^3.4.1
   supabase_flutter: ^2.18.3
   shared_preferences: ^2.5.5
+  file_picker: ^11.0.3
 
 dev_dependencies:
   flutter_test:
