@@ -1,0 +1,238 @@
+import 'package:flutter/material.dart';
+
+import '../models/place_data.dart';
+import '../widgets/discover_widgets.dart';
+
+import 'filters_screen.dart';
+import 'place_details_screen.dart';
+import 'map_screen.dart';
+
+class ResultsScreen extends StatefulWidget {
+  final String query;
+
+  const ResultsScreen({super.key, this.query = ''});
+
+  @override
+  State<ResultsScreen> createState() => _ResultsScreenState();
+}
+
+class _ResultsScreenState extends State<ResultsScreen> {
+  String activity = 'All';
+  String region = 'All';
+
+  RangeValues price = const RangeValues(0, 100);
+
+  List<PlaceData> get filteredPlaces {
+    final query = widget.query.toLowerCase().trim();
+
+    return demoPlaces.where((place) {
+      // Search by name, region, or category
+      final textMatch =
+          query.isEmpty ||
+          place.name.toLowerCase().contains(query) ||
+          place.region.toLowerCase().contains(query) ||
+          place.category.toLowerCase().contains(query);
+
+      // Activity filter
+      final activityMatch =
+          activity == 'All' ||
+          place.category.toLowerCase() == activity.toLowerCase();
+
+      // Region filter
+      final regionMatch =
+          region == 'All' ||
+          place.region.toLowerCase().contains(region.toLowerCase());
+
+      // Price filter
+      final placePrice = double.tryParse(place.price);
+
+      final priceMatch =
+          placePrice != null &&
+          placePrice >= price.start &&
+          placePrice <= price.end;
+
+      return textMatch && activityMatch && regionMatch && priceMatch;
+    }).toList();
+  }
+
+  Future<void> openFilters() async {
+    final result = await showModalBottomSheet<Map<String, String>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => FiltersScreen(
+        initialActivity: activity,
+        initialRegion: region,
+        initialPrice: price,
+      ),
+    );
+
+    if (!mounted || result == null) return;
+
+    setState(() {
+      activity = result['activity'] ?? 'All';
+      region = result['region'] ?? 'All';
+
+      final minPrice = double.tryParse(result['minPrice'] ?? '');
+
+      final maxPrice = double.tryParse(result['maxPrice'] ?? '');
+
+      if (minPrice != null && maxPrice != null) {
+        price = RangeValues(minPrice, maxPrice);
+      }
+    });
+  }
+
+  void openMap(List<PlaceData> matches) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => MapScreen(places: matches)),
+    );
+  }
+
+  void openPlaceDetails(PlaceData place) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => PlaceDetailsScreen(place: place)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final matches = filteredPlaces;
+
+    return Scaffold(
+      backgroundColor: cream,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Search header
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 15, 20, 10),
+              child: InkWell(
+                onTap: () => Navigator.pop(context),
+                child: Container(
+                  height: 43,
+                  padding: const EdgeInsets.symmetric(horizontal: 13),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(25),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.search, size: 18, color: soft),
+
+                      const SizedBox(width: 9),
+
+                      Expanded(
+                        child: Text(
+                          widget.query.isEmpty ? 'Search places' : widget.query,
+                          style: const TextStyle(fontSize: 12, color: soft),
+                        ),
+                      ),
+
+                      const Icon(Icons.tune, size: 18, color: soft),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            // Quick activity filters
+            SizedBox(
+              height: 37,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                children: [
+                  ...['Hiking', 'Camping', 'Culture'].map(
+                    (category) => Padding(
+                      padding: const EdgeInsets.only(right: 7),
+                      child: ActionChip(
+                        label: Text(category),
+                        onPressed: () {
+                          setState(() {
+                            activity = activity == category ? 'All' : category;
+                          });
+                        },
+                        backgroundColor: activity == category
+                            ? ink
+                            : Colors.white,
+                        labelStyle: TextStyle(
+                          color: activity == category ? Colors.white : ink,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // Open advanced filters
+                  ActionChip(
+                    label: const Text('Filters'),
+                    onPressed: openFilters,
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 14),
+
+            // Results count + Map button
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                children: [
+                  Text(
+                    '${matches.length} places',
+                    style: const TextStyle(color: soft, fontSize: 11),
+                  ),
+
+                  const Spacer(),
+
+                  TextButton(
+                    onPressed: () => openMap(matches),
+                    child: const Text(
+                      'Map',
+                      style: TextStyle(color: clay, fontSize: 12),
+                    ),
+                  ),
+
+                  const Text(
+                    '  •  List',
+                    style: TextStyle(color: ink, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+
+            // Results list
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+                children: [
+                  if (matches.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.all(30),
+                      child: Center(
+                        child: Text(
+                          'No matching places yet',
+                          style: TextStyle(color: soft),
+                        ),
+                      ),
+                    ),
+
+                  ...matches.map(
+                    (place) => PlaceTile(
+                      place: place,
+                      onOpen: () => openPlaceDetails(place),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
