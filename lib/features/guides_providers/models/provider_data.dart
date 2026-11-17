@@ -5,7 +5,7 @@ class GuideInfo {
   const GuideInfo(this.name, this.location, this.image, this.languages, this.rating, this.reviews);
 }
 const demoGuides = [
-  GuideInfo('Hamza Al-Zawahra','Petra & Wadi Musa','assets/images/hamza_guide.jpg','Arabic · English',5.0,96),
+  GuideInfo('Hamza Al-Zawahra','Petra & Wadi Musa','assets/images/discover/guide.png','Arabic · English',5.0,96),
   GuideInfo('Omar Khalil','Amman · English','assets/images/discover/ajloun_forest.png','Arabic · English',4.9,212),
   GuideInfo('Salma Odeh','Arabic · English · German','assets/images/discover/dana_village.png','Arabic · English · German',4.9,121),
   GuideInfo('Yazan Aldeen','Arabic · English','assets/images/discover/wadi_rum_camp.png','Arabic · English',4.9,123),
@@ -21,17 +21,19 @@ const demoPackages = [
  TripPackage('Petra Hidden Paths','5 hrs · 8 left','assets/images/discover/petra_siq.png','Hiking',45),
 ];
 class LocalService {
- final String title, subtitle, image;
+ final String title, subtitle;
+ /// Photo of this provider, or null when no real photo is available.
+ final String? image;
  final int price;
  const LocalService(this.title,this.subtitle,this.image,this.price);
 }
 const transportServices = [
  LocalService('Rum Desert Jeeps','4x4 · 6 seats · JOD 12','assets/images/discover/desert_safari.png',12),
- LocalService('Petra Taxi Co.','Sedan · 4 seats · JOD 8','assets/images/discover/petra_siq.png',8),
- LocalService('Wadi Musa Shuttle','Van · 12 seats · JOD 5','assets/images/discover/dana_village.png',5),
+ LocalService('Petra Taxi Co.','Sedan · 4 seats · JOD 8',null,8),
+ LocalService('Wadi Musa Shuttle','Van · 12 seats · JOD 5',null,5),
 ];
 const foodServices = [
  LocalService('Um Khaled Kitchen','Mansaf · home cooked · JOD 8','assets/images/discover/jordan_food.png',8),
- LocalService('Bait Al-Zaatar','Lunch box · JOD 6','assets/images/discover/jordan_food.png',6),
- LocalService('Siq Café','Tea & snacks · JOD 4','assets/images/discover/jordan_food.png',4),
+ LocalService('Bait Al-Zaatar','Lunch box · JOD 6',null,6),
+ LocalService('Siq Café','Tea & snacks · JOD 4',null,4),
 ];

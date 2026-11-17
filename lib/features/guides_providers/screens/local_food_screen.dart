@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/provider_data.dart';
 import '../widgets/guides_widgets.dart';
 import 'provider_details_screen.dart';
+import '../../trips/models/trip_plan.dart';
+import '../../trips/trip_actions.dart';
 
 class LocalFoodScreen extends StatefulWidget {
   const LocalFoodScreen({super.key});
@@ -51,7 +53,7 @@ class _LocalFoodScreenState extends State<LocalFoodScreen> {
                     child: SizedBox(
                       width: 72,
                       height: 72,
-                      child: gpPhoto(service.image, height: 72),
+                      child: gpPhoto(service.image, height: 72, icon: Icons.restaurant),
                     ),
                   ),
                   const SizedBox(width: 11),
@@ -117,10 +119,13 @@ class _LocalFoodScreenState extends State<LocalFoodScreen> {
       bottom: selected == null
           ? null
           : gpButton('Add food to trip', () {
-              gpNotice(
+              final service = foodServices[selected!];
+              addToTripWithFeedback(
                 context,
-                '${foodServices[selected!].title} selected. '
-                'Trip saving will be connected later.',
+                kind: TripItemKind.food,
+                title: service.title,
+                pricePerPerson: service.price,
+                detail: service.subtitle,
               );
             }),
     );

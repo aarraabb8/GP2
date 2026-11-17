@@ -12,7 +12,14 @@ class LocationPermissionScreen extends StatelessWidget {
       style: TextStyle(fontSize: 12, color: soft)),
     actionsAlignment: MainAxisAlignment.center,
     actions: [Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      ElevatedButton(onPressed: () { Navigator.pop(context); showDiscoverPending(context, 'Location access'); },
+      // Location services are not part of this build, so "Allow" closes the
+      // prompt and says plainly that all places are shown instead.
+      ElevatedButton(onPressed: () {
+        final messenger = ScaffoldMessenger.of(context);
+        Navigator.pop(context);
+        messenger.showSnackBar(const SnackBar(content: Text(
+          'Location isn\'t used in this version — showing all places in Jordan.')));
+      },
         style: ElevatedButton.styleFrom(backgroundColor: ink, foregroundColor: Colors.white),
         child: const Text('Allow')),
       TextButton(onPressed: () => Navigator.pop(context),

@@ -18,6 +18,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
       date: 'Oct 2026',
       rating: 5,
       comment: 'Quiet, kind and full of stories.',
+      hasPhoto: false,
     ),
     _Review(
       name: 'Marco R.',
@@ -25,6 +26,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
       date: 'Oct 2026',
       rating: 5,
       comment: 'Knew every hidden corner.',
+      hasPhoto: false,
     ),
     _Review(
       name: 'Sara K.',
@@ -32,6 +34,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
       date: 'Sep 2026',
       rating: 5,
       comment: 'Best sunrise of my trip.',
+      hasPhoto: false,
     ),
     _Review(
       name: 'Rami A.',
@@ -39,6 +42,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
       date: 'Sep 2026',
       rating: 4,
       comment: 'Lovely experience and great views.',
+      hasPhoto: false,
     ),
   ];
 
@@ -241,6 +245,6 @@ class _Review {
     required this.date,
     required this.rating,
     required this.comment,
-    this.hasPhoto = false,
+    required this.hasPhoto,
   });
 }

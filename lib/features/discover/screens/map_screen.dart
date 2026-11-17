@@ -56,7 +56,7 @@ class _MapScreenState extends State<MapScreen> {
         MaterialPageRoute(builder: (_) => const SavedScreen()),
       );
     } else {
-      showDiscoverPending(context, index == 2 ? 'Trips' : 'Profile');
+      openDiscoverTab(context, index, current: 1);
     }
   }
 

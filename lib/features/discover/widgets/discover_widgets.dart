@@ -2,6 +2,34 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/place_data.dart';
+import '../../profile/screens/profile_screen.dart';
+import '../../trips/screens/my_trips_screen.dart';
+import '../screens/explore_screen.dart';
+import '../screens/home_screen.dart';
+import '../screens/saved_screen.dart';
+
+/// Switches bottom-navigation tabs.
+///
+/// Home is always the base of the stack; any other tab sits directly on top
+/// of it. Tabs therefore never pile up, and back from a tab returns to Home.
+void openDiscoverTab(BuildContext context, int index, {required int current}) {
+  if (index == current && index != 0) return;
+  final navigator = Navigator.of(context);
+  PageRoute<void> instant(Widget page) => PageRouteBuilder<void>(
+        pageBuilder: (_, __, ___) => page,
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+      );
+  navigator.pushAndRemoveUntil(instant(const HomeScreen()), (_) => false);
+  final Widget? tab = switch (index) {
+    1 => const ExploreScreen(),
+    2 => const MyTripsScreen(),
+    3 => const SavedScreen(),
+    4 => const ProfileScreen(),
+    _ => null,
+  };
+  if (tab != null) navigator.push(instant(tab));
+}
 
 const cream = Color(0xFFF8F5EE);
 const ink = Color(0xFF292724);
@@ -171,7 +199,8 @@ class PlaceTile extends StatelessWidget {
   }
 }
 
-// Bottom navigation
+// Bottom navigation. Tab switching is handled centrally by
+// [openDiscoverTab]; [onTap] is kept so existing call sites still compile.
 class DiscoverNav extends StatelessWidget {
   final int selected;
   final ValueChanged<int> onTap;
@@ -204,7 +233,8 @@ class DiscoverNav extends StatelessWidget {
             children: List.generate(
               5,
               (index) => InkWell(
-                onTap: () => onTap(index),
+                onTap: () =>
+                    openDiscoverTab(context, index, current: selected),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -244,9 +274,3 @@ class DiscoverNav extends StatelessWidget {
   }
 }
 
-// Placeholder for unfinished features
-void showDiscoverPending(BuildContext context, String name) {
-  ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text('$name will be connected later')));
-}

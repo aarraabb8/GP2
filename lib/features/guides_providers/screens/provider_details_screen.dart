@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../models/provider_data.dart';
 import '../widgets/guides_widgets.dart';
+import '../../trips/models/trip_plan.dart';
+import '../../trips/trip_actions.dart';
 import 'reviews_screen.dart';
 
 class ProviderDetailsScreen extends StatelessWidget {
@@ -20,7 +22,13 @@ class ProviderDetailsScreen extends StatelessWidget {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(14),
-          child: gpPhoto(service.image, height: 240),
+          child: gpPhoto(
+            service.image,
+            height: 240,
+            icon: foodServices.contains(service)
+                ? Icons.restaurant
+                : Icons.directions_car,
+          ),
         ),
 
         const SizedBox(height: 14),
@@ -121,10 +129,14 @@ class ProviderDetailsScreen extends StatelessWidget {
           Expanded(
             flex: 2,
             child: gpButton('Add to trip', () {
-              gpNotice(
+              addToTripWithFeedback(
                 context,
-                '${service.title} selected. '
-                'Trip saving will be connected later.',
+                kind: foodServices.contains(service)
+                    ? TripItemKind.food
+                    : TripItemKind.transport,
+                title: service.title,
+                pricePerPerson: service.price,
+                detail: service.subtitle,
               );
             }),
           ),

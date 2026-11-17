@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../models/provider_data.dart';
 import '../widgets/guides_widgets.dart';
+import '../../trips/models/trip_plan.dart';
+import '../../trips/trip_actions.dart';
 import 'provider_details_screen.dart';
 import 'local_food_screen.dart';
 
@@ -52,7 +54,7 @@ class _TransportScreenState extends State<TransportScreen> {
                     child: SizedBox(
                       width: 72,
                       height: 72,
-                      child: gpPhoto(service.image, height: 72),
+                      child: gpPhoto(service.image, height: 72, icon: Icons.directions_car),
                     ),
                   ),
                   const SizedBox(width: 11),
@@ -116,8 +118,19 @@ class _TransportScreenState extends State<TransportScreen> {
       ],
       bottom: selected == null
           ? null
-          : gpButton('Continue to food', () {
-              gpOpen(context, const LocalFoodScreen());
+          : gpButton('Add transport & continue', () async {
+              final service = transportServices[selected!];
+              final navigator = Navigator.of(context);
+              await addToTripWithFeedback(
+                context,
+                kind: TripItemKind.transport,
+                title: service.title,
+                pricePerPerson: service.price,
+                detail: service.subtitle,
+              );
+              navigator.push(
+                MaterialPageRoute<void>(builder: (_) => const LocalFoodScreen()),
+              );
             }),
     );
   }

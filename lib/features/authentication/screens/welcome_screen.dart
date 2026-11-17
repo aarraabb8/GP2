@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/demo/demo_bar.dart';
+import '../../../core/demo/demo_mode.dart';
 import 'signup_screen.dart';
 import 'login_screen.dart';
 import '../../guide_partner_signup/guide_partner_signup.dart';
@@ -175,6 +177,41 @@ class WelcomeScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+
+                  // Local demo entry - shown only in demo-enabled debug builds.
+                  if (DemoMode.isEnabled) ...[
+                    const SizedBox(height: 4),
+                    InkWell(
+                      onTap: () async {
+                        final navigator = Navigator.of(context);
+                        final messenger = ScaffoldMessenger.of(context);
+                        final started = await startDemo(navigator);
+                        if (!started) {
+                          messenger.showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Demo is unavailable while signed in to a real account.',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 4),
+                        child: Text(
+                          'Try demo (no account)',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            decoration: TextDecoration.underline,
+                            decorationColor: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

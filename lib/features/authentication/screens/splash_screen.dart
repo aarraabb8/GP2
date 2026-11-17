@@ -1,28 +1,47 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'auth_gate.dart';
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({super.key, this.nextScreenBuilder});
+
+  /// Builds the screen shown after the splash delay. Defaults to [AuthGate];
+  /// tests override it so they don't need a live Supabase connection.
+  final WidgetBuilder? nextScreenBuilder;
+
+  /// How long the splash stays on screen before moving on.
+  static const Duration displayDuration = Duration(seconds: 3);
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
 class _SplashScreenState extends State<SplashScreen> {
+  Timer? _timer;
+
   @override
   void initState() {
     super.initState();
-    _openAuthGate();
+    // A cancellable Timer (not Future.delayed) so leaving the splash early
+    // doesn't fire a navigation on a disposed screen.
+    _timer = Timer(SplashScreen.displayDuration, _openAuthGate);
   }
 
-  Future<void> _openAuthGate() async {
-    await Future.delayed(const Duration(seconds: 3));
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
+  void _openAuthGate() {
     if (!mounted) return;
 
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (context) => const AuthGate()),
+      MaterialPageRoute(
+        builder: widget.nextScreenBuilder ?? (context) => const AuthGate(),
+      ),
     );
   }
 

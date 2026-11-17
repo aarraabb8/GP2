@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/demo/demo_mode.dart';
+import '../../../core/widgets/js_back_button.dart';
 
 import '../../discover/screens/home_screen.dart';
 import 'onboarding_storage.dart';
@@ -155,7 +157,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'areas': ['Dana', 'Dana Village', 'Qadisiyah'],
       'interests': ['Hiking & Nature', 'Hidden Gems', 'Culture & Traditions'],
       'level': 'Moderate',
-      'image': 'assets/images/dana.png',
+      'image': 'assets/images/discover/dana_village.png',
     },
     {
       'id': 'tafilah_afra',
@@ -191,7 +193,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'areas': ['Wadi Rum', 'Rum Village', 'Disi'],
       'interests': ['Desert Experiences', 'Camping & Stargazing', 'Adventure'],
       'level': 'Easy',
-      'image': 'assets/images/wadi_rum.png',
+      'image': 'assets/images/discover/wadi_rum_dunes.png',
     },
     {
       'id': 'aqaba_beach',
@@ -245,7 +247,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'areas': ['Ajloun Forest', 'Rasoun', 'Orjan'],
       'interests': ['Hiking & Nature', 'Camping & Stargazing'],
       'level': 'Easy',
-      'image': 'assets/images/ajloun.png',
+      'image': 'assets/images/discover/ajloun_forest.png',
     },
     {
       'id': 'ajloun_castle',
@@ -254,7 +256,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       'areas': ['Ajloun City', 'Ajloun Castle', 'Anjara'],
       'interests': ['History & Heritage'],
       'level': 'Easy',
-      'image': 'assets/images/ajloun.png',
+      'image': 'assets/images/discover/ajloun_forest.png',
     },
   ];
 
@@ -444,9 +446,10 @@ class _AllSetScreenState extends State<AllSetScreen> {
   Future<void> startExploring() async {
     if (isSavingOnboarding) return;
 
-    final user = Supabase.instance.client.auth.currentUser;
+    // Real Supabase user, or the local demo id while demo mode is active.
+    final userId = DemoMode.onboardingUserId();
 
-    if (user == null) {
+    if (userId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please log in to continue.')),
       );
@@ -456,9 +459,9 @@ class _AllSetScreenState extends State<AllSetScreen> {
     setState(() => isSavingOnboarding = true);
 
     try {
-      await OnboardingStorage.saveInterests(user.id, widget.selectedInterests);
+      await OnboardingStorage.saveInterests(userId, widget.selectedInterests);
 
-      await OnboardingStorage.markCompleted(user.id);
+      await OnboardingStorage.markCompleted(userId);
 
       if (!mounted) return;
 
@@ -490,10 +493,12 @@ class _AllSetScreenState extends State<AllSetScreen> {
       backgroundColor: background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 38),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const JsBackButton(),
+              const SizedBox(height: 14),
               Container(
                 width: 64,
                 height: 64,

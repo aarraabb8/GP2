@@ -41,7 +41,7 @@ class ExploreScreen extends StatelessWidget {
               MaterialPageRoute(builder: (_) => const SavedScreen()),
             );
           } else if (i != 1) {
-            showDiscoverPending(context, i == 2 ? 'Trips' : 'Profile');
+            openDiscoverTab(context, i, current: 1);
           }
         },
       ),

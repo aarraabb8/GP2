@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../models/provider_data.dart';
 import '../widgets/guides_widgets.dart';
+import '../../trips/models/trip_plan.dart';
+import '../../trips/trip_actions.dart';
 
 class PackageDetailsScreen extends StatelessWidget {
   final TripPackage package;
@@ -155,12 +157,13 @@ class PackageDetailsScreen extends StatelessWidget {
 
           Expanded(
             flex: 2,
-            child: gpButton('Book package', () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Booking will be available soon'),
-                  duration: Duration(seconds: 2),
-                ),
+            child: gpButton('Add package to trip', () {
+              addToTripWithFeedback(
+                context,
+                kind: TripItemKind.package,
+                title: package.title,
+                pricePerPerson: package.price,
+                detail: package.duration,
               );
             }),
           ),

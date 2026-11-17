@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/demo/demo_bar.dart';
 import 'features/authentication/screens/splash_screen.dart';
+
+/// App-wide navigator, also used by the demo bar (demo builds only).
+final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,6 +25,12 @@ class JordanSideApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: _navigatorKey,
+      // DemoBar returns the app unchanged unless demo mode is enabled.
+      builder: (context, child) => DemoBar(
+        navigatorKey: _navigatorKey,
+        child: child ?? const SizedBox.shrink(),
+      ),
       title: 'Jordan Side',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(

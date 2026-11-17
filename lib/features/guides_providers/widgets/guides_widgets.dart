@@ -7,7 +7,13 @@ const gpLine = Color(0xFFE7DED0);
 const gpGreen = Color(0xFFE4EEDC);
 void gpOpen(BuildContext context, Widget screen) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
 void gpNotice(BuildContext context, String message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
-Widget gpPhoto(String path,{double height=140}) => Image.asset(path,height:height,width:double.infinity,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(height:height,color:gpLine,alignment:Alignment.center,child:const Icon(Icons.landscape_outlined,color:gpSoft,size:45)));
+/// Photo for [path]; when there is no photo, a sand-toned tile with [icon]
+/// instead of an unrelated picture.
+Widget gpPhoto(String? path,{double height=140,IconData icon=Icons.landscape_outlined}) {
+  final placeholder=Container(height:height,width:double.infinity,decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFFF1E4D2),Color(0xFFE2C9A6)],begin:Alignment.topLeft,end:Alignment.bottomRight)),alignment:Alignment.center,child:Icon(icon,color:Colors.white,size:height>100?52:30));
+  if(path==null) return placeholder;
+  return Image.asset(path,height:height,width:double.infinity,fit:BoxFit.cover,errorBuilder:(_,__,___)=>placeholder);
+}
 Widget gpTitle(String text,{double size=23}) => Text(text,style:TextStyle(fontFamily:'Georgia',fontWeight:FontWeight.bold,fontSize:size,color:gpInk));
 Widget gpText(String text,{double size=12,Color color=gpInk,FontWeight weight=FontWeight.normal})=>Text(text,style:TextStyle(fontSize:size,color:color,fontWeight:weight));
 Widget gpChip(String text,{bool selected=false,VoidCallback? onTap})=>InkWell(onTap:onTap,borderRadius:BorderRadius.circular(24),child:Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:9),decoration:BoxDecoration(color:selected?gpInk:Colors.white,borderRadius:BorderRadius.circular(24),border:Border.all(color:selected?gpInk:gpLine)),child:gpText(text,size:11,color:selected?Colors.white:gpInk)));

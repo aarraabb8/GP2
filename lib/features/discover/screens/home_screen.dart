@@ -8,6 +8,8 @@ import 'explore_screen.dart';
 import 'saved_screen.dart';
 import 'place_details_screen.dart';
 import '../../authentication/screens/onboarding_storage.dart';
+import '../../../core/demo/demo_mode.dart';
+import '../../notifications/screens/notifications_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -29,9 +31,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> loadInterests() async {
-    final user = Supabase.instance.client.auth.currentUser;
+    // Real Supabase user, or the local demo id while demo mode is active.
+    final userId = DemoMode.onboardingUserId();
 
-    if (user == null) {
+    if (userId == null) {
       if (!mounted) return;
 
       setState(() {
@@ -42,7 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     try {
-      final interests = await OnboardingStorage.getInterests(user.id);
+      final interests = await OnboardingStorage.getInterests(userId);
 
       if (!mounted) return;
 
@@ -97,7 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
     } else if (i == 3) {
       open(const SavedScreen());
     } else if (i != 0) {
-      showDiscoverPending(context, i == 2 ? 'Trips' : 'Profile');
+      openDiscoverTab(context, i, current: 0);
     }
   }
 
@@ -147,7 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 IconButton(
                   onPressed: () {
-                    showDiscoverPending(context, 'Notifications');
+                    open(const NotificationsScreen());
                   },
                   icon: const Icon(
                     Icons.notifications_none_outlined,

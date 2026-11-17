@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/place_data.dart';
 import '../widgets/discover_widgets.dart';
+import '../../trips/trip_actions.dart';
 import 'gallery_screen.dart';
 
 import '../../guides_providers/models/provider_data.dart';
@@ -61,9 +62,7 @@ class PlaceDetailsScreen extends StatelessWidget {
               const SizedBox(width: 18),
               Expanded(
                 child: ElevatedButton(
-                  onPressed: () {
-                    showDiscoverPending(context, 'Trip planning');
-                  },
+                  onPressed: () => planTripForPlace(context, place),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: ink,
                     foregroundColor: Colors.white,

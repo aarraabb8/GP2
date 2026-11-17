@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/js_back_button.dart';
 import 'all_set_screen.dart';
 
 class WhereToScreen extends StatefulWidget {
@@ -331,6 +332,8 @@ class _WhereToScreenState extends State<WhereToScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const JsBackButton(),
+              const SizedBox(height: 16),
               Row(
                 children: [
                   progressBar(dark),

@@ -4,6 +4,8 @@ import '../widgets/guides_widgets.dart';
 import 'reviews_screen.dart';
 import 'transport_screen.dart';
 import 'local_food_screen.dart';
+import '../../trips/models/trip_plan.dart';
+import '../../trips/trip_actions.dart';
 
 class GuideDetailsScreen extends StatefulWidget {
   const GuideDetailsScreen({
@@ -351,16 +353,9 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                               ),
                             ),
                           ),
-                          Positioned(
+                          PositionedDirectional(
                             top: 53,
-                            left: 20,
-                            child: _roundBack(
-                              () => Navigator.maybePop(context),
-                            ),
-                          ),
-                          Positioned(
-                            top: 53,
-                            right: 20,
+                            start: 20,
                             child: _roundBack(
                               () => Navigator.maybePop(context),
                             ),
@@ -637,12 +632,14 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                           widget.onBook!(selected!);
                           return;
                         }
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Selected ${selected!.day}/${selected!.month}/${selected!.year}. Connect booking screen next.',
-                            ),
-                          ),
+                        final day = selected!;
+                        addToTripWithFeedback(
+                          context,
+                          kind: TripItemKind.guide,
+                          title: guide.name,
+                          pricePerPerson: 30,
+                          detail:
+                              'Requested date ${day.day}/${day.month}/${day.year}',
                         );
                       },
                     ),
@@ -661,7 +658,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
     child: const CircleAvatar(
       radius: 21,
       backgroundColor: Colors.black,
-      child: Icon(Icons.chevron_left, color: Colors.white),
+      child: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 18),
     ),
   );
 

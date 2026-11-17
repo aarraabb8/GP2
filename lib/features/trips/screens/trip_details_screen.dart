@@ -1,0 +1,389 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/widgets/js_back_button.dart';
+import '../../guides_providers/screens/guides_screen.dart';
+import '../../guides_providers/screens/local_food_screen.dart';
+import '../../guides_providers/screens/packages_screen.dart';
+import '../../guides_providers/screens/transport_screen.dart';
+import '../../guides_providers/widgets/guides_widgets.dart';
+import '../data/trip_plan_store.dart';
+import '../models/trip_plan.dart';
+import 'my_trips_screen.dart';
+
+/// Details of one locally saved trip plan: date, group size, services,
+/// estimated total. Everything here is editable and stays on this device.
+class TripDetailsScreen extends StatefulWidget {
+  const TripDetailsScreen({super.key, required this.planId});
+
+  final String planId;
+
+  @override
+  State<TripDetailsScreen> createState() => _TripDetailsScreenState();
+}
+
+class _TripDetailsScreenState extends State<TripDetailsScreen> {
+  final store = TripPlanStore.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    store.setActive(widget.planId);
+  }
+
+  Future<void> _pickDate(TripPlan plan) async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: plan.date ?? now.add(const Duration(days: 7)),
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: now.add(const Duration(days: 365)),
+    );
+    if (picked == null) return; // dismissed: keep the current date
+    await store.update(plan.copyWith(date: picked));
+  }
+
+  Future<void> _confirmDelete(TripPlan plan) async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final delete = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete this trip plan?'),
+        content: Text(
+          '"${plan.title}" and its ${plan.items.length} services will be '
+          'removed from this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: gpClay),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (delete != true) return; // Keep, or dismissed
+    await store.delete(plan.id);
+    messenger.showSnackBar(const SnackBar(content: Text('Trip plan deleted')));
+    navigator.pop();
+  }
+
+  void _addMore(Widget screen) {
+    store.setActive(widget.planId);
+    gpOpen(context, screen);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        final plan = store.byId(widget.planId);
+        if (plan == null) {
+          return Scaffold(
+            backgroundColor: gpCream,
+            appBar: AppBar(
+              backgroundColor: gpCream,
+              elevation: 0,
+              automaticallyImplyLeading: false,
+              leading: const Padding(
+                padding: EdgeInsets.all(6),
+                child: JsBackButton(),
+              ),
+            ),
+            body: Center(child: gpText('This trip plan no longer exists.')),
+          );
+        }
+        return Scaffold(
+          backgroundColor: gpCream,
+          body: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(child: _hero(plan)),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
+                sliver: SliverList.list(
+                  children: [
+                    _settings(plan),
+                    const SizedBox(height: 22),
+                    Row(
+                      children: [
+                        gpTitle('Services', size: 19),
+                        const Spacer(),
+                        gpText('Per person', color: gpSoft),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    if (plan.items.isEmpty)
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: _card,
+                        child: gpText(
+                          'No services yet. Add a guide, transport, food or a '
+                          'package below.',
+                          color: gpSoft,
+                        ),
+                      )
+                    else
+                      ...plan.items.map((item) => _itemRow(plan, item)),
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        _addChip(Icons.person_outline, 'Guide',
+                            () => _addMore(const GuidesScreen())),
+                        _addChip(Icons.directions_car_outlined, 'Transport',
+                            () => _addMore(const TransportScreen())),
+                        _addChip(Icons.restaurant_outlined, 'Food',
+                            () => _addMore(const LocalFoodScreen())),
+                        _addChip(Icons.backpack_outlined, 'Package',
+                            () => _addMore(const PackagesScreen())),
+                      ],
+                    ),
+                    const SizedBox(height: 22),
+                    _total(plan),
+                    const SizedBox(height: 18),
+                    gpButton('Delete trip plan', () => _confirmDelete(plan),
+                        outline: true),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _hero(TripPlan plan) {
+    return SizedBox(
+      height: 250,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          tripImage(plan.image),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.black38, Colors.transparent, Colors.black54],
+              ),
+            ),
+          ),
+          const PositionedDirectional(
+            top: 0,
+            start: 16,
+            child: SafeArea(
+              child: Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: JsBackButton(onDark: true),
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            start: 20,
+            end: 20,
+            bottom: 18,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const LocalPlanBadge(),
+                const SizedBox(height: 10),
+                Text(
+                  plan.title,
+                  maxLines: 2,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontFamily: 'Georgia',
+                    fontWeight: FontWeight.bold,
+                    fontSize: 26,
+                  ),
+                ),
+                if (plan.region != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    plan.region!,
+                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _settings(TripPlan plan) {
+    final date = plan.date;
+    return Container(
+      decoration: _card,
+      child: Column(
+        children: [
+          ListTile(
+            leading: const Icon(Icons.calendar_today_outlined, color: gpClay),
+            title: gpText('Date', color: gpSoft),
+            subtitle: gpText(
+              date == null
+                  ? 'Choose a date'
+                  : '${date.day}/${date.month}/${date.year}',
+              size: 14,
+              weight: FontWeight.w600,
+            ),
+            trailing: const Icon(Icons.edit_outlined, size: 18, color: gpSoft),
+            onTap: () => _pickDate(plan),
+          ),
+          const Divider(height: 1, color: gpLine),
+          ListTile(
+            leading: const Icon(Icons.group_outlined, color: gpClay),
+            title: gpText('Travellers', color: gpSoft),
+            subtitle: gpText(
+              '${plan.people} ${plan.people == 1 ? 'person' : 'people'}',
+              size: 14,
+              weight: FontWeight.w600,
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: 'Fewer travellers',
+                  onPressed: plan.people <= 1
+                      ? null
+                      : () => store.update(
+                            plan.copyWith(people: plan.people - 1),
+                          ),
+                  icon: const Icon(Icons.remove_circle_outline),
+                ),
+                IconButton(
+                  tooltip: 'More travellers',
+                  onPressed: plan.people >= 20
+                      ? null
+                      : () => store.update(
+                            plan.copyWith(people: plan.people + 1),
+                          ),
+                  icon: const Icon(Icons.add_circle_outline),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _itemRow(TripPlan plan, TripItem item) {
+    final icon = switch (item.kind) {
+      TripItemKind.guide => Icons.person_outline,
+      TripItemKind.transport => Icons.directions_car_outlined,
+      TripItemKind.food => Icons.restaurant_outlined,
+      TripItemKind.package => Icons.backpack_outlined,
+      TripItemKind.activity => Icons.hiking,
+    };
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
+      decoration: _card,
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3E7D8),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 19, color: gpClay),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                gpText(item.title, size: 13, weight: FontWeight.w600),
+                if (item.detail != null)
+                  gpText(item.detail!, size: 11, color: gpSoft),
+              ],
+            ),
+          ),
+          gpText('JOD ${item.pricePerPerson}', weight: FontWeight.bold),
+          IconButton(
+            tooltip: 'Remove ${item.title}',
+            onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              await store.removeItem(plan.id, item.id);
+              messenger.showSnackBar(
+                SnackBar(content: Text('${item.title} removed')),
+              );
+            },
+            icon: const Icon(Icons.close, size: 18, color: gpSoft),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _addChip(IconData icon, String label, VoidCallback onTap) {
+    return ActionChip(
+      avatar: Icon(icon, size: 16, color: gpClay),
+      label: Text('Add $label'),
+      onPressed: onTap,
+      backgroundColor: Colors.white,
+      side: const BorderSide(color: gpLine),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    );
+  }
+
+  Widget _total(TripPlan plan) {
+    final perPerson = plan.people == 0 ? 0 : plan.total ~/ plan.people;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF292724), Color(0xFF4A3B2E)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Estimated total',
+                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'JOD $perPerson × ${plan.people}',
+                  style: const TextStyle(color: Colors.white70, fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            'JOD ${plan.total}',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static final _card = BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(16),
+    border: Border.all(color: gpLine),
+  );
+}

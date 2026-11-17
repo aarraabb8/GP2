@@ -16,7 +16,7 @@ class _SavedScreenState extends State<SavedScreen> {
     bottomNavigationBar: DiscoverNav(selected: 3, onTap: (i) {
       if (i == 0) Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const HomeScreen()));
       else if (i == 1) Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const ExploreScreen()));
-      else if (i != 3) showDiscoverPending(context, i == 2 ? 'Trips' : 'Profile');
+      else if (i != 3) openDiscoverTab(context, i, current: 3);
     }),
     body: SafeArea(child: ListView(padding: const EdgeInsets.fromLTRB(20, 20, 20, 25), children: [
       const Text('Saved', style: TextStyle(fontFamily: 'Georgia', fontSize: 31,
