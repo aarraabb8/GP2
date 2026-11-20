@@ -21,7 +21,7 @@ void main() {
       );
 
       expect(find.text('JordanSide'), findsOneWidget);
-      expect(find.text('Discover the hidden side of Jordan'), findsOneWidget);
+      expect(find.text('DISCOVER · PLAN · EXPERIENCE'), findsOneWidget);
       expect(find.text('next screen'), findsNothing);
 
       // Leave the splash before the delay ends; the timer must be cancelled,
@@ -49,9 +49,9 @@ void main() {
     testWidgets('shows all four entry actions', (tester) async {
       await pumpPhone(tester, const WelcomeScreen());
 
-      expect(find.text('Welcome to JordanSide'), findsOneWidget);
-      expect(find.text('Get Started'), findsOneWidget);
-      expect(find.text('Log In'), findsOneWidget);
+      expect(find.text('Jordan, the quiet way.'), findsOneWidget);
+      expect(find.text('Get started'), findsOneWidget);
+      expect(find.text('Log in'), findsOneWidget);
       expect(find.text('Become a guide'), findsOneWidget);
       expect(find.text('Become a partner'), findsOneWidget);
     });
@@ -59,7 +59,7 @@ void main() {
     testWidgets('Log In opens the login screen', (tester) async {
       await pumpPhone(tester, const WelcomeScreen());
 
-      await tester.tap(find.text('Log In'));
+      await tester.tap(find.text('Log in'));
       await tester.pumpAndSettle();
 
       expect(find.byType(LoginScreen), findsOneWidget);

@@ -41,7 +41,7 @@ class NotificationsScreen extends StatelessWidget {
                 width: 84,
                 height: 84,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFF3E7D8),
+                  color: Color(0xFFECE8DF),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(

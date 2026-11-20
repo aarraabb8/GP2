@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'otp_verification_screen.dart';
 import 'login_screen.dart';
 import 'interests_screen.dart';
+import '../../../core/widgets/js_back_button.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -16,12 +17,12 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
-  static const Color background = Color(0xFFF8F5EE);
-  static const Color dark = Color(0xFF292724);
-  static const Color accent = Color(0xFFB75A3C);
-  static const Color borderColor = Color(0xFFE6DED1);
-  static const Color muted = Color(0xFF8B857B);
-  static const Color buttonDisabled = Color(0xFFEDE7DA);
+  static const Color background = Color(0xFFF6F4EF);
+  static const Color dark = Color(0xFF141615);
+  static const Color accent = Color(0xFF2E473B);
+  static const Color borderColor = Color(0xFFE2DDD2);
+  static const Color muted = Color(0xFF686C67);
+  static const Color buttonDisabled = Color(0xFFECE8DF);
 
   final firstName = TextEditingController();
   final lastName = TextEditingController();
@@ -347,14 +348,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                     child: IconButton(
                       padding: EdgeInsets.zero,
-                      icon: const Icon(
-                        Icons.chevron_left,
-                        size: 25,
-                        color: dark,
-                      ),
+                      icon: JsBackIcon(color: dark, size: 25),
                       onPressed: isLoading
                           ? null
-                          : () => Navigator.pop(context),
+                          : () => Navigator.maybePop(context),
                     ),
                   ),
 
@@ -387,7 +384,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               const Text(
                 'Create account',
                 style: TextStyle(
-                  fontFamily: 'Georgia',
+                  fontFamily: 'CormorantGaramond',
                   color: dark,
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
@@ -510,7 +507,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     showPassword
                         ? Icons.visibility_outlined
                         : Icons.visibility_off_outlined,
-                    color: const Color(0xFFB88A69),
+                    color: const Color(0xFF7E5F33),
                     size: 20,
                   ),
                 ),
@@ -537,7 +534,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     showConfirmPassword
                         ? Icons.visibility_outlined
                         : Icons.visibility_off_outlined,
-                    color: const Color(0xFFB88A69),
+                    color: const Color(0xFF7E5F33),
                     size: 20,
                   ),
                 ),

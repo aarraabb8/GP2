@@ -72,7 +72,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
           children: [
             gpTitle('4.9', size: 38),
             const SizedBox(width: 10),
-            const Icon(Icons.star, color: Color(0xFFB98B46), size: 27),
+            const Icon(Icons.star, color: Color(0xFFC59B5F), size: 27),
           ],
         ),
 
@@ -150,7 +150,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
                   style: const TextStyle(fontSize: 12, color: gpInk),
                 ),
                 const SizedBox(width: 4),
-                const Icon(Icons.star, color: Color(0xFFB98B46), size: 13),
+                const Icon(Icons.star, color: Color(0xFFC59B5F), size: 13),
               ],
             ),
           ),
@@ -212,7 +212,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.star, size: 15, color: Color(0xFFB98B46)),
+                  const Icon(Icons.star, size: 15, color: Color(0xFFC59B5F)),
                   const SizedBox(width: 4),
                   gpText(
                     '${review.rating}.0',

@@ -83,14 +83,58 @@ const demoPlaces = <PlaceData>[
     '4.6',
     'Soft sunrise light across the Dead Sea shore.',
   ),
+  // Redesign V1 — places from the Figma Home, Hidden gems and AI plan.
+  PlaceData(
+    'amra',
+    'Qusayr Amra',
+    'Azraq',
+    'Culture',
+    'assets/images/redesign/qusayr_amra.jpg',
+    '3',
+    '4.8',
+    'Umayyad frescoes of hunters, musicians and the zodiac sky — an '
+        '8th-century desert bathhouse and UNESCO site.',
+  ),
+  PlaceData(
+    'touqan',
+    'Beit Touqan courtyard',
+    'As-Salt',
+    'Culture',
+    'assets/images/redesign/salt_courtyard.jpg',
+    '5',
+    '4.7',
+    'Ottoman-era yellow-stone house; mashrabiya light falls across the '
+        'courtyard at 4 pm.',
+  ),
+  PlaceData(
+    'rainbow',
+    'Rainbow Street steps',
+    'Jabal Amman',
+    'Culture',
+    'assets/images/redesign/amman_limestone.jpg',
+    '0',
+    '4.6',
+    'Before the cafés open — the city in pure limestone.',
+  ),
 ];
+
+/// Places curated as "Hidden gems" (Figma K3), in display order.
+const hiddenGemIds = ['amra', 'touqan', 'rainbow'];
+
+/// Finds a demo place by id.
+PlaceData? placeById(String id) {
+  for (final p in demoPlaces) {
+    if (p.id == id) return p;
+  }
+  return null;
+}
 
 // Maps onboarding interests to existing demo places.
 const Map<String, List<String>> interestPlaceIds = {
-  'Hidden Gems': ['petra', 'dana', 'mujib'],
+  'Hidden Gems': ['amra', 'touqan', 'petra', 'dana', 'mujib'],
   'Hiking & Nature': ['dana', 'ajloun', 'mujib', 'deadsea'],
   'Camping & Stargazing': ['rum', 'dana'],
-  'History & Heritage': ['petra', 'dana'],
+  'History & Heritage': ['amra', 'touqan', 'petra', 'dana'],
   'Local Food': [],
   'Adventure': ['mujib', 'rum', 'dana'],
   'Culture & Traditions': ['petra', 'dana'],

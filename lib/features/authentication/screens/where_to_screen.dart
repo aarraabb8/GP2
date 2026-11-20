@@ -12,12 +12,12 @@ class WhereToScreen extends StatefulWidget {
 }
 
 class _WhereToScreenState extends State<WhereToScreen> {
-  static const Color background = Color(0xFFF8F5EE);
-  static const Color dark = Color(0xFF292724);
-  static const Color accent = Color(0xFFB75A3C);
-  static const Color border = Color(0xFFE6DED1);
-  static const Color muted = Color(0xFF8B857B);
-  static const Color sand = Color(0xFFEDE3D2);
+  static const Color background = Color(0xFFF6F4EF);
+  static const Color dark = Color(0xFF141615);
+  static const Color accent = Color(0xFF2E473B);
+  static const Color border = Color(0xFFE2DDD2);
+  static const Color muted = Color(0xFF686C67);
+  static const Color sand = Color(0xFFECE8DF);
 
   // Governorates and suggested areas.
   // This is frontend demo data, not an official
@@ -349,7 +349,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
               const Text(
                 'Where to?',
                 style: TextStyle(
-                  fontFamily: 'Georgia',
+                  fontFamily: 'CormorantGaramond',
                   color: dark,
                   fontSize: 31,
                   fontWeight: FontWeight.bold,

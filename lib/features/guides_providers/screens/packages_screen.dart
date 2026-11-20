@@ -132,7 +132,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
                     children: [
                       const Icon(
                         Icons.star,
-                        color: Color(0xFFB98B46),
+                        color: Color(0xFFC59B5F),
                         size: 16,
                       ),
                       const SizedBox(width: 4),

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import '../models/place_data.dart';
 import '../widgets/discover_widgets.dart';
 import 'place_details_screen.dart';
-import 'home_screen.dart';
-import 'explore_screen.dart';
+import '../../../core/theme/js_colors.dart';
+import '../../../core/widgets/js_components.dart';
 
 class SavedScreen extends StatefulWidget {
   const SavedScreen({super.key});
@@ -12,16 +12,11 @@ class SavedScreen extends StatefulWidget {
 class _SavedScreenState extends State<SavedScreen> {
   String category = 'All';
   @override Widget build(BuildContext context) => Scaffold(
-    backgroundColor: cream,
-    bottomNavigationBar: DiscoverNav(selected: 3, onTap: (i) {
-      if (i == 0) Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const HomeScreen()));
-      else if (i == 1) Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const ExploreScreen()));
-      else if (i != 3) openDiscoverTab(context, i, current: 3);
-    }),
+    backgroundColor: context.js.canvas,
+    // Opened from Profile → Saved places (no longer a root tab), so it has
+    // a back button instead of the tab bar.
+    appBar: JsTopBar(title: context.tr('Saved places', 'الأماكن المحفوظة')),
     body: SafeArea(child: ListView(padding: const EdgeInsets.fromLTRB(20, 20, 20, 25), children: [
-      const Text('Saved', style: TextStyle(fontFamily: 'Georgia', fontSize: 31,
-        fontWeight: FontWeight.bold, color: ink)),
-      const SizedBox(height: 17),
       SizedBox(height: 35, child: ListView(scrollDirection: Axis.horizontal,
         children: ['All','Hiking','Culture','Food','Camping','Nature'].map((c) => Padding(
           padding: const EdgeInsets.only(right: 7), child: ChoiceChip(

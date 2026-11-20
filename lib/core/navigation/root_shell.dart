@@ -1,0 +1,255 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../../features/discover/screens/explore_screen.dart';
+import '../../features/discover/screens/home_screen.dart';
+import '../../features/passport/data/passport_catalog.dart';
+import '../../features/passport/screens/passport_detail_screens.dart';
+import '../../features/passport/screens/passport_screen.dart';
+import '../../features/profile/screens/profile_screen.dart';
+import '../../features/trips/screens/my_trips_screen.dart';
+import '../theme/js_colors.dart';
+import '../theme/js_typography.dart';
+import '../widgets/js_components.dart';
+
+/// The five root destinations (Figma "Nav/Tab Bar V2").
+enum RootTab { home, explore, passport, trips, profile }
+
+/// Lets screens inside the shell switch tabs without knowing about it.
+class RootShellScope extends InheritedWidget {
+  const RootShellScope({super.key, required this.index, required this.select, required super.child});
+
+  final int index;
+  final ValueChanged<int> select;
+
+  static RootShellScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<RootShellScope>();
+
+  @override
+  bool updateShouldNotify(RootShellScope old) => old.index != index;
+}
+
+/// App shell for signed-in (or demo) travellers.
+///
+/// Each tab owns a nested [Navigator] kept alive in an [IndexedStack], so
+/// scroll positions, filters and half-filled forms survive tab switches.
+/// Detail screens push inside their tab and show [JsBackButton]; root tabs
+/// never do. Android Back pops the current tab first, then returns to Home,
+/// then leaves the app. iOS edge-swipe works per tab route.
+class RootShell extends StatefulWidget {
+  const RootShell({super.key, this.initialTab = RootTab.home});
+
+  final RootTab initialTab;
+
+  /// Opens a stamp with a sensible parent path: Passport tab → region →
+  /// stamp. Use for notifications and links so Back always has somewhere
+  /// to go.
+  static void openStamp(BuildContext context, String stampId) {
+    final state = context.findAncestorStateOfType<_RootShellState>();
+    final stamp = PassportCatalog.stamp(stampId);
+    if (state == null || stamp == null) return;
+    state._select(RootTab.passport.index);
+    final nav = state._keys[RootTab.passport.index].currentState;
+    nav?.popUntil((r) => r.isFirst);
+    nav?.push(MaterialPageRoute<void>(builder: (_) => RegionScreen(regionId: stamp.regionId)));
+    nav?.push(MaterialPageRoute<void>(builder: (_) => StampDetailScreen(stampId: stampId)));
+  }
+
+  @override
+  State<RootShell> createState() => _RootShellState();
+}
+
+class _RootShellState extends State<RootShell> {
+  late int _index = widget.initialTab.index;
+  final _keys = List.generate(RootTab.values.length, (_) => GlobalKey<NavigatorState>());
+  final _built = <int>{};
+
+  Widget _root(RootTab t) => switch (t) {
+        RootTab.home => const HomeScreen(),
+        RootTab.explore => const ExploreScreen(),
+        RootTab.passport => const PassportScreen(),
+        RootTab.trips => const MyTripsScreen(),
+        RootTab.profile => const ProfileScreen(),
+      };
+
+  void _select(int i) {
+    if (i == _index) {
+      // Re-tapping the active tab returns to its first screen.
+      _keys[i].currentState?.popUntil((r) => r.isFirst);
+      return;
+    }
+    setState(() => _index = i);
+  }
+
+  Future<void> _onBack() async {
+    final nav = _keys[_index].currentState;
+    if (nav != null && await nav.maybePop()) return;
+    if (_index != RootTab.home.index) {
+      setState(() => _index = RootTab.home.index);
+      return;
+    }
+    await SystemNavigator.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _built.add(_index);
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onBack();
+      },
+      child: RootShellScope(
+        index: _index,
+        select: _select,
+        child: Scaffold(
+          body: IndexedStack(
+            index: _index,
+            children: [
+              for (final t in RootTab.values)
+                // Tabs are built the first time they are opened, then kept.
+                _built.contains(t.index)
+                    ? HeroControllerScope.none(
+                        child: Navigator(
+                          key: _keys[t.index],
+                          onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => _root(t)),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+            ],
+          ),
+          bottomNavigationBar: JsTabBar(selected: _index, onTap: _select),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bottom tab bar (Figma "Nav/Tab Bar V2"): Home · Explore · Passport ·
+/// Trips · Profile, always labelled. Row order follows the reading
+/// direction, so Home sits on the right in Arabic.
+class JsTabBar extends StatelessWidget {
+  const JsTabBar({super.key, required this.selected, required this.onTap});
+
+  final int selected;
+  final ValueChanged<int> onTap;
+
+  static const _icons = [
+    Icons.home_outlined,
+    Icons.explore_outlined,
+    Icons.badge_outlined,
+    Icons.calendar_month_outlined,
+    Icons.person_outline,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    final labels = [
+      context.tr('Home', 'الرئيسية'),
+      context.tr('Explore', 'استكشف'),
+      context.tr('Passport', 'الجواز'),
+      context.tr('Trips', 'رحلاتي'),
+      context.tr('Profile', 'حسابي'),
+    ];
+    return Material(
+      color: c.navBg,
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 64,
+          child: Row(
+            children: [
+              for (var i = 0; i < 5; i++)
+                Expanded(
+                  child: Semantics(
+                    selected: selected == i,
+                    button: true,
+                    label: labels[i],
+                    child: ExcludeSemantics(
+                      child: InkWell(
+                        onTap: () => onTap(i),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              width: 44,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                color: selected == i ? c.accent : Colors.transparent,
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                              // Basalt on brass = 7.1:1.
+                              child: i == 2
+                                  ? JsPassportIcon(size: 22, color: selected == i ? JsColors.basalt : c.navFgMuted)
+                                  : Icon(_icons[i], size: 22, color: selected == i ? JsColors.basalt : c.navFgMuted),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              labels[i],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: JsType.of(context, JsText.labelM, color: selected == i ? c.navFg : c.navFgMuted)
+                                  .copyWith(fontSize: 11, height: 1.2, fontWeight: selected == i ? FontWeight.w600 : FontWeight.w500),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Passport icon from the Figma icon set: a booklet with the brand
+/// eight-point star (24-unit grid, 1.8 stroke).
+class JsPassportIcon extends StatelessWidget {
+  const JsPassportIcon({super.key, this.size = 24, this.color});
+
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+        size: Size.square(size),
+        painter: _PassportIconPainter(color ?? IconTheme.of(context).color ?? const Color(0xFF141615)),
+      );
+}
+
+class _PassportIconPainter extends CustomPainter {
+  const _PassportIconPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24);
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawRRect(RRect.fromLTRBR(5, 2.5, 19, 21.5, const Radius.circular(2)), p);
+    final star = Path();
+    for (var k = 0; k < 16; k++) {
+      final r = k.isEven ? 4.6 : 2.9;
+      final a = (-90 + k * 22.5) * math.pi / 180;
+      final o = Offset(12 + r * math.cos(a), 11 + r * math.sin(a));
+      k == 0 ? star.moveTo(o.dx, o.dy) : star.lineTo(o.dx, o.dy);
+    }
+    star.close();
+    canvas.drawPath(star, p..strokeWidth = 1.5);
+    canvas.drawLine(const Offset(9, 17.5), const Offset(15, 17.5), p..strokeWidth = 1.8);
+  }
+
+  @override
+  bool shouldRepaint(_PassportIconPainter o) => o.color != color;
+}

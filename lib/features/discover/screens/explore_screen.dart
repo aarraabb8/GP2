@@ -52,7 +52,7 @@ class ExploreScreen extends StatelessWidget {
             const Text(
               'Explore',
               style: TextStyle(
-                fontFamily: 'Georgia',
+                fontFamily: 'CormorantGaramond',
                 color: ink,
                 fontSize: 31,
                 fontWeight: FontWeight.bold,

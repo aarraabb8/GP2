@@ -7,6 +7,7 @@ import 'gallery_screen.dart';
 
 import '../../guides_providers/models/provider_data.dart';
 import '../../guides_providers/screens/guide_details_screen.dart';
+import '../../../core/widgets/js_back_button.dart';
 
 class PlaceDetailsScreen extends StatelessWidget {
   final PlaceData place;
@@ -83,17 +84,11 @@ class PlaceDetailsScreen extends StatelessWidget {
             expandedHeight: 365,
             pinned: true,
             backgroundColor: ink,
-            leading: IconButton(
-              onPressed: () => Navigator.pop(context),
-              icon: const CircleAvatar(
-                backgroundColor: Color(0x66000000),
-                child: Icon(
-                  Icons.arrow_back_ios_new,
-                  color: Colors.white,
-                  size: 17,
-                ),
-              ),
+            leading: const Padding(
+              padding: EdgeInsetsDirectional.only(start: 8),
+              child: Center(child: JsBackButton(onDark: true)),
             ),
+            leadingWidth: 60,
             actions: [
               AnimatedBuilder(
                 animation: DiscoverStore.instance,
@@ -156,7 +151,7 @@ class PlaceDetailsScreen extends StatelessWidget {
                   Text(
                     place.name,
                     style: const TextStyle(
-                      fontFamily: 'Georgia',
+                      fontFamily: 'CormorantGaramond',
                       fontSize: 27,
                       fontWeight: FontWeight.bold,
                       color: ink,

@@ -37,7 +37,7 @@ class PackageDetailsScreen extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
             decoration: BoxDecoration(
-              color: const Color(0xFFEEE7DB),
+              color: const Color(0xFFECE8DF),
               borderRadius: BorderRadius.circular(22),
             ),
             child: gpText('Package', size: 11, color: gpInk),

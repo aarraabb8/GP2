@@ -6,6 +6,7 @@ import 'transport_screen.dart';
 import 'local_food_screen.dart';
 import '../../trips/models/trip_plan.dart';
 import '../../trips/trip_actions.dart';
+import '../../../core/widgets/js_back_button.dart';
 
 class GuideDetailsScreen extends StatefulWidget {
   const GuideDetailsScreen({
@@ -27,12 +28,12 @@ class GuideDetailsScreen extends StatefulWidget {
 
 class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
   GuideInfo get guide => widget.guide ?? demoGuides.first;
-  static const bg = Color(0xFFF7F5EF);
-  static const ink = Color(0xFF292623);
-  static const sand = Color(0xFFEEE7DB);
-  static const clay = Color(0xFF99513C);
-  static const sage = Color(0xFFDCEBDD);
-  static const muted = Color(0xFF817A72);
+  static const bg = Color(0xFFF6F4EF);
+  static const ink = Color(0xFF141615);
+  static const sand = Color(0xFFECE8DF);
+  static const clay = Color(0xFF2E473B);
+  static const sage = Color(0xFFE3E9E4);
+  static const muted = Color(0xFF686C67);
   DateTime month = DateTime(2026, 11);
   DateTime? selected;
   final Set<int> demoAvailable = {3, 4, 7, 10, 11, 14, 17, 18, 21, 24, 25, 28};
@@ -143,7 +144,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE5DED3)),
+        border: Border.all(color: const Color(0xFFE2DDD2)),
       ),
       child: Column(
         children: [
@@ -214,7 +215,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                         ? ink
                         : active
                         ? sage
-                        : const Color(0xFFF3F1EE),
+                        : const Color(0xFFF1EEE7),
                     borderRadius: BorderRadius.circular(9),
                     border: active && !chosen
                         ? Border.all(color: const Color(0xFFC1D7C3))
@@ -227,7 +228,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                       color: chosen
                           ? Colors.white
                           : active
-                          ? const Color(0xFF24563B)
+                          ? const Color(0xFF2E473B)
                           : const Color(0xFFA8A39D),
                     ),
                   ),
@@ -240,7 +241,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
             children: [
               _legend(sage, 'Available'),
               const SizedBox(width: 28),
-              _legend(const Color(0xFFF3F1EE), 'Unavailable'),
+              _legend(const Color(0xFFF1EEE7), 'Unavailable'),
             ],
           ),
         ],
@@ -371,13 +372,13 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                                   children: [
                                     _pill(
                                       'Verified',
-                                      color: const Color(0xFFE3EDDC),
+                                      color: const Color(0xFFE3E9E4),
                                       textColor: const Color(0xFF55724A),
                                     ),
                                     const SizedBox(width: 7),
                                     _pill(
                                       'Top Guide',
-                                      color: const Color(0xFFF3E2BC),
+                                      color: const Color(0xFFF4E9D6),
                                       textColor: clay,
                                     ),
                                   ],
@@ -388,7 +389,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 28,
-                                    fontFamily: 'Georgia',
+                                    fontFamily: 'CormorantGaramond',
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -467,7 +468,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                               child: Text(
                                 'Selected: ${selected!.day} ${monthName(selected!.month)} ${selected!.year}',
                                 style: const TextStyle(
-                                  color: Color(0xFF24563B),
+                                  color: Color(0xFF2E473B),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -526,7 +527,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(17),
                               border: Border.all(
-                                color: const Color(0xFFE5DED3),
+                                color: const Color(0xFFE2DDD2),
                               ),
                             ),
                             child: const Column(
@@ -567,7 +568,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                                 Text(
                                   '★ 5.0',
                                   style: TextStyle(
-                                    color: Color(0xFFB98B46),
+                                    color: Color(0xFFC59B5F),
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -597,7 +598,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
               ),
               decoration: const BoxDecoration(
                 color: Colors.white,
-                border: Border(top: BorderSide(color: Color(0xFFE8E3D9))),
+                border: Border(top: BorderSide(color: Color(0xFFE2DDD2))),
               ),
               child: Row(
                 children: [
@@ -658,14 +659,14 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
     child: const CircleAvatar(
       radius: 21,
       backgroundColor: Colors.black,
-      child: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 18),
+      child: JsBackIcon(color: Colors.white, size: 18),
     ),
   );
 
   Widget _offer(IconData icon, String title) => Container(
     height: 44,
     decoration: BoxDecoration(
-      color: const Color(0xFFEDE0C8),
+      color: const Color(0xFFECE8DF),
       borderRadius: BorderRadius.circular(24),
     ),
     child: Row(

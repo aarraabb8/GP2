@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../../../core/widgets/js_back_button.dart';
 
-import '../../discover/screens/home_screen.dart';
 import 'onboarding_storage.dart';
+import '../../../core/navigation/root_shell.dart';
 
 class AllSetScreen extends StatefulWidget {
   final List<String> selectedDestinations;
@@ -23,10 +23,10 @@ class AllSetScreen extends StatefulWidget {
 }
 
 class _AllSetScreenState extends State<AllSetScreen> {
-  static const Color background = Color(0xFFF8F5EE);
-  static const Color dark = Color(0xFF292724);
-  static const Color accent = Color(0xFFB75A3C);
-  static const Color muted = Color(0xFF8B857B);
+  static const Color background = Color(0xFFF6F4EF);
+  static const Color dark = Color(0xFF141615);
+  static const Color accent = Color(0xFF2E473B);
+  static const Color muted = Color(0xFF686C67);
 
   final Set<String> favorites = {};
   bool isSavingOnboarding = false;
@@ -335,7 +335,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     return Container(
       width: 90,
       height: 90,
-      color: const Color(0xFFEDE3D2),
+      color: const Color(0xFFECE8DF),
       child: const Icon(Icons.landscape_outlined, color: accent),
     );
   }
@@ -467,7 +467,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
 
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
+        MaterialPageRoute(builder: (_) => const RootShell()),
         (route) => false,
       );
     } catch (_) {
@@ -503,7 +503,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
                 width: 64,
                 height: 64,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFEDE3D2),
+                  color: Color(0xFFECE8DF),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -518,7 +518,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
               const Text(
                 'Picked for you',
                 style: TextStyle(
-                  fontFamily: 'Georgia',
+                  fontFamily: 'CormorantGaramond',
                   color: dark,
                   fontSize: 31,
                   fontWeight: FontWeight.bold,

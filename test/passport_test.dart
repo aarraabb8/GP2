@@ -1,0 +1,279 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jordan_side/core/brand/js_logo.dart';
+import 'package:jordan_side/core/demo/demo_mode.dart';
+import 'package:jordan_side/core/navigation/root_shell.dart';
+import 'package:jordan_side/core/theme/app_theme.dart';
+import 'package:jordan_side/core/widgets/js_back_button.dart';
+import 'package:jordan_side/features/ai_planner/screens/ai_planner_screen.dart';
+import 'package:jordan_side/features/discover/screens/home_screen.dart';
+import 'package:jordan_side/features/passport/data/passport_catalog.dart';
+import 'package:jordan_side/features/passport/data/passport_repository.dart';
+import 'package:jordan_side/features/passport/models/passport_models.dart';
+import 'package:jordan_side/features/passport/screens/passport_screen.dart';
+import 'package:jordan_side/features/passport/widgets/stamp_art.dart';
+import 'package:jordan_side/features/trips/data/trip_plan_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// In-memory repository for widget tests.
+class FakePassportRepository implements PassportRepository {
+  FakePassportRepository([List<CollectedStamp>? initial]) : stamps = [...?initial];
+  final List<CollectedStamp> stamps;
+
+  @override
+  bool get canVerify => true;
+
+  @override
+  Future<List<CollectedStamp>> load() async => List.of(stamps);
+
+  @override
+  Future<CheckInResult> checkIn(String stampId, CheckInMethod method, {String? code}) async {
+    final s = CollectedStamp(stampId: stampId, collectedAt: DateTime(2026, 11, 19, 9), method: method);
+    stamps.add(s);
+    return CheckInCollected(s);
+  }
+
+  @override
+  Future<void> saveMemory(String stampId, String? memory) async {}
+}
+
+Future<void> pumpAt(
+  WidgetTester tester,
+  Widget child, {
+  Size size = const Size(390, 844),
+  ThemeMode mode = ThemeMode.light,
+  TextDirection direction = TextDirection.ltr,
+  bool reduceMotion = false,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: mode,
+      builder: (context, c) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion),
+        child: Directionality(textDirection: direction, child: c!),
+      ),
+      home: child,
+    ),
+  );
+  await tester.pump();
+}
+
+void main() {
+  late String? Function() originalRealUserId;
+
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
+    await Supabase.initialize(
+      url: 'https://placeholder-test-project.supabase.co',
+      publishableKey: 'test-only-placeholder-key',
+      authOptions: const FlutterAuthClientOptions(
+        localStorage: EmptyLocalStorage(),
+        detectSessionInUri: false,
+        autoRefreshToken: false,
+      ),
+    );
+  });
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    originalRealUserId = DemoMode.realUserId;
+    DemoMode.realUserId = () => null;
+    PassportStore.debugRepository = null;
+    PassportStore.instance.debugReset();
+    TripPlanStore.instance.debugReset();
+  });
+
+  tearDown(() {
+    DemoMode.end();
+    DemoMode.debugEnabledOverride = null;
+    DemoMode.realUserId = originalRealUserId;
+    PassportStore.debugRepository = null;
+    PassportStore.instance.debugReset();
+  });
+
+  group('catalogue', () {
+    test('8 regions, 19 stamps, unique ids, every stamp in a region', () {
+      expect(PassportCatalog.regions, hasLength(8));
+      expect(PassportCatalog.stamps, hasLength(19));
+      final ids = PassportCatalog.stamps.map((s) => s.id).toSet();
+      expect(ids, hasLength(19));
+      final regions = PassportCatalog.regions.map((r) => r.id).toSet();
+      for (final s in PassportCatalog.stamps) {
+        expect(regions, contains(s.regionId), reason: s.id);
+        expect(s.nameAr, isNotEmpty);
+      }
+      for (final r in PassportCatalog.regions) {
+        expect(PassportCatalog.stampsIn(r.id), isNotEmpty, reason: r.id);
+      }
+    });
+
+    test('every stamp has its own illustration', () {
+      for (final s in PassportCatalog.stamps) {
+        final rec = ui.PictureRecorder();
+        StampArtPainter(s.id, Colors.black).paint(Canvas(rec), const Size(100, 100));
+        expect(rec.endRecording().approximateBytesUsed, greaterThan(0), reason: s.id);
+      }
+    });
+  });
+
+  group('verification is never faked', () {
+    test('real accounts: check-in is unavailable and awards nothing', () async {
+      final store = PassportStore.instance;
+      await store.ensureLoaded(force: true);
+      expect(store.canVerify, isFalse);
+      final r = await store.checkIn('treasury', CheckInMethod.location);
+      expect(r, isA<CheckInUnavailable>());
+      expect(store.count, 0);
+      expect(store.isCollected('treasury'), isFalse);
+    });
+
+    test('demo mode: simulated check-in is stored locally and labelled demo', () async {
+      DemoMode.debugEnabledOverride = true;
+      expect(DemoMode.start(), isTrue);
+      final store = PassportStore.instance;
+      await store.ensureLoaded(force: true);
+      final r = await store.checkIn('treasury', CheckInMethod.venueQr);
+      expect(r, isA<CheckInCollected>());
+      expect((r as CheckInCollected).stamp.method, CheckInMethod.demo);
+      expect(await store.checkIn('treasury', CheckInMethod.venueQr), isA<CheckInAlreadyCollected>());
+      expect(store.progress('petra').collected, 1);
+      expect(store.achievements.firstWhere((a) => a.achievement.id == 'first-stamp').earned, isTrue);
+      expect(store.nextMilestone?.region.id, 'petra');
+
+      await store.saveMemory('treasury', '  Sunrise at the facade  ');
+      store.debugReset();
+      await store.ensureLoaded(force: true);
+      expect(store.collectedFor('treasury')?.memory, 'Sunrise at the facade');
+    });
+  });
+
+  group('passport screens', () {
+    for (final size in const [Size(375, 667), Size(430, 932)]) {
+      testWidgets('empty passport at ${size.width}×${size.height}', (tester) async {
+        await pumpAt(tester, const PassportScreen(), size: size);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.text('My Passport'), findsOneWidget);
+        expect(find.text('Your first stamp is waiting'), findsOneWidget);
+      });
+    }
+
+    testWidgets('collected stamps, dark mode and Arabic RTL', (tester) async {
+      PassportStore.debugRepository = FakePassportRepository([
+        CollectedStamp(stampId: 'treasury', collectedAt: DateTime(2026, 10, 18), method: CheckInMethod.venueQr),
+        CollectedStamp(stampId: 'deadsea-shore', collectedAt: DateTime(2026, 11, 9), method: CheckInMethod.location),
+      ]);
+      await PassportStore.instance.ensureLoaded(force: true);
+      await pumpAt(tester, const PassportScreen(), mode: ThemeMode.dark);
+      expect(tester.takeException(), isNull);
+      expect(find.text('Latest stamps'), findsOneWidget);
+      expect(find.text('The Treasury'), findsWidgets);
+
+      await pumpAt(tester, const PassportScreen(), direction: TextDirection.rtl);
+      expect(tester.takeException(), isNull);
+      expect(find.text('جوازي'), findsOneWidget);
+      expect(find.text('الخزنة'), findsWidgets);
+    });
+  });
+
+  group('navigation', () {
+    testWidgets('tabs keep their own stack; Back pops the tab, then goes Home', (tester) async {
+      await pumpAt(tester, const RootShell());
+      expect(find.byType(HomeScreen), findsOneWidget);
+
+      // Push a detail screen inside the Home tab.
+      await tester.tap(find.text('Plan your first trip'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AiPlannerScreen), findsOneWidget);
+
+      // Switch to Passport and back: the planner is still on top of Home.
+      final tabs = find.byType(JsTabBar);
+      await tester.tap(find.descendant(of: tabs, matching: find.text('Passport')));
+      await tester.pumpAndSettle();
+      expect(find.byType(PassportScreen), findsOneWidget);
+      await tester.tap(find.descendant(of: tabs, matching: find.text('Home')));
+      await tester.pumpAndSettle();
+      expect(find.byType(AiPlannerScreen), findsOneWidget);
+
+      // System Back pops the tab's own screen first.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AiPlannerScreen), findsNothing);
+      expect(find.byType(HomeScreen), findsOneWidget);
+
+      // On another root tab, Back returns to Home instead of leaving.
+      await tester.tap(find.descendant(of: tabs, matching: find.text('Passport')));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(PassportScreen), findsNothing);
+    });
+
+    testWidgets('Arabic tab bar puts Home on the right', (tester) async {
+      await pumpAt(tester, const RootShell(), direction: TextDirection.rtl);
+      final home = tester.getCenter(find.text('الرئيسية'));
+      final profile = tester.getCenter(find.text('حسابي').last);
+      expect(home.dx, greaterThan(profile.dx));
+    });
+
+    testWidgets('back button points the right way and respects PopScope', (tester) async {
+      for (final (dir, icon, label) in [
+        (TextDirection.ltr, Icons.chevron_left, 'Back'),
+        (TextDirection.rtl, Icons.chevron_right, 'رجوع'),
+      ]) {
+        await pumpAt(tester, const Scaffold(body: Center(child: JsBackButton())), direction: dir);
+        expect(find.byIcon(icon), findsOneWidget);
+        expect(find.bySemanticsLabel(label), findsOneWidget);
+      }
+
+      // A guarded screen (unsaved form) is not popped by the back button.
+      await pumpAt(tester, Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const PopScope(canPop: false, child: Scaffold(body: Center(child: JsBackButton()))),
+          )),
+          child: const Text('open'),
+        ),
+      ));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(JsBackButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(JsBackButton), findsOneWidget);
+    });
+  });
+
+  group('animated logo', () {
+    testWidgets('completes in about a second, or at once with reduced motion', (tester) async {
+      var done = 0;
+      await pumpAt(tester, Center(child: JsAnimatedLogo(onCompleted: () => done++)));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(done, 0);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(done, 1);
+
+      var reduced = 0;
+      await pumpAt(tester, Center(child: JsAnimatedLogo(key: UniqueKey(), onCompleted: () => reduced++)), reduceMotion: true);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(reduced, 1);
+    });
+
+    testWidgets('tap skips to the final frame', (tester) async {
+      var done = 0;
+      await pumpAt(tester, Center(child: JsAnimatedLogo(onCompleted: () => done++)));
+      await tester.tap(find.byType(JsAnimatedLogo));
+      await tester.pump();
+      expect(done, 1);
+    });
+  });
+}

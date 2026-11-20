@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
+import '../../core/widgets/js_back_button.dart';
 
 part 'models/signup_draft.dart';
 part 'screens/guide_profile_screen.dart';
@@ -17,12 +18,12 @@ part 'screens/partner_action_required_screen.dart';
 
 // JordanSide A3 – Guide & Partner sign-up (UI and local demo flow).
 // No API calls, admin approval, or remote document uploads are performed.
-const _bg = Color(0xFFF8F5EE);
-const _ink = Color(0xFF292724);
-const _clay = Color(0xFFB75A3C);
-const _muted = Color(0xFF8B857B);
-const _line = Color(0xFFE6DED1);
-const _sand = Color(0xFFEDE3D2);
+const _bg = Color(0xFFF6F4EF);
+const _ink = Color(0xFF141615);
+const _clay = Color(0xFF2E473B);
+const _muted = Color(0xFF686C67);
+const _line = Color(0xFFE2DDD2);
+const _sand = Color(0xFFECE8DF);
 
 /// Entry points: GuidePartnerSignupScreen(role: SignupRole.guide) or partner.
 class GuidePartnerSignupScreen extends StatefulWidget {
@@ -215,11 +216,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                     child: const CircleAvatar(
                       radius: 19,
                       backgroundColor: _ink,
-                      child: Icon(
-                        Icons.chevron_left,
-                        color: Colors.white,
-                        size: 20,
-                      ),
+                      child: JsBackIcon(color: Colors.white, size: 20),
                     ),
                   ),
                   Expanded(
@@ -287,7 +284,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
               ),
             ),
             Container(
-              color: const Color(0xFFFFFCF7),
+              color: const Color(0xFFFBFAF7),
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
               child: SafeArea(
                 top: false,
@@ -511,7 +508,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
       children: [
         CircleAvatar(
           radius: 43,
-          backgroundColor: rejected ? const Color(0xFFF8DEDC) : _sand,
+          backgroundColor: rejected ? const Color(0xFFF5E1DD) : _sand,
           child: Icon(
             rejected
                 ? (guide ? Icons.close : Icons.priority_high)

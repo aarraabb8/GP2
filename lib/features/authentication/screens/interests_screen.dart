@@ -9,11 +9,11 @@ class InterestsScreen extends StatefulWidget {
 }
 
 class _InterestsScreenState extends State<InterestsScreen> {
-  static const Color background = Color(0xFFF8F5EE);
-  static const Color dark = Color(0xFF292724);
-  static const Color accent = Color(0xFFB75A3C);
-  static const Color border = Color(0xFFE6DED1);
-  static const Color muted = Color(0xFF8B857B);
+  static const Color background = Color(0xFFF6F4EF);
+  static const Color dark = Color(0xFF141615);
+  static const Color accent = Color(0xFF2E473B);
+  static const Color border = Color(0xFFE2DDD2);
+  static const Color muted = Color(0xFF686C67);
 
   final Set<String> selectedInterests = {};
 
@@ -131,7 +131,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
                 },
                 errorBuilder: (context, error, stackTrace) {
                   return Container(
-                    color: const Color(0xFFE9DED1),
+                    color: const Color(0xFFE2DDD2),
                     child: const Icon(
                       Icons.landscape_outlined,
                       color: accent,
@@ -220,7 +220,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
               const Text(
                 'What do you love?',
                 style: TextStyle(
-                  fontFamily: 'Georgia',
+                  fontFamily: 'CormorantGaramond',
                   color: dark,
                   fontSize: 29,
                   fontWeight: FontWeight.bold,
@@ -262,7 +262,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
                   onPressed: selectedInterests.isEmpty ? null : goNext,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: dark,
-                    disabledBackgroundColor: const Color(0xFFEDE7DA),
+                    disabledBackgroundColor: const Color(0xFFECE8DF),
                     foregroundColor: Colors.white,
                     disabledForegroundColor: muted,
                     elevation: 0,

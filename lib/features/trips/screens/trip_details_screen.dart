@@ -199,7 +199,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                   maxLines: 2,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontFamily: 'Georgia',
+                    fontFamily: 'CormorantGaramond',
                     fontWeight: FontWeight.bold,
                     fontSize: 26,
                   ),
@@ -294,7 +294,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: const Color(0xFFF3E7D8),
+              color: const Color(0xFFECE8DF),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, size: 19, color: gpClay),
@@ -344,7 +344,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF292724), Color(0xFF4A3B2E)],
+          colors: [Color(0xFF141615), Color(0xFF4A3B2E)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

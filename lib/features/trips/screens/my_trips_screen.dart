@@ -35,7 +35,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: gpCream,
-      bottomNavigationBar: DiscoverNav(selected: 2, onTap: (_) {}),
+      bottomNavigationBar: DiscoverNav(selected: 3, onTap: (_) {}),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: store,
@@ -212,7 +212,7 @@ Widget tripImage(String? path) {
     return const DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFFE9D9C1), Color(0xFFD9B98F)],
+          colors: [Color(0xFFECE8DF), Color(0xFFD9B98F)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -250,7 +250,7 @@ class _Tabs extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0xFFEFE7DA),
+        color: const Color(0xFFECE8DF),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -316,7 +316,7 @@ class _EmptyState extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: const BoxDecoration(
-              color: Color(0xFFF3E7D8),
+              color: Color(0xFFECE8DF),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, color: gpClay, size: 30),

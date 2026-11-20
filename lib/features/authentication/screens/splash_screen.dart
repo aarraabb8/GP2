@@ -1,6 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../core/brand/js_logo.dart';
+import '../../../core/theme/js_colors.dart';
+import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/heritage.dart';
 import 'auth_gate.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -11,7 +15,8 @@ class SplashScreen extends StatefulWidget {
   final WidgetBuilder? nextScreenBuilder;
 
   /// How long the splash stays on screen before moving on.
-  static const Duration displayDuration = Duration(seconds: 3);
+  /// Logo intro (1.0 s) plus a short hold, so the app is usable quickly.
+  static const Duration displayDuration = Duration(milliseconds: 1600);
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -47,43 +52,54 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Brand moment: basalt in both themes (Figma A1 Splash).
+    const ivory = JsColors.limestone;
     return Scaffold(
+      backgroundColor: JsColors.basalt,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('assets/images/jordan.png.jpg', fit: BoxFit.cover),
-
-          Container(color: Colors.black.withValues(alpha: 0.30)),
-
-          SafeArea(
-            child: Align(
-              alignment: const Alignment(0, -0.45),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.landscape_outlined,
-                    color: Colors.white,
-                    size: 70,
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'JordanSide',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 38,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Discover the hidden side of Jordan',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white, fontSize: 16),
-                  ),
-                ],
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment(0, -0.2),
+                radius: 0.9,
+                colors: [Color(0x8C2E473B), Color(0x00141615)],
               ),
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                const Spacer(flex: 3),
+                const SizedBox(
+                  height: 300,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      MashrabiyaStar(size: 300, color: JsColors.brass, opacity: 0.12),
+                      // Brand intro from the Figma storyboard (Brand 2.0 §5).
+                      JsAnimatedLogo(size: 132, colorway: JsLogoColorway.dark),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'اكتشف · خطّط · عِش',
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.center,
+                  style: JsType.arabic[JsText.h3]!
+                      .copyWith(color: ivory.withValues(alpha: 0.78)),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'DISCOVER · PLAN · EXPERIENCE',
+                  textAlign: TextAlign.center,
+                  style: JsType.latin[JsText.caps]!
+                      .copyWith(color: JsColors.brass),
+                ),
+                const Spacer(flex: 5),
+              ],
             ),
           ),
         ],

@@ -1,11 +1,11 @@
 {
-    "name": "jordan_side",
-    "short_name": "jordan_side",
+    "name": "JordanSide",
+    "short_name": "JordanSide",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#141615",
+    "theme_color": "#2E473B",
+    "description": "Discover Jordan, collect verified stamps in your Digital Passport.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

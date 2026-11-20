@@ -115,7 +115,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
                     child: Text(
                       'Filters',
                       style: TextStyle(
-                        fontFamily: 'Georgia',
+                        fontFamily: 'CormorantGaramond',
                         fontWeight: FontWeight.bold,
                         fontSize: 21,
                       ),

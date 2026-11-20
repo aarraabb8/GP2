@@ -3,10 +3,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/demo/demo_bar.dart';
 import '../../../core/demo/demo_mode.dart';
+import '../../../core/theme/app_settings.dart';
+import '../../../core/theme/js_colors.dart';
+import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/js_components.dart';
 import '../../authentication/screens/welcome_screen.dart';
 import '../../discover/widgets/discover_widgets.dart';
 import '../../guides_providers/widgets/guides_widgets.dart';
 import '../../notifications/screens/notifications_screen.dart';
+import '../../discover/screens/saved_screen.dart';
+import '../../../core/widgets/js_back_button.dart';
 
 /// Profile tab (Figma G1) with account identity and log out (G12).
 ///
@@ -36,7 +42,8 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Future<void> _logOut(BuildContext context, {required bool demo}) async {
-    final navigator = Navigator.of(context);
+    // The root navigator: Profile lives inside a tab's own navigator.
+    final navigator = Navigator.of(context, rootNavigator: true);
     final messenger = ScaffoldMessenger.of(context);
     if (demo) {
       exitDemo(navigator);
@@ -75,6 +82,8 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.js;
+    final settings = AppSettings.instance;
     final me = _identity();
     final initials = me.name
         .split(' ')
@@ -84,104 +93,146 @@ class ProfileScreen extends StatelessWidget {
         .join();
 
     return Scaffold(
-      backgroundColor: gpCream,
+      backgroundColor: c.canvas,
       bottomNavigationBar: DiscoverNav(selected: 4, onTap: (_) {}),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-          children: [
-            gpTitle('Profile', size: 30),
-            const SizedBox(height: 18),
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFF6EBDD), Color(0xFFEBD6BC)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+        child: ListenableBuilder(
+          listenable: settings,
+          builder: (context, _) => ListView(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+            children: [
+              JsLabel(context.tr('Profile', 'حسابي'), role: JsText.h1),
+              const SizedBox(height: 18),
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: c.oliveTint,
+                  borderRadius: BorderRadius.circular(JsRadius.xl),
+                  border: Border.all(color: c.border),
                 ),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 30,
-                    backgroundColor: gpClay,
-                    child: Text(
-                      initials,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
+                child: Row(
+                  children: [
+                    Container(
+                      width: 60,
+                      height: 60,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: c.primary,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: c.borderBrass),
+                      ),
+                      child: JsLabel(initials,
+                          role: JsText.h3, color: c.textOnBrand),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          JsLabel(me.name, role: JsText.h2, maxLines: 1),
+                          const SizedBox(height: 2),
+                          JsLabel(me.subtitle,
+                              role: JsText.bodyS, color: c.textSecondary),
+                        ],
                       ),
                     ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 22),
+              _section(context, [
+                _row(context, Icons.map_outlined, 'My trips',
+                    () => openDiscoverTab(context, 3, current: 4)),
+                _row(context, Icons.favorite_border, 'Saved places',
+                    () => gpOpen(context, const SavedScreen())),
+                _row(context, Icons.notifications_none, 'Notifications',
+                    () => gpOpen(context, const NotificationsScreen())),
+              ]),
+              const SizedBox(height: 16),
+              JsKicker(context.tr('APPEARANCE & LANGUAGE')),
+              const SizedBox(height: 10),
+              SegmentedButton<ThemeMode>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(
+                    value: ThemeMode.system,
+                    label: Text('System'),
+                    icon: Icon(Icons.brightness_auto_outlined),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        gpTitle(me.name, size: 19),
-                        const SizedBox(height: 4),
-                        gpText(me.subtitle, color: gpSoft),
-                      ],
-                    ),
+                  ButtonSegment(
+                    value: ThemeMode.light,
+                    label: Text('Light'),
+                    icon: Icon(Icons.light_mode_outlined),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.dark,
+                    label: Text('Dark'),
+                    icon: Icon(Icons.dark_mode_outlined),
                   ),
                 ],
+                selected: {settings.themeMode},
+                onSelectionChanged: (s) => settings.setThemeMode(s.first),
               ),
-            ),
-            const SizedBox(height: 22),
-            _section([
-              _row(Icons.map_outlined, 'My trips',
-                  () => openDiscoverTab(context, 2, current: 4)),
-              _row(Icons.favorite_border, 'Saved places',
-                  () => openDiscoverTab(context, 3, current: 4)),
-              _row(Icons.notifications_none, 'Notifications',
-                  () => gpOpen(context, const NotificationsScreen())),
-            ]),
-            const SizedBox(height: 16),
-            _section([
-              _row(
-                me.demo ? Icons.science_outlined : Icons.logout,
-                me.demo ? 'Exit demo' : 'Log out',
-                () => _logOut(context, demo: me.demo),
-                danger: true,
+              const SizedBox(height: 10),
+              SegmentedButton<AppLanguage>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(
+                    value: AppLanguage.english,
+                    label: Text('English'),
+                  ),
+                  ButtonSegment(
+                    value: AppLanguage.arabic,
+                    label: Text('العربية'),
+                  ),
+                ],
+                selected: {settings.language},
+                onSelectionChanged: (s) => settings.setLanguage(s.first),
               ),
-            ]),
-          ],
+              const SizedBox(height: 16),
+              _section(context, [
+                _row(
+                  context,
+                  me.demo ? Icons.science_outlined : Icons.logout,
+                  me.demo ? 'Exit demo' : 'Log out',
+                  () => _logOut(context, demo: me.demo),
+                  danger: true,
+                ),
+              ]),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _section(List<Widget> rows) => Container(
+  Widget _section(BuildContext context, List<Widget> rows) => Container(
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: gpLine),
+          color: context.js.surface,
+          borderRadius: BorderRadius.circular(JsRadius.xl),
+          border: Border.all(color: context.js.border),
         ),
         child: Column(children: rows),
       );
 
   Widget _row(
+    BuildContext context,
     IconData icon,
     String label,
     VoidCallback onTap, {
     bool danger = false,
-  }) =>
-      ListTile(
-        leading: Icon(icon, color: danger ? gpClay : gpInk),
-        title: Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            color: danger ? gpClay : gpInk,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        trailing: danger
-            ? null
-            : const Icon(Icons.chevron_right, color: gpSoft),
-        onTap: onTap,
-      );
+  }) {
+    final c = context.js;
+    final color = danger ? c.danger : c.textPrimary;
+    return ListTile(
+      leading: Icon(icon, color: color),
+      title: Text(label,
+          style: JsType.of(context, JsText.labelL, color: color)),
+      trailing: danger
+          ? null
+          : JsForwardIcon(color: c.textSecondary),
+      onTap: onTap,
+    );
+  }
 }

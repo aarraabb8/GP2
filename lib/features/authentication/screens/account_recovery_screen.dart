@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/widgets/js_back_button.dart';
 
 // JordanSide A2 — Account Recovery (8 Figma states).
 // Supabase Auth recovery flow. demoPage is only for Figma previews.
@@ -26,12 +27,12 @@ enum _RecoveryStep {
 }
 
 class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
-  static const _bg = Color(0xFFF7F3EA);
-  static const _ink = Color(0xFF25221F);
-  static const _muted = Color(0xFF857D72);
-  static const _line = Color(0xFFCFC4AE);
-  static const _red = Color(0xFFC23E2B);
-  static const _redBg = Color(0xFFF8E5E1);
+  static const _bg = Color(0xFFF6F4EF);
+  static const _ink = Color(0xFF141615);
+  static const _muted = Color(0xFF686C67);
+  static const _line = Color(0xFFCBC4B5);
+  static const _red = Color(0xFFA3392D);
+  static const _redBg = Color(0xFFF5E1DD);
 
   final _email = TextEditingController();
   final _password = TextEditingController();
@@ -280,11 +281,11 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
                   height: 44,
                   width: 44,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFFDF8),
+                    color: const Color(0xFFFBFAF7),
                     shape: BoxShape.circle,
                     border: Border.all(color: _line),
                   ),
-                  child: const Icon(Icons.chevron_left, size: 22, color: _ink),
+                  child: const JsBackIcon(size: 22, color: _ink),
                 ),
               ),
             ),
@@ -400,7 +401,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFFDF8),
+                color: const Color(0xFFFBFAF7),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Column(
@@ -513,7 +514,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
                 counterText: '',
                 contentPadding: EdgeInsets.zero,
                 filled: true,
-                fillColor: wrong ? _redBg : const Color(0xFFFFFDF8),
+                fillColor: wrong ? _redBg : const Color(0xFFFBFAF7),
                 enabledBorder: _otpBorder(wrong ? _red : _line),
                 focusedBorder: _otpBorder(_ink),
               ),
@@ -555,7 +556,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
         hintText: hint,
         hintStyle: const TextStyle(color: _muted),
         filled: true,
-        fillColor: const Color(0xFFFFFDF8),
+        fillColor: const Color(0xFFFBFAF7),
         contentPadding: const EdgeInsets.symmetric(horizontal: 15),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(11),
@@ -572,7 +573,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
   Widget _heading(String text) => Text(
     text,
     style: const TextStyle(
-      fontFamily: 'Georgia',
+      fontFamily: 'CormorantGaramond',
       fontSize: 30,
       fontWeight: FontWeight.w600,
       height: 1.12,
@@ -583,7 +584,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
     text,
     textAlign: TextAlign.center,
     style: const TextStyle(
-      fontFamily: 'Georgia',
+      fontFamily: 'CormorantGaramond',
       fontSize: 23,
       fontWeight: FontWeight.w600,
       color: _ink,
@@ -620,12 +621,12 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
     width: 76,
     height: 76,
     decoration: BoxDecoration(
-      color: success ? const Color(0xFFE3EAD7) : const Color(0xFFEFE8DC),
+      color: success ? const Color(0xFFE3E9E4) : const Color(0xFFECE8DF),
       shape: BoxShape.circle,
     ),
     child: Icon(
       icon,
-      color: success ? const Color(0xFF537445) : _red,
+      color: success ? const Color(0xFF3F6B4C) : _red,
       size: 28,
     ),
   );
@@ -636,7 +637,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
       children: [
         Icon(
           valid ? Icons.check : Icons.close,
-          color: valid ? const Color(0xFF537445) : _red,
+          color: valid ? const Color(0xFF3F6B4C) : _red,
           size: 16,
         ),
         const SizedBox(width: 10),
@@ -671,7 +672,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
       style: OutlinedButton.styleFrom(
         foregroundColor: _ink,
         side: const BorderSide(color: _line),
-        backgroundColor: const Color(0xFFFFFDF8),
+        backgroundColor: const Color(0xFFFBFAF7),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
       ),
       child: Text(

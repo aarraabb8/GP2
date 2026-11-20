@@ -4,6 +4,7 @@ import 'package:jordan_side/core/demo/demo_bar.dart';
 import 'package:jordan_side/core/demo/demo_mode.dart';
 import 'package:jordan_side/features/authentication/screens/all_set_screen.dart';
 import 'package:jordan_side/features/authentication/screens/interests_screen.dart';
+import 'package:jordan_side/features/authentication/screens/login_screen.dart';
 import 'package:jordan_side/features/authentication/screens/welcome_screen.dart';
 import 'package:jordan_side/features/authentication/screens/where_to_screen.dart';
 import 'package:jordan_side/features/discover/screens/home_screen.dart';
@@ -81,6 +82,8 @@ void main() {
       expect(DemoMode.isEnabled, isFalse);
       expect(find.text('Try demo (no account)'), findsNothing);
       expect(find.text('Start demo'), findsNothing);
+      await tapVisible(tester, find.text('Log in'));
+      expect(find.text('Demo login (no account)'), findsNothing);
       expect(DemoMode.start(), isFalse);
       expect(DemoMode.isActive, isFalse);
     });
@@ -123,7 +126,7 @@ void main() {
 
         await tapVisible(tester, find.text('Start exploring'));
         expect(find.byType(HomeScreen), findsOneWidget);
-        expect(find.text('Explore Jordan'), findsOneWidget);
+        expect(find.text('Where to today?'), findsOneWidget);
 
         // Onboarding stored on the device under the demo id only.
         final prefs = await SharedPreferences.getInstance();
@@ -161,6 +164,18 @@ void main() {
 
       await tapVisible(tester, find.text('Start demo'));
       expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('Login → Demo login opens onboarding without Supabase', (
+      tester,
+    ) async {
+      await pumpShell(tester);
+      await tapVisible(tester, find.text('Log in'));
+      expect(find.byType(LoginScreen), findsOneWidget);
+
+      await tapVisible(tester, find.text('Demo login (no account)'));
+      expect(find.byType(InterestsScreen), findsOneWidget);
+      expect(DemoMode.isActive, isTrue);
     });
 
     testWidgets('a real Supabase user blocks demo mode', (tester) async {

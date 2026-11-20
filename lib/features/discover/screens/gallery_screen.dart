@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/place_data.dart';
 import '../widgets/discover_widgets.dart';
+import '../../../core/widgets/js_back_button.dart';
 
 class GalleryScreen extends StatefulWidget {
   final PlaceData place;
@@ -18,8 +19,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
       'assets/images/discover/jordan_food.png'];
     return Scaffold(backgroundColor: ink, body: SafeArea(child: Column(children: [
       Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(children: [IconButton(onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 19)),
+        child: Row(children: [const JsBackButton(onDark: true),
           Expanded(child: Text('${selected + 1} / ${images.length}', textAlign: TextAlign.center,
             style: const TextStyle(color: Colors.white, fontSize: 12))),
           const SizedBox(width: 48)])),

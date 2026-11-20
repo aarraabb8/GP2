@@ -1,42 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/theme/js_colors.dart';
+import '../../../core/theme/js_typography.dart';
+
 import '../models/place_data.dart';
-import '../../profile/screens/profile_screen.dart';
-import '../../trips/screens/my_trips_screen.dart';
-import '../screens/explore_screen.dart';
-import '../screens/home_screen.dart';
-import '../screens/saved_screen.dart';
+import '../../../core/navigation/root_shell.dart';
 
 /// Switches bottom-navigation tabs.
 ///
-/// Home is always the base of the stack; any other tab sits directly on top
-/// of it. Tabs therefore never pile up, and back from a tab returns to Home.
-void openDiscoverTab(BuildContext context, int index, {required int current}) {
-  if (index == current && index != 0) return;
-  final navigator = Navigator.of(context);
-  PageRoute<void> instant(Widget page) => PageRouteBuilder<void>(
-        pageBuilder: (_, __, ___) => page,
-        transitionDuration: Duration.zero,
-        reverseTransitionDuration: Duration.zero,
-      );
-  navigator.pushAndRemoveUntil(instant(const HomeScreen()), (_) => false);
-  final Widget? tab = switch (index) {
-    1 => const ExploreScreen(),
-    2 => const MyTripsScreen(),
-    3 => const SavedScreen(),
-    4 => const ProfileScreen(),
-    _ => null,
-  };
-  if (tab != null) navigator.push(instant(tab));
+/// Inside [RootShell] this just selects the tab (each tab keeps its own
+/// stack and scroll position). Outside the shell — older flows and tests
+/// that pump a single screen — it opens the shell on that tab.
+///
+/// Tab order (Figma "Nav/Tab Bar V2"): 0 Home · 1 Explore · 2 Passport ·
+/// 3 Trips · 4 Profile.
+void openDiscoverTab(BuildContext context, int index, {int? current}) {
+  final shell = RootShellScope.maybeOf(context);
+  if (shell != null) {
+    shell.select(index);
+    return;
+  }
+  Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+    PageRouteBuilder<void>(
+      pageBuilder: (_, __, ___) => RootShell(initialTab: RootTab.values[index.clamp(0, 4)]),
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
+    ),
+    (_) => false,
+  );
 }
 
-const cream = Color(0xFFF8F5EE);
-const ink = Color(0xFF292724);
-const clay = Color(0xFFB75A3C);
-const soft = Color(0xFF8B857B);
-const edge = Color(0xFFE6DED1);
-const sand = Color(0xFFEDE3D2);
+const cream = Color(0xFFF6F4EF);
+const ink = Color(0xFF141615);
+const clay = Color(0xFF2E473B);
+const soft = Color(0xFF686C67);
+const edge = Color(0xFFE2DDD2);
+const sand = Color(0xFFECE8DF);
 
 Widget placePhoto(String path, {double? width, double? height}) {
   return Image.asset(
@@ -96,7 +96,7 @@ class DiscoverStore extends ChangeNotifier {
   }
 }
 
-// Place card
+// Place card (theme-aware, used by Saved and Results).
 class PlaceTile extends StatelessWidget {
   final PlaceData place;
   final VoidCallback onOpen;
@@ -105,167 +105,75 @@ class PlaceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onOpen,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 9),
-        padding: const EdgeInsets.all(7),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+    final c = context.js;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: c.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(JsRadius.lg),
+          side: BorderSide(color: c.border),
         ),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: placePhoto(place.image, width: 82, height: 77),
-            ),
-
-            const SizedBox(width: 10),
-
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    place.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: ink,
-                    ),
-                  ),
-
-                  const SizedBox(height: 5),
-
-                  Row(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onOpen,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(JsRadius.md),
+                  child: placePhoto(place.image, width: 82, height: 77),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.location_on_outlined,
-                        size: 12,
-                        color: soft,
+                      JsLabel(place.name, role: JsText.labelL, maxLines: 1),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Icon(Icons.location_on_outlined,
+                              size: 13, color: c.textSecondary),
+                          const SizedBox(width: 2),
+                          Expanded(
+                            child: JsLabel(place.region,
+                                role: JsText.bodyS,
+                                color: c.textSecondary,
+                                maxLines: 1),
+                          ),
+                        ],
                       ),
-
-                      const SizedBox(width: 2),
-
-                      Expanded(
-                        child: Text(
-                          place.region,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 10, color: soft),
-                        ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(Icons.star, size: 14, color: c.accent),
+                          const SizedBox(width: 3),
+                          JsLabel(place.rating, role: JsText.labelM),
+                          const SizedBox(width: 12),
+                          JsLabel('JOD ${place.price}', role: JsText.labelL),
+                        ],
                       ),
                     ],
                   ),
-
-                  const SizedBox(height: 7),
-
-                  Text(
-                    '★ ${place.rating} (64)    JOD ${place.price}',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: ink,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            AnimatedBuilder(
-              animation: DiscoverStore.instance,
-              builder: (context, _) {
-                final saved = DiscoverStore.instance.isSaved(place.id);
-
-                return IconButton(
-                  onPressed: () {
-                    DiscoverStore.instance.toggle(place.id);
-                  },
-                  icon: Icon(
-                    saved ? Icons.favorite : Icons.favorite_border,
-                    color: saved ? clay : soft,
-                    size: 19,
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// Bottom navigation. Tab switching is handled centrally by
-// [openDiscoverTab]; [onTap] is kept so existing call sites still compile.
-class DiscoverNav extends StatelessWidget {
-  final int selected;
-  final ValueChanged<int> onTap;
-
-  const DiscoverNav({super.key, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    const labels = ['Home', 'Explore', 'Trips', 'Saved', 'Profile'];
-
-    const icons = [
-      Icons.home_outlined,
-      Icons.explore_outlined,
-      Icons.calendar_month_outlined,
-      Icons.favorite_border,
-      Icons.person_outline,
-    ];
-
-    return Container(
-      decoration: const BoxDecoration(
-        color: cream,
-        border: Border(top: BorderSide(color: edge)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 7),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(
-              5,
-              (index) => InkWell(
-                onTap: () =>
-                    openDiscoverTab(context, index, current: selected),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: selected == index ? sand : Colors.transparent,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        icons[index],
-                        color: selected == index ? clay : soft,
+                ),
+                AnimatedBuilder(
+                  animation: DiscoverStore.instance,
+                  builder: (context, _) {
+                    final saved = DiscoverStore.instance.isSaved(place.id);
+                    return IconButton(
+                      tooltip: saved ? 'Remove from saved' : 'Save',
+                      onPressed: () => DiscoverStore.instance.toggle(place.id),
+                      icon: Icon(
+                        saved ? Icons.favorite : Icons.favorite_border,
+                        color: saved ? c.textBrand : c.textSecondary,
                         size: 20,
                       ),
-                    ),
-
-                    const SizedBox(height: 3),
-
-                    Text(
-                      labels[index],
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: selected == index ? clay : soft,
-                      ),
-                    ),
-                  ],
+                    );
+                  },
                 ),
-              ),
+              ],
             ),
           ),
         ),
@@ -274,3 +182,23 @@ class DiscoverNav extends StatelessWidget {
   }
 }
 
+// Bottom navigation (Figma "Nav/Tab Bar V2", Direction LTR/RTL).
+//
+// Inside [RootShell] the shell draws the single tab bar, so this returns
+// nothing. Pumped on its own, it shows the same [JsTabBar] and switching
+// tabs opens the shell. [onTap] is kept so existing call sites compile.
+class DiscoverNav extends StatelessWidget {
+  final int selected;
+  final ValueChanged<int>? onTap;
+
+  const DiscoverNav({super.key, required this.selected, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    if (RootShellScope.maybeOf(context) != null) return const SizedBox.shrink();
+    return JsTabBar(
+      selected: selected,
+      onTap: (i) => openDiscoverTab(context, i, current: selected),
+    );
+  }
+}

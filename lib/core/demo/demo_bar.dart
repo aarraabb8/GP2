@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../features/authentication/screens/interests_screen.dart';
 import '../../features/authentication/screens/onboarding_storage.dart';
 import '../../features/authentication/screens/welcome_screen.dart';
-import '../../features/discover/screens/home_screen.dart';
 import 'demo_mode.dart';
+import '../navigation/root_shell.dart';
 
 /// Starts a local demo session and opens onboarding, or Home if the demo user
 /// already finished onboarding on this device.
@@ -29,7 +29,7 @@ Future<bool> startDemo(NavigatorState navigator) async {
   navigator.pushAndRemoveUntil(
     MaterialPageRoute<void>(
       builder: (_) =>
-          onboardingDone ? const HomeScreen() : const InterestsScreen(),
+          onboardingDone ? const RootShell() : const InterestsScreen(),
     ),
     (_) => false,
   );
@@ -63,8 +63,8 @@ class DemoBar extends StatefulWidget {
 }
 
 class _DemoBarState extends State<DemoBar> {
-  static const _ink = Color(0xFF292724);
-  static const _clay = Color(0xFFB75A3C);
+  static const _ink = Color(0xFF141615);
+  static const _clay = Color(0xFF2E473B);
 
   String? _notice;
 

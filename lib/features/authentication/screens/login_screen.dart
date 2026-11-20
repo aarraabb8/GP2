@@ -4,8 +4,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'account_recovery_screen.dart';
 import 'signup_screen.dart';
 import 'interests_screen.dart';
-import '../../discover/screens/home_screen.dart';
 import 'onboarding_storage.dart';
+import '../../../core/demo/demo_bar.dart';
+import '../../../core/demo/demo_mode.dart';
+import '../../../core/navigation/root_shell.dart';
+import '../../../core/widgets/js_back_button.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -15,10 +18,10 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  static const Color bg = Color(0xFFF8F5EE);
-  static const Color dark = Color(0xFF292724);
-  static const Color accent = Color(0xFFB75A3C);
-  static const Color muted = Color(0xFF8B857B);
+  static const Color bg = Color(0xFFF6F4EF);
+  static const Color dark = Color(0xFF141615);
+  static const Color accent = Color(0xFF2E473B);
+  static const Color muted = Color(0xFF686C67);
   static const Color border = Color(0xFFE0D5C5);
 
   final emailController = TextEditingController();
@@ -69,7 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
           context,
           MaterialPageRoute(
             builder: (_) =>
-                completed ? const HomeScreen() : const InterestsScreen(),
+                completed ? const RootShell() : const InterestsScreen(),
           ),
           (route) => false,
         );
@@ -208,14 +211,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     child: IconButton(
                       padding: EdgeInsets.zero,
-                      icon: const Icon(
-                        Icons.chevron_left,
-                        color: dark,
-                        size: 25,
-                      ),
+                      icon: JsBackIcon(color: dark, size: 25),
                       onPressed: isLoading
                           ? null
-                          : () => Navigator.pop(context),
+                          : () => Navigator.maybePop(context),
                     ),
                   ),
                   const Expanded(
@@ -238,7 +237,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const Text(
                 'Welcome back',
                 style: TextStyle(
-                  fontFamily: 'Georgia',
+                  fontFamily: 'CormorantGaramond',
                   color: dark,
                   fontSize: 31,
                   fontWeight: FontWeight.bold,
@@ -410,6 +409,30 @@ class _LoginScreenState extends State<LoginScreen> {
                   showNotConnected('Apple Sign-In');
                 },
               ),
+
+              // Local demo login - shown only in demo-enabled debug builds.
+              // Never calls Supabase; see DemoMode.
+              if (DemoMode.isEnabled) ...[
+                const SizedBox(height: 12),
+                socialButton(
+                  label: 'Demo login (no account)',
+                  icon: const Icon(Icons.science_outlined, color: accent, size: 20),
+                  onPressed: () async {
+                    final navigator = Navigator.of(context);
+                    final messenger = ScaffoldMessenger.of(context);
+                    final started = await startDemo(navigator);
+                    if (!started) {
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Demo is unavailable while signed in to a real account.',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                ),
+              ],
 
               const SizedBox(height: 22),
 

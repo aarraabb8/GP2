@@ -67,7 +67,7 @@ class _MapScreenState extends State<MapScreen> {
         : places[selectedIndex.clamp(0, places.length - 1)];
 
     return Scaffold(
-      backgroundColor: const Color(0xFFECE5D6),
+      backgroundColor: const Color(0xFFECE8DF),
       bottomNavigationBar: DiscoverNav(selected: 1, onTap: handleNavigation),
       body: SafeArea(
         child: Stack(
@@ -303,7 +303,7 @@ class _MapBackground extends CustomPainter {
         width: 140,
         height: 85,
       ),
-      Paint()..color = const Color(0xFFE8DCC5),
+      Paint()..color = const Color(0xFFECE8DF),
     );
   }
 
