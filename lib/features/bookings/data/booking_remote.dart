@@ -8,9 +8,9 @@ import '../models/group_trip.dart';
 import '../models/money.dart';
 
 /// The booking backend is not reachable for this user: not signed in, demo
-/// mode, or the tables / functions in
-/// `supabase/migrations/20261123000000_bookings_and_suggestions.sql` are not
-/// deployed yet. Callers fall back to on-device storage.
+/// mode, or the bookings tables / functions are not deployed yet (the GP1
+/// integration migration is still awaiting review — see supabase/README.md).
+/// Callers fall back to on-device storage.
 class BookingBackendUnavailable implements Exception {
   const BookingBackendUnavailable(this.reason);
   final String reason;

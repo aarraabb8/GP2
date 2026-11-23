@@ -1,3 +1,14 @@
+-- =============================================================================
+-- UNSAFE — DO NOT APPLY. Kept for reference only (2026-11-24 review).
+-- It creates/alters a `bookings` table that collides with the team's existing
+-- GP1 `bookings` table and assumes an identity model that is not verified.
+-- Moved out of supabase/migrations/ so `supabase db push` cannot pick it up,
+-- and renamed to .disabled so no tool treats it as a migration.
+-- The statement below aborts immediately if this file is pasted into the SQL
+-- Editor or run with psql. Replacement: see supabase/README.md.
+-- =============================================================================
+do $$ begin raise exception 'UNSAFE migration 20261123 — do not apply (see supabase/README.md)'; end $$;
+
 -- JordanSide — group trips, private guide requests, cancellations & refunds,
 -- place suggestions and app feedback.
 --
