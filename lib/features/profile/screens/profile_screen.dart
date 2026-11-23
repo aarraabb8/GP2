@@ -8,15 +8,21 @@ import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../authentication/screens/welcome_screen.dart';
+import '../../bookings/screens/my_bookings_screen.dart';
 import '../../discover/widgets/discover_widgets.dart';
+import '../../emergency/emergency_screen.dart';
 import '../../guides_providers/widgets/guides_widgets.dart';
 import '../../notifications/screens/notifications_screen.dart';
 import '../../discover/screens/saved_screen.dart';
 import '../../missions/screens/sync_status_screen.dart';
 import '../../missions/widgets/mission_entry.dart';
+import '../../suggest_place/suggest_place_screen.dart';
 import '../../../core/widgets/js_back_button.dart';
+import 'profile_settings_screens.dart';
 
-/// Profile tab (Figma G1) with account identity and log out (G12).
+/// Profile tab (Figma page 23, PR1): identity, your activity, then the three
+/// settings sections — 1 · Account security, 2 · Support & about,
+/// 3 · Appearance & language — and a separate Log out with confirmation.
 ///
 /// In demo mode it shows the local demo identity and "Exit demo" instead of a
 /// real sign-out; it never touches Supabase while demo mode is active.
@@ -54,17 +60,21 @@ class ProfileScreen extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Log out?'),
-        content: const Text('You can log back in at any time.'),
+        icon: Icon(Icons.logout, color: context.js.danger),
+        title: Text(context.tr('Log out of JordanSide?', 'تسجيل الخروج من JordanSide؟')),
+        content: Text(context.tr(
+          'You can log back in at any time. Bookings saved only on this device stay here.',
+          'يمكنك تسجيل الدخول مجددًا في أي وقت. تبقى الحجوزات المحفوظة على هذا الجهاز هنا.',
+        )),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(context.tr('Cancel', 'إلغاء')),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: gpClay),
-            child: const Text('Log out'),
+            style: FilledButton.styleFrom(backgroundColor: context.js.danger),
+            child: Text(context.tr('Log out', 'تسجيل الخروج')),
           ),
         ],
       ),
@@ -123,8 +133,7 @@ class ProfileScreen extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(color: c.borderBrass),
                       ),
-                      child: JsLabel(initials,
-                          role: JsText.h3, color: c.textOnBrand),
+                      child: JsLabel(initials, role: JsText.h3, color: c.textOnBrand),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -133,8 +142,7 @@ class ProfileScreen extends StatelessWidget {
                         children: [
                           JsLabel(me.name, role: JsText.h2, maxLines: 1),
                           const SizedBox(height: 2),
-                          JsLabel(me.subtitle,
-                              role: JsText.bodyS, color: c.textSecondary),
+                          JsLabel(me.subtitle, role: JsText.bodyS, color: c.textSecondary),
                         ],
                       ),
                     ),
@@ -143,68 +151,112 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 22),
               _section(context, [
-                _row(context, Icons.map_outlined, 'My trips',
+                _row(context, Icons.confirmation_number_outlined, context.tr('My bookings', 'حجوزاتي'),
+                    () => gpOpen(context, const MyBookingsScreen())),
+                _row(context, Icons.map_outlined, context.tr('My trips', 'رحلاتي'),
                     () => openDiscoverTab(context, 3, current: 4)),
-                _row(context, Icons.favorite_border, 'Saved places',
+                _row(context, Icons.favorite_border, context.tr('Saved places', 'الأماكن المحفوظة'),
                     () => gpOpen(context, const SavedScreen())),
-                _row(context, Icons.cloud_sync_outlined,
-                    context.tr('Offline & sync', 'دون اتصال والمزامنة'),
+                _row(context, Icons.cloud_sync_outlined, context.tr('Offline & sync', 'دون اتصال والمزامنة'),
                     () => gpOpen(context, const SyncStatusScreen()),
                     subtitle: missionsSummary(context)),
-                _row(context, Icons.notifications_none, 'Notifications',
+                _row(context, Icons.notifications_none, context.tr('Notifications', 'الإشعارات'),
                     () => gpOpen(context, const NotificationsScreen())),
+                _row(context, Icons.add_location_alt_outlined, context.tr('Suggest a place', 'اقترح مكانًا'),
+                    () => gpOpen(context, const SuggestPlaceScreen())),
+                _row(context, Icons.sos_outlined, context.tr('Emergency', 'الطوارئ'),
+                    () => gpOpen(context, const EmergencyScreen()), danger: true, chevron: true),
               ]),
-              const SizedBox(height: 16),
-              JsKicker(context.tr('APPEARANCE & LANGUAGE')),
+              const SizedBox(height: 22),
+              JsKicker(context.tr('1 · ACCOUNT SECURITY', '1 · أمان الحساب')),
               const SizedBox(height: 10),
+              _section(context, [
+                _row(context, Icons.person_outline, context.tr('Edit profile', 'تعديل الملف الشخصي'),
+                    () => gpOpen(context, const EditProfileScreen()),
+                    subtitle: context.tr('Name, phone', 'الاسم والهاتف')),
+                _row(context, Icons.lock_outline, context.tr('Change password', 'تغيير كلمة المرور'),
+                    () => gpOpen(context, const ChangePasswordScreen())),
+                _row(context, Icons.shield_outlined, context.tr('Privacy & security', 'الخصوصية والأمان'),
+                    () => gpOpen(context, const PrivacySecurityScreen()),
+                    subtitle: context.tr('Location, photos, account deletion', 'الموقع والصور وحذف الحساب')),
+              ]),
+              const SizedBox(height: 22),
+              JsKicker(context.tr('2 · SUPPORT & ABOUT', '2 · الدعم وحول التطبيق')),
+              const SizedBox(height: 10),
+              _section(context, [
+                _row(context, Icons.help_outline, context.tr('Help & support', 'المساعدة والدعم'),
+                    () => gpOpen(context, const HelpSupportScreen())),
+                _row(context, Icons.rate_review_outlined, context.tr('Send feedback', 'أرسل ملاحظاتك'),
+                    () => gpOpen(context, const SendFeedbackScreen())),
+                _row(context, Icons.info_outline, context.tr('About JordanSide', 'عن JordanSide'),
+                    () => gpOpen(context, const AboutScreen())),
+                _row(context, Icons.description_outlined, context.tr('Terms & conditions', 'الشروط والأحكام'),
+                    () => gpOpen(context, const TermsScreen())),
+              ]),
+              const SizedBox(height: 22),
+              JsKicker(context.tr('3 · APPEARANCE & LANGUAGE', '3 · المظهر واللغة')),
+              const SizedBox(height: 10),
+              JsLabel(context.tr('Theme', 'المظهر'), role: JsText.labelL),
+              const SizedBox(height: 8),
               SegmentedButton<ThemeMode>(
                 showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(
-                    value: ThemeMode.system,
-                    label: Text('System'),
-                    icon: Icon(Icons.brightness_auto_outlined),
-                  ),
+                segments: [
                   ButtonSegment(
                     value: ThemeMode.light,
-                    label: Text('Light'),
-                    icon: Icon(Icons.light_mode_outlined),
+                    label: Text(context.tr('Light', 'فاتح')),
+                    icon: const Icon(Icons.light_mode_outlined),
                   ),
                   ButtonSegment(
                     value: ThemeMode.dark,
-                    label: Text('Dark'),
-                    icon: Icon(Icons.dark_mode_outlined),
+                    label: Text(context.tr('Dark', 'داكن')),
+                    icon: const Icon(Icons.dark_mode_outlined),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.system,
+                    label: Text(context.tr('System', 'النظام')),
+                    icon: const Icon(Icons.brightness_auto_outlined),
                   ),
                 ],
                 selected: {settings.themeMode},
                 onSelectionChanged: (s) => settings.setThemeMode(s.first),
               ),
-              const SizedBox(height: 10),
-              SegmentedButton<AppLanguage>(
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(
-                    value: AppLanguage.english,
-                    label: Text('English'),
-                  ),
-                  ButtonSegment(
-                    value: AppLanguage.arabic,
-                    label: Text('العربية'),
-                  ),
-                ],
-                selected: {settings.language},
-                onSelectionChanged: (s) => settings.setLanguage(s.first),
-              ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
+              JsLabel(context.tr('Language', 'اللغة'), role: JsText.labelL),
+              const SizedBox(height: 8),
               _section(context, [
-                _row(
-                  context,
-                  me.demo ? Icons.science_outlined : Icons.logout,
-                  me.demo ? 'Exit demo' : 'Log out',
-                  () => _logOut(context, demo: me.demo),
-                  danger: true,
-                ),
+                for (final (lang, title, sub) in [
+                  (AppLanguage.arabic, 'العربية', context.tr('Arabic · right-to-left', 'من اليمين إلى اليسار')),
+                  (AppLanguage.english, 'English', context.tr('English · left-to-right', 'الإنجليزية · من اليسار إلى اليمين')),
+                ])
+                  ListTile(
+                    leading: Icon(
+                      settings.language == lang ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                      color: c.primary,
+                    ),
+                    title: Text(title, style: JsType.of(context, JsText.labelL)),
+                    subtitle: Text(sub, style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
+                    selected: settings.language == lang,
+                    onTap: () => settings.setLanguage(lang),
+                  ),
               ]),
+              const SizedBox(height: 24),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: c.danger,
+                  side: BorderSide(color: c.danger),
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                onPressed: () => _logOut(context, demo: me.demo),
+                icon: Icon(me.demo ? Icons.science_outlined : Icons.logout),
+                label: Text(me.demo ? context.tr('Exit demo', 'إنهاء التجربة') : context.tr('Log out', 'تسجيل الخروج')),
+              ),
+              const SizedBox(height: 12),
+              Center(
+                child: Text(
+                  context.tr('JordanSide 1.0.0 · Made in Amman', 'JordanSide 1.0.0 · صُنع في عمّان'),
+                  style: JsType.of(context, JsText.bodyS, color: c.textTertiary),
+                ),
+              ),
             ],
           ),
         ),
@@ -228,21 +280,18 @@ class ProfileScreen extends StatelessWidget {
     String label,
     VoidCallback onTap, {
     bool danger = false,
+    bool chevron = false,
     String? subtitle,
   }) {
     final c = context.js;
     final color = danger ? c.danger : c.textPrimary;
     return ListTile(
       leading: Icon(icon, color: color),
-      title: Text(label,
-          style: JsType.of(context, JsText.labelL, color: color)),
+      title: Text(label, style: JsType.of(context, JsText.labelL, color: color)),
       subtitle: subtitle == null
           ? null
-          : Text(subtitle,
-              style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
-      trailing: danger
-          ? null
-          : JsForwardIcon(color: c.textSecondary),
+          : Text(subtitle, style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
+      trailing: danger && !chevron ? null : JsForwardIcon(color: c.textSecondary),
       onTap: onTap,
     );
   }

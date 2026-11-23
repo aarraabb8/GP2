@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../bookings/screens/group_trips_screen.dart';
+import '../../bookings/screens/private_guide_screen.dart';
+import '../../emergency/emergency_screen.dart';
+import '../../hidden_gems/screens/hidden_gems_screen.dart';
+import '../../suggest_place/suggest_place_screen.dart';
 import '../../missions/widgets/mission_entry.dart';
 import '../../guides_providers/widgets/local_services_grid.dart';
 import '../widgets/discover_widgets.dart';
@@ -6,6 +11,9 @@ import 'results_screen.dart';
 import 'home_screen.dart';
 import 'saved_screen.dart';
 import '../../../core/theme/js_palette.dart';
+import '../../../core/theme/js_colors.dart';
+import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/js_components.dart';
 
 class ExploreScreen extends StatelessWidget {
   const ExploreScreen({super.key});
@@ -18,10 +26,16 @@ class ExploreScreen extends StatelessWidget {
       ('Culture & heritage', 'assets/images/discover/petra_siq.png', 'Culture'),
       ('Desert safari', 'assets/images/discover/desert_safari.png', 'Safari'),
       ('Local food', 'assets/images/discover/jordan_food.png', 'Food'),
-      ('Dead Sea', 'assets/images/discover/dead_sea.png', 'Nature'),
+      // Hidden Gems replaces the Dead Sea category; the Dead Sea remains a
+      // destination in search, results and the Passport.
+      ('Hidden Gems', 'assets/images/redesign/salt_courtyard.jpg', '#hidden_gems'),
     ];
 
     void open(String term) {
+      if (term == '#hidden_gems') {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const HiddenGemsScreen()));
+        return;
+      }
       Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => ResultsScreen(query: term)),
@@ -88,6 +102,8 @@ class ExploreScreen extends StatelessWidget {
               ),
             ),
 
+            const SizedBox(height: 14),
+            _BookingEntries(),
             const SizedBox(height: 14),
             const MissionsEntryCard(),
             const SizedBox(height: 20),
@@ -156,5 +172,45 @@ class ExploreScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Two booking models + suggest a place + emergency (Figma V3 E1).
+class _BookingEntries extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    Widget tile(IconData icon, String title, String sub, Widget page, {bool danger = false}) => Expanded(
+          child: Material(
+            color: danger ? c.dangerBg : c.surface,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: c.border)),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page)),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Icon(icon, color: danger ? c.danger : c.textBrand),
+                  const SizedBox(height: 6),
+                  JsLabel(title, role: JsText.labelL, maxLines: 1),
+                  JsLabel(sub, role: JsText.bodyS, color: c.textSecondary, maxLines: 2),
+                ]),
+              ),
+            ),
+          ),
+        );
+    return Column(children: [
+      Row(children: [
+        tile(Icons.groups_outlined, context.tr('Group trips', 'رحلات جماعية'), context.tr('Scheduled, seats limited', 'مجدولة بمقاعد محدودة'), const GroupTripsScreen()),
+        const SizedBox(width: 10),
+        tile(Icons.person_pin_circle_outlined, context.tr('Private guide', 'مرشد خاص'), context.tr('Your date · from JOD 20', 'موعدك · من 20 د.أ'), const PrivateGuideScreen()),
+      ]),
+      const SizedBox(height: 10),
+      Row(children: [
+        tile(Icons.add_location_alt_outlined, context.tr('Suggest a place', 'اقترح مكانًا'), context.tr('Know somewhere we miss?', 'تعرف مكانًا فاتنا؟'), const SuggestPlaceScreen()),
+        const SizedBox(width: 10),
+        tile(Icons.sos_outlined, context.tr('Emergency', 'الطوارئ'), context.tr('911 · Tourist Police', '911 · الشرطة السياحية'), const EmergencyScreen(), danger: true),
+      ]),
+    ]);
   }
 }

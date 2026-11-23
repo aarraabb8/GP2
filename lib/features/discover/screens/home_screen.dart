@@ -28,8 +28,12 @@ import '../models/place_data.dart';
 import '../widgets/discover_widgets.dart';
 import 'explore_screen.dart';
 import 'place_details_screen.dart';
+import 'results_screen.dart';
 import 'search_screen.dart';
 import '../../guides_providers/widgets/local_services_grid.dart';
+import '../../bookings/screens/group_trips_screen.dart';
+import '../../bookings/screens/private_guide_screen.dart';
+import '../../emergency/emergency_screen.dart';
 
 /// Home V2 — passport-first (Figma page 11, H1/H2).
 ///
@@ -155,6 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
               greeting: _greeting(getUserName()),
               subtitle: context.tr('Where to today?', 'إلى أين اليوم؟'),
               onBell: () => open(const NotificationsScreen()),
+              onSos: () => open(const EmergencyScreen()),
               onProfile: () => openTab(RootTab.profile, const ProfileScreen()),
             ),
             SizedBox(height: gap - 4),
@@ -197,16 +202,47 @@ class _HomeScreenState extends State<HomeScreen> {
             // 6 · explore Jordan — four shortcuts
             JsSectionHeader(title: context.tr('Explore Jordan', 'استكشف الأردن')),
             const SizedBox(height: 10),
+            // Photographic categories (Figma V3 H1). Hidden Gems takes the
+            // Dead Sea's old category slot; the Dead Sea stays a destination.
             _Shortcuts(items: [
-              (context.tr('Destinations', 'الوجهات'), context.tr('Regions & places', 'مناطق وأماكن'), Icons.place_outlined,
-                  () => openTab(RootTab.explore, const ExploreScreen()), false),
-              (context.tr('Experiences', 'التجارب'), context.tr('Food, craft, nature', 'طعام، حِرف، طبيعة'), Icons.explore_outlined,
-                  () => open(const ExperiencesScreen()), false),
-              (context.tr('AI Trip Planner', 'مخطِّط الرحلات الذكي'), context.tr('A plan in a minute', 'خطة في دقيقة'), Icons.auto_awesome,
-                  () => open(const AiPlannerScreen()), true),
-              (context.tr('Hidden Gems', 'الجواهر الخفية'), context.tr('Quiet, local places', 'أماكن هادئة ومحلية'), Icons.visibility_outlined,
-                  () => open(const HiddenGemsScreen()), false),
+              (context.tr('Hidden Gems', 'الجواهر الخفية'), context.tr('Untold stories of Jordan', 'حكايات الأردن غير المروية'),
+                  'assets/images/redesign/salt_courtyard.jpg', () => open(const HiddenGemsScreen()), false),
+              (context.tr('Culture & heritage', 'الثقافة والتراث'), context.tr('Petra, Jerash & more', 'البترا وجرش والمزيد'),
+                  'assets/images/discover/petra_siq.png', () => open(const ResultsScreen(query: 'Culture')), false),
+              (context.tr('Camping & desert', 'التخييم والصحراء'), context.tr('Nights under the stars', 'ليالٍ تحت النجوم'),
+                  'assets/images/discover/wadi_rum_camp.png', () => open(const ResultsScreen(query: 'Camping')), false),
+              (context.tr('Hiking & nature', 'المشي والطبيعة'), context.tr('Trails and reserves', 'مسارات ومحميات'),
+                  'assets/images/discover/dana_village.png', () => open(const ResultsScreen(query: 'Hiking')), false),
+              (context.tr('Experiences', 'التجارب'), context.tr('Food, craft, nature', 'طعام وحِرف وطبيعة'),
+                  'assets/images/discover/jordan_food.png', () => open(const ExperiencesScreen()), false),
+              (context.tr('Destinations', 'الوجهات'), context.tr('Regions & places', 'مناطق وأماكن'),
+                  'assets/images/redesign/amman_limestone.jpg', () => openTab(RootTab.explore, const ExploreScreen()), false),
+              (context.tr('AI Trip Planner', 'مخطِّط الرحلات الذكي'), context.tr('A day-by-day plan in a minute', 'خطة يومية في دقيقة'),
+                  'assets/images/discover/wadi_rum_dunes.png', () => open(const AiPlannerScreen()), true),
             ]),
+            SizedBox(height: gap + 4),
+            // Two booking models (Figma V3 H1): organized group trips and a
+            // private guide on your own date.
+            JsSectionHeader(
+              title: context.tr('Group trips', 'رحلات جماعية'),
+              action: context.tr('See all', 'عرض الكل'),
+              onAction: () => open(const GroupTripsScreen()),
+            ),
+            const SizedBox(height: 10),
+            _BookingCard(
+              icon: Icons.groups_outlined,
+              title: context.tr('Organized group trips', 'رحلات جماعية منظَّمة'),
+              body: context.tr('Scheduled trips with local guides. Book a seat and see who it suits.',
+                  'رحلات مجدولة مع مرشدين محليين. احجز مقعدًا واعرف لمن تناسب.'),
+              onTap: () => open(const GroupTripsScreen()),
+            ),
+            const SizedBox(height: 10),
+            _BookingCard(
+              icon: Icons.person_pin_circle_outlined,
+              title: context.tr('Prefer your own date?', 'تفضّل موعدًا خاصًا بك؟'),
+              body: context.tr('Book a private local guide — guide fee from JOD 20.', 'احجز مرشدًا محليًا خاصًا — أجرة المرشد تبدأ من 20 د.أ.'),
+              onTap: () => open(const PrivateGuideScreen()),
+            ),
             if (picks.isNotEmpty) ...[
               SizedBox(height: gap + 4),
               // 6 · curated — two picks with a visible reason, dismissible
@@ -284,12 +320,13 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.greeting, required this.subtitle, required this.onBell, required this.onProfile});
+  const _Header({required this.greeting, required this.subtitle, required this.onBell, required this.onProfile, required this.onSos});
 
   final String greeting;
   final String subtitle;
   final VoidCallback onBell;
   final VoidCallback onProfile;
+  final VoidCallback onSos;
 
   @override
   Widget build(BuildContext context) {
@@ -307,6 +344,8 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(width: 8),
+        JsIconTile(icon: Icons.sos_outlined, label: context.tr('Emergency', 'الطوارئ'), onTap: onSos),
         const SizedBox(width: 8),
         JsIconTile(icon: Icons.notifications_none_outlined, label: context.tr('Notifications', 'الإشعارات'), badge: true, onTap: onBell),
         const SizedBox(width: 8),
@@ -385,35 +424,50 @@ class _JourneyCard extends StatelessWidget {
 
 class _Shortcuts extends StatelessWidget {
   const _Shortcuts({required this.items});
-  final List<(String, String, IconData, VoidCallback, bool)> items;
+  final List<(String, String, String, VoidCallback, bool)> items;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.js;
-    Widget tile((String, String, IconData, VoidCallback, bool) it) {
-      final (title, sub, icon, onTap, brand) = it;
-      final fg = brand ? c.textOnBrand : c.textPrimary;
-      return Material(
-        color: brand ? c.primary : c.surface,
-        shape: RoundedRectangleBorder(
+    Widget tile((String, String, String, VoidCallback, bool) it) {
+      final (title, sub, image, onTap, brand) = it;
+      return Semantics(
+        button: true,
+        label: '$title. $sub',
+        child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
-          side: brand ? BorderSide.none : BorderSide(color: c.border),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(color: brand ? c.accent : c.oliveTint, borderRadius: BorderRadius.circular(10)),
-                child: Icon(icon, size: 20, color: brand ? JsColors.basalt : c.textBrand),
+          child: SizedBox(
+            height: 128,
+            child: Stack(fit: StackFit.expand, children: [
+              Image.asset(image, fit: BoxFit.cover, excludeFromSemantics: true),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.transparent, (brand ? JsColors.olive : Colors.black).withValues(alpha: 0.78)],
+                  ),
+                ),
               ),
-              const SizedBox(height: 10),
-              JsLabel(title, role: JsText.title, color: fg, maxLines: 1),
-              JsLabel(sub, role: JsText.bodyS, color: brand ? fg.withValues(alpha: 0.85) : c.textSecondary, maxLines: 1),
+              if (brand)
+                PositionedDirectional(
+                  top: 10,
+                  start: 10,
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(color: JsColors.brass, borderRadius: BorderRadius.circular(8)),
+                    child: const Icon(Icons.auto_awesome, size: 16, color: JsColors.basalt),
+                  ),
+                ),
+              PositionedDirectional(
+                start: 12,
+                end: 12,
+                bottom: 10,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  JsLabel(title, role: JsText.title, color: Colors.white, maxLines: 1),
+                  JsLabel(sub, role: JsText.bodyS, color: Colors.white.withValues(alpha: 0.88), maxLines: 1),
+                ]),
+              ),
+              Material(type: MaterialType.transparency, child: InkWell(onTap: onTap)),
             ]),
           ),
         ),
@@ -421,10 +475,57 @@ class _Shortcuts extends StatelessWidget {
     }
 
     return Column(children: [
-      Row(children: [Expanded(child: tile(items[0])), const SizedBox(width: 12), Expanded(child: tile(items[1]))]),
-      const SizedBox(height: 12),
-      Row(children: [Expanded(child: tile(items[2])), const SizedBox(width: 12), Expanded(child: tile(items[3]))]),
+      for (var i = 0; i < items.length; i += 2) ...[
+        if (i > 0) const SizedBox(height: 12),
+        if (i + 1 < items.length)
+          Row(children: [
+            Expanded(child: tile(items[i])),
+            const SizedBox(width: 12),
+            Expanded(child: tile(items[i + 1])),
+          ])
+        else
+          tile(items[i]),
+      ],
     ]);
+  }
+}
+
+class _BookingCard extends StatelessWidget {
+  const _BookingCard({required this.icon, required this.title, required this.body, required this.onTap});
+  final IconData icon;
+  final String title, body;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    return Material(
+      color: c.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: c.border)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(color: c.oliveTint, borderRadius: BorderRadius.circular(12)),
+              child: Icon(icon, color: c.textBrand),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                JsLabel(title, role: JsText.title),
+                JsLabel(body, role: JsText.bodyS, color: c.textSecondary),
+              ]),
+            ),
+            JsForwardIcon(color: c.textSecondary),
+          ]),
+        ),
+      ),
+    );
   }
 }
 

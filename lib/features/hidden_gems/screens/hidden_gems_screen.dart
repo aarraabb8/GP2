@@ -7,6 +7,8 @@ import '../../../core/widgets/js_components.dart';
 import '../../discover/models/place_data.dart';
 import '../../discover/screens/place_details_screen.dart';
 import '../../discover/widgets/discover_widgets.dart';
+import '../data/gem_stories.dart';
+import 'gem_story_screen.dart';
 
 /// Hidden gems (Figma K3): editorial list, first item as a large arch card,
 /// the rest as arch-thumbnail rows on alternating surfaces.
@@ -41,10 +43,15 @@ class _HiddenGemsScreenState extends State<HiddenGemsScreen> {
         .where((p) => region == 'All regions' || _regionOf[p.id] == region)
         .toList();
 
-    void open(PlaceData p) => Navigator.push(
-          context,
-          MaterialPageRoute<void>(builder: (_) => PlaceDetailsScreen(place: p)),
-        );
+    void open(PlaceData p) {
+      final story = gemStories[p.id];
+      Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => story == null ? PlaceDetailsScreen(place: p) : GemStoryScreen(place: p, story: story),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: c.canvas,

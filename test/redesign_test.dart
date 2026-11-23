@@ -83,12 +83,11 @@ void main() {
       // never an empty trip card.
       expect(find.text('Start your passport'), findsOneWidget);
       expect(find.text('Plan your first trip'), findsOneWidget);
-      if (size.height >= 844) {
-        for (final label in ['Destinations', 'AI Trip Planner']) {
-          expect(tester.getRect(find.text(label)).bottom, lessThan(fold),
-              reason: '$label must be visible without scrolling');
-        }
-      }
+      // V3: categories are photographic tiles below the fold (Figma V3 H1);
+      // Hidden Gems replaces the Dead Sea category.
+      await tester.scrollUntilVisible(find.text('Hidden Gems'), 300, scrollable: find.byType(Scrollable).first);
+      expect(find.text('Hidden Gems'), findsOneWidget);
+      expect(find.text('Dead Sea'), findsNothing);
     });
   }
 

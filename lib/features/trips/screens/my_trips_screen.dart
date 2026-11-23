@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../bookings/screens/my_bookings_screen.dart';
+import '../../../core/widgets/js_components.dart';
 
 import '../../discover/widgets/discover_widgets.dart';
 import '../../guides_providers/widgets/guides_widgets.dart';
@@ -52,6 +54,21 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                   color: gpSoft,
                 ),
                 const SizedBox(height: 14),
+                Material(
+                  color: JsPalette.surface,
+                  borderRadius: BorderRadius.circular(18),
+                  child: ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      side: BorderSide(color: gpLine),
+                    ),
+                    leading: const Icon(Icons.confirmation_number_outlined),
+                    title: Text(context.tr('My bookings', 'حجوزاتي')),
+                    subtitle: Text(context.tr('Group trips, private guides, cancellations', 'الرحلات الجماعية والمرشدون الخاصون والإلغاء')),
+                    onTap: () => gpOpen(context, const MyBookingsScreen()),
+                  ),
+                ),
+                const SizedBox(height: 10),
                 Material(
                   color: JsPalette.surface,
                   borderRadius: BorderRadius.circular(18),
