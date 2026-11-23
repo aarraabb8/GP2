@@ -1,0 +1,493 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/js_colors.dart';
+import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/js_components.dart';
+import '../data/booking_remote.dart';
+import '../data/booking_store.dart';
+import '../models/booking.dart';
+import '../models/cancellation_policy.dart';
+import '../widgets/booking_widgets.dart';
+import 'group_trips_screen.dart';
+import 'private_guide_screen.dart';
+
+enum _Tab { upcoming, pending, completed, cancelled }
+
+/// My bookings (Figma page 19, B1): Upcoming · Pending · Completed ·
+/// Cancelled, for both booking models.
+class MyBookingsScreen extends StatefulWidget {
+  const MyBookingsScreen({super.key, this.store});
+  final BookingStore? store;
+
+  @override
+  State<MyBookingsScreen> createState() => _MyBookingsScreenState();
+}
+
+class _MyBookingsScreenState extends State<MyBookingsScreen> {
+  late final store = widget.store ?? BookingStore.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    store.ensureLoaded();
+  }
+
+  _Tab _tabOf(Booking b, DateTime now) {
+    final cancel = b.cancellation;
+    if (cancel != null && cancel.status != CancellationStatus.rejected) return _Tab.cancelled;
+    if (b.status == BookingStatus.cancelled || b.status == BookingStatus.declined) return _Tab.cancelled;
+    if (b.status == BookingStatus.completed || b.start.isBefore(now)) return _Tab.completed;
+    if (b.status == BookingStatus.confirmed) return _Tab.upcoming;
+    return _Tab.pending;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    final labels = [
+      context.tr('Upcoming', 'القادمة'),
+      context.tr('Pending', 'قيد الانتظار'),
+      context.tr('Completed', 'المكتملة'),
+      context.tr('Cancelled', 'الملغاة'),
+    ];
+    return DefaultTabController(
+      length: 4,
+      child: Scaffold(
+        backgroundColor: c.canvas,
+        appBar: JsTopBar(title: context.tr('My bookings', 'حجوزاتي')),
+        body: ListenableBuilder(
+          listenable: store,
+          builder: (context, _) {
+            final now = store.now();
+            final all = store.bookings;
+            return Column(children: [
+              TabBar(
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                labelStyle: JsType.of(context, JsText.labelL),
+                labelColor: c.textPrimary,
+                unselectedLabelColor: c.textSecondary,
+                indicatorColor: c.primary,
+                tabs: [
+                  for (final t in _Tab.values)
+                    Tab(text: '${labels[t.index]} (${all.where((b) => _tabOf(b, now) == t).length})'),
+                ],
+              ),
+              Expanded(
+                child: store.loading && all.isEmpty
+                    ? const Center(child: CircularProgressIndicator())
+                    : TabBarView(children: [
+                        for (final t in _Tab.values) _list(context, all.where((b) => _tabOf(b, now) == t).toList(), t),
+                      ]),
+              ),
+            ]);
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _list(BuildContext context, List<Booking> items, _Tab tab) {
+    if (items.isEmpty) {
+      return ListView(children: [
+        StateMessage(
+          icon: Icons.luggage_outlined,
+          title: context.tr('Nothing here yet', 'لا شيء هنا بعد'),
+          body: tab == _Tab.upcoming
+              ? context.tr('Join a group trip or book a private guide.', 'انضم إلى رحلة جماعية أو احجز مرشدًا خاصًا.')
+              : null,
+          action: tab == _Tab.upcoming ? context.tr('Browse group trips', 'تصفّح الرحلات الجماعية') : null,
+          onAction: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const GroupTripsScreen())),
+        ),
+        if (tab == _Tab.upcoming)
+          Center(
+            child: TextButton(
+              onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const PrivateGuideScreen())),
+              child: Text(context.tr('Book a private guide', 'احجز مرشدًا خاصًا')),
+            ),
+          ),
+      ]);
+    }
+    return RefreshIndicator(
+      onRefresh: store.refreshFromServer,
+      child: ListView.separated(
+        padding: const EdgeInsets.all(20),
+        itemCount: items.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        itemBuilder: (context, i) => BookingTile(
+          booking: items[i],
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(builder: (_) => BookingDetailScreen(bookingId: items[i].id, store: store)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Figma "V3/Booking Item".
+class BookingTile extends StatelessWidget {
+  const BookingTile({super.key, required this.booking, required this.onTap});
+  final Booking booking;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    final b = booking;
+    return Material(
+      color: c.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(JsRadius.xl), side: BorderSide(color: c.border)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(JsRadius.xl),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(color: c.oliveTint, borderRadius: BorderRadius.circular(JsRadius.lg)),
+              child: Icon(b.model == BookingModel.groupTrip ? Icons.groups_outlined : Icons.person_pin_circle_outlined,
+                  color: c.textBrand),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(context.tr(b.titleEn, b.titleAr), maxLines: 1, overflow: TextOverflow.ellipsis, style: JsType.of(context, JsText.labelL)),
+                Text('${tripDate(context, b.start)} · ${b.guideName}',
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
+                const SizedBox(height: 6),
+                Wrap(spacing: 6, runSpacing: 4, children: [
+                  bookingPill(context, b),
+                  if (b.source == BookingSource.device) StatusPill(context.tr('On this device', 'على هذا الجهاز'), icon: Icons.phone_android),
+                ]),
+              ]),
+            ),
+            JsForwardIconHelper.icon(context),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Chevron that follows the reading direction.
+abstract final class JsForwardIconHelper {
+  static Widget icon(BuildContext context) =>
+      Icon(context.isRtl ? Icons.chevron_left : Icons.chevron_right, color: context.js.textSecondary);
+}
+
+/// Booking details (Figma B2/B3) with status timeline and cancel entry.
+class BookingDetailScreen extends StatelessWidget {
+  const BookingDetailScreen({super.key, required this.bookingId, required this.store});
+  final String bookingId;
+  final BookingStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        final b = store.byId(bookingId);
+        if (b == null) {
+          return Scaffold(
+            appBar: JsTopBar(title: context.tr('Booking', 'الحجز')),
+            body: StateMessage(icon: Icons.search_off, title: context.tr('Booking not found', 'الحجز غير موجود')),
+          );
+        }
+        final canCancel = b.canRequestCancellation(store.now());
+        return Scaffold(
+          backgroundColor: c.canvas,
+          appBar: JsTopBar(title: context.tr('Booking details', 'تفاصيل الحجز')),
+          body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 32), children: [
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              StatusPill(
+                b.model == BookingModel.groupTrip
+                    ? context.tr('Organized group trip', 'رحلة جماعية منظَّمة')
+                    : context.tr('Private guide', 'مرشد خاص'),
+                tone: PillTone.brand,
+              ),
+              bookingPill(context, b),
+            ]),
+            const SizedBox(height: 8),
+            JsLabel(context.tr(b.titleEn, b.titleAr), role: JsText.h2),
+            const SizedBox(height: 12),
+            if (b.source == BookingSource.device) ...[
+              const DeviceOnlyBanner(
+                en: 'Saved on this device only. It has not been sent to JordanSide or the guide yet.',
+                ar: 'محفوظ على هذا الجهاز فقط. لم يُرسل بعد إلى JordanSide أو المرشد.',
+              ),
+              const SizedBox(height: 12),
+            ],
+            SectionCard(children: [
+              KeyValueRow(context.tr('When', 'الموعد'), tripDate(context, b.start)),
+              KeyValueRow(context.tr('Guide', 'المرشد'), b.guideName),
+              if (b.destinationEn.isNotEmpty)
+                KeyValueRow(context.tr('Destination', 'الوجهة'), context.tr(b.destinationEn, b.destinationAr)),
+              KeyValueRow(
+                b.model == BookingModel.groupTrip ? context.tr('Seats', 'المقاعد') : context.tr('Participants', 'المشاركون'),
+                '${b.participants}',
+              ),
+              for (final s in b.services)
+                KeyValueRow(context.tr(s.titleEn, s.titleAr),
+                    s.price == null ? context.tr('Price set by provider', 'السعر يحدّده المزوّد') : jod(context, s.price!)),
+              Divider(color: c.border),
+              KeyValueRow(
+                context.tr('Booking amount', 'قيمة الحجز'),
+                b.amountComplete ? jod(context, b.amount) : context.tr('from ${jod(context, b.amount)}', 'من ${jod(context, b.amount)}'),
+                bold: true,
+              ),
+              KeyValueRow(
+                context.tr('Payment', 'الدفع'),
+                b.payment == PaymentStatus.paid ? context.tr('Paid', 'مدفوع') : context.tr('Not taken in the app', 'لا يتم داخل التطبيق'),
+              ),
+            ]),
+            if (b.cancellation != null) ...[
+              const SizedBox(height: 12),
+              RefundTimeline(booking: b),
+            ],
+            const SizedBox(height: 16),
+            if (canCancel)
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(foregroundColor: c.danger, side: BorderSide(color: c.danger)),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(builder: (_) => CancelBookingScreen(booking: b, store: store)),
+                ),
+                icon: const Icon(Icons.event_busy_outlined),
+                label: Text(context.tr('Cancel booking', 'إلغاء الحجز')),
+              ),
+          ]),
+        );
+      },
+    );
+  }
+}
+
+/// Cancellation and refund status (Figma R1–R4).
+class RefundTimeline extends StatelessWidget {
+  const RefundTimeline({super.key, required this.booking});
+  final Booking booking;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    final r = booking.cancellation!;
+    final paid = booking.payment == PaymentStatus.paid;
+    final s = r.status;
+    final steps = <(String, String?, _StepState)>[
+      (context.tr('Cancellation requested', 'طُلب الإلغاء'), tripDate(context, r.requestedAt), _StepState.done),
+      if (s == CancellationStatus.rejected)
+        (context.tr('Cancellation rejected', 'رُفض الإلغاء'), r.decisionNote, _StepState.failed)
+      else ...[
+        (
+          context.tr('Cancellation approved', 'تمت الموافقة على الإلغاء'),
+          null,
+          s == CancellationStatus.requested ? _StepState.current : _StepState.done,
+        ),
+        if (paid) ...[
+          (
+            context.tr('Refund processing', 'الاسترداد قيد المعالجة'),
+            null,
+            switch (s) {
+              CancellationStatus.requested => _StepState.upcoming,
+              CancellationStatus.approved || CancellationStatus.refundProcessing => _StepState.current,
+              _ => _StepState.done,
+            },
+          ),
+          (
+            context.tr('Refund completed', 'اكتمل الاسترداد'),
+            null,
+            s == CancellationStatus.refunded ? _StepState.done : _StepState.upcoming,
+          ),
+        ],
+      ],
+    ];
+    return SectionCard(
+      title: context.tr('Cancellation & refund', 'الإلغاء والاسترداد'),
+      children: [
+        for (final (title, detail, state) in steps)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(
+                switch (state) {
+                  _StepState.done => Icons.check_circle,
+                  _StepState.current => Icons.radio_button_checked,
+                  _StepState.upcoming => Icons.radio_button_unchecked,
+                  _StepState.failed => Icons.cancel,
+                },
+                size: 20,
+                color: switch (state) {
+                  _StepState.done => c.success,
+                  _StepState.current => c.warning,
+                  _StepState.upcoming => c.textTertiary,
+                  _StepState.failed => c.danger,
+                },
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, style: JsType.of(context, JsText.labelL)),
+                  if (detail != null) Text(detail, style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
+                ]),
+              ),
+            ]),
+          ),
+        Divider(color: c.border, height: 20),
+        KeyValueRow(context.tr('Cancellation fee', 'رسوم الإلغاء'),
+            r.fee == null ? context.tr('To be confirmed', 'قيد التأكيد') : jod(context, r.fee!)),
+        KeyValueRow(context.tr('Refund amount', 'مبلغ الاسترداد'),
+            r.refund == null ? context.tr('To be confirmed', 'قيد التأكيد') : jod(context, r.refund!),
+            bold: true),
+        if (!paid)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              context.tr('No money was charged in the app, so there is nothing to send back. Settle any amount paid directly with the guide.',
+                  'لم يُخصم أي مبلغ داخل التطبيق، لذا لا يوجد ما يُعاد. سوِّ أي مبلغ دُفع مباشرةً مع المرشد.'),
+              style: JsType.of(context, JsText.bodyS, color: c.textSecondary),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+enum _StepState { done, current, upcoming, failed }
+
+/// Cancellation policy, refund breakdown and confirmation (Figma C1–C4).
+class CancelBookingScreen extends StatefulWidget {
+  const CancelBookingScreen({super.key, required this.booking, required this.store});
+  final Booking booking;
+  final BookingStore store;
+
+  @override
+  State<CancelBookingScreen> createState() => _CancelBookingScreenState();
+}
+
+class _CancelBookingScreenState extends State<CancelBookingScreen> {
+  static const _reasonsEn = ['Change of plans', 'Booked by mistake', 'Health or safety', 'Weather', 'Other'];
+  static const _reasonsAr = ['تغيّرت خططي', 'حجزت بالخطأ', 'سبب صحي أو أمني', 'الطقس', 'سبب آخر'];
+  int? reason;
+  bool busy = false;
+
+  Future<void> _confirm(RefundEstimate est) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(ctx.tr('Cancel this booking?', 'إلغاء هذا الحجز؟')),
+        content: Text(est.isKnown
+            ? ctx.tr('Fee ${jod(ctx, est.fee!)} · refund ${jod(ctx, est.refund!)}. This cannot be undone.',
+                'الرسوم ${jod(ctx, est.fee!)} · الاسترداد ${jod(ctx, est.refund!)}. لا يمكن التراجع.')
+            : ctx.tr('JordanSide will confirm the fee and refund before anything is final.',
+                'ستؤكد JordanSide الرسوم والاسترداد قبل أن يصبح أي شيء نهائيًا.')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.tr('Keep booking', 'الإبقاء على الحجز'))),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: ctx.js.danger),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(ctx.tr('Cancel booking', 'إلغاء الحجز')),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => busy = true);
+    final nav = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final tooLate = context.tr('This booking can no longer be cancelled in the app.', 'لم يعد بالإمكان إلغاء هذا الحجز من التطبيق.');
+    final sent = context.tr('Cancellation requested', 'تم طلب الإلغاء');
+    try {
+      await widget.store.requestCancellation(widget.booking, reason: reason == null ? null : _reasonsEn[reason!]);
+      messenger.showSnackBar(SnackBar(content: Text(sent)));
+      nav.pop();
+    } on BookingRejected {
+      messenger.showSnackBar(SnackBar(content: Text(tooLate)));
+    } on BookingBackendUnavailable {
+      messenger.showSnackBar(SnackBar(content: Text(tooLate)));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    final b = widget.booking;
+    final policy = widget.store.config.cancellationPolicy;
+    final est = policy.estimate(bookingAmount: b.amount, tripStart: b.start, now: widget.store.now());
+    final hours = b.start.difference(widget.store.now()).inHours;
+    return Scaffold(
+      backgroundColor: c.canvas,
+      appBar: JsTopBar(title: context.tr('Cancel booking', 'إلغاء الحجز')),
+      bottomNavigationBar: JsCtaBar(children: [
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: c.danger),
+          onPressed: busy ? null : () => _confirm(est),
+          child: busy
+              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              : Text(est.isKnown ? context.tr('Cancel booking', 'إلغاء الحجز') : context.tr('Request cancellation', 'طلب الإلغاء')),
+        ),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.tr('Keep my booking', 'الإبقاء على حجزي'))),
+      ]),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
+        JsLabel(context.tr(b.titleEn, b.titleAr), role: JsText.h2),
+        Text(context.tr('Starts in $hours hours', 'تبدأ بعد $hours ساعة'),
+            style: JsType.of(context, JsText.bodyM, color: c.textSecondary)),
+        const SizedBox(height: 16),
+        SectionCard(
+          title: context.tr('Cancellation policy', 'سياسة الإلغاء'),
+          trailing: policy.isConfigured ? null : ConfigTag(context.tr('To be configured', 'قيد الإعداد')),
+          children: [
+            if (!policy.isConfigured)
+              Text(
+                context.tr('The cancellation fee tiers have not been set yet. Your request goes to JordanSide, who confirm the fee and any refund.',
+                    'لم تُحدَّد شرائح رسوم الإلغاء بعد. يُرسَل طلبك إلى JordanSide لتأكيد الرسوم وأي استرداد.'),
+                style: JsType.of(context, JsText.bodyM, color: c.textSecondary),
+              )
+            else
+              for (final t in ([...policy.tiers]..sort((a, b) => b.minHoursBefore.compareTo(a.minHoursBefore))))
+                KeyValueRow(
+                  context.tr('${t.minHoursBefore}+ hours before', 'قبل ${t.minHoursBefore} ساعة أو أكثر'),
+                  '${t.feePercent}%${t.fixedFee.isZero ? '' : ' + ${jod(context, t.fixedFee)}'}',
+                ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        SectionCard(title: context.tr('Refund calculation', 'حساب الاسترداد'), children: [
+          KeyValueRow(context.tr('Booking amount', 'قيمة الحجز'), jod(context, b.amount)),
+          KeyValueRow(context.tr('Cancellation fee', 'رسوم الإلغاء'),
+              est.fee == null ? context.tr('To be confirmed', 'قيد التأكيد') : '− ${jod(context, est.fee!)}'),
+          Divider(color: c.border),
+          KeyValueRow(context.tr('Estimated refund', 'الاسترداد التقديري'),
+              est.refund == null ? context.tr('To be confirmed', 'قيد التأكيد') : jod(context, est.refund!),
+              bold: true),
+          if (b.payment != PaymentStatus.paid)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                context.tr('No payment was taken in the app, so no money will be sent back by JordanSide.',
+                    'لم يتم أي دفع داخل التطبيق، لذا لن تعيد JordanSide أي مبلغ.'),
+                style: JsType.of(context, JsText.bodyS, color: c.textSecondary),
+              ),
+            ),
+        ]),
+        const SizedBox(height: 16),
+        JsSectionHeader(title: context.tr('Reason (optional)', 'السبب (اختياري)')),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (var i = 0; i < _reasonsEn.length; i++)
+            ChoiceChip(
+              label: Text(context.tr(_reasonsEn[i], _reasonsAr[i])),
+              selected: reason == i,
+              onSelected: (v) => setState(() => reason = v ? i : null),
+            ),
+        ]),
+      ]),
+    );
+  }
+}

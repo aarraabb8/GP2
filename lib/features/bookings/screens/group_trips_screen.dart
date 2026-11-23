@@ -1,0 +1,554 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/js_colors.dart';
+import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/js_components.dart';
+import '../data/booking_remote.dart';
+import '../data/booking_store.dart';
+import '../models/family_suitability.dart';
+import '../models/group_trip.dart';
+import '../models/price_quote.dart';
+import '../widgets/booking_widgets.dart';
+import 'booking_confirmation_screen.dart';
+import 'guide_trips_screen.dart';
+
+/// Organized group trips (Figma page 17, G0–G1): published trips with seats
+/// left, family filters and an entry for guides.
+class GroupTripsScreen extends StatefulWidget {
+  const GroupTripsScreen({super.key, this.store});
+  final BookingStore? store;
+
+  @override
+  State<GroupTripsScreen> createState() => _GroupTripsScreenState();
+}
+
+class _GroupTripsScreenState extends State<GroupTripsScreen> {
+  late final BookingStore store = widget.store ?? BookingStore.instance;
+  late Future<TripList> _future = store.groupTrips();
+  FamilyFilter _filter = FamilyFilter.none;
+  bool _hideFull = false;
+
+  void _reload() => setState(() => _future = store.groupTrips());
+
+  Future<void> _openFilters() async {
+    final result = await showModalBottomSheet<(FamilyFilter, bool)>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: context.js.surface,
+      builder: (_) => _FilterSheet(filter: _filter, hideFull: _hideFull),
+    );
+    if (result != null) {
+      setState(() {
+        _filter = result.$1;
+        _hideFull = result.$2;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    return Scaffold(
+      backgroundColor: c.canvas,
+      appBar: JsTopBar(
+        title: context.tr('Group trips', 'الرحلات الجماعية'),
+        trailing: IconButton(
+          tooltip: context.tr('For guides', 'للمرشدين'),
+          icon: Icon(Icons.add_business_outlined, color: c.textPrimary),
+          onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => GuideTripsScreen(store: store))),
+        ),
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async => _reload(),
+        child: FutureBuilder<TripList>(
+          future: _future,
+          builder: (context, snap) {
+            if (snap.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snap.hasError) {
+              return ListView(children: [
+                StateMessage(
+                  icon: Icons.cloud_off_outlined,
+                  title: context.tr('Could not load trips', 'تعذّر تحميل الرحلات'),
+                  body: context.tr('Check your connection and try again.', 'تحقّق من الاتصال وحاول مرة أخرى.'),
+                  action: context.tr('Try again', 'حاول مجددًا'),
+                  onAction: _reload,
+                ),
+              ]);
+            }
+            final list = snap.data!;
+            final trips = list.trips
+                .where((t) => _filter.matches(t.family))
+                .where((t) => !_hideFull || t.availability != SeatAvailability.full)
+                .toList();
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+              children: [
+                Text(
+                  context.tr('Scheduled trips led by local guides. Book a seat and join the group.',
+                      'رحلات مجدولة يقودها مرشدون محليون. احجز مقعدك وانضم إلى المجموعة.'),
+                  style: JsType.of(context, JsText.bodyM, color: c.textSecondary),
+                ),
+                const SizedBox(height: 12),
+                if (!list.fromServer) ...[
+                  const DeviceOnlyBanner(
+                    en: 'Sample trips. Live trips appear here once the booking service is connected; bookings made now are saved on this device only.',
+                    ar: 'رحلات تجريبية. ستظهر الرحلات الفعلية هنا بعد ربط خدمة الحجز؛ الحجوزات الآن تُحفظ على هذا الجهاز فقط.',
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                Row(children: [
+                  Expanded(
+                    child: Text(
+                      context.tr('${trips.length} trips', '${trips.length} رحلات'),
+                      style: JsType.of(context, JsText.labelL, color: c.textSecondary),
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: _openFilters,
+                    icon: const Icon(Icons.tune, size: 18),
+                    label: Text(_filter.isActive || _hideFull
+                        ? context.tr('Filters · on', 'الفلاتر · مفعّلة')
+                        : context.tr('Filters', 'الفلاتر')),
+                  ),
+                ]),
+                const SizedBox(height: 8),
+                if (trips.isEmpty)
+                  StateMessage(
+                    icon: Icons.event_busy_outlined,
+                    title: list.trips.isEmpty
+                        ? context.tr('No trips scheduled yet', 'لا توجد رحلات مجدولة بعد')
+                        : context.tr('No trips match your filters', 'لا رحلات تطابق الفلاتر'),
+                    action: list.trips.isEmpty ? null : context.tr('Clear filters', 'مسح الفلاتر'),
+                    onAction: () => setState(() {
+                      _filter = FamilyFilter.none;
+                      _hideFull = false;
+                    }),
+                  ),
+                for (final t in trips) ...[
+                  GroupTripCard(
+                    trip: t,
+                    onTap: () async {
+                      await Navigator.push(
+                          context, MaterialPageRoute<void>(builder: (_) => GroupTripDetailScreen(trip: t, store: store)));
+                      _reload();
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                ],
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterSheet extends StatefulWidget {
+  const _FilterSheet({required this.filter, required this.hideFull});
+  final FamilyFilter filter;
+  final bool hideFull;
+
+  @override
+  State<_FilterSheet> createState() => _FilterSheetState();
+}
+
+class _FilterSheetState extends State<_FilterSheet> {
+  late bool family = widget.filter.familyFriendlyOnly;
+  late bool children = widget.filter.childrenAllowedOnly;
+  late int? age = widget.filter.childAge;
+  late bool hideFull = widget.hideFull;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          JsLabel(context.tr('Filters', 'الفلاتر'), role: JsText.h2),
+          const SizedBox(height: 8),
+          JsKicker(context.tr('FAMILY & CHILDREN', 'العائلات والأطفال')),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.tr('Family friendly', 'مناسبة للعائلات')),
+            value: family,
+            onChanged: (v) => setState(() => family = v),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.tr('Children allowed', 'يُسمح بالأطفال')),
+            value: children,
+            onChanged: (v) => setState(() => children = v),
+          ),
+          Row(children: [
+            Expanded(child: Text(context.tr('Youngest traveller', 'أصغر مسافر'), style: JsType.of(context, JsText.bodyM))),
+            DropdownButton<int?>(
+              value: age,
+              items: [
+                DropdownMenuItem(value: null, child: Text(context.tr('Any age', 'أي عمر'))),
+                for (final a in const [3, 5, 8, 10, 12, 14, 16])
+                  DropdownMenuItem(value: a, child: Text(context.tr('$a years', '$a سنوات'))),
+              ],
+              onChanged: (v) => setState(() => age = v),
+            ),
+          ]),
+          const SizedBox(height: 6),
+          JsKicker(context.tr('SEATS', 'المقاعد')),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.tr('Hide fully booked trips', 'إخفاء الرحلات المكتملة')),
+            value: hideFull,
+            onChanged: (v) => setState(() => hideFull = v),
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: () => Navigator.pop(
+              context,
+              (FamilyFilter(familyFriendlyOnly: family, childrenAllowedOnly: children, childAge: age), hideFull),
+            ),
+            child: Text(context.tr('Show trips', 'عرض الرحلات')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, (FamilyFilter.none, false)),
+            child: Text(context.tr('Clear all', 'مسح الكل'), style: TextStyle(color: c.textSecondary)),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Figma "V3/Group Trip Card".
+class GroupTripCard extends StatelessWidget {
+  const GroupTripCard({super.key, required this.trip, required this.onTap});
+  final GroupTrip trip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    final full = trip.availability == SeatAvailability.full;
+    return Material(
+      color: c.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(JsRadius.xl), side: BorderSide(color: c.border)),
+      child: InkWell(
+        onTap: onTap,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SizedBox(
+            height: 150,
+            child: Stack(fit: StackFit.expand, children: [
+              _photo(trip.image, c),
+              PositionedDirectional(
+                top: 10,
+                start: 10,
+                child: Wrap(spacing: 6, children: [
+                  StatusPill(context.tr('Organized group trip', 'رحلة جماعية منظَّمة'), tone: PillTone.brand, icon: Icons.groups_outlined),
+                  if (trip.isSample) StatusPill(context.tr('Sample', 'تجريبية'), tone: PillTone.warning),
+                ]),
+              ),
+            ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              JsLabel(context.tr(trip.titleEn, trip.titleAr), role: JsText.h3, maxLines: 2),
+              const SizedBox(height: 4),
+              Text('${tripDate(context, trip.start)} · ${context.tr(trip.destinationEn, trip.destinationAr)}',
+                  style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
+              Text(context.tr('with ${trip.guideName}', 'مع ${trip.guideName}'),
+                  style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
+              const SizedBox(height: 10),
+              FamilyTags(trip.family, compact: true),
+              const SizedBox(height: 12),
+              CapacityMeter(trip),
+              const SizedBox(height: 12),
+              Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(jod(context, trip.pricePerSeat), style: JsType.of(context, JsText.h3)),
+                    Text(context.tr('per seat', 'للمقعد'), style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
+                  ]),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: full ? null : onTap,
+                  child: Text(full ? context.tr('Fully booked', 'مكتملة') : context.tr('Reserve seats', 'احجز مقاعد')),
+                ),
+              ]),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+Widget _photo(String? path, JsColors c) => path == null
+    ? ColoredBox(color: c.oliveTint, child: Icon(Icons.landscape_outlined, color: c.textBrand, size: 40))
+    : Image.asset(path, fit: BoxFit.cover, errorBuilder: (_, __, ___) => ColoredBox(color: c.oliveTint));
+
+/// Trip details (Figma G3): what, when, who it suits, itinerary, seats.
+class GroupTripDetailScreen extends StatelessWidget {
+  const GroupTripDetailScreen({super.key, required this.trip, required this.store});
+  final GroupTrip trip;
+  final BookingStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    final f = trip.family;
+    final full = trip.availability == SeatAvailability.full;
+    final policy = store.config.cancellationPolicy;
+    return Scaffold(
+      backgroundColor: c.canvas,
+      appBar: JsTopBar(title: context.tr('Trip details', 'تفاصيل الرحلة')),
+      bottomNavigationBar: JsCtaBar(children: [
+        Row(children: [
+          Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(jod(context, trip.pricePerSeat), style: JsType.of(context, JsText.h3)),
+            Text(context.tr('per seat', 'للمقعد'), style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
+          ]),
+          const SizedBox(width: 16),
+          Expanded(
+            child: FilledButton(
+              onPressed: full
+                  ? null
+                  : () => Navigator.push(
+                      context, MaterialPageRoute<void>(builder: (_) => GroupBookingScreen(trip: trip, store: store))),
+              child: Text(full ? context.tr('Fully booked', 'مكتملة الحجز') : context.tr('Reserve seats', 'احجز مقاعد')),
+            ),
+          ),
+        ]),
+      ]),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
+        ClipRRect(borderRadius: BorderRadius.circular(JsRadius.xl), child: SizedBox(height: 190, child: _photo(trip.image, c))),
+        const SizedBox(height: 14),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          StatusPill(context.tr('Organized group trip', 'رحلة جماعية منظَّمة'), tone: PillTone.brand),
+          if (trip.isSample) StatusPill(context.tr('Sample content', 'محتوى تجريبي'), tone: PillTone.warning),
+        ]),
+        const SizedBox(height: 8),
+        JsLabel(context.tr(trip.titleEn, trip.titleAr), role: JsText.h1),
+        const SizedBox(height: 4),
+        Text(context.tr('Organized by ${trip.guideName}', 'ينظّمها ${trip.guideName}'),
+            style: JsType.of(context, JsText.bodyM, color: c.textSecondary)),
+        if (trip.descriptionEn.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text(context.tr(trip.descriptionEn, trip.descriptionAr), style: JsType.of(context, JsText.bodyM)),
+        ],
+        const SizedBox(height: 16),
+        SectionCard(children: [
+          KeyValueRow(context.tr('Date', 'التاريخ'), tripDate(context, trip.start, time: false)),
+          KeyValueRow(context.tr('Time', 'الوقت'),
+              '${tripDate(context, trip.start).split('· ').last} – ${tripDate(context, trip.end).split('· ').last}'),
+          KeyValueRow(context.tr('Meeting point', 'نقطة اللقاء'), context.tr(trip.meetingPointEn, trip.meetingPointAr)),
+          KeyValueRow(context.tr('Group size', 'حجم المجموعة'), context.tr('Up to ${trip.capacity} people', 'حتى ${trip.capacity} شخصًا')),
+        ]),
+        const SizedBox(height: 12),
+        SectionCard(title: context.tr('Seats', 'المقاعد'), children: [
+          CapacityMeter(trip),
+          const SizedBox(height: 8),
+          Text(
+            context.tr('Seats are checked again when you book. If they run out, nothing is booked.',
+                'يُعاد التحقق من المقاعد عند الحجز. إذا نفدت لا يتم أي حجز.'),
+            style: JsType.of(context, JsText.bodyS, color: c.textSecondary),
+          ),
+        ]),
+        const SizedBox(height: 12),
+        SectionCard(title: context.tr('Family & children', 'العائلات والأطفال'), children: [
+          FamilyTags(f),
+          const SizedBox(height: 8),
+          KeyValueRow(context.tr('Children allowed', 'يُسمح بالأطفال'), f.childrenAllowed ? context.tr('Yes', 'نعم') : context.tr('No', 'لا')),
+          KeyValueRow(context.tr('Family friendly', 'مناسبة للعائلات'), f.familyFriendly ? context.tr('Yes', 'نعم') : context.tr('No', 'لا')),
+          if (f.ageRange != null) KeyValueRow(context.tr('Recommended age', 'العمر المناسب'), f.ageRange!),
+          if (f.minimumAge != null)
+            KeyValueRow(context.tr('Minimum age', 'الحد الأدنى للعمر'), context.tr('${f.minimumAge} years', '${f.minimumAge} سنوات')),
+          if (f.safetyNote != null && f.safetyNote!.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            DeviceOnlyBanner(en: f.safetyNote!, ar: f.safetyNote!),
+          ],
+        ]),
+        if (trip.itinerary.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          SectionCard(title: context.tr('Itinerary', 'خط سير الرحلة'), children: [
+            for (final (time, title) in trip.itinerary)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Icon(Icons.radio_button_checked, size: 14, color: c.accent),
+                  const SizedBox(width: 10),
+                  SizedBox(width: 52, child: Text(time, style: JsType.of(context, JsText.labelM, color: c.textSecondary))),
+                  Expanded(child: Text(title, style: JsType.of(context, JsText.bodyM))),
+                ]),
+              ),
+          ]),
+        ],
+        if (trip.services.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          SectionCard(
+            title: context.tr('Optional services', 'خدمات اختيارية'),
+            trailing: StatusPill(context.tr('Optional', 'اختياري')),
+            children: [
+              for (final s in trip.services)
+                KeyValueRow(context.tr(s.titleEn, s.titleAr), '',
+                    valueWidget: s.price == null
+                        ? ConfigTag(context.tr('Set by provider', 'يحدّده المزوّد'))
+                        : Text(jod(context, s.price!), style: JsType.of(context, JsText.labelL))),
+              Text(context.tr('Choose them in the next step — nothing is added unless you select it.',
+                  'اخترها في الخطوة التالية — لا يُضاف شيء ما لم تختره.'),
+                  style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
+            ],
+          ),
+        ],
+        const SizedBox(height: 12),
+        SectionCard(
+          title: context.tr('Cancellation & refunds', 'الإلغاء والاسترداد'),
+          trailing: policy.isConfigured ? null : ConfigTag(context.tr('Policy to be configured', 'السياسة قيد الإعداد')),
+          children: [
+            Text(
+              policy.isConfigured
+                  ? context.tr('Cancellation fees depend on how early you cancel. You will see the exact refund before you confirm.',
+                      'تعتمد رسوم الإلغاء على وقت الإلغاء. سترى مبلغ الاسترداد الدقيق قبل التأكيد.')
+                  : context.tr('Cancellation fees apply. The exact fee is confirmed by JordanSide when you request a cancellation.',
+                      'تُطبَّق رسوم إلغاء. تؤكّد JordanSide الرسوم الدقيقة عند طلب الإلغاء.'),
+              style: JsType.of(context, JsText.bodyM, color: c.textSecondary),
+            ),
+          ],
+        ),
+      ]),
+    );
+  }
+}
+
+/// Seats + optional services + price (Figma G5–G6).
+class GroupBookingScreen extends StatefulWidget {
+  const GroupBookingScreen({super.key, required this.trip, required this.store});
+  final GroupTrip trip;
+  final BookingStore store;
+
+  @override
+  State<GroupBookingScreen> createState() => _GroupBookingScreenState();
+}
+
+class _GroupBookingScreenState extends State<GroupBookingScreen> {
+  int seats = 1;
+  final selected = <String>{};
+  final notes = TextEditingController();
+  bool busy = false;
+
+  @override
+  void dispose() {
+    notes.dispose();
+    super.dispose();
+  }
+
+  List<OptionalService> get _services => [for (final s in widget.trip.services) if (selected.contains(s.id)) s];
+
+  Future<void> _book() async {
+    final quote = PriceQuote.groupTrip(pricePerSeat: widget.trip.pricePerSeat, seats: seats, selected: _services);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(ctx.tr('Reserve $seats seat(s)?', 'حجز $seats مقعد؟')),
+        content: Text(ctx.tr(
+          'Total ${quote.isComplete ? '' : 'from '}${jod(ctx, quote.total)}. No payment is taken in the app.',
+          'الإجمالي ${quote.isComplete ? '' : 'من '}${jod(ctx, quote.total)}. لا يتم أي دفع داخل التطبيق.',
+        )),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.tr('Back', 'رجوع'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(ctx.tr('Reserve', 'احجز'))),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => busy = true);
+    final nav = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final seatsGone = context.tr('Not enough seats left. Nothing was booked.', 'لا توجد مقاعد كافية. لم يتم أي حجز.');
+    final tooLate = context.tr('Booking for this trip has closed.', 'أُغلق الحجز لهذه الرحلة.');
+    try {
+      final booking = await widget.store.bookGroupTrip(
+        trip: widget.trip,
+        seats: seats,
+        services: _services,
+        notes: notes.text.trim().isEmpty ? null : notes.text.trim(),
+      );
+      nav.pushReplacement(MaterialPageRoute<void>(builder: (_) => BookingConfirmationScreen(booking: booking)));
+    } on BookingRejected catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.code == 'cutoff_passed' ? tooLate : seatsGone)));
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('$e')));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    final t = widget.trip;
+    final quote = PriceQuote.groupTrip(pricePerSeat: t.pricePerSeat, seats: seats, selected: _services);
+    return Scaffold(
+      backgroundColor: c.canvas,
+      appBar: JsTopBar(title: context.tr('Reserve seats', 'احجز مقاعد')),
+      bottomNavigationBar: JsCtaBar(children: [
+        FilledButton(
+          onPressed: busy || !t.canBook(seats) ? null : _book,
+          child: busy
+              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              : Text(context.tr('Reserve · ${quote.isComplete ? '' : 'from '}${jod(context, quote.total)}',
+                  'احجز · ${quote.isComplete ? '' : 'من '}${jod(context, quote.total)}')),
+        ),
+      ]),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
+        JsLabel(context.tr(t.titleEn, t.titleAr), role: JsText.h2),
+        Text(tripDate(context, t.start), style: JsType.of(context, JsText.bodyM, color: c.textSecondary)),
+        const SizedBox(height: 16),
+        SectionCard(title: context.tr('Seats', 'المقاعد'), children: [
+          Row(children: [
+            Expanded(
+              child: Text(context.tr('${t.seatsLeft} seats left', '${t.seatsLeft} مقاعد متاحة'),
+                  style: JsType.of(context, JsText.bodyM, color: c.textSecondary)),
+            ),
+            CountStepper(value: seats, min: 1, max: t.seatsLeft.clamp(1, 10), onChanged: (v) => setState(() => seats = v)),
+          ]),
+          if (!t.family.childrenAllowed)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: StatusPill(context.tr('Adults only on this trip', 'هذه الرحلة للبالغين فقط'), tone: PillTone.danger),
+            ),
+        ]),
+        if (t.services.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          JsSectionHeader(title: context.tr('Optional services', 'خدمات اختيارية')),
+          const SizedBox(height: 4),
+          Text(context.tr('Add if you need them — nothing is pre-selected.', 'أضِفها إن احتجتها — لا شيء محدد مسبقًا.'),
+              style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
+          const SizedBox(height: 8),
+          for (final s in t.services) ...[
+            ServiceOptionTile(
+              service: s,
+              selected: selected.contains(s.id),
+              onChanged: (v) => setState(() => v ? selected.add(s.id) : selected.remove(s.id)),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ],
+        const SizedBox(height: 8),
+        TextField(
+          controller: notes,
+          maxLines: 2,
+          maxLength: 300,
+          decoration: InputDecoration(labelText: context.tr('Note for the guide (optional)', 'ملاحظة للمرشد (اختياري)')),
+        ),
+        const SizedBox(height: 8),
+        PriceBreakdown(quote),
+      ]),
+    );
+  }
+}
