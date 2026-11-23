@@ -174,14 +174,14 @@ class SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.js;
-    return Container(
-      width: double.infinity,
+    // Material (not a coloured Container) so ListTiles and ink inside paint
+    // correctly.
+    return Material(
+      color: color ?? c.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(JsRadius.xl), side: BorderSide(color: c.border)),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: color ?? c.surface,
-        borderRadius: BorderRadius.circular(JsRadius.xl),
-        border: Border.all(color: c.border),
-      ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (title != null) ...[
           Row(children: [
@@ -192,6 +192,7 @@ class SectionCard extends StatelessWidget {
         ],
         ...children,
       ]),
+      ),
     );
   }
 }

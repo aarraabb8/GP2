@@ -172,7 +172,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'maan_petra',
       'name': 'Petra Heritage Exploration',
-      'governorate': 'Ma an',
+      'governorate': 'Ma\'an',
       'areas': ['Petra', 'Wadi Musa', 'Little Petra'],
       'interests': ['History & Heritage', 'Hiking & Nature'],
       'level': 'Moderate',
@@ -181,7 +181,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'maan_shobak',
       'name': 'Shobak Castle Visit',
-      'governorate': 'Ma an',
+      'governorate': 'Ma\'an',
       'areas': ['Shobak', 'Shobak Castle'],
       'interests': ['History & Heritage', 'Hidden Gems'],
       'level': 'Easy',

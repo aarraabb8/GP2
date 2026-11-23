@@ -24,7 +24,9 @@ class GuideTripsScreen extends StatefulWidget {
 
 class _GuideTripsScreenState extends State<GuideTripsScreen> {
   late Future<TripList> _future = widget.store.myGuideTrips();
-  void _reload() => setState(() => _future = widget.store.myGuideTrips());
+  void _reload() => setState(() {
+        _future = widget.store.myGuideTrips();
+      });
 
   @override
   Widget build(BuildContext context) {

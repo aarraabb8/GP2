@@ -36,8 +36,8 @@ List<GroupTrip> sampleGroupTrips(DateTime now) {
   return [
     GroupTrip(
       id: 'sample-petra-night',
-      titleEn: 'Petra by Night & Hidden Siq',
-      titleAr: 'البترا ليلاً والسيق الخفي',
+      titleEn: 'Petra: the Siq & a hidden side trail',
+      titleAr: 'البترا: السيق ومسار جانبي خفي',
       destinationEn: 'Wadi Musa',
       destinationAr: 'وادي موسى',
       guideName: 'Hamza Al-Zawahra',

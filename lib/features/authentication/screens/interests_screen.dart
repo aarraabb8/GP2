@@ -18,47 +18,48 @@ class _InterestsScreenState extends State<InterestsScreen> {
 
   final Set<String> selectedInterests = {};
 
-  // Tourism interests in Jordan
+  // Tourism interests in Jordan — photos of Jordan, bundled with the app
+  // (the previous stock photos showed India, the Alps, Africa and the US).
   final List<Map<String, String>> interests = [
     {
       'name': 'Hidden Gems',
       'image':
-          'https://images.unsplash.com/photo-1548013146-72479768bada?w=500&q=85',
+          'assets/images/redesign/salt_courtyard.jpg',
     },
     {
       'name': 'Hiking & Nature',
       'image':
-          'https://images.unsplash.com/photo-1551632811-561732d1e306?w=500&q=85',
+          'assets/images/discover/dana_village.png',
     },
     {
       'name': 'Camping & Stargazing',
       'image':
-          'https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?w=500&q=85',
+          'assets/images/discover/wadi_rum_camp.png',
     },
     {
       'name': 'History & Heritage',
       'image':
-          'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=500&q=85',
+          'assets/images/discover/petra_siq.png',
     },
     {
       'name': 'Local Food',
       'image':
-          'https://images.unsplash.com/photo-1547592180-85f173990554?w=500&q=85',
+          'assets/images/discover/jordan_food.png',
     },
     {
       'name': 'Adventure',
       'image':
-          'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=500&q=85',
+          'assets/images/discover/desert_safari.png',
     },
     {
       'name': 'Culture & Traditions',
       'image':
-          'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=500&q=85',
+          'assets/images/redesign/amman_limestone.jpg',
     },
     {
       'name': 'Desert Experiences',
       'image':
-          'https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=500&q=85',
+          'assets/images/discover/wadi_rum_dunes.png',
     },
   ];
 
@@ -115,31 +116,10 @@ class _InterestsScreenState extends State<InterestsScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.network(
+              Image.asset(
                 imageUrl,
                 fit: BoxFit.cover,
-                loadingBuilder: (context, child, loadingProgress) {
-                  if (loadingProgress == null) {
-                    return child;
-                  }
-
-                  return Center(
-                    child: CircularProgressIndicator(
-                      color: accent,
-                      strokeWidth: 2,
-                    ),
-                  );
-                },
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: JsPalette.border,
-                    child: Icon(
-                      Icons.landscape_outlined,
-                      color: accent,
-                      size: 35,
-                    ),
-                  );
-                },
+                errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF2E473B)),
               ),
 
               // Dark overlay

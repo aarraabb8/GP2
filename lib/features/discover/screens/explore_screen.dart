@@ -21,14 +21,14 @@ class ExploreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cards = <(String, String, String)>[
-      ('Hiking', 'assets/images/discover/dana_village.png', 'Hiking'),
-      ('Camping', 'assets/images/discover/wadi_rum_camp.png', 'Camping'),
-      ('Culture & heritage', 'assets/images/discover/petra_siq.png', 'Culture'),
-      ('Desert safari', 'assets/images/discover/desert_safari.png', 'Safari'),
-      ('Local food', 'assets/images/discover/jordan_food.png', 'Food'),
+      (context.tr('Hiking', 'المشي'), 'assets/images/discover/dana_village.png', 'Hiking'),
+      (context.tr('Camping', 'التخييم'), 'assets/images/discover/wadi_rum_camp.png', 'Camping'),
+      (context.tr('Culture & heritage', 'الثقافة والتراث'), 'assets/images/discover/petra_siq.png', 'Culture'),
+      (context.tr('Desert safari', 'سفاري الصحراء'), 'assets/images/discover/desert_safari.png', 'Safari'),
+      (context.tr('Local food', 'الطعام المحلي'), 'assets/images/discover/jordan_food.png', 'Food'),
       // Hidden Gems replaces the Dead Sea category; the Dead Sea remains a
       // destination in search, results and the Passport.
-      ('Hidden Gems', 'assets/images/redesign/salt_courtyard.jpg', '#hidden_gems'),
+      (context.tr('Hidden Gems', 'الجواهر الخفية'), 'assets/images/redesign/salt_courtyard.jpg', '#hidden_gems'),
     ];
 
     void open(String term) {
@@ -67,7 +67,7 @@ class ExploreScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
           children: [
             Text(
-              'Explore',
+              context.tr('Explore', 'استكشف'),
               style: TextStyle(
                 fontFamily: 'CormorantGaramond',
                 color: ink,
@@ -92,7 +92,7 @@ class ExploreScreen extends StatelessWidget {
                     SizedBox(width: 9),
                     Expanded(
                       child: Text(
-                        'Where to next?',
+                        context.tr('Where to next?', 'إلى أين بعد ذلك؟'),
                         style: TextStyle(fontSize: 12, color: soft),
                       ),
                     ),
@@ -108,14 +108,14 @@ class ExploreScreen extends StatelessWidget {
             const MissionsEntryCard(),
             const SizedBox(height: 20),
             Text(
-              'Meet local Jordan',
+              context.tr('Meet local Jordan', 'تعرّف على أهل الأردن'),
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: ink),
             ),
             const SizedBox(height: 10),
             const LocalServicesGrid(),
             const SizedBox(height: 20),
             Text(
-              'Things to do',
+              context.tr('Things to do', 'أشياء للقيام بها'),
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: ink),
             ),
             const SizedBox(height: 10),
@@ -150,8 +150,8 @@ class ExploreScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                        Positioned(
-                          left: 9,
+                        PositionedDirectional(
+                          start: 9,
                           bottom: 10,
                           child: Text(
                             c.$1,

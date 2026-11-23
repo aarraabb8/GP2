@@ -106,6 +106,29 @@ create policy "travellers read own cancellations" on public.booking_cancellation
   using (exists (select 1 from public.bookings b where b.id = booking_id and b.user_id = auth.uid()));
 -- Status changes (approve / reject / refunded) are made by staff with the service role.
 
+-- Once anyone has booked, the guide may not shrink capacity below the seats
+-- taken, change the price, or move the date/meeting point. Cancelling a trip
+-- with bookings is done by staff (refunds), not by editing it.
+create or replace function public.guard_booked_trip_edits() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare taken int;
+begin
+  select coalesce(sum(participants), 0) into taken from public.bookings
+  where trip_id = old.id and status in ('pending', 'confirmed');
+  if taken > 0 then
+    if new.capacity < taken then raise exception 'not_allowed: capacity below booked seats'; end if;
+    if new.price_per_seat_fils <> old.price_per_seat_fils or new.starts_at <> old.starts_at
+       or new.ends_at <> old.ends_at or new.meeting_point_en <> old.meeting_point_en
+       or new.services <> old.services or new.family <> old.family then
+      raise exception 'not_allowed: trip has bookings';
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists guard_booked_trip_edits on public.group_trips;
+create trigger guard_booked_trip_edits before update on public.group_trips
+  for each row execute function public.guard_booked_trip_edits();
+
 -- Seats taken per trip (pending + confirmed, minus cancelled-in-progress).
 create or replace view public.group_trips_public with (security_invoker = true) as
 select t.*,
@@ -164,6 +187,10 @@ returns boolean language sql security definer set search_path = public as $$
     select 1 from public.bookings b
     where b.guide_key = p_guide_key and b.model = 'private_guide' and b.status = 'confirmed'
       and tstzrange(b.starts_at, b.starts_at + interval '8 hours') && tstzrange(p_starts_at, p_starts_at + make_interval(hours => p_hours))
+  ) or exists (
+    select 1 from public.group_trips t
+    where t.guide_id::text = p_guide_key and t.published
+      and tstzrange(t.starts_at, t.ends_at) && tstzrange(p_starts_at, p_starts_at + make_interval(hours => p_hours))
   ) then false else null end;
 $$;
 
@@ -224,13 +251,13 @@ end $$;
 
 -- Participants list for the trip's guide only.
 create or replace function public.trip_participants(p_trip_id uuid)
-returns table (traveller_name text, participants int, status text, contact text)
+returns table (traveller_name text, participants int, status text, contact text)  -- contact is always null: travellers' emails are never shown to guides
 language sql security definer set search_path = public as $$
   select coalesce(nullif(trim(coalesce(u.raw_user_meta_data->>'first_name', '') || ' ' ||
                               coalesce(u.raw_user_meta_data->>'last_name', '')), ''), 'Traveller'),
          b.participants,
          case when c.booking_id is not null and c.status <> 'rejected' then 'cancelled' else b.status end,
-         u.email
+         null::text
   from public.bookings b
   join public.group_trips t on t.id = b.trip_id and t.guide_id = auth.uid()
   join auth.users u on u.id = b.user_id

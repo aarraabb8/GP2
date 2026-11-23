@@ -16,8 +16,11 @@ enum _Tab { upcoming, pending, completed, cancelled }
 /// My bookings (Figma page 19, B1): Upcoming · Pending · Completed ·
 /// Cancelled, for both booking models.
 class MyBookingsScreen extends StatefulWidget {
-  const MyBookingsScreen({super.key, this.store});
+  const MyBookingsScreen({super.key, this.store, this.initialTab = 0});
   final BookingStore? store;
+
+  /// 0 Upcoming · 1 Pending · 2 Completed · 3 Cancelled.
+  final int initialTab;
 
   @override
   State<MyBookingsScreen> createState() => _MyBookingsScreenState();
@@ -36,6 +39,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
     final cancel = b.cancellation;
     if (cancel != null && cancel.status != CancellationStatus.rejected) return _Tab.cancelled;
     if (b.status == BookingStatus.cancelled || b.status == BookingStatus.declined) return _Tab.cancelled;
+    if (b.isExpiredUnconfirmed(now)) return _Tab.cancelled;
     if (b.status == BookingStatus.completed || b.start.isBefore(now)) return _Tab.completed;
     if (b.status == BookingStatus.confirmed) return _Tab.upcoming;
     return _Tab.pending;
@@ -52,6 +56,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
     ];
     return DefaultTabController(
       length: 4,
+      initialIndex: widget.initialTab,
       child: Scaffold(
         backgroundColor: c.canvas,
         appBar: JsTopBar(title: context.tr('My bookings', 'حجوزاتي')),
@@ -160,7 +165,9 @@ class BookingTile extends StatelessWidget {
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 4, children: [
-                  bookingPill(context, b),
+                  b.isExpiredUnconfirmed(DateTime.now())
+                      ? StatusPill(context.tr('Expired · never confirmed', 'انتهى · لم يُؤكَّد'), tone: PillTone.neutral)
+                      : bookingPill(context, b),
                   if (b.source == BookingSource.device) StatusPill(context.tr('On this device', 'على هذا الجهاز'), icon: Icons.phone_android),
                 ]),
               ]),
@@ -280,7 +287,13 @@ class RefundTimeline extends StatelessWidget {
     final s = r.status;
     final steps = <(String, String?, _StepState)>[
       (context.tr('Cancellation requested', 'طُلب الإلغاء'), tripDate(context, r.requestedAt), _StepState.done),
-      if (s == CancellationStatus.rejected)
+      if (r.decisionNote == 'device_only')
+        (
+          context.tr('Cancelled on this device', 'أُلغي على هذا الجهاز'),
+          context.tr('It was never sent, so nothing needed approval.', 'لم يُرسل أصلًا، لذا لا يحتاج إلى موافقة.'),
+          _StepState.done,
+        )
+      else if (s == CancellationStatus.rejected)
         (context.tr('Cancellation rejected', 'رُفض الإلغاء'), r.decisionNote, _StepState.failed)
       else ...[
         (
@@ -436,7 +449,10 @@ class _CancelBookingScreenState extends State<CancelBookingScreen> {
       ]),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
         JsLabel(context.tr(b.titleEn, b.titleAr), role: JsText.h2),
-        Text(context.tr('Starts in $hours hours', 'تبدأ بعد $hours ساعة'),
+        Text(
+            hours >= 48
+                ? context.tr('Starts in ${hours ~/ 24} days', 'تبدأ بعد ${hours ~/ 24} أيام')
+                : context.tr('Starts in $hours hours', 'تبدأ بعد $hours ساعة'),
             style: JsType.of(context, JsText.bodyM, color: c.textSecondary)),
         const SizedBox(height: 16),
         SectionCard(
@@ -459,7 +475,16 @@ class _CancelBookingScreenState extends State<CancelBookingScreen> {
         ),
         const SizedBox(height: 12),
         SectionCard(title: context.tr('Refund calculation', 'حساب الاسترداد'), children: [
-          KeyValueRow(context.tr('Booking amount', 'قيمة الحجز'), jod(context, b.amount)),
+          KeyValueRow(
+            context.tr('Booking amount', 'قيمة الحجز'),
+            b.amountComplete ? jod(context, b.amount) : context.tr('from ${jod(context, b.amount)}', 'من ${jod(context, b.amount)}'),
+          ),
+          if (!b.amountComplete)
+            Text(
+              context.tr('Part of the price is set by the provider, so the fee is estimated on the known part only.',
+                  'جزء من السعر يحدده المزوّد، لذا تُقدَّر الرسوم على الجزء المعروف فقط.'),
+              style: JsType.of(context, JsText.bodyS, color: c.textSecondary),
+            ),
           KeyValueRow(context.tr('Cancellation fee', 'رسوم الإلغاء'),
               est.fee == null ? context.tr('To be confirmed', 'قيد التأكيد') : '− ${jod(context, est.fee!)}'),
           Divider(color: c.border),

@@ -20,11 +20,21 @@ class DeviceStoryVoice implements StoryVoice {
   DeviceStoryVoice() {
     _tts.setCompletionHandler(_finish);
     _tts.setCancelHandler(_finish);
-    _tts.setErrorHandler((_) => _finish());
+    // A browser reports our own stop() as an "interrupted" error; anything
+    // else (no voice for the language, synthesis failed) is a real failure
+    // and must not look like a finished chapter.
+    _tts.setErrorHandler((msg) => _stopping ? _finish() : _fail('$msg'));
   }
 
   final FlutterTts _tts = FlutterTts();
   Completer<void>? _done;
+  bool _stopping = false;
+
+  void _fail(String message) {
+    final d = _done;
+    _done = null;
+    if (d != null && !d.isCompleted) d.completeError(StateError('tts_failed: $message'));
+  }
 
   void _finish() {
     final d = _done;
@@ -35,17 +45,33 @@ class DeviceStoryVoice implements StoryVoice {
   @override
   Future<void> speak(String text, {required String languageCode, required double rate}) async {
     _finish();
+    // Browsers without a voice for the language often "finish" instantly
+    // and silently. Check first, and treat an impossibly fast finish as a
+    // failure so the player says so instead of skipping chapters.
+    if (await hasLanguage(languageCode) == false) {
+      throw StateError('tts_failed: no voice for $languageCode');
+    }
     final done = _done = Completer<void>();
     await _tts.setLanguage(languageCode);
     await _tts.setSpeechRate(rate);
+    final watch = Stopwatch()..start();
     await _tts.speak(text);
-    return done.future;
+    await done.future;
+    final minimum = Duration(milliseconds: (text.length * 20).clamp(800, 8000));
+    if (!_stopping && watch.elapsed < minimum) {
+      throw StateError('tts_failed: finished too fast');
+    }
   }
 
   @override
   Future<void> stop() async {
-    await _tts.stop();
-    _finish();
+    _stopping = true;
+    try {
+      await _tts.stop();
+    } finally {
+      _finish();
+      _stopping = false;
+    }
   }
 
   @override
@@ -116,6 +142,7 @@ class StoryPlayer extends ChangeNotifier {
   Future<void> toggle() => isPlaying ? pause() : play();
 
   Future<void> jumpTo(int i) async {
+    if (chapters.isEmpty) return;
     final wasPlaying = isPlaying;
     _token++;
     await _voice.stop();

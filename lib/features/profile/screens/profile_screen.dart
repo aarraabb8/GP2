@@ -264,12 +264,13 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _section(BuildContext context, List<Widget> rows) => Container(
+  // Material, not a coloured Container: ListTiles need it to paint ink.
+  Widget _section(BuildContext context, List<Widget> rows) => Material(
+        color: context.js.surface,
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: context.js.surface,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(JsRadius.xl),
-          border: Border.all(color: context.js.border),
+          side: BorderSide(color: context.js.border),
         ),
         child: Column(children: rows),
       );

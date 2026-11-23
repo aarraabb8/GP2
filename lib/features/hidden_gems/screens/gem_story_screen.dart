@@ -9,6 +9,7 @@ import '../../bookings/widgets/booking_widgets.dart';
 import '../../discover/models/place_data.dart';
 import '../audio/story_player.dart';
 import '../data/gem_stories.dart';
+import 'hidden_gems_screen.dart' show gemName, gemRegion;
 
 /// Hidden Gem detail with audio storytelling (Figma HG2–HG4): photo,
 /// description, history, cultural significance, location, audio player and
@@ -30,7 +31,9 @@ class _GemStoryScreenState extends State<GemStoryScreen> {
   StoryPlayer _playerFor(BuildContext context) {
     final ar = context.isRtl;
     if (_player == null || _arabic != ar) {
-      _player?.dispose();
+      final old = _player;
+      // Dispose after this frame: the old builder still listens until then.
+      if (old != null) WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
       _arabic = ar;
       _player = StoryPlayer(
         chapters: [for (final c in widget.story.chapters) ar ? c.textAr : c.textEn],
@@ -79,8 +82,8 @@ class _GemStoryScreenState extends State<GemStoryScreen> {
               if (!s.verified) StatusPill(context.tr('Sample — awaiting verification', 'تجريبي — بانتظار التحقق'), tone: PillTone.warning),
             ]),
             const SizedBox(height: 8),
-            JsLabel(p.name, role: JsText.h1),
-            Text(p.region, style: JsType.of(context, JsText.bodyM, color: c.textSecondary)),
+            JsLabel(gemName(context, p), role: JsText.h1),
+            Text(gemRegion(context, p), style: JsType.of(context, JsText.bodyM, color: c.textSecondary)),
             const SizedBox(height: 16),
             ListenableBuilder(listenable: player, builder: (context, _) => _AudioCard(player: player, story: s)),
             const SizedBox(height: 16),
@@ -171,7 +174,9 @@ class _AudioCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Row(children: [
+        // Media controls keep their left-to-right order in Arabic too
+        // (Material guidance: playback direction is not mirrored).
+        Directionality(textDirection: TextDirection.ltr, child: Row(children: [
           IconButton(
             tooltip: context.tr('Previous chapter', 'الفصل السابق'),
             color: fg,
@@ -193,10 +198,10 @@ class _AudioCard extends StatelessWidget {
           ),
           const Spacer(),
           Text('${i + 1}/${ch.length}', style: JsType.of(context, JsText.labelM, color: fg)),
-        ]),
+        ])),
         if (player.state == PlayerState.unavailable)
-          Text(context.tr('Narration is not available on this device. Read the transcript below.',
-              'السرد الصوتي غير متاح على هذا الجهاز. اقرأ النص أدناه.'),
+          Text(context.tr('No narration voice for this language on this device or browser. Read the transcript below.',
+              'لا يوجد صوت سرد لهذه اللغة على هذا الجهاز أو المتصفح. اقرأ النص أدناه.'),
               style: JsType.of(context, JsText.bodyS, color: fg)),
         Text(context.tr('Narrated by your device voice from the transcript.', 'يُروى بصوت جهازك من النص المكتوب.'),
             style: JsType.of(context, JsText.bodyS, color: const Color(0xCCFFFFFF))),

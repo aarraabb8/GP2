@@ -206,7 +206,7 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
       Wrap(spacing: 8, runSpacing: 8, children: [
         for (final p in demoPlaces)
           ChoiceChip(
-            label: Text(p.region),
+            label: Text(p.name),
             selected: destination == p,
             onSelected: (_) => setState(() => destination = p),
           ),
@@ -311,7 +311,7 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
   List<Widget> _stepReview(BuildContext context) => [
         SectionCard(children: [
           KeyValueRow(context.tr('Guide', 'المرشد'), guide!.name),
-          KeyValueRow(context.tr('Destination', 'الوجهة'), destination!.region),
+          KeyValueRow(context.tr('Destination', 'الوجهة'), '${destination!.name} · ${destination!.region}'),
           KeyValueRow(context.tr('When', 'الموعد'), tripDate(context, _start!)),
           KeyValueRow(context.tr('Duration', 'المدة'), context.tr('$hours hours', '$hours ساعات')),
           KeyValueRow(context.tr('Participants', 'المشاركون'), '$people'),

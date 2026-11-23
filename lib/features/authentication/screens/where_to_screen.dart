@@ -78,8 +78,8 @@ class _WhereToScreenState extends State<WhereToScreen> {
     'Madaba': [
       'Madaba City',
       'Mount Nebo',
-      'Ma in',
-      'Ma in Hot Springs',
+      'Ma\'in',
+      'Ma\'in Hot Springs',
       'Mukawir',
       'Dhiban',
       'Libb',
@@ -106,8 +106,8 @@ class _WhereToScreenState extends State<WhereToScreen> {
       'Rashadiyah',
       'Qadisiyah',
     ],
-    'Ma an': [
-      'Ma an City',
+    'Ma\'an': [
+      'Ma\'an City',
       'Petra',
       'Wadi Musa',
       'Little Petra',

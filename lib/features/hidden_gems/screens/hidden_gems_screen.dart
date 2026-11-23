@@ -24,7 +24,7 @@ class _HiddenGemsScreenState extends State<HiddenGemsScreen> {
   // Region of each curated place, for the filter chips.
   static const _regionOf = {
     'amra': 'Central',
-    'touqan': 'North',
+    'touqan': 'Central', // As-Salt is in Balqa, central Jordan
     'rainbow': 'Central',
     'petra': 'South',
     'dana': 'South',
@@ -55,13 +55,14 @@ class _HiddenGemsScreenState extends State<HiddenGemsScreen> {
 
     return Scaffold(
       backgroundColor: c.canvas,
-      appBar: JsTopBar(title: context.tr('Hidden gems', 'كنوز مخفية')),
+      appBar: JsTopBar(title: context.tr('Hidden Gems', 'الجواهر الخفية')),
       bottomNavigationBar: DiscoverNav(selected: 1, onTap: (_) {}),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
           JsLabel(
-            'Places most visitors drive past — chosen with local guides.',
+            context.tr('Places most visitors drive past — chosen with local guides.',
+                'أماكن يمرّ بها معظم الزوار دون توقف — اختيرت مع مرشدين محليين.'),
             role: JsText.bodyM,
             color: c.textSecondary,
           ),
@@ -73,7 +74,7 @@ class _HiddenGemsScreenState extends State<HiddenGemsScreen> {
               itemCount: _regions.length,
               separatorBuilder: (_, __) => const SizedBox(width: 8),
               itemBuilder: (_, i) => JsChip(
-                label: _regions[i],
+                label: context.tr(_regions[i], const ['كل المناطق', 'الشمال', 'الوسط', 'الجنوب'][i]),
                 selected: region == _regions[i],
                 onTap: () => setState(() => region = _regions[i]),
               ),
@@ -83,7 +84,7 @@ class _HiddenGemsScreenState extends State<HiddenGemsScreen> {
           if (gems.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
-              child: JsLabel('No hidden gems in this region yet.',
+              child: JsLabel(context.tr('No hidden gems in this region yet.', 'لا توجد جواهر خفية في هذه المنطقة بعد.'),
                   role: JsText.bodyM,
                   color: c.textSecondary,
                   align: TextAlign.center),
@@ -139,11 +140,11 @@ class _FeaturedGem extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  JsLabel(place.region.toUpperCase(),
+                  JsLabel(gemRegion(context, place),
                       role: JsText.caps, color: c.textAccent),
-                  JsLabel(place.name, role: JsText.h2),
+                  JsLabel(gemName(context, place), role: JsText.h2),
                   const SizedBox(height: 2),
-                  JsLabel(place.description,
+                  JsLabel(gemSummary(context, place),
                       role: JsText.bodyS, color: c.textSecondary),
                 ],
               ),
@@ -192,10 +193,10 @@ class _GemRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    JsLabel(place.region.toUpperCase(),
+                    JsLabel(gemRegion(context, place),
                         role: JsText.caps, color: c.textAccent),
-                    JsLabel(place.name, role: JsText.h3, maxLines: 2),
-                    JsLabel(place.description,
+                    JsLabel(gemName(context, place), role: JsText.h3, maxLines: 2),
+                    JsLabel(gemSummary(context, place),
                         role: JsText.bodyS,
                         color: c.textSecondary,
                         maxLines: 3),
@@ -208,4 +209,35 @@ class _GemRow extends StatelessWidget {
       ),
     );
   }
+}
+
+const _gemNamesAr = {
+  'amra': 'قصير عمرة',
+  'touqan': 'حوش بيت طوقان',
+  'rainbow': 'أدراج شارع الرينبو',
+  'petra': 'البترا',
+  'dana': 'ضانا',
+  'mujib': 'سيق الموجب',
+};
+const _gemRegionsAr = {
+  'amra': 'الأزرق',
+  'touqan': 'السلط',
+  'rainbow': 'جبل عمّان',
+  'petra': 'وادي موسى',
+  'dana': 'الطفيلة',
+  'mujib': 'مادبا',
+};
+
+/// Place name in the current language.
+String gemName(BuildContext context, PlaceData p) => context.tr(p.name, _gemNamesAr[p.id]);
+
+/// Region label in the current language.
+String gemRegion(BuildContext context, PlaceData p) => context.tr(p.region.toUpperCase(), _gemRegionsAr[p.id]);
+
+/// Short description: the story's own text when there is one, so Arabic
+/// layouts never show an English paragraph.
+String gemSummary(BuildContext context, PlaceData p) {
+  final story = gemStories[p.id];
+  if (story != null) return context.tr(story.aboutEn, story.aboutAr);
+  return p.description;
 }

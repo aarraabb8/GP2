@@ -259,6 +259,7 @@ class _SuggestPlaceScreenState extends State<SuggestPlaceScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: guideContact,
+                  textDirection: TextDirection.ltr,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(labelText: context.tr('Guide phone or email (if available)', 'هاتف المرشد أو بريده (إن وُجد)')),
                 ),
@@ -267,6 +268,8 @@ class _SuggestPlaceScreenState extends State<SuggestPlaceScreen> {
               TextField(
                 controller: email,
                 keyboardType: TextInputType.emailAddress,
+                // Emails are left-to-right even in Arabic layouts.
+                textDirection: TextDirection.ltr,
                 autofillHints: const [AutofillHints.email],
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(

@@ -339,7 +339,7 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              JsLabel(greeting, role: JsText.title, maxLines: 1),
+              JsLabel(greeting, role: JsText.title, maxLines: 2),
               JsLabel(subtitle, role: JsText.bodyS, color: c.textSecondary, maxLines: 1),
             ],
           ),
@@ -463,7 +463,7 @@ class _Shortcuts extends StatelessWidget {
                 end: 12,
                 bottom: 10,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  JsLabel(title, role: JsText.title, color: Colors.white, maxLines: 1),
+                  JsLabel(title, role: JsText.title, color: Colors.white, maxLines: 2),
                   JsLabel(sub, role: JsText.bodyS, color: Colors.white.withValues(alpha: 0.88), maxLines: 1),
                 ]),
               ),

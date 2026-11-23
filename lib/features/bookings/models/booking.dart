@@ -131,6 +131,13 @@ class Booking {
   final CancellationRequest? cancellation;
   final String? image;
 
+  /// A booking that was never confirmed and whose date has passed. It must
+  /// never be shown as a completed trip.
+  bool isExpiredUnconfirmed(DateTime now) =>
+      start.isBefore(now) &&
+      cancellation == null &&
+      (status == BookingStatus.pending || status == BookingStatus.awaitingGuide);
+
   bool get isUpcoming =>
       (status == BookingStatus.confirmed || status == BookingStatus.pending || status == BookingStatus.awaitingGuide) &&
       cancellation == null;

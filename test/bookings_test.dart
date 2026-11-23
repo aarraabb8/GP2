@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jordan_side/core/demo/demo_mode.dart';
@@ -34,6 +36,16 @@ class _FakeVoice implements StoryVoice {
   Future<void> stop() async {}
   @override
   Future<bool?> hasLanguage(String languageCode) async => true;
+}
+
+class _BrokenVoice implements StoryVoice {
+  @override
+  Future<void> speak(String text, {required String languageCode, required double rate}) =>
+      Future.error(StateError('tts_failed: no voice'));
+  @override
+  Future<void> stop() async {}
+  @override
+  Future<bool?> hasLanguage(String languageCode) async => false;
 }
 
 void main() {
@@ -174,7 +186,7 @@ void main() {
     test('rejects more seats than are left', () async {
       final store = BookingStore(remote: _NoBackend(), clock: () => now);
       final full = sampleGroupTrips(now).last;
-      expect(() => store.bookGroupTrip(trip: full, seats: 1, services: const []), throwsA(isA<BookingRejected>()));
+      await expectLater(() => store.bookGroupTrip(trip: full, seats: 1, services: const []), throwsA(isA<BookingRejected>()));
     });
 
     test('cancellation request records the estimate and frees the seats', () async {
@@ -186,7 +198,9 @@ void main() {
       final trip = sampleGroupTrips(now).first;
       final b = await store.bookGroupTrip(trip: trip, seats: 1, services: const []);
       final c = await store.requestCancellation(b, reason: 'Weather');
-      expect(c.cancellation!.status, CancellationStatus.requested);
+      // Device-only bookings were never sent: cancelled at once, no approval needed.
+      expect(c.cancellation!.status, CancellationStatus.approved);
+      expect(c.status, BookingStatus.cancelled);
       expect(c.cancellation!.fee, const Jod.dinars(2));
       expect(c.cancellation!.refund, const Jod.dinars(18));
       expect(c.canRequestCancellation(now), isFalse);
@@ -214,6 +228,118 @@ void main() {
     });
   });
 
+
+  group('QA regression', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test('fee + refund always equals the booking amount; neither is negative (fuzz)', () {
+      final rng = Random(0xC0FFEE);
+      for (var seed = 0; seed < 400; seed++) {
+        final tiers = [
+          for (var i = 0; i < rng.nextInt(4) + 1; i++)
+            CancellationTier(
+              minHoursBefore: rng.nextInt(200),
+              feePercent: rng.nextInt(101),
+              fixedFee: Jod.fils(rng.nextInt(30000)),
+            ),
+        ];
+        final amount = Jod.fils(rng.nextInt(500000));
+        final hours = rng.nextInt(300) - 20;
+        final e = CancellationPolicy(tiers).estimate(
+          bookingAmount: amount,
+          tripStart: now.add(Duration(hours: hours)),
+          now: now,
+        );
+        final why = 'seed=$seed amount=${amount.fils} hours=$hours tiers=${tiers.map((t) => t.toJson()).toList()}';
+        expect(e.fee!.fils + e.refund!.fils, amount.fils, reason: why);
+        expect(e.fee!.fils, inInclusiveRange(0, amount.fils), reason: why);
+        expect(e.refund!.fils, greaterThanOrEqualTo(0), reason: why);
+      }
+    });
+
+    test('boundary: exactly at a tier edge uses that tier', () {
+      const p = CancellationPolicy([CancellationTier(minHoursBefore: 24, feePercent: 50)]);
+      final at = p.estimate(bookingAmount: const Jod.dinars(10), tripStart: now.add(const Duration(hours: 24)), now: now);
+      expect(at.fee, const Jod.dinars(5));
+      final justUnder = p.estimate(
+          bookingAmount: const Jod.dinars(10), tripStart: now.add(const Duration(hours: 23, minutes: 59)), now: now);
+      expect(justUnder.fee, const Jod.dinars(10));
+    });
+
+    test('removing an optional service restores the previous total', () {
+      const food = OptionalService(id: 'f', kind: ServiceKind.food, titleEn: 'Food', titleAr: 'طعام', price: Jod.dinars(5), perPerson: true);
+      final before = PriceQuote.groupTrip(pricePerSeat: const Jod.dinars(20), seats: 2, selected: const []);
+      final added = PriceQuote.groupTrip(pricePerSeat: const Jod.dinars(20), seats: 2, selected: const [food]);
+      final removed = PriceQuote.groupTrip(pricePerSeat: const Jod.dinars(20), seats: 2, selected: const []);
+      expect(added.total, const Jod.dinars(50));
+      expect(removed.total, before.total);
+    });
+
+    test('the last seats cannot be booked twice', () async {
+      final store = BookingStore(remote: _NoBackend(), clock: () => now);
+      final rum = (await store.groupTrips()).trips.firstWhere((t) => t.id == 'sample-rum-camp');
+      expect(rum.seatsLeft, 2);
+      await store.bookGroupTrip(trip: rum, seats: 2, services: const []);
+      final after = (await store.groupTrips()).trips.firstWhere((t) => t.id == rum.id);
+      expect(after.seatsLeft, 0);
+      expect(after.availability, SeatAvailability.full);
+      await expectLater(() => store.bookGroupTrip(trip: after, seats: 1, services: const []), throwsA(isA<BookingRejected>()));
+      // A stale copy of the trip (opened before the seats went) is rejected too.
+      await expectLater(() => store.bookGroupTrip(trip: rum, seats: 1, services: const []), throwsA(isA<BookingRejected>()));
+    });
+
+    test('a cancelled booking cannot be cancelled again', () async {
+      final store = BookingStore(remote: _NoBackend(), clock: () => now);
+      final trip = sampleGroupTrips(now).first;
+      final b = await store.bookGroupTrip(trip: trip, seats: 1, services: const []);
+      final c = await store.requestCancellation(b);
+      await expectLater(() => store.requestCancellation(c), throwsA(isA<BookingRejected>()));
+    });
+
+    test('a never-confirmed booking whose date passed is expired, not completed', () async {
+      final store = BookingStore(remote: _NoBackend(), clock: () => now);
+      final b = await store.bookGroupTrip(trip: sampleGroupTrips(now).first, seats: 1, services: const []);
+      expect(b.isExpiredUnconfirmed(now), isFalse);
+      expect(b.isExpiredUnconfirmed(b.start.add(const Duration(days: 1))), isTrue);
+      expect(b.canRequestCancellation(b.start.add(const Duration(days: 1))), isFalse);
+    });
+
+    test('server cancellation statuses survive JSON (snake_case ↔ enum)', () {
+      final j = {
+        'id': 'x',
+        'model': 'group_trip',
+        'source': 'server',
+        'status': 'confirmed',
+        'title_en': 'T',
+        'guide_name': 'G',
+        'starts_at': '2026-12-10T08:00:00Z',
+        'participants': 2,
+        'amount_fils': 40000,
+        'amount_complete': true,
+        'created_at': '2026-12-01T08:00:00Z',
+        'payment_status': 'not_collected',
+        'cancellation': {'requested_at': '2026-12-02T08:00:00Z', 'status': 'refund_processing', 'fee_fils': 4000, 'refund_fils': 36000},
+      };
+      final b = Booking.fromJson(j);
+      expect(b.status, BookingStatus.confirmed);
+      expect(b.cancellation!.status, CancellationStatus.refundProcessing);
+      expect(b.cancellation!.toJson()['status'], 'refund_processing');
+      expect(Booking.fromJson(b.toJson()).cancellation!.refund, const Jod.dinars(36));
+    });
+
+    test('bookings are stored per account', () async {
+      final store = BookingStore(remote: _NoBackend(), clock: () => now);
+      DemoMode.realUserId = () => 'user-a';
+      await store.ensureLoaded(force: true);
+      await store.bookGroupTrip(trip: sampleGroupTrips(now).first, seats: 1, services: const []);
+      expect(store.bookings, hasLength(1));
+      DemoMode.realUserId = () => 'user-b';
+      await store.ensureLoaded(force: true);
+      expect(store.bookings, isEmpty);
+      DemoMode.realUserId = () => null;
+    });
+  });
+
   test('StoryPlayer plays chapters in order and finishes', () async {
     final voice = _FakeVoice();
     final p = StoryPlayer(chapters: const ['a', 'b'], languageCode: 'en-US', voice: voice);
@@ -221,6 +347,14 @@ void main() {
     expect(voice.spoken, ['a', 'b']);
     expect(p.state, PlayerState.finished);
     expect(p.progress, 1);
+    p.dispose();
+  });
+
+  test('StoryPlayer reports a failed voice instead of pretending to finish', () async {
+    final p = StoryPlayer(chapters: const ['a', 'b'], languageCode: 'ar', voice: _BrokenVoice());
+    await p.play();
+    expect(p.state, PlayerState.unavailable);
+    expect(p.index, 0);
     p.dispose();
   });
 

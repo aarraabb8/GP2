@@ -39,7 +39,9 @@ class BookingConfirmationScreen extends StatelessWidget {
       appBar: JsTopBar(title: context.tr('Booking', 'الحجز')),
       bottomNavigationBar: JsCtaBar(children: [
         FilledButton(
-          onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute<void>(builder: (_) => const MyBookingsScreen())),
+          onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute<void>(
+            builder: (_) => MyBookingsScreen(initialTab: b.status == BookingStatus.confirmed ? 0 : 1),
+          )),
           child: Text(context.tr('View my bookings', 'عرض حجوزاتي')),
         ),
         TextButton(

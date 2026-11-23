@@ -28,7 +28,9 @@ class _GroupTripsScreenState extends State<GroupTripsScreen> {
   FamilyFilter _filter = FamilyFilter.none;
   bool _hideFull = false;
 
-  void _reload() => setState(() => _future = store.groupTrips());
+  void _reload() => setState(() {
+        _future = store.groupTrips();
+      });
 
   Future<void> _openFilters() async {
     final result = await showModalBottomSheet<(FamilyFilter, bool)>(
@@ -344,8 +346,13 @@ class GroupTripDetailScreen extends StatelessWidget {
         const SizedBox(height: 16),
         SectionCard(children: [
           KeyValueRow(context.tr('Date', 'التاريخ'), tripDate(context, trip.start, time: false)),
-          KeyValueRow(context.tr('Time', 'الوقت'),
-              '${tripDate(context, trip.start).split('· ').last} – ${tripDate(context, trip.end).split('· ').last}'),
+          if (DateUtils.isSameDay(trip.start, trip.end))
+            KeyValueRow(context.tr('Time', 'الوقت'),
+                '${tripDate(context, trip.start).split('· ').last} – ${tripDate(context, trip.end).split('· ').last}')
+          else ...[
+            KeyValueRow(context.tr('Starts', 'البداية'), tripDate(context, trip.start)),
+            KeyValueRow(context.tr('Ends', 'النهاية'), tripDate(context, trip.end)),
+          ],
           KeyValueRow(context.tr('Meeting point', 'نقطة اللقاء'), context.tr(trip.meetingPointEn, trip.meetingPointAr)),
           KeyValueRow(context.tr('Group size', 'حجم المجموعة'), context.tr('Up to ${trip.capacity} people', 'حتى ${trip.capacity} شخصًا')),
         ]),
@@ -440,6 +447,9 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
   final selected = <String>{};
   final notes = TextEditingController();
   bool busy = false;
+  bool ageConfirmed = false;
+
+  bool get _needsAgeConfirm => !widget.trip.family.childrenAllowed || widget.trip.family.minimumAge != null;
 
   @override
   void dispose() {
@@ -498,7 +508,7 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
       appBar: JsTopBar(title: context.tr('Reserve seats', 'احجز مقاعد')),
       bottomNavigationBar: JsCtaBar(children: [
         FilledButton(
-          onPressed: busy || !t.canBook(seats) ? null : _book,
+          onPressed: busy || !t.canBook(seats) || (_needsAgeConfirm && !ageConfirmed) ? null : _book,
           child: busy
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
               : Text(context.tr('Reserve · ${quote.isComplete ? '' : 'from '}${jod(context, quote.total)}',
@@ -538,6 +548,22 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
             ),
             const SizedBox(height: 8),
           ],
+        ],
+        if (_needsAgeConfirm) ...[
+          const SizedBox(height: 8),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: ageConfirmed,
+            onChanged: (v) => setState(() => ageConfirmed = v ?? false),
+            title: Text(
+              t.family.childrenAllowed
+                  ? context.tr('Every traveller is at least ${t.family.minimumAge} years old',
+                      'جميع المسافرين أعمارهم ${t.family.minimumAge} سنة على الأقل')
+                  : context.tr('Every traveller is an adult (18+)', 'جميع المسافرين بالغون (18+)'),
+              style: JsType.of(context, JsText.bodyM),
+            ),
+          ),
         ],
         const SizedBox(height: 8),
         TextField(

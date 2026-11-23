@@ -133,6 +133,13 @@ class BookingStore extends ChangeNotifier {
   GroupTrip _withLocalSeats(GroupTrip t) =>
       t.copyWith(bookedSeats: (t.bookedSeats + (_sampleSeatsTaken[t.id] ?? 0)).clamp(0, t.capacity));
 
+  GroupTrip? _freshLocalTrip(String id) {
+    for (final t in [...sampleGroupTrips(_now()), ..._deviceGuideTrips]) {
+      if (t.id == id) return _withLocalSeats(t);
+    }
+    return null;
+  }
+
   /// Published trips from the server, or sample trips (plus trips the guide
   /// saved on this device) when the backend is not available.
   Future<TripList> groupTrips() async {
@@ -181,6 +188,11 @@ class BookingStore extends ChangeNotifier {
         backendUnavailableReason = e.reason;
       }
     }
+    // Re-check seats against the latest local count, not the (possibly
+    // stale) trip object the screen opened: two taps / two screens must not
+    // overbook.
+    final fresh = _freshLocalTrip(trip.id);
+    if (fresh == null || !fresh.canBook(seats)) throw const BookingRejected('not_enough_seats');
     final quote = PriceQuote.groupTrip(pricePerSeat: trip.pricePerSeat, seats: seats, selected: services);
     final b = Booking(
       id: 'local-${_uuid.v4()}',
@@ -281,14 +293,20 @@ class BookingStore extends ChangeNotifier {
       notifyListeners();
       return updated;
     }
+    // A device booking was never sent to anyone, so there is nobody to
+    // approve its cancellation: it is cancelled at once, and since no money
+    // was taken there is nothing to refund.
     final est = config.cancellationPolicy.estimate(bookingAmount: booking.amount, tripStart: booking.start, now: _now());
     final updated = booking.copyWith(
+      status: BookingStatus.cancelled,
       cancellation: CancellationRequest(
         requestedAt: _now(),
-        status: CancellationStatus.requested,
+        status: CancellationStatus.approved,
         reason: reason,
         fee: est.fee,
         refund: est.refund,
+        decidedAt: _now(),
+        decisionNote: 'device_only',
       ),
     );
     _device = [for (final b in _device) b.id == booking.id ? updated : b];

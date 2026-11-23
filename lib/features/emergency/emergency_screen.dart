@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -249,9 +250,15 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
           FilledButton(onPressed: () => _locate(request: true), child: Text(context.tr('Allow location', 'السماح بالموقع'))),
         ]),
       _LocState.deniedForever => SectionCard(children: [
-          Text(context.tr('Location is blocked for JordanSide. Turn it on in Settings.', 'الموقع محظور لتطبيق JordanSide. فعّله من الإعدادات.')),
+          Text(kIsWeb
+              // Browsers have no app-settings page to open: say where to look.
+              ? context.tr('Location is blocked for this site. Allow it from the lock icon in the address bar, then try again. Calling works without it.',
+                  'الموقع محظور لهذا الموقع. اسمح به من رمز القفل في شريط العنوان ثم حاول مجددًا. الاتصال يعمل من دونه.')
+              : context.tr('Location is blocked for JordanSide. Turn it on in Settings.', 'الموقع محظور لتطبيق JordanSide. فعّله من الإعدادات.')),
           const SizedBox(height: 8),
-          OutlinedButton(onPressed: loc.openAppSettings, child: Text(context.tr('Open settings', 'فتح الإعدادات'))),
+          kIsWeb
+              ? OutlinedButton(onPressed: () => _locate(request: true), child: Text(context.tr('Try again', 'حاول مجددًا')))
+              : OutlinedButton(onPressed: loc.openAppSettings, child: Text(context.tr('Open settings', 'فتح الإعدادات'))),
         ]),
       _LocState.serviceOff => SectionCard(children: [
           Text(context.tr('Location services are turned off on this device.', 'خدمات الموقع متوقفة على هذا الجهاز.')),
