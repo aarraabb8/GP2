@@ -29,6 +29,7 @@ import '../widgets/discover_widgets.dart';
 import 'explore_screen.dart';
 import 'place_details_screen.dart';
 import 'search_screen.dart';
+import '../../guides_providers/widgets/local_services_grid.dart';
 
 /// Home V2 — passport-first (Figma page 11, H1/H2).
 ///
@@ -188,7 +189,12 @@ class _HomeScreenState extends State<HomeScreen> {
               builder: (context, _) => _continueCard(context),
             ),
             SizedBox(height: gap + 4),
-            // 5 · explore Jordan — four shortcuts
+            // 5 · meet local Jordan — the people behind the trip
+            JsSectionHeader(title: context.tr('Meet local Jordan', 'تعرّف على أهل الأردن')),
+            const SizedBox(height: 10),
+            const LocalServicesGrid(),
+            SizedBox(height: gap + 4),
+            // 6 · explore Jordan — four shortcuts
             JsSectionHeader(title: context.tr('Explore Jordan', 'استكشف الأردن')),
             const SizedBox(height: 10),
             _Shortcuts(items: [

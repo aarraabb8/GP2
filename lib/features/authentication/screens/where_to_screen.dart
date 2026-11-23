@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/widgets/js_back_button.dart';
 import 'all_set_screen.dart';
+import '../../../core/theme/js_palette.dart';
 
 class WhereToScreen extends StatefulWidget {
   final List<String> selectedInterests;
@@ -12,12 +13,12 @@ class WhereToScreen extends StatefulWidget {
 }
 
 class _WhereToScreenState extends State<WhereToScreen> {
-  static const Color background = Color(0xFFF6F4EF);
-  static const Color dark = Color(0xFF141615);
-  static const Color accent = Color(0xFF2E473B);
-  static const Color border = Color(0xFFE2DDD2);
-  static const Color muted = Color(0xFF686C67);
-  static const Color sand = Color(0xFFECE8DF);
+  static Color get background => JsPalette.canvas;
+  static Color get dark => JsPalette.text;
+  static Color get accent => JsPalette.primary;
+  static Color get border => JsPalette.border;
+  static Color get muted => JsPalette.muted;
+  static Color get sand => JsPalette.surfaceAlt;
 
   // Governorates and suggested areas.
   // This is frontend demo data, not an official
@@ -203,14 +204,14 @@ class _WhereToScreenState extends State<WhereToScreen> {
           vertical: isArea ? 9 : 11,
         ),
         decoration: BoxDecoration(
-          color: selected ? dark : Colors.white,
+          color: selected ? dark : JsPalette.surface,
           borderRadius: BorderRadius.circular(25),
           border: Border.all(color: selected ? dark : border),
         ),
         child: Text(
           name,
           style: TextStyle(
-            color: selected ? Colors.white : dark,
+            color: selected ? JsPalette.onPrimary : dark,
             fontSize: isArea ? 12 : 13,
             fontWeight: FontWeight.w600,
           ),
@@ -233,7 +234,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.symmetric(horizontal: 15),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: JsPalette.surface,
           borderRadius: BorderRadius.circular(15),
           border: Border.all(
             color: selected ? dark : border,
@@ -245,11 +246,11 @@ class _WhereToScreenState extends State<WhereToScreen> {
             Container(
               width: 43,
               height: 43,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: sand,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.hiking_outlined, color: dark, size: 23),
+              child: Icon(Icons.hiking_outlined, color: dark, size: 23),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -259,7 +260,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: dark,
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
@@ -268,7 +269,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: const TextStyle(color: muted, fontSize: 12),
+                    style: TextStyle(color: muted, fontSize: 12),
                   ),
                 ],
               ),
@@ -282,7 +283,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
                 border: Border.all(color: selected ? dark : border, width: 1.5),
               ),
               child: selected
-                  ? const Icon(Icons.check, color: Colors.white, size: 15)
+                  ? Icon(Icons.check, color: JsPalette.surface, size: 15)
                   : null,
             ),
           ],
@@ -346,7 +347,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
 
               const SizedBox(height: 27),
 
-              const Text(
+              Text(
                 'Where to?',
                 style: TextStyle(
                   fontFamily: 'CormorantGaramond',
@@ -358,14 +359,14 @@ class _WhereToScreenState extends State<WhereToScreen> {
 
               const SizedBox(height: 8),
 
-              const Text(
+              Text(
                 'Choose the places you would love to explore.',
                 style: TextStyle(color: muted, fontSize: 12),
               ),
 
               const SizedBox(height: 22),
 
-              const Text(
+              Text(
                 'Choose governorates',
                 style: TextStyle(
                   color: dark,
@@ -391,7 +392,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
               if (selectedGovernorates.isNotEmpty) ...[
                 const SizedBox(height: 26),
 
-                const Text(
+                Text(
                   'Choose areas',
                   style: TextStyle(
                     color: dark,
@@ -402,7 +403,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
 
                 const SizedBox(height: 7),
 
-                const Text(
+                Text(
                   'Select your favorite areas in each governorate.',
                   style: TextStyle(color: muted, fontSize: 12),
                 ),
@@ -419,7 +420,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
                           children: [
                             Text(
                               entry.key,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: accent,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -448,7 +449,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
 
               const SizedBox(height: 12),
 
-              const Text(
+              Text(
                 'What is your activity level?',
                 style: TextStyle(
                   color: dark,
@@ -474,7 +475,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
                   onPressed: finish,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: dark,
-                    foregroundColor: Colors.white,
+                    foregroundColor: JsPalette.onPrimary,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),

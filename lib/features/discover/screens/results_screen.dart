@@ -6,6 +6,7 @@ import '../widgets/discover_widgets.dart';
 import 'filters_screen.dart';
 import 'place_details_screen.dart';
 import 'map_screen.dart';
+import '../../../core/theme/js_palette.dart';
 
 class ResultsScreen extends StatefulWidget {
   final String query;
@@ -115,23 +116,23 @@ class _ResultsScreenState extends State<ResultsScreen> {
                   height: 43,
                   padding: const EdgeInsets.symmetric(horizontal: 13),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: JsPalette.surface,
                     borderRadius: BorderRadius.circular(25),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.search, size: 18, color: soft),
+                      Icon(Icons.search, size: 18, color: soft),
 
                       const SizedBox(width: 9),
 
                       Expanded(
                         child: Text(
                           widget.query.isEmpty ? 'Search places' : widget.query,
-                          style: const TextStyle(fontSize: 12, color: soft),
+                          style: TextStyle(fontSize: 12, color: soft),
                         ),
                       ),
 
-                      const Icon(Icons.tune, size: 18, color: soft),
+                      Icon(Icons.tune, size: 18, color: soft),
                     ],
                   ),
                 ),
@@ -157,9 +158,9 @@ class _ResultsScreenState extends State<ResultsScreen> {
                         },
                         backgroundColor: activity == category
                             ? ink
-                            : Colors.white,
+                            : JsPalette.surface,
                         labelStyle: TextStyle(
-                          color: activity == category ? Colors.white : ink,
+                          color: activity == category ? JsPalette.onPrimary : ink,
                           fontSize: 11,
                         ),
                       ),
@@ -184,20 +185,20 @@ class _ResultsScreenState extends State<ResultsScreen> {
                 children: [
                   Text(
                     '${matches.length} places',
-                    style: const TextStyle(color: soft, fontSize: 11),
+                    style: TextStyle(color: soft, fontSize: 11),
                   ),
 
                   const Spacer(),
 
                   TextButton(
                     onPressed: () => openMap(matches),
-                    child: const Text(
+                    child: Text(
                       'Map',
                       style: TextStyle(color: clay, fontSize: 12),
                     ),
                   ),
 
-                  const Text(
+                  Text(
                     '  •  List',
                     style: TextStyle(color: ink, fontSize: 12),
                   ),
@@ -211,7 +212,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
                 children: [
                   if (matches.isEmpty)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.all(30),
                       child: Center(
                         child: Text(

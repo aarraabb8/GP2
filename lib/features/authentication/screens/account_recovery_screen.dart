@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/widgets/js_back_button.dart';
+import '../../../core/theme/js_palette.dart';
 
 // JordanSide A2 — Account Recovery (8 Figma states).
 // Supabase Auth recovery flow. demoPage is only for Figma previews.
@@ -27,12 +28,12 @@ enum _RecoveryStep {
 }
 
 class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
-  static const _bg = Color(0xFFF6F4EF);
-  static const _ink = Color(0xFF141615);
-  static const _muted = Color(0xFF686C67);
-  static const _line = Color(0xFFCBC4B5);
-  static const _red = Color(0xFFA3392D);
-  static const _redBg = Color(0xFFF5E1DD);
+  static Color get _bg => JsPalette.canvas;
+  static Color get _ink => JsPalette.text;
+  static Color get _muted => JsPalette.muted;
+  static Color get _line => JsPalette.borderStrong;
+  static Color get _red => JsPalette.danger;
+  static Color get _redBg => JsPalette.dangerBg;
 
   final _email = TextEditingController();
   final _password = TextEditingController();
@@ -265,7 +266,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: _ink,
@@ -281,11 +282,11 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
                   height: 44,
                   width: 44,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFBFAF7),
+                    color: JsPalette.surface,
                     shape: BoxShape.circle,
                     border: Border.all(color: _line),
                   ),
-                  child: const JsBackIcon(size: 22, color: _ink),
+                  child: JsBackIcon(size: 22, color: _ink),
                 ),
               ),
             ),
@@ -329,7 +330,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
             const SizedBox(height: 13),
             GestureDetector(
               onTap: _busy ? null : () => _sendCode(resend: true),
-              child: const Text(
+              child: Text(
                 'Resend code',
                 style: TextStyle(color: _red, fontSize: 13),
               ),
@@ -385,11 +386,11 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
               const SizedBox(height: 8),
               Text(
                 _passwordError!,
-                style: const TextStyle(color: _red, fontSize: 12),
+                style: TextStyle(color: _red, fontSize: 12),
               ),
             ],
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Suggest a strong password',
               style: TextStyle(
                 color: _red,
@@ -401,7 +402,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFFFBFAF7),
+                color: JsPalette.surface,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Column(
@@ -458,7 +459,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
               error: true,
             ),
             const SizedBox(height: 7),
-            const Text(
+            Text(
               'No account found',
               style: TextStyle(color: _red, fontSize: 12),
             ),
@@ -505,7 +506,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
               textAlign: TextAlign.center,
               maxLength: 1,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              style: const TextStyle(
+              style: TextStyle(
                 color: _ink,
                 fontWeight: FontWeight.bold,
                 fontSize: 19,
@@ -514,7 +515,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
                 counterText: '',
                 contentPadding: EdgeInsets.zero,
                 filled: true,
-                fillColor: wrong ? _redBg : const Color(0xFFFBFAF7),
+                fillColor: wrong ? _redBg : JsPalette.surface,
                 enabledBorder: _otpBorder(wrong ? _red : _line),
                 focusedBorder: _otpBorder(_ink),
               ),
@@ -551,12 +552,12 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
       obscureText: obscure,
       keyboardType: keyboard,
       onChanged: onChanged,
-      style: const TextStyle(color: _ink, fontSize: 14),
+      style: TextStyle(color: _ink, fontSize: 14),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: _muted),
+        hintStyle: TextStyle(color: _muted),
         filled: true,
-        fillColor: const Color(0xFFFBFAF7),
+        fillColor: JsPalette.surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 15),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(11),
@@ -564,7 +565,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(11),
-          borderSide: const BorderSide(color: _ink, width: 1.5),
+          borderSide: BorderSide(color: _ink, width: 1.5),
         ),
       ),
     ),
@@ -572,7 +573,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
 
   Widget _heading(String text) => Text(
     text,
-    style: const TextStyle(
+    style: TextStyle(
       fontFamily: 'CormorantGaramond',
       fontSize: 30,
       fontWeight: FontWeight.w600,
@@ -583,7 +584,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
   Widget _centerTitle(String text) => Text(
     text,
     textAlign: TextAlign.center,
-    style: const TextStyle(
+    style: TextStyle(
       fontFamily: 'CormorantGaramond',
       fontSize: 23,
       fontWeight: FontWeight.w600,
@@ -593,10 +594,10 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
   Widget _hint(String text, {bool centered = false}) => Text(
     text,
     textAlign: centered ? TextAlign.center : TextAlign.start,
-    style: const TextStyle(color: _muted, fontSize: 13),
+    style: TextStyle(color: _muted, fontSize: 13),
   );
   Widget _fieldLabel(String text) =>
-      Text(text, style: const TextStyle(color: _muted, fontSize: 12));
+      Text(text, style: TextStyle(color: _muted, fontSize: 12));
 
   Widget _alert(String text) => Container(
     width: double.infinity,
@@ -608,10 +609,10 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
     ),
     child: Row(
       children: [
-        const Icon(Icons.warning_amber_outlined, color: _red, size: 19),
+        Icon(Icons.warning_amber_outlined, color: _red, size: 19),
         const SizedBox(width: 9),
         Expanded(
-          child: Text(text, style: const TextStyle(color: _ink, fontSize: 12)),
+          child: Text(text, style: TextStyle(color: _ink, fontSize: 12)),
         ),
       ],
     ),
@@ -621,12 +622,12 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
     width: 76,
     height: 76,
     decoration: BoxDecoration(
-      color: success ? const Color(0xFFE3E9E4) : const Color(0xFFECE8DF),
+      color: success ? JsPalette.oliveTint : JsPalette.surfaceAlt,
       shape: BoxShape.circle,
     ),
     child: Icon(
       icon,
-      color: success ? const Color(0xFF3F6B4C) : _red,
+      color: success ? JsPalette.success : _red,
       size: 28,
     ),
   );
@@ -637,11 +638,11 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
       children: [
         Icon(
           valid ? Icons.check : Icons.close,
-          color: valid ? const Color(0xFF3F6B4C) : _red,
+          color: valid ? JsPalette.success : _red,
           size: 16,
         ),
         const SizedBox(width: 10),
-        Text(label, style: const TextStyle(color: _ink, fontSize: 12)),
+        Text(label, style: TextStyle(color: _ink, fontSize: 12)),
       ],
     ),
   );
@@ -653,7 +654,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
       onPressed: _busy ? null : action,
       style: ElevatedButton.styleFrom(
         backgroundColor: _ink,
-        foregroundColor: Colors.white,
+        foregroundColor: JsPalette.onPrimary,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
       ),
@@ -671,8 +672,8 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
       onPressed: action,
       style: OutlinedButton.styleFrom(
         foregroundColor: _ink,
-        side: const BorderSide(color: _line),
-        backgroundColor: const Color(0xFFFBFAF7),
+        side: BorderSide(color: _line),
+        backgroundColor: JsPalette.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
       ),
       child: Text(

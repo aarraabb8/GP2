@@ -2,13 +2,15 @@ class GuideInfo {
   final String name, location, image, languages;
   final double rating;
   final int reviews;
-  const GuideInfo(this.name, this.location, this.image, this.languages, this.rating, this.reviews);
+  /// Demo price per person for a day with this guide, in JOD (not a quote).
+  final int price;
+  const GuideInfo(this.name, this.location, this.image, this.languages, this.rating, this.reviews, [this.price = 30]);
 }
 const demoGuides = [
   GuideInfo('Hamza Al-Zawahra','Petra & Wadi Musa','assets/images/discover/guide.png','Arabic · English',5.0,96),
-  GuideInfo('Omar Khalil','Amman · English','assets/images/discover/ajloun_forest.png','Arabic · English',4.9,212),
-  GuideInfo('Salma Odeh','Arabic · English · German','assets/images/discover/dana_village.png','Arabic · English · German',4.9,121),
-  GuideInfo('Yazan Aldeen','Arabic · English','assets/images/discover/wadi_rum_camp.png','Arabic · English',4.9,123),
+  GuideInfo('Omar Khalil','Amman · Downtown & Citadel','assets/images/discover/ajloun_forest.png','Arabic · English',4.9,212),
+  GuideInfo('Salma Odeh','Dana & Ajloun','assets/images/discover/dana_village.png','Arabic · English · German',4.9,121),
+  GuideInfo('Yazan Aldeen','Wadi Rum','assets/images/discover/wadi_rum_camp.png','Arabic · English',4.9,123),
 ];
 class TripPackage {
  final String title, duration, image, category;

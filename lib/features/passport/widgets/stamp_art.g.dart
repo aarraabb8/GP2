@@ -245,5 +245,26 @@ void _paintArt(Canvas c, String id, Paint s, Paint f) {
       c.drawRect(const Rect.fromLTWH(75, 22, 6, 6), s);
       _poly(c, const [Offset(78, 16), Offset(78, 22)], s);
       return;
+    case 'royal-tombs':
+      _poly(c, const [Offset(6, 86), Offset(94, 86)], s);
+      c.drawRect(const Rect.fromLTWH(10, 40, 22, 46), s);
+      c.drawRect(const Rect.fromLTWH(39, 30, 24, 56), s);
+      c.drawRect(const Rect.fromLTWH(70, 44, 20, 42), s);
+      _poly(c, const [Offset(10, 40), Offset(14, 34), Offset(18, 40), Offset(22, 34), Offset(26, 40), Offset(30, 34), Offset(32, 40)], s);
+      _poly(c, const [Offset(39, 30), Offset(43, 23), Offset(47, 30), Offset(51, 23), Offset(55, 30), Offset(59, 23), Offset(63, 30)], s);
+      _poly(c, const [Offset(70, 44), Offset(74, 38), Offset(78, 44), Offset(82, 38), Offset(86, 44), Offset(90, 38)], s);
+      c.drawRect(const Rect.fromLTWH(46, 62, 10, 24), s);
+      c.drawRect(const Rect.fromLTWH(17, 66, 8, 20), s);
+      c.drawRect(const Rect.fromLTWH(76, 68, 8, 18), s);
+      _poly(c, const [Offset(39, 50), Offset(63, 50)], s);
+      return;
+    case 'high-place':
+      _poly(c, const [Offset(6, 88), Offset(30, 52), Offset(44, 62), Offset(58, 30), Offset(74, 56), Offset(94, 88)], s);
+      c.drawRect(const Rect.fromLTWH(52, 14, 12, 16), s);
+      _poly(c, const [Offset(58, 8), Offset(58, 14)], s);
+      _poly(c, const [Offset(20, 88), Offset(34, 72), Offset(40, 78)], s);
+      _poly(c, const [Offset(66, 64), Offset(70, 70), Offset(76, 68)], s);
+      c.drawCircle(const Offset(26, 22), 5, s);
+      return;
   }
 }

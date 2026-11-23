@@ -4,6 +4,7 @@ import '../widgets/discover_widgets.dart';
 import 'place_details_screen.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../../core/theme/js_palette.dart';
 
 class SavedScreen extends StatefulWidget {
   const SavedScreen({super.key});
@@ -22,14 +23,14 @@ class _SavedScreenState extends State<SavedScreen> {
           padding: const EdgeInsets.only(right: 7), child: ChoiceChip(
             label: Text(c), selected: category == c,
             onSelected: (_) => setState(() => category = c), showCheckmark: false,
-            selectedColor: ink, backgroundColor: Colors.white,
-            labelStyle: TextStyle(fontSize: 11, color: category == c ? Colors.white : ink)))).toList())),
+            selectedColor: ink, backgroundColor: JsPalette.surface,
+            labelStyle: TextStyle(fontSize: 11, color: category == c ? JsPalette.onPrimary : ink)))).toList())),
       const SizedBox(height: 17),
       AnimatedBuilder(animation: DiscoverStore.instance, builder: (_, __) {
         final items = demoPlaces.where((p) => DiscoverStore.instance.isSaved(p.id) &&
           (category == 'All' || p.category == category)).toList();
         return Column(children: [
-          if (items.isEmpty) const Padding(padding: EdgeInsets.all(30),
+          if (items.isEmpty) Padding(padding: EdgeInsets.all(30),
             child: Text('No saved places in this category', style: TextStyle(color: soft))),
           ...items.map((p) => PlaceTile(place: p, onOpen: () => Navigator.push(context,
             MaterialPageRoute(builder: (_) => PlaceDetailsScreen(place: p))))),

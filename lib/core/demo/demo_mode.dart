@@ -48,6 +48,10 @@ class DemoMode {
   /// Whether a demo session is currently running.
   static bool get isActive => isEnabled && session.value;
 
+  /// Id of the signed-in Supabase user, or null. Use this outside tests;
+  /// [realUserId] is the replaceable hook behind it.
+  static String? currentUserId() => realUserId();
+
   /// Whether a real Supabase user is signed in.
   static bool get hasRealUser => realUserId() != null;
 

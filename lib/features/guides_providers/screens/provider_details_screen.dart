@@ -5,6 +5,7 @@ import '../widgets/guides_widgets.dart';
 import '../../trips/models/trip_plan.dart';
 import '../../trips/trip_actions.dart';
 import 'reviews_screen.dart';
+import '../../../core/theme/js_palette.dart';
 
 class ProviderDetailsScreen extends StatelessWidget {
   final LocalService service;
@@ -95,7 +96,7 @@ class ProviderDetailsScreen extends StatelessWidget {
               onPressed: () {
                 gpOpen(context, const ReviewsScreen());
               },
-              child: const Text('See all', style: TextStyle(color: gpClay)),
+              child: Text('See all', style: TextStyle(color: gpClay)),
             ),
           ],
         ),
@@ -151,7 +152,7 @@ class ProviderDetailsScreen extends StatelessWidget {
         height: 78,
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: JsPalette.surface,
           borderRadius: BorderRadius.circular(13),
           border: Border.all(color: gpLine),
         ),

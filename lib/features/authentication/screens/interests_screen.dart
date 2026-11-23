@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'where_to_screen.dart';
+import '../../../core/theme/js_palette.dart';
 
 class InterestsScreen extends StatefulWidget {
   const InterestsScreen({super.key});
@@ -9,11 +10,11 @@ class InterestsScreen extends StatefulWidget {
 }
 
 class _InterestsScreenState extends State<InterestsScreen> {
-  static const Color background = Color(0xFFF6F4EF);
-  static const Color dark = Color(0xFF141615);
-  static const Color accent = Color(0xFF2E473B);
-  static const Color border = Color(0xFFE2DDD2);
-  static const Color muted = Color(0xFF686C67);
+  static Color get background => JsPalette.canvas;
+  static Color get dark => JsPalette.text;
+  static Color get accent => JsPalette.primary;
+  static Color get border => JsPalette.border;
+  static Color get muted => JsPalette.muted;
 
   final Set<String> selectedInterests = {};
 
@@ -122,7 +123,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
                     return child;
                   }
 
-                  return const Center(
+                  return Center(
                     child: CircularProgressIndicator(
                       color: accent,
                       strokeWidth: 2,
@@ -131,8 +132,8 @@ class _InterestsScreenState extends State<InterestsScreen> {
                 },
                 errorBuilder: (context, error, stackTrace) {
                   return Container(
-                    color: const Color(0xFFE2DDD2),
-                    child: const Icon(
+                    color: JsPalette.border,
+                    child: Icon(
                       Icons.landscape_outlined,
                       color: accent,
                       size: 35,
@@ -173,7 +174,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
 
               // Selected checkmark
               if (isSelected)
-                const Positioned(
+                Positioned(
                   top: 7,
                   right: 7,
                   child: DecoratedBox(
@@ -184,7 +185,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
                     child: SizedBox(
                       width: 24,
                       height: 24,
-                      child: Icon(Icons.check, color: Colors.white, size: 16),
+                      child: Icon(Icons.check, color: JsPalette.surface, size: 16),
                     ),
                   ),
                 ),
@@ -217,7 +218,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
               const SizedBox(height: 22),
 
               // Title
-              const Text(
+              Text(
                 'What do you love?',
                 style: TextStyle(
                   fontFamily: 'CormorantGaramond',
@@ -229,7 +230,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
 
               const SizedBox(height: 8),
 
-              const Text(
+              Text(
                 'Choose the experiences you love in Jordan.',
                 style: TextStyle(fontSize: 12, color: muted),
               ),
@@ -262,8 +263,8 @@ class _InterestsScreenState extends State<InterestsScreen> {
                   onPressed: selectedInterests.isEmpty ? null : goNext,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: dark,
-                    disabledBackgroundColor: const Color(0xFFECE8DF),
-                    foregroundColor: Colors.white,
+                    disabledBackgroundColor: JsPalette.surfaceAlt,
+                    foregroundColor: JsPalette.onPrimary,
                     disabledForegroundColor: muted,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
@@ -283,7 +284,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
               Center(
                 child: TextButton(
                   onPressed: skip,
-                  child: const Text(
+                  child: Text(
                     'Skip',
                     style: TextStyle(
                       color: accent,

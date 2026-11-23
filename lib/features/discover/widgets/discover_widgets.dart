@@ -6,6 +6,7 @@ import '../../../core/theme/js_typography.dart';
 
 import '../models/place_data.dart';
 import '../../../core/navigation/root_shell.dart';
+import '../../../core/theme/js_palette.dart';
 
 /// Switches bottom-navigation tabs.
 ///
@@ -31,12 +32,12 @@ void openDiscoverTab(BuildContext context, int index, {int? current}) {
   );
 }
 
-const cream = Color(0xFFF6F4EF);
-const ink = Color(0xFF141615);
-const clay = Color(0xFF2E473B);
-const soft = Color(0xFF686C67);
-const edge = Color(0xFFE2DDD2);
-const sand = Color(0xFFECE8DF);
+Color get cream => JsPalette.canvas;
+Color get ink => JsPalette.text;
+Color get clay => JsPalette.primary;
+Color get soft => JsPalette.muted;
+Color get edge => JsPalette.border;
+Color get sand => JsPalette.surfaceAlt;
 
 Widget placePhoto(String path, {double? width, double? height}) {
   return Image.asset(
@@ -48,7 +49,7 @@ Widget placePhoto(String path, {double? width, double? height}) {
       width: width,
       height: height,
       color: sand,
-      child: const Icon(Icons.landscape_outlined, color: clay, size: 34),
+      child: Icon(Icons.landscape_outlined, color: clay, size: 34),
     ),
   );
 }

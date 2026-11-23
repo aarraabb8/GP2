@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../widgets/guides_widgets.dart';
+import '../../../core/theme/js_palette.dart';
 
 class VerificationScreen extends StatefulWidget {
   const VerificationScreen({super.key});
@@ -25,11 +26,11 @@ class _VerificationScreenState extends State<VerificationScreen> {
           child: Container(
             width: 80,
             height: 80,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: gpGreen,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.verified_user_outlined,
               size: 42,
               color: gpClay,
@@ -94,7 +95,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.info_outline, color: gpClay, size: 20),
+              Icon(Icons.info_outline, color: gpClay, size: 20),
               const SizedBox(width: 10),
               Expanded(
                 child: gpText(
@@ -126,7 +127,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: JsPalette.surface,
         borderRadius: BorderRadius.circular(13),
         border: Border.all(color: gpLine),
       ),

@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/place_data.dart';
 import '../widgets/discover_widgets.dart';
 import 'results_screen.dart';
+import '../../../core/theme/js_palette.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -108,13 +109,13 @@ class _SearchScreenState extends State<SearchScreen> {
                     height: 45,
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: JsPalette.surface,
                       borderRadius: BorderRadius.circular(25),
                       border: Border.all(color: ink),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.search, color: soft, size: 19),
+                        Icon(Icons.search, color: soft, size: 19),
 
                         const SizedBox(width: 8),
 
@@ -143,7 +144,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text(
+                  child: Text(
                     'Cancel',
                     style: TextStyle(color: clay, fontSize: 12),
                   ),
@@ -154,7 +155,7 @@ class _SearchScreenState extends State<SearchScreen> {
             const SizedBox(height: 22),
 
             // Suggestions title
-            const Text(
+            Text(
               'SUGGESTIONS',
               style: TextStyle(color: soft, fontSize: 10, letterSpacing: 1),
             ),
@@ -163,7 +164,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
             // Suggestions list
             if (suggestions.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 14),
                 child: Text(
                   'No suggestions found',
@@ -175,7 +176,7 @@ class _SearchScreenState extends State<SearchScreen> {
               (place) => ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: const CircleAvatar(
+                leading: CircleAvatar(
                   backgroundColor: sand,
                   child: Icon(
                     Icons.location_on_outlined,
@@ -192,9 +193,9 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
                 subtitle: Text(
                   place.region,
-                  style: const TextStyle(fontSize: 11, color: soft),
+                  style: TextStyle(fontSize: 11, color: soft),
                 ),
-                trailing: const Icon(
+                trailing: Icon(
                   Icons.chevron_right,
                   color: soft,
                   size: 17,
@@ -206,7 +207,7 @@ class _SearchScreenState extends State<SearchScreen> {
             const SizedBox(height: 15),
 
             // Recent searches title
-            const Text(
+            Text(
               'RECENT',
               style: TextStyle(color: soft, fontSize: 10, letterSpacing: 1),
             ),
@@ -214,7 +215,7 @@ class _SearchScreenState extends State<SearchScreen> {
             const SizedBox(height: 8),
 
             if (recent.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
                 child: Text(
                   'No recent searches yet',
@@ -227,10 +228,10 @@ class _SearchScreenState extends State<SearchScreen> {
               (item) => ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.history, color: soft, size: 18),
+                leading: Icon(Icons.history, color: soft, size: 18),
                 title: Text(item, style: const TextStyle(fontSize: 12)),
                 trailing: IconButton(
-                  icon: const Icon(Icons.close, color: soft, size: 17),
+                  icon: Icon(Icons.close, color: soft, size: 17),
                   onPressed: () => removeRecentSearch(item),
                 ),
                 onTap: () => search(item),

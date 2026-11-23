@@ -4,6 +4,7 @@ import '../models/provider_data.dart';
 import '../widgets/guides_widgets.dart';
 import '../../trips/models/trip_plan.dart';
 import '../../trips/trip_actions.dart';
+import '../../../core/theme/js_palette.dart';
 
 class PackageDetailsScreen extends StatelessWidget {
   final TripPackage package;
@@ -37,7 +38,7 @@ class PackageDetailsScreen extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
             decoration: BoxDecoration(
-              color: const Color(0xFFECE8DF),
+              color: JsPalette.surfaceAlt,
               borderRadius: BorderRadius.circular(22),
             ),
             child: gpText('Package', size: 11, color: gpInk),
@@ -65,7 +66,7 @@ class PackageDetailsScreen extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 16),
             child: Row(
               children: [
-                const Icon(Icons.check_circle_outline, size: 19, color: gpClay),
+                Icon(Icons.check_circle_outline, size: 19, color: gpClay),
 
                 const SizedBox(width: 11),
 
@@ -83,7 +84,7 @@ class PackageDetailsScreen extends StatelessWidget {
 
         const SizedBox(height: 4),
 
-        const Divider(color: gpLine, thickness: 1),
+        Divider(color: gpLine, thickness: 1),
 
         const SizedBox(height: 12),
 

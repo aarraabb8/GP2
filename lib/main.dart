@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/config/supabase_config.dart';
 import 'core/demo/demo_bar.dart';
 import 'core/theme/app_settings.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/js_palette.dart';
 import 'features/authentication/screens/splash_screen.dart';
 
 /// App-wide navigator, also used by the demo bar (demo builds only).
@@ -14,8 +16,8 @@ Future<void> main() async {
 
   // Initialize Supabase
   await Supabase.initialize(
-    url: 'https://nwtrhomjfaazotlvnjju.supabase.co',
-    publishableKey: 'sb_publishable_NdSYeB9EPlv2PpAFiqnH3Q_V-p1owkx',
+    url: SupabaseConfig.url,
+    publishableKey: SupabaseConfig.publishableKey,
   );
 
   // Restore appearance (light/dark/system) and language before first frame.
@@ -24,12 +26,53 @@ Future<void> main() async {
   runApp(const JordanSideApp());
 }
 
-class JordanSideApp extends StatelessWidget {
+class JordanSideApp extends StatefulWidget {
   const JordanSideApp({super.key});
 
   @override
+  State<JordanSideApp> createState() => _JordanSideAppState();
+}
+
+class _JordanSideAppState extends State<JordanSideApp> with WidgetsBindingObserver {
+  final settings = AppSettings.instance;
+  late bool _dark = JsPalette.isDark;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    settings.addListener(_onAppearanceChanged);
+  }
+
+  @override
+  void dispose() {
+    settings.removeListener(_onAppearanceChanged);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangePlatformBrightness() => _onAppearanceChanged();
+
+  /// Older screens read colours through [JsPalette] instead of the Theme, so
+  /// they don't rebuild by themselves when light/dark changes. Rebuild every
+  /// element once after a real brightness change (state is kept).
+  void _onAppearanceChanged() {
+    final dark = JsPalette.isDark;
+    if (dark == _dark) return;
+    _dark = dark;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      void visit(Element e) {
+        e.markNeedsBuild();
+        e.visitChildren(visit);
+      }
+
+      WidgetsBinding.instance.rootElement?.visitChildren(visit);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final settings = AppSettings.instance;
     return ListenableBuilder(
       listenable: settings,
       builder: (context, _) => MaterialApp(

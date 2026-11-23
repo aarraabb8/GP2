@@ -7,6 +7,7 @@ import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_back_button.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../missions/models/mission_visit.dart';
 import '../data/passport_catalog.dart';
 import '../data/passport_repository.dart';
 import '../models/passport_models.dart';
@@ -25,6 +26,7 @@ String methodLabel(BuildContext context, CheckInMethod m) => switch (m) {
       CheckInMethod.location => context.tr('Location check-in', 'تسجيل الوصول بالموقع'),
       CheckInMethod.staffCode => context.tr('Staff code', 'رمز الموظف'),
       CheckInMethod.demo => context.tr('Demo check-in (local only)', 'تسجيل تجريبي (على الجهاز فقط)'),
+      CheckInMethod.photoMission => context.tr('Photo mission · verified by JordanSide', 'مهمة تصوير · تحقّق منها JordanSide'),
     };
 
 /// Stable small tilt per stamp, so collected stamps look hand-pressed.
@@ -37,11 +39,15 @@ double stampTilt(String id) {
 ///
 /// Collected: perforated edge, ink frame, art and name in the region ink,
 /// collection date. Locked: dashed edge, faint art, "Locked".
+/// Photo missions add two states: Pending (brass dashed edge, "PENDING" tag,
+/// "PROVISIONAL") and Rejected (danger edge, faint art, "NOT VERIFIED").
+/// An official mission stamp looks exactly like any collected stamp.
 class PassportStampView extends StatelessWidget {
   const PassportStampView({
     super.key,
     required this.stamp,
     this.collected,
+    this.mission,
     this.small = false,
     this.tilt = true,
     this.onTap,
@@ -49,6 +55,10 @@ class PassportStampView extends StatelessWidget {
 
   final PassportStamp stamp;
   final CollectedStamp? collected;
+
+  /// Status of a photo-mission visit for this stamp, when there is one and
+  /// the stamp is not otherwise collected.
+  final MissionStampStatus? mission;
   final bool small;
   final bool tilt;
   final VoidCallback? onTap;
@@ -58,21 +68,41 @@ class PassportStampView extends StatelessWidget {
     final c = context.js;
     final region = PassportCatalog.region(stamp.regionId);
     final ink = region.ink(context);
-    final got = collected != null;
+    final pending = collected == null && mission == MissionStampStatus.pending;
+    final rejected = collected == null && mission == MissionStampStatus.rejected;
+    final got = collected != null || mission == MissionStampStatus.official;
     final w = small ? 80.0 : 136.0;
     final h = small ? 100.0 : 172.0;
     final art = small ? 48.0 : 84.0;
-    final label = got
-        ? '${stamp.name(context)}, ${context.tr('collected', 'مجمَّع')} ${stampDate(context, collected!.collectedAt)}'
-        : '${stamp.name(context)}, ${context.tr('locked', 'غير مجمَّع')}';
+    final label = pending
+        ? '${stamp.name(context)}, ${context.tr('pending verification', 'بانتظار التحقق')}'
+        : rejected
+            ? '${stamp.name(context)}, ${context.tr('not verified', 'لم يُتحقَّق')}'
+            : got
+                ? '${stamp.name(context)}, ${context.tr('collected', 'مجمَّع')}${collected == null ? '' : ' ${stampDate(context, collected!.collectedAt)}'}'
+                : '${stamp.name(context)}, ${context.tr('locked', 'غير مجمَّع')}';
+    final meta = pending
+        ? context.tr('PROVISIONAL', 'مؤقت')
+        : rejected
+            ? context.tr('NOT VERIFIED', 'لم يُتحقَّق')
+            : got
+                ? (collected == null ? context.tr('OFFICIAL', 'رسمي') : stampDate(context, collected!.collectedAt))
+                : context.tr('LOCKED', 'لم يُجمع بعد');
+    final artOpacity = pending ? 0.75 : rejected ? 0.3 : got ? 1.0 : 0.22;
 
     Widget body = SizedBox(
       width: w,
       height: h,
       child: CustomPaint(
         painter: _StampFramePainter(
-          paper: got ? c.surface : c.canvas,
-          edge: got ? c.borderStrong : c.border,
+          paper: got || pending ? c.surface : c.canvas,
+          edge: pending
+              ? JsColors.brass
+              : rejected
+                  ? c.danger
+                  : got
+                      ? c.borderStrong
+                      : c.border,
           ink: got ? ink.withValues(alpha: 0.5) : null,
           locked: !got,
           small: small,
@@ -82,7 +112,7 @@ class PassportStampView extends StatelessWidget {
           child: Column(
             children: [
               Opacity(
-                opacity: got ? 1 : 0.22,
+                opacity: artOpacity,
                 child: CustomPaint(size: Size.square(art), painter: StampArtPainter(stamp.id, ink)),
               ),
               SizedBox(height: small ? 2 : 6),
@@ -92,7 +122,7 @@ class PassportStampView extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: JsType.of(context, JsText.labelM, color: got ? ink : c.textTertiary)
+                  style: JsType.of(context, JsText.labelM, color: got || pending ? ink : c.textTertiary)
                       .copyWith(fontSize: small ? 10 : null, height: 1.15),
                 ),
               ),
@@ -100,13 +130,14 @@ class PassportStampView extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (!got) ...[Icon(Icons.lock_outline, size: 11, color: c.textTertiary), const SizedBox(width: 3)],
+                    if (!got && !pending && !rejected) ...[Icon(Icons.lock_outline, size: 11, color: c.textTertiary), const SizedBox(width: 3)],
                     Flexible(
                       child: Text(
-                        got ? stampDate(context, collected!.collectedAt) : context.tr('LOCKED', 'لم يُجمع بعد'),
+                        meta,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: JsType.of(context, JsText.caps, color: got ? c.textSecondary : c.textTertiary)
+                        style: JsType.of(context, JsText.caps,
+                                color: rejected ? c.danger : (got || pending ? c.textSecondary : c.textTertiary))
                             .copyWith(fontSize: 9),
                       ),
                     ),
@@ -117,6 +148,23 @@ class PassportStampView extends StatelessWidget {
         ),
       ),
     );
+    if (pending) {
+      body = Stack(clipBehavior: Clip.none, children: [
+        body,
+        PositionedDirectional(
+          top: small ? -6 : -8,
+          end: small ? -4 : -6,
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: small ? 4 : 6, vertical: 2),
+            decoration: BoxDecoration(color: JsColors.brass, borderRadius: BorderRadius.circular(4)),
+            child: Text(
+              context.tr('PENDING', 'مؤقت'),
+              style: JsType.of(context, JsText.caps, color: JsColors.basalt).copyWith(fontSize: small ? 7 : 9),
+            ),
+          ),
+        ),
+      ]);
+    }
     if (got && tilt) body = Transform.rotate(angle: stampTilt(stamp.id), child: body);
     return Semantics(
       button: onTap != null,

@@ -101,11 +101,11 @@ void main() {
   });
 
   group('catalogue', () {
-    test('8 regions, 19 stamps, unique ids, every stamp in a region', () {
+    test('8 regions, 21 stamps, unique ids, every stamp in a region', () {
       expect(PassportCatalog.regions, hasLength(8));
-      expect(PassportCatalog.stamps, hasLength(19));
+      expect(PassportCatalog.stamps, hasLength(21));
       final ids = PassportCatalog.stamps.map((s) => s.id).toSet();
-      expect(ids, hasLength(19));
+      expect(ids, hasLength(21));
       final regions = PassportCatalog.regions.map((r) => r.id).toSet();
       for (final s in PassportCatalog.stamps) {
         expect(regions, contains(s.regionId), reason: s.id);

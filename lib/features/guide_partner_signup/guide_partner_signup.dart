@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import '../../core/widgets/js_back_button.dart';
+import '../../core/theme/js_palette.dart';
 
 part 'models/signup_draft.dart';
 part 'screens/guide_profile_screen.dart';
@@ -18,12 +19,12 @@ part 'screens/partner_action_required_screen.dart';
 
 // JordanSide A3 – Guide & Partner sign-up (UI and local demo flow).
 // No API calls, admin approval, or remote document uploads are performed.
-const _bg = Color(0xFFF6F4EF);
-const _ink = Color(0xFF141615);
-const _clay = Color(0xFF2E473B);
-const _muted = Color(0xFF686C67);
-const _line = Color(0xFFE2DDD2);
-const _sand = Color(0xFFECE8DF);
+Color get _bg => JsPalette.canvas;
+Color get _ink => JsPalette.text;
+Color get _clay => JsPalette.primary;
+Color get _muted => JsPalette.muted;
+Color get _line => JsPalette.border;
+Color get _sand => JsPalette.surfaceAlt;
 
 /// Entry points: GuidePartnerSignupScreen(role: SignupRole.guide) or partner.
 class GuidePartnerSignupScreen extends StatefulWidget {
@@ -213,7 +214,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                   InkWell(
                     onTap: back,
                     borderRadius: BorderRadius.circular(25),
-                    child: const CircleAvatar(
+                    child: CircleAvatar(
                       radius: 19,
                       backgroundColor: _ink,
                       child: JsBackIcon(color: Colors.white, size: 20),
@@ -223,7 +224,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                     child: Text(
                       title,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 16,
                         color: _ink,
@@ -246,7 +247,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                           : changes
                           ? 'APPLICATION UPDATE'
                           : stepLabel,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: _clay,
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
@@ -256,11 +257,11 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                     const SizedBox(height: 4),
                     Text(
                       subtitle,
-                      style: const TextStyle(color: _muted, fontSize: 12),
+                      style: TextStyle(color: _muted, fontSize: 12),
                     ),
                     const SizedBox(height: 12),
                     if (!pending && !changes)
-                      const Divider(color: _line, height: 1),
+                      Divider(color: _line, height: 1),
                     const SizedBox(height: 18),
                     if (pending)
                       (guide ? _guideUnderReview() : _partnerUnderReview())
@@ -284,7 +285,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
               ),
             ),
             Container(
-              color: const Color(0xFFFBFAF7),
+              color: JsPalette.surface,
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
               child: SafeArea(
                 top: false,
@@ -303,7 +304,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                         : next,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _ink,
-                      foregroundColor: Colors.white,
+                      foregroundColor: JsPalette.onPrimary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -336,7 +337,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
     padding: const EdgeInsets.only(bottom: 12),
     child: Text(
       title,
-      style: const TextStyle(
+      style: TextStyle(
         color: _clay,
         fontSize: 10,
         fontWeight: FontWeight.w700,
@@ -359,7 +360,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             color: _ink,
             fontWeight: FontWeight.w600,
@@ -370,25 +371,25 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
           controller: controller,
           maxLines: lines,
           keyboardType: keyboard,
-          style: const TextStyle(fontSize: 13, color: _ink),
+          style: TextStyle(fontSize: 13, color: _ink),
           validator: (value) => required && (value?.trim().isEmpty ?? true)
               ? 'Required field'
               : null,
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(fontSize: 12, color: _muted),
+            hintStyle: TextStyle(fontSize: 12, color: _muted),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: JsPalette.surface,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 13,
               vertical: 14,
             ),
             enabledBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: _line),
+              borderSide: BorderSide(color: _line),
               borderRadius: BorderRadius.circular(11),
             ),
             focusedBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: _clay),
+              borderSide: BorderSide(color: _clay),
               borderRadius: BorderRadius.circular(11),
             ),
             errorBorder: OutlineInputBorder(
@@ -414,7 +415,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
     ),
     child: Text(
       text,
-      style: const TextStyle(fontSize: 11, color: _muted, height: 1.4),
+      style: TextStyle(fontSize: 11, color: _muted, height: 1.4),
     ),
   );
 
@@ -425,7 +426,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 15),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: JsPalette.surface,
         border: Border.all(color: _line),
         borderRadius: BorderRadius.circular(11),
       ),
@@ -436,10 +437,10 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: _muted, fontSize: 12),
+              style: TextStyle(color: _muted, fontSize: 12),
             ),
           ),
-          const Text(
+          Text(
             'Upload',
             style: TextStyle(
               color: _clay,
@@ -459,7 +460,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
       child: Container(
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: JsPalette.surface,
           border: Border.all(color: _line),
           borderRadius: BorderRadius.circular(12),
         ),
@@ -471,7 +472,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _ink,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -483,14 +484,14 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                         (required ? 'Required' : 'Optional'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: _muted, fontSize: 10),
+                    style: TextStyle(color: _muted, fontSize: 10),
                   ),
                 ],
               ),
             ),
             Text(
               draft.documents.containsKey(title) ? 'Replace' : 'Upload',
-              style: const TextStyle(
+              style: TextStyle(
                 color: _clay,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -508,13 +509,13 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
       children: [
         CircleAvatar(
           radius: 43,
-          backgroundColor: rejected ? const Color(0xFFF5E1DD) : _sand,
+          backgroundColor: rejected ? JsPalette.dangerBg : _sand,
           child: Icon(
             rejected
                 ? (guide ? Icons.close : Icons.priority_high)
                 : Icons.schedule,
             size: 34,
-            color: rejected ? const Color(0xFFC94D49) : _clay,
+            color: rejected ? JsPalette.danger : _clay,
           ),
         ),
         const SizedBox(height: 25),
@@ -523,7 +524,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
               ? (guide ? 'Application needs changes' : 'Documents need changes')
               : 'Pending admin approval',
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             color: _ink,
             fontSize: 17,
             fontWeight: FontWeight.w700,
@@ -537,7 +538,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                     ? 'We will notify you when your guide application is reviewed.'
                     : 'Your documents are being reviewed. We will notify you of the result.'),
           textAlign: TextAlign.center,
-          style: const TextStyle(color: _muted, fontSize: 12, height: 1.5),
+          style: TextStyle(color: _muted, fontSize: 12, height: 1.5),
         ),
         if (rejected) ...[
           const SizedBox(height: 30),
@@ -545,14 +546,14 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: JsPalette.surface,
               border: Border.all(color: _line),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'ADMIN FEEDBACK',
                   style: TextStyle(
                     color: _clay,
@@ -563,7 +564,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                 const SizedBox(height: 7),
                 Text(
                   draft.adminFeedback,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _muted,
                     fontSize: 12,
                     height: 1.4,

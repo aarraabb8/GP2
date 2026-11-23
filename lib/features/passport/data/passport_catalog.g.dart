@@ -23,6 +23,8 @@ const List<PassportStamp> _stamps = [
   PassportStamp(id: 'treasury', regionId: 'petra', nameEn: 'The Treasury', nameAr: 'الخزنة', theme: StampTheme.heritage, placeId: null),
   PassportStamp(id: 'monastery', regionId: 'petra', nameEn: 'The Monastery', nameAr: 'الدير', theme: StampTheme.adventure, placeId: null),
   PassportStamp(id: 'petra-siq', regionId: 'petra', nameEn: 'Hidden Siq', nameAr: 'السيق الخفي', theme: StampTheme.hidden, placeId: 'petra'),
+  PassportStamp(id: 'royal-tombs', regionId: 'petra', nameEn: 'Royal Tombs', nameAr: 'الأضرحة الملكية', theme: StampTheme.heritage, placeId: null),
+  PassportStamp(id: 'high-place', regionId: 'petra', nameEn: 'High Place of Sacrifice', nameAr: 'المذبح', theme: StampTheme.nature, placeId: null),
   PassportStamp(id: 'rum-camp', regionId: 'wadirum', nameEn: 'Desert Camp', nameAr: 'مخيم الصحراء', theme: StampTheme.adventure, placeId: 'rum'),
   PassportStamp(id: 'um-fruth', regionId: 'wadirum', nameEn: 'Um Fruth Arch', nameAr: 'جسر أم فرث', theme: StampTheme.adventure, placeId: null),
   PassportStamp(id: 'aqaba-reef', regionId: 'aqaba', nameEn: 'Coral Reef', nameAr: 'الشعاب المرجانية', theme: StampTheme.nature, placeId: null),

@@ -7,6 +7,12 @@ import '../../../core/widgets/js_back_button.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../discover/models/place_data.dart';
 import '../../discover/screens/place_details_screen.dart';
+import '../../missions/data/mission_catalog.dart';
+import '../../missions/models/mission_visit.dart';
+import '../../missions/screens/discovery_map_screen.dart';
+import '../../missions/screens/mission_visit_screen.dart';
+import '../../missions/screens/sync_status_screen.dart';
+import '../../missions/services/mission_visit_store.dart';
 import '../data/passport_catalog.dart';
 import '../data/passport_repository.dart';
 import '../models/passport_models.dart';
@@ -46,8 +52,14 @@ class RegionScreen extends StatelessWidget {
         builder: (context, _) {
           final p = store.progress(regionId);
           final stamps = PassportCatalog.stampsIn(regionId);
-          final next = stamps.where((s) => !store.isCollected(s.id)).firstOrNull;
+          final pendingIds = stamps
+              .where((s) => !store.isCollected(s.id) && store.missionStatus(s.id) == MissionStampStatus.pending)
+              .map((s) => s.id)
+              .toSet();
+          final next = stamps.where((s) => !store.isCollected(s.id) && !pendingIds.contains(s.id)).firstOrNull;
           final ink = region.ink(context);
+          final shown = p.collected + pendingIds.length;
+          final hasPoints = MissionCatalog.pointsIn(regionId).isNotEmpty;
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
@@ -64,16 +76,19 @@ class RegionScreen extends StatelessWidget {
                       child: JsLabel(context.tr('${region.nameEn} Collection', 'مجموعة ${region.nameAr}'),
                           role: JsText.h2, color: ink),
                     ),
-                    JsLabel('${p.collected} / ${p.total}', role: JsText.numeric),
+                    JsLabel('$shown / ${p.total}', role: JsText.numeric),
                   ]),
                   const SizedBox(height: 12),
-                  InkProgress(value: p.fraction, color: ink, height: 6),
+                  InkProgress(value: p.total == 0 ? 0 : shown / p.total, color: ink, height: 6),
                   const SizedBox(height: 10),
                   JsLabel(
-                    p.isComplete
-                        ? context.tr('Region complete. Every stamp here is yours.', 'اكتملت المنطقة. كل أختامها لك.')
-                        : context.tr('${p.total - p.collected} more to complete this region.',
-                            'تبقّى ${p.total - p.collected} لتكتمل هذه المنطقة.'),
+                    pendingIds.isNotEmpty
+                        ? context.tr('${p.collected} official · ${pendingIds.length} pending · ${p.total - shown} to discover',
+                            '${p.collected} رسمي · ${pendingIds.length} بانتظار التحقق · ${p.total - shown} للاكتشاف')
+                        : p.isComplete
+                            ? context.tr('Region complete. Every stamp here is yours.', 'اكتملت المنطقة. كل أختامها لك.')
+                            : context.tr('${p.total - p.collected} more to complete this region.',
+                                'تبقّى ${p.total - p.collected} لتكتمل هذه المنطقة.'),
                     role: JsText.bodyS,
                     color: c.textSecondary,
                   ),
@@ -89,10 +104,34 @@ class RegionScreen extends StatelessWidget {
                     PassportStampView(
                       stamp: s,
                       collected: store.collectedFor(s.id),
+                      mission: store.missionStatus(s.id),
                       onTap: () => _push(context, StampDetailScreen(stampId: s.id)),
                     ),
                 ],
               ),
+              if (pendingIds.isNotEmpty) ...[
+                const SizedBox(height: 18),
+                InkWell(
+                  onTap: () => _push(context, const SyncStatusScreen()),
+                  child: _card(
+                    context,
+                    JsLabel(
+                      context.tr('Pending stamps become official once your visit is verified online. Sync status → Profile › Offline & sync.',
+                          'تصبح الأختام المؤقتة رسمية بعد التحقق من زيارتك عبر الإنترنت. حالة المزامنة ← حسابي › دون اتصال والمزامنة.'),
+                      role: JsText.bodyS,
+                    ),
+                    color: c.oliveTint,
+                  ),
+                ),
+              ],
+              if (hasPoints) ...[
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: () => _push(context, DiscoveryMapScreen(regionId: regionId)),
+                  icon: const Icon(Icons.place_outlined),
+                  label: Text(context.tr('Discovery points', 'نقاط الاستكشاف')),
+                ),
+              ],
               if (next != null) ...[
                 const SizedBox(height: 20),
                 _card(
@@ -164,12 +203,44 @@ class StampDetailScreen extends StatelessWidget {
                     scale: 1.45,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 30),
-                      child: PassportStampView(stamp: stamp, collected: got),
+                      child: PassportStampView(stamp: stamp, collected: got, mission: store.missionStatus(stampId)),
                     ),
                   ),
                 ),
               ),
               const SizedBox(height: 20),
+              if (MissionVisitStore.instance.visitForStamp(stampId) case final visit?) ...[
+                InkWell(
+                  onTap: () => _push(context, MissionVisitScreen(visitId: visit.visitId)),
+                  child: _card(
+                    context,
+                    Row(children: [
+                      Icon(
+                        visit.verification == VerificationState.official
+                            ? Icons.verified_outlined
+                            : visit.verification == VerificationState.rejected
+                                ? Icons.gpp_maybe_outlined
+                                : Icons.schedule,
+                        color: c.textBrand,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: JsLabel(
+                          switch (visit.verification) {
+                            VerificationState.official => context.tr('Photo mission verified — view your private photo', 'تم التحقق من مهمة التصوير — اعرض صورتك الخاصة'),
+                            VerificationState.rejected => context.tr('Photo mission not verified — see why', 'لم يُتحقَّق من مهمة التصوير — اعرف السبب'),
+                            _ => context.tr('Photo mission pending verification — view details', 'مهمة التصوير بانتظار التحقق — اعرض التفاصيل'),
+                          },
+                          role: JsText.bodyM,
+                        ),
+                      ),
+                      JsForwardIcon(color: c.textSecondary),
+                    ]),
+                    color: c.oliveTint,
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
               if (got != null) ...[
                 _card(
                   context,

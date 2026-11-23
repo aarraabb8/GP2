@@ -9,6 +9,7 @@ import '../../guides_providers/widgets/guides_widgets.dart';
 import '../data/trip_plan_store.dart';
 import '../models/trip_plan.dart';
 import 'my_trips_screen.dart';
+import '../../../core/theme/js_palette.dart';
 
 /// Details of one locally saved trip plan: date, group size, services,
 /// estimated total. Everything here is editable and stays on this device.
@@ -32,10 +33,17 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
 
   Future<void> _pickDate(TripPlan plan) async {
     final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    // A plan saved earlier can have a date that is now in the past; the
+    // picker requires initialDate >= firstDate, so start from today then.
+    final saved = plan.date;
+    final initial = saved == null
+        ? today.add(const Duration(days: 7))
+        : (saved.isBefore(today) ? today : saved);
     final picked = await showDatePicker(
       context: context,
-      initialDate: plan.date ?? now.add(const Duration(days: 7)),
-      firstDate: DateTime(now.year, now.month, now.day),
+      initialDate: initial,
+      firstDate: today,
       lastDate: now.add(const Duration(days: 365)),
     );
     if (picked == null) return; // dismissed: keep the current date
@@ -226,7 +234,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
       child: Column(
         children: [
           ListTile(
-            leading: const Icon(Icons.calendar_today_outlined, color: gpClay),
+            leading: Icon(Icons.calendar_today_outlined, color: gpClay),
             title: gpText('Date', color: gpSoft),
             subtitle: gpText(
               date == null
@@ -235,12 +243,12 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
               size: 14,
               weight: FontWeight.w600,
             ),
-            trailing: const Icon(Icons.edit_outlined, size: 18, color: gpSoft),
+            trailing: Icon(Icons.edit_outlined, size: 18, color: gpSoft),
             onTap: () => _pickDate(plan),
           ),
-          const Divider(height: 1, color: gpLine),
+          Divider(height: 1, color: gpLine),
           ListTile(
-            leading: const Icon(Icons.group_outlined, color: gpClay),
+            leading: Icon(Icons.group_outlined, color: gpClay),
             title: gpText('Travellers', color: gpSoft),
             subtitle: gpText(
               '${plan.people} ${plan.people == 1 ? 'person' : 'people'}',
@@ -294,7 +302,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: const Color(0xFFECE8DF),
+              color: JsPalette.surfaceAlt,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, size: 19, color: gpClay),
@@ -320,7 +328,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                 SnackBar(content: Text('${item.title} removed')),
               );
             },
-            icon: const Icon(Icons.close, size: 18, color: gpSoft),
+            icon: Icon(Icons.close, size: 18, color: gpSoft),
           ),
         ],
       ),
@@ -332,8 +340,8 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
       avatar: Icon(icon, size: 16, color: gpClay),
       label: Text('Add $label'),
       onPressed: onTap,
-      backgroundColor: Colors.white,
-      side: const BorderSide(color: gpLine),
+      backgroundColor: JsPalette.surface,
+      side: BorderSide(color: gpLine),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     );
   }
@@ -343,8 +351,8 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF141615), Color(0xFF4A3B2E)],
+        gradient: LinearGradient(
+          colors: [JsPalette.text, Color(0xFF4A3B2E)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -356,22 +364,22 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Estimated total',
-                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                  style: TextStyle(color: JsPalette.onPrimary.withValues(alpha: 0.7), fontSize: 12),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'JOD $perPerson × ${plan.people}',
-                  style: const TextStyle(color: Colors.white70, fontSize: 11),
+                  style: TextStyle(color: JsPalette.onPrimary.withValues(alpha: 0.7), fontSize: 11),
                 ),
               ],
             ),
           ),
           Text(
             'JOD ${plan.total}',
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: JsPalette.surface,
               fontSize: 24,
               fontWeight: FontWeight.bold,
             ),
@@ -382,7 +390,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
   }
 
   static final _card = BoxDecoration(
-    color: Colors.white,
+    color: JsPalette.surface,
     borderRadius: BorderRadius.circular(16),
     border: Border.all(color: gpLine),
   );

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 /// How a visit was verified. Mirrors `check_ins.method` in the migration.
-enum CheckInMethod { venueQr, location, staffCode, demo }
+enum CheckInMethod { venueQr, location, staffCode, demo, photoMission }
 
 /// A stamp in the user's passport.
 @immutable

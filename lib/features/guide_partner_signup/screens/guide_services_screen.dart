@@ -7,13 +7,13 @@ extension _GuideservicesView on _GuidePartnerSignupScreenState {
     ...['Guided experiences','Local food experiences','Transport service'].map((service) =>
       Padding(padding:const EdgeInsets.only(bottom:9),child:InkWell(onTap:()=>_refresh(() {
         if (!draft.services.add(service)) draft.services.remove(service);
-      }),child:Container(padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:Colors.white,
+      }),child:Container(padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:JsPalette.surface,
         border:Border.all(color:_line),borderRadius:BorderRadius.circular(12)),child:Row(children:[
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(service,style:const TextStyle(fontSize:12,fontWeight:FontWeight.w600,color:_ink)),
+          Text(service,style:TextStyle(fontSize:12,fontWeight:FontWeight.w600,color:_ink)),
           Text(service == 'Guided experiences' ? 'Personalized trips & local guiding' :
             service == 'Local food experiences' ? 'Cultural and traditional cuisine' : 'Optional additional service',
-            style:const TextStyle(fontSize:10,color:_muted)),
+            style:TextStyle(fontSize:10,color:_muted)),
         ])),Icon(draft.services.contains(service) ? Icons.check_circle : Icons.circle,
           color:draft.services.contains(service) ? _ink : _line,size:19),
       ]))))),

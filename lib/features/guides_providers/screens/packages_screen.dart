@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/provider_data.dart';
 import '../widgets/guides_widgets.dart';
 import 'package_details_screen.dart';
+import '../../../core/theme/js_palette.dart';
 
 class PackagesScreen extends StatefulWidget {
   const PackagesScreen({super.key});
@@ -71,7 +72,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
       margin: const EdgeInsets.only(bottom: 14),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: JsPalette.surface,
         borderRadius: BorderRadius.circular(15),
         border: Border.all(color: gpLine, width: 0.7),
       ),
@@ -98,7 +99,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
                         vertical: 7,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: JsPalette.surface,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: gpText(
@@ -160,7 +161,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
                       },
                       style: OutlinedButton.styleFrom(
                         foregroundColor: gpClay,
-                        side: const BorderSide(color: gpClay),
+                        side: BorderSide(color: gpClay),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(11),

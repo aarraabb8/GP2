@@ -1,4 +1,15 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Supabase sync and offline map downloads. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Discovery missions: live camera capture (no gallery/storage permission). -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- Read once, while the app is in use, at capture. No background location. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- Photos are taken without audio; drop the microphone permission plugins may merge in. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <application
         android:label="jordan_side"
         android:name="${applicationName}"

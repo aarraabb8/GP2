@@ -7,6 +7,7 @@ import 'local_food_screen.dart';
 import '../../trips/models/trip_plan.dart';
 import '../../trips/trip_actions.dart';
 import '../../../core/widgets/js_back_button.dart';
+import '../../../core/theme/js_palette.dart';
 
 class GuideDetailsScreen extends StatefulWidget {
   const GuideDetailsScreen({
@@ -28,12 +29,12 @@ class GuideDetailsScreen extends StatefulWidget {
 
 class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
   GuideInfo get guide => widget.guide ?? demoGuides.first;
-  static const bg = Color(0xFFF6F4EF);
-  static const ink = Color(0xFF141615);
-  static const sand = Color(0xFFECE8DF);
-  static const clay = Color(0xFF2E473B);
-  static const sage = Color(0xFFE3E9E4);
-  static const muted = Color(0xFF686C67);
+  static Color get bg => JsPalette.canvas;
+  static Color get ink => JsPalette.text;
+  static Color get sand => JsPalette.surfaceAlt;
+  static Color get clay => JsPalette.primary;
+  static Color get sage => JsPalette.oliveTint;
+  static Color get muted => JsPalette.muted;
   DateTime month = DateTime(2026, 11);
   DateTime? selected;
   final Set<int> demoAvailable = {3, 4, 7, 10, 11, 14, 17, 18, 21, 24, 25, 28};
@@ -120,7 +121,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
       onPressed: action,
       style: ElevatedButton.styleFrom(
         backgroundColor: ink,
-        foregroundColor: Colors.white,
+        foregroundColor: JsPalette.onPrimary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       ),
       child: Text(
@@ -142,9 +143,9 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: JsPalette.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2DDD2)),
+        border: Border.all(color: JsPalette.border),
       ),
       child: Column(
         children: [
@@ -178,7 +179,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                     child: Center(
                       child: Text(
                         e,
-                        style: const TextStyle(color: muted, fontSize: 12),
+                        style: TextStyle(color: muted, fontSize: 12),
                       ),
                     ),
                   ),
@@ -215,7 +216,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                         ? ink
                         : active
                         ? sage
-                        : const Color(0xFFF1EEE7),
+                        : JsPalette.surfaceAlt,
                     borderRadius: BorderRadius.circular(9),
                     border: active && !chosen
                         ? Border.all(color: const Color(0xFFC1D7C3))
@@ -226,10 +227,10 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       color: chosen
-                          ? Colors.white
+                          ? JsPalette.surface
                           : active
-                          ? const Color(0xFF2E473B)
-                          : const Color(0xFFA8A39D),
+                          ? JsPalette.primary
+                          : JsPalette.disabledText,
                     ),
                   ),
                 ),
@@ -241,7 +242,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
             children: [
               _legend(sage, 'Available'),
               const SizedBox(width: 28),
-              _legend(const Color(0xFFF1EEE7), 'Unavailable'),
+              _legend(JsPalette.surfaceAlt, 'Unavailable'),
             ],
           ),
         ],
@@ -260,7 +261,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
         ),
       ),
       const SizedBox(width: 6),
-      Text(label, style: const TextStyle(fontSize: 10, color: muted)),
+      Text(label, style: TextStyle(fontSize: 10, color: muted)),
     ],
   );
 
@@ -278,7 +279,9 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
     ),
   );
 
-  Widget _pill(String label, {Color color = sand, Color textColor = ink}) =>
+  Widget _pill(String label, {Color? color, Color? textColor}) => _pillBox(label, color ?? sand, textColor ?? ink);
+
+  Widget _pillBox(String label, Color color, Color textColor) =>
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
         decoration: BoxDecoration(
@@ -303,7 +306,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
             style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          Text(label, style: const TextStyle(fontSize: 12, color: muted)),
+          Text(label, style: TextStyle(fontSize: 12, color: muted)),
         ],
       ),
     ),
@@ -313,7 +316,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
     padding: const EdgeInsets.only(bottom: 12),
     child: Text(
       title,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 19,
         fontWeight: FontWeight.bold,
         color: ink,
@@ -372,13 +375,13 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                                   children: [
                                     _pill(
                                       'Verified',
-                                      color: const Color(0xFFE3E9E4),
+                                      color: JsPalette.oliveTint,
                                       textColor: const Color(0xFF55724A),
                                     ),
                                     const SizedBox(width: 7),
                                     _pill(
                                       'Top Guide',
-                                      color: const Color(0xFFF4E9D6),
+                                      color: JsPalette.warningBg,
                                       textColor: clay,
                                     ),
                                   ],
@@ -442,13 +445,13 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                                 _pill(
                                   l,
                                   color: l == 'Arabic' ? ink : sand,
-                                  textColor: l == 'Arabic' ? Colors.white : ink,
+                                  textColor: l == 'Arabic' ? JsPalette.onPrimary : ink,
                                 ),
                             ],
                           ),
                           const SizedBox(height: 22),
                           _sectionTitle('Availability'),
-                          const Text(
+                          Text(
                             'Choose an available date',
                             style: TextStyle(color: muted, fontSize: 12),
                           ),
@@ -457,7 +460,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                           const SizedBox(height: 8),
                           TextButton(
                             onPressed: showFullCalendar,
-                            child: const Text(
+                            child: Text(
                               'View full availability calendar',
                               style: TextStyle(color: clay),
                             ),
@@ -467,8 +470,8 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                               padding: const EdgeInsets.only(bottom: 12),
                               child: Text(
                                 'Selected: ${selected!.day} ${monthName(selected!.month)} ${selected!.year}',
-                                style: const TextStyle(
-                                  color: Color(0xFF2E473B),
+                                style: TextStyle(
+                                  color: JsPalette.primary,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -513,7 +516,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                                     widget.onSeeAllReviews ??
                                     () =>
                                         gpOpen(context, const ReviewsScreen()),
-                                child: const Text(
+                                child: Text(
                                   'See all',
                                   style: TextStyle(color: clay),
                                 ),
@@ -524,13 +527,13 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                             width: double.infinity,
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: JsPalette.surface,
                               borderRadius: BorderRadius.circular(17),
                               border: Border.all(
-                                color: const Color(0xFFE2DDD2),
+                                color: JsPalette.border,
                               ),
                             ),
-                            child: const Column(
+                            child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
@@ -596,13 +599,13 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                 20,
                 14 + MediaQuery.paddingOf(context).bottom,
               ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: Color(0xFFE2DDD2))),
+              decoration: BoxDecoration(
+                color: JsPalette.surface,
+                border: Border(top: BorderSide(color: JsPalette.border)),
               ),
               child: Row(
                 children: [
-                  const Column(
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -612,7 +615,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                       ),
                       SizedBox(height: 4),
                       Text(
-                        'JOD 30',
+                        'JOD ${guide.price}',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 21,
@@ -623,7 +626,9 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                   const SizedBox(width: 18),
                   Expanded(
                     child: _primaryButton(
-                      'Book with ${guide.name.split(' ').first}',
+                      // No booking backend yet: this adds the guide to a
+                      // local trip plan, so the label says exactly that.
+                      'Add ${guide.name.split(' ').first} to my trip',
                       () {
                         if (selected == null) {
                           showFullCalendar();
@@ -638,7 +643,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                           context,
                           kind: TripItemKind.guide,
                           title: guide.name,
-                          pricePerPerson: 30,
+                          pricePerPerson: guide.price,
                           detail:
                               'Requested date ${day.day}/${day.month}/${day.year}',
                         );
@@ -666,7 +671,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
   Widget _offer(IconData icon, String title) => Container(
     height: 44,
     decoration: BoxDecoration(
-      color: const Color(0xFFECE8DF),
+      color: JsPalette.surfaceAlt,
       borderRadius: BorderRadius.circular(24),
     ),
     child: Row(

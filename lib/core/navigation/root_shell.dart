@@ -1,10 +1,14 @@
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../features/discover/screens/explore_screen.dart';
 import '../../features/discover/screens/home_screen.dart';
+import '../../features/missions/services/mission_sync_service.dart';
+import '../../features/missions/services/offline_map_store.dart';
 import '../../features/passport/data/passport_catalog.dart';
 import '../../features/passport/screens/passport_detail_screens.dart';
 import '../../features/passport/screens/passport_screen.dart';
@@ -65,6 +69,20 @@ class _RootShellState extends State<RootShell> {
   late int _index = widget.initialTab.index;
   final _keys = List.generate(RootTab.values.length, (_) => GlobalKey<NavigatorState>());
   final _built = <int>{};
+
+  @override
+  void initState() {
+    super.initState();
+    // Upload queued mission visits when online; load offline map state.
+    // Both are safe offline and never block the UI. Skipped on the web
+    // (no device file system for private mission photos) and under
+    // `flutter test`, where platform plugins are not registered; mission
+    // services have their own tests.
+    if (!kIsWeb && !Platform.environment.containsKey('FLUTTER_TEST')) {
+      MissionSyncService.instance.start().ignore();
+      OfflineMapStore.instance.ensureLoaded().ignore();
+    }
+  }
 
   Widget _root(RootTab t) => switch (t) {
         RootTab.home => const HomeScreen(),

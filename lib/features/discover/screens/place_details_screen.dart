@@ -8,6 +8,7 @@ import 'gallery_screen.dart';
 import '../../guides_providers/models/provider_data.dart';
 import '../../guides_providers/screens/guide_details_screen.dart';
 import '../../../core/widgets/js_back_button.dart';
+import '../../../core/theme/js_palette.dart';
 
 class PlaceDetailsScreen extends StatelessWidget {
   final PlaceData place;
@@ -46,13 +47,13 @@ class PlaceDetailsScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'From',
                     style: TextStyle(color: soft, fontSize: 10),
                   ),
                   Text(
                     'JOD ${place.price}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: ink,
                       fontWeight: FontWeight.bold,
                       fontSize: 17,
@@ -66,7 +67,7 @@ class PlaceDetailsScreen extends StatelessWidget {
                   onPressed: () => planTripForPlace(context, place),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: ink,
-                    foregroundColor: Colors.white,
+                    foregroundColor: JsPalette.onPrimary,
                     minimumSize: const Size(0, 48),
                   ),
                   child: const Text('Plan your trip'),
@@ -131,7 +132,7 @@ class PlaceDetailsScreen extends StatelessWidget {
                       icon: const Icon(Icons.photo_library_outlined, size: 14),
                       label: const Text('8 photos'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
+                        backgroundColor: JsPalette.surface,
                         foregroundColor: ink,
                       ),
                     ),
@@ -150,7 +151,7 @@ class PlaceDetailsScreen extends StatelessWidget {
                 children: [
                   Text(
                     place.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'CormorantGaramond',
                       fontSize: 27,
                       fontWeight: FontWeight.bold,
@@ -162,7 +163,7 @@ class PlaceDetailsScreen extends StatelessWidget {
 
                   Text(
                     '⌖ ${place.region}     ★ ${place.rating} (128)   Hidden gem',
-                    style: const TextStyle(color: soft, fontSize: 11),
+                    style: TextStyle(color: soft, fontSize: 11),
                   ),
 
                   const SizedBox(height: 18),
@@ -182,7 +183,7 @@ class PlaceDetailsScreen extends StatelessWidget {
 
                   Text(
                     place.description,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: soft,
                       height: 1.6,
@@ -192,7 +193,7 @@ class PlaceDetailsScreen extends StatelessWidget {
                   const SizedBox(height: 24),
 
                   // Local Guide section
-                  const Text(
+                  Text(
                     'Local guide',
                     style: TextStyle(
                       color: ink,
@@ -210,7 +211,7 @@ class PlaceDetailsScreen extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: JsPalette.surface,
                         borderRadius: BorderRadius.circular(15),
                       ),
                       child: Row(
@@ -239,7 +240,7 @@ class PlaceDetailsScreen extends StatelessWidget {
                                 const SizedBox(height: 3),
                                 Text(
                                   guide.languages,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: soft,
                                     fontSize: 10,
                                   ),
@@ -248,7 +249,7 @@ class PlaceDetailsScreen extends StatelessWidget {
                             ),
                           ),
 
-                          const Icon(Icons.chevron_right, color: soft),
+                          Icon(Icons.chevron_right, color: soft),
                         ],
                       ),
                     ),
@@ -277,13 +278,13 @@ class PlaceDetailsScreen extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 color: ink,
                 fontWeight: FontWeight.w600,
               ),
             ),
-            Text(label, style: const TextStyle(fontSize: 10, color: soft)),
+            Text(label, style: TextStyle(fontSize: 10, color: soft)),
           ],
         ),
       ),

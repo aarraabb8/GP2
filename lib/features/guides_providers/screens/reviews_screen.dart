@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/guides_widgets.dart';
+import '../../../core/theme/js_palette.dart';
 
 class ReviewsScreen extends StatefulWidget {
   const ReviewsScreen({super.key});
@@ -116,13 +117,13 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 35, horizontal: 16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: JsPalette.surface,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: gpLine),
             ),
             child: Column(
               children: [
-                const Icon(Icons.rate_review_outlined, size: 35, color: gpSoft),
+                Icon(Icons.rate_review_outlined, size: 35, color: gpSoft),
                 const SizedBox(height: 10),
                 gpText('No reviews found for this filter', color: gpSoft),
               ],
@@ -147,7 +148,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
               children: [
                 Text(
                   '$stars',
-                  style: const TextStyle(fontSize: 12, color: gpInk),
+                  style: TextStyle(fontSize: 12, color: gpInk),
                 ),
                 const SizedBox(width: 4),
                 const Icon(Icons.star, color: Color(0xFFC59B5F), size: 13),
@@ -162,7 +163,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
                 value: value,
                 minHeight: 7,
                 backgroundColor: gpLine,
-                valueColor: const AlwaysStoppedAnimation<Color>(gpClay),
+                valueColor: AlwaysStoppedAnimation<Color>(gpClay),
               ),
             ),
           ),
@@ -177,7 +178,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
       margin: const EdgeInsets.only(bottom: 11),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: JsPalette.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: gpLine),
       ),
@@ -191,7 +192,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
                 backgroundColor: gpLine,
                 child: Text(
                   review.initials,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: gpClay,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,

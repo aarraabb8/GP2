@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../missions/widgets/mission_entry.dart';
+import '../../guides_providers/widgets/local_services_grid.dart';
 import '../widgets/discover_widgets.dart';
 import 'results_screen.dart';
 import 'home_screen.dart';
 import 'saved_screen.dart';
+import '../../../core/theme/js_palette.dart';
 
 class ExploreScreen extends StatelessWidget {
   const ExploreScreen({super.key});
@@ -49,7 +52,7 @@ class ExploreScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
           children: [
-            const Text(
+            Text(
               'Explore',
               style: TextStyle(
                 fontFamily: 'CormorantGaramond',
@@ -66,10 +69,10 @@ class ExploreScreen extends StatelessWidget {
                 height: 44,
                 padding: const EdgeInsets.symmetric(horizontal: 13),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: JsPalette.surface,
                   borderRadius: BorderRadius.circular(25),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(Icons.search, size: 18, color: soft),
                     SizedBox(width: 9),
@@ -85,7 +88,21 @@ class ExploreScreen extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 17),
+            const SizedBox(height: 14),
+            const MissionsEntryCard(),
+            const SizedBox(height: 20),
+            Text(
+              'Meet local Jordan',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: ink),
+            ),
+            const SizedBox(height: 10),
+            const LocalServicesGrid(),
+            const SizedBox(height: 20),
+            Text(
+              'Things to do',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: ink),
+            ),
+            const SizedBox(height: 10),
 
             GridView.builder(
               shrinkWrap: true,

@@ -12,6 +12,8 @@ import '../../discover/widgets/discover_widgets.dart';
 import '../../guides_providers/widgets/guides_widgets.dart';
 import '../../notifications/screens/notifications_screen.dart';
 import '../../discover/screens/saved_screen.dart';
+import '../../missions/screens/sync_status_screen.dart';
+import '../../missions/widgets/mission_entry.dart';
 import '../../../core/widgets/js_back_button.dart';
 
 /// Profile tab (Figma G1) with account identity and log out (G12).
@@ -145,6 +147,10 @@ class ProfileScreen extends StatelessWidget {
                     () => openDiscoverTab(context, 3, current: 4)),
                 _row(context, Icons.favorite_border, 'Saved places',
                     () => gpOpen(context, const SavedScreen())),
+                _row(context, Icons.cloud_sync_outlined,
+                    context.tr('Offline & sync', 'دون اتصال والمزامنة'),
+                    () => gpOpen(context, const SyncStatusScreen()),
+                    subtitle: missionsSummary(context)),
                 _row(context, Icons.notifications_none, 'Notifications',
                     () => gpOpen(context, const NotificationsScreen())),
               ]),
@@ -222,6 +228,7 @@ class ProfileScreen extends StatelessWidget {
     String label,
     VoidCallback onTap, {
     bool danger = false,
+    String? subtitle,
   }) {
     final c = context.js;
     final color = danger ? c.danger : c.textPrimary;
@@ -229,6 +236,10 @@ class ProfileScreen extends StatelessWidget {
       leading: Icon(icon, color: color),
       title: Text(label,
           style: JsType.of(context, JsText.labelL, color: color)),
+      subtitle: subtitle == null
+          ? null
+          : Text(subtitle,
+              style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
       trailing: danger
           ? null
           : JsForwardIcon(color: c.textSecondary),

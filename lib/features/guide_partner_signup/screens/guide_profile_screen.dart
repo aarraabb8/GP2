@@ -6,7 +6,7 @@ extension _GuideprofileView on _GuidePartnerSignupScreenState {
     _section('PERSONAL INFORMATION'),
     _field('Full name',draft.fullName,'Enter your full name'),
     Padding(padding:const EdgeInsets.only(bottom:14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      const Text('Profile photo',style:TextStyle(fontSize:12,color:_ink,fontWeight:FontWeight.w600)),
+      Text('Profile photo',style:TextStyle(fontSize:12,color:_ink,fontWeight:FontWeight.w600)),
       const SizedBox(height:7),_uploadBox(draft.photoName ?? 'Choose a photo to upload',()=>pickDocument('Profile photo',photo:true)),
     ])),
     _field('Short bio',draft.bio,'A short introduction about yourself',lines:3),

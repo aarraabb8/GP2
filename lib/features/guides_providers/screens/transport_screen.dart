@@ -6,6 +6,7 @@ import '../../trips/models/trip_plan.dart';
 import '../../trips/trip_actions.dart';
 import 'provider_details_screen.dart';
 import 'local_food_screen.dart';
+import '../../../core/theme/js_palette.dart';
 
 class TransportScreen extends StatefulWidget {
   const TransportScreen({super.key});
@@ -40,7 +41,7 @@ class _TransportScreenState extends State<TransportScreen> {
               margin: const EdgeInsets.only(bottom: 9),
               padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: JsPalette.surface,
                 borderRadius: BorderRadius.circular(13),
                 border: Border.all(
                   color: isSelected ? gpClay : gpLine,

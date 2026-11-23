@@ -9,6 +9,7 @@ import '../../../core/demo/demo_bar.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../../../core/navigation/root_shell.dart';
 import '../../../core/widgets/js_back_button.dart';
+import '../../../core/theme/js_palette.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -18,11 +19,11 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  static const Color bg = Color(0xFFF6F4EF);
-  static const Color dark = Color(0xFF141615);
-  static const Color accent = Color(0xFF2E473B);
-  static const Color muted = Color(0xFF686C67);
-  static const Color border = Color(0xFFE0D5C5);
+  static Color get bg => JsPalette.canvas;
+  static Color get dark => JsPalette.text;
+  static Color get accent => JsPalette.primary;
+  static Color get muted => JsPalette.muted;
+  static Color get border => JsPalette.border;
 
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
@@ -124,14 +125,14 @@ class _LoginScreenState extends State<LoginScreen> {
   }) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(fontSize: 12, color: muted),
+      hintStyle: TextStyle(fontSize: 12, color: muted),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: JsPalette.surface,
       suffixIcon: suffix,
       contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
-        borderSide: const BorderSide(color: border),
+        borderSide: BorderSide(color: border),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
@@ -139,7 +140,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
-        borderSide: const BorderSide(color: dark, width: 1.4),
+        borderSide: BorderSide(color: dark, width: 1.4),
       ),
     );
   }
@@ -147,7 +148,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget fieldLabel(String label) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 7),
-      child: Text(label, style: const TextStyle(color: muted, fontSize: 12)),
+      child: Text(label, style: TextStyle(color: muted, fontSize: 12)),
     );
   }
 
@@ -162,9 +163,9 @@ class _LoginScreenState extends State<LoginScreen> {
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          backgroundColor: Colors.white,
+          backgroundColor: JsPalette.surface,
           foregroundColor: dark,
-          side: const BorderSide(color: border),
+          side: BorderSide(color: border),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(11),
           ),
@@ -174,9 +175,15 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             icon,
             const SizedBox(width: 10),
-            Text(
-              label,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+            // Flexible so long labels (e.g. "Demo login (no account)") fit
+            // narrow phones and large text sizes instead of overflowing.
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              ),
             ),
           ],
         ),
@@ -205,7 +212,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: JsPalette.surface,
                       shape: BoxShape.circle,
                       border: Border.all(color: border),
                     ),
@@ -217,7 +224,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           : () => Navigator.maybePop(context),
                     ),
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Log in',
                       textAlign: TextAlign.center,
@@ -234,7 +241,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 28),
 
-              const Text(
+              Text(
                 'Welcome back',
                 style: TextStyle(
                   fontFamily: 'CormorantGaramond',
@@ -266,7 +273,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
               if (submitted && !validEmail) ...[
                 const SizedBox(height: 5),
-                const Text(
+                Text(
                   'Enter a valid email address',
                   style: TextStyle(color: accent, fontSize: 11),
                 ),
@@ -309,7 +316,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
               if (submitted && passwordController.text.isEmpty) ...[
                 const SizedBox(height: 5),
-                const Text(
+                Text(
                   'Password is required',
                   style: TextStyle(color: accent, fontSize: 11),
                 ),
@@ -321,7 +328,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 alignment: Alignment.centerLeft,
                 child: GestureDetector(
                   onTap: isLoading ? null : openAccountRecovery,
-                  child: const Text(
+                  child: Text(
                     'Forgot password?',
                     style: TextStyle(
                       color: accent,
@@ -342,19 +349,19 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
                     backgroundColor: dark,
-                    foregroundColor: Colors.white,
+                    foregroundColor: JsPalette.onPrimary,
                     disabledBackgroundColor: dark,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                   child: isLoading
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 21,
                           height: 21,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: JsPalette.surface,
                           ),
                         )
                       : const Text(
@@ -369,7 +376,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 19),
 
-              const Row(
+              Row(
                 children: [
                   Expanded(child: Divider(color: border)),
                   Padding(
@@ -404,7 +411,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
               socialButton(
                 label: 'Continue with Apple',
-                icon: const Icon(Icons.apple, color: dark, size: 22),
+                icon: Icon(Icons.apple, color: dark, size: 22),
                 onPressed: () {
                   showNotConnected('Apple Sign-In');
                 },
@@ -416,7 +423,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 12),
                 socialButton(
                   label: 'Demo login (no account)',
-                  icon: const Icon(Icons.science_outlined, color: accent, size: 20),
+                  icon: Icon(Icons.science_outlined, color: accent, size: 20),
                   onPressed: () async {
                     final navigator = Navigator.of(context);
                     final messenger = ScaffoldMessenger.of(context);
@@ -440,7 +447,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       'New here? ',
                       style: TextStyle(color: muted, fontSize: 12),
                     ),
@@ -455,7 +462,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               );
                             },
-                      child: const Text(
+                      child: Text(
                         'Sign up',
                         style: TextStyle(
                           color: accent,

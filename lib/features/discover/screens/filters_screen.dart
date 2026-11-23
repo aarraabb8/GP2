@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../widgets/discover_widgets.dart';
+import '../../../core/theme/js_palette.dart';
 
 class FiltersScreen extends StatefulWidget {
   final String initialActivity;
@@ -47,10 +48,10 @@ class _FiltersScreenState extends State<FiltersScreen> {
           onSelected: (_) => change(value),
           showCheckmark: false,
           selectedColor: ink,
-          backgroundColor: Colors.white,
+          backgroundColor: JsPalette.surface,
           labelStyle: TextStyle(
             fontSize: 11,
-            color: selected == value ? Colors.white : ink,
+            color: selected == value ? JsPalette.onPrimary : ink,
           ),
         );
       }).toList(),
@@ -77,7 +78,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: cream,
         borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
       ),
@@ -129,7 +130,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
               ),
 
               // Activity
-              const Text(
+              Text(
                 'ACTIVITY',
                 style: TextStyle(color: soft, fontSize: 10, letterSpacing: 1),
               ),
@@ -149,7 +150,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
               const SizedBox(height: 18),
 
               // Region
-              const Text(
+              Text(
                 'REGION',
                 style: TextStyle(color: soft, fontSize: 10, letterSpacing: 1),
               ),
@@ -177,7 +178,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
               const SizedBox(height: 18),
 
               // Price
-              const Text(
+              Text(
                 'PRICE',
                 style: TextStyle(color: soft, fontSize: 10, letterSpacing: 1),
               ),
@@ -196,7 +197,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
 
               Text(
                 'JOD ${price.start.round()} – ${price.end.round()}',
-                style: const TextStyle(fontSize: 11, color: soft),
+                style: TextStyle(fontSize: 11, color: soft),
               ),
 
               const SizedBox(height: 14),
@@ -206,7 +207,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
                 children: [
                   TextButton(
                     onPressed: resetFilters,
-                    child: const Text('Reset', style: TextStyle(color: clay)),
+                    child: Text('Reset', style: TextStyle(color: clay)),
                   ),
 
                   const SizedBox(width: 12),
@@ -215,7 +216,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: ink,
-                        foregroundColor: Colors.white,
+                        foregroundColor: JsPalette.onPrimary,
                       ),
                       onPressed: applyFilters,
                       child: const Text('Show places'),

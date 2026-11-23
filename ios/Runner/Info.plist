@@ -4,6 +4,10 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>JordanSide uses the camera to take a new photo at a discovery point. Photos stay private in your Trip History.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Your location is checked once, when you take a mission photo, to confirm you are at the discovery point. It is never tracked in the background.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Jordan Side</string>
 	<key>CFBundleExecutable</key>

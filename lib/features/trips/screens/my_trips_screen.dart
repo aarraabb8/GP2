@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../discover/widgets/discover_widgets.dart';
 import '../../guides_providers/widgets/guides_widgets.dart';
+import '../../missions/screens/trip_history_screen.dart';
 import '../data/trip_plan_store.dart';
 import '../models/trip_plan.dart';
 import 'trip_details_screen.dart';
+import '../../../core/theme/js_palette.dart';
 
 /// "Trips" tab (Figma D17–D19): planned trips saved on this device, plus the
 /// Completed / Cancelled tabs that will hold real bookings once booking exists.
@@ -49,6 +51,22 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                   'Plans are saved on this device until booking is available.',
                   color: gpSoft,
                 ),
+                const SizedBox(height: 14),
+                Material(
+                  color: JsPalette.surface,
+                  borderRadius: BorderRadius.circular(18),
+                  child: ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      side: BorderSide(color: gpLine),
+                    ),
+                    leading: const Icon(Icons.photo_library_outlined),
+                    title: const Text('Trip history'),
+                    subtitle: const Text('Your private mission photos'),
+                    trailing: const Icon(Icons.lock_outline, size: 18),
+                    onTap: () => gpOpen(context, const TripHistoryScreen()),
+                  ),
+                ),
                 const SizedBox(height: 16),
                 _Tabs(
                   selected: tab,
@@ -57,7 +75,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                 ),
                 const SizedBox(height: 16),
                 if (loading)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 60),
                     child: Center(
                       child: CircularProgressIndicator(color: gpClay),
@@ -109,7 +127,7 @@ class _TripCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Material(
-        color: Colors.white,
+        color: JsPalette.surface,
         borderRadius: BorderRadius.circular(18),
         clipBehavior: Clip.antiAlias,
         elevation: 0,
@@ -184,10 +202,10 @@ class LocalPlanBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.92),
+        color: JsPalette.surface.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.phone_android, size: 12, color: gpInk),
@@ -209,10 +227,10 @@ class LocalPlanBadge extends StatelessWidget {
 /// Trip cover image, or a sand-toned placeholder when there is none.
 Widget tripImage(String? path) {
   if (path == null) {
-    return const DecoratedBox(
+    return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFFECE8DF), Color(0xFFD9B98F)],
+          colors: [JsPalette.surfaceAlt, Color(0xFFD9B98F)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -250,7 +268,7 @@ class _Tabs extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0xFFECE8DF),
+        color: JsPalette.surfaceAlt,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -264,7 +282,7 @@ class _Tabs extends StatelessWidget {
                   height: 40,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: i == selected ? Colors.white : Colors.transparent,
+                    color: i == selected ? JsPalette.surface : Colors.transparent,
                     borderRadius: BorderRadius.circular(11),
                   ),
                   child: Text(
@@ -306,7 +324,7 @@ class _EmptyState extends StatelessWidget {
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.fromLTRB(24, 32, 24, 28),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: JsPalette.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: gpLine),
       ),
@@ -315,8 +333,8 @@ class _EmptyState extends StatelessWidget {
           Container(
             width: 64,
             height: 64,
-            decoration: const BoxDecoration(
-              color: Color(0xFFECE8DF),
+            decoration: BoxDecoration(
+              color: JsPalette.surfaceAlt,
               shape: BoxShape.circle,
             ),
             child: Icon(icon, color: gpClay, size: 30),
@@ -327,7 +345,7 @@ class _EmptyState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: gpSoft, height: 1.4),
+            style: TextStyle(fontSize: 12, color: gpSoft, height: 1.4),
           ),
           if (action != null && onAction != null) ...[
             const SizedBox(height: 18),

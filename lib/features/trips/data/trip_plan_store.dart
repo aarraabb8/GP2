@@ -70,6 +70,10 @@ class TripPlanStore extends ChangeNotifier {
   /// Marks [planId] as the plan "Add to trip" should use.
   void setActive(String planId) => _activePlanId = planId;
 
+  /// Whether the traveller has opened or created a plan in this session, so
+  /// "Add to trip" knows which plan they mean without asking.
+  bool get hasChosenPlan => _plans.any((p) => p.id == _activePlanId);
+
   /// Creates a new plan and makes it active.
   Future<TripPlan> createPlan({
     required String title,

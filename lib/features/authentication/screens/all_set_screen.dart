@@ -5,6 +5,7 @@ import '../../../core/widgets/js_back_button.dart';
 
 import 'onboarding_storage.dart';
 import '../../../core/navigation/root_shell.dart';
+import '../../../core/theme/js_palette.dart';
 
 class AllSetScreen extends StatefulWidget {
   final List<String> selectedDestinations;
@@ -23,10 +24,10 @@ class AllSetScreen extends StatefulWidget {
 }
 
 class _AllSetScreenState extends State<AllSetScreen> {
-  static const Color background = Color(0xFFF6F4EF);
-  static const Color dark = Color(0xFF141615);
-  static const Color accent = Color(0xFF2E473B);
-  static const Color muted = Color(0xFF686C67);
+  static Color get background => JsPalette.canvas;
+  static Color get dark => JsPalette.text;
+  static Color get accent => JsPalette.primary;
+  static Color get muted => JsPalette.muted;
 
   final Set<String> favorites = {};
   bool isSavingOnboarding = false;
@@ -335,8 +336,8 @@ class _AllSetScreenState extends State<AllSetScreen> {
     return Container(
       width: 90,
       height: 90,
-      color: const Color(0xFFECE8DF),
-      child: const Icon(Icons.landscape_outlined, color: accent),
+      color: JsPalette.surfaceAlt,
+      child: Icon(Icons.landscape_outlined, color: accent),
     );
   }
 
@@ -350,7 +351,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(9),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: JsPalette.surface,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
@@ -380,7 +381,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
                   name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: dark,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -391,7 +392,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
 
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.location_on_outlined,
                       color: muted,
                       size: 14,
@@ -402,7 +403,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
                         item['governorate'] as String,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: muted, fontSize: 11),
+                        style: TextStyle(color: muted, fontSize: 11),
                       ),
                     ),
                   ],
@@ -410,7 +411,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
 
                 const SizedBox(height: 8),
 
-                const Text(
+                Text(
                   'Suggested for you',
                   style: TextStyle(
                     color: accent,
@@ -502,11 +503,11 @@ class _AllSetScreenState extends State<AllSetScreen> {
               Container(
                 width: 64,
                 height: 64,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFECE8DF),
+                decoration: BoxDecoration(
+                  color: JsPalette.surfaceAlt,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.auto_awesome_outlined,
                   color: accent,
                   size: 29,
@@ -515,7 +516,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
 
               const SizedBox(height: 20),
 
-              const Text(
+              Text(
                 'Picked for you',
                 style: TextStyle(
                   fontFamily: 'CormorantGaramond',
@@ -527,7 +528,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
 
               const SizedBox(height: 10),
 
-              const Text(
+              Text(
                 'Based on your destinations and interests',
                 style: TextStyle(color: muted, fontSize: 12),
               ),
@@ -539,10 +540,10 @@ class _AllSetScreenState extends State<AllSetScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: JsPalette.surface,
                     borderRadius: BorderRadius.circular(18),
                   ),
-                  child: const Column(
+                  child: Column(
                     children: [
                       Icon(Icons.travel_explore, size: 36, color: accent),
                       SizedBox(height: 12),
@@ -574,18 +575,18 @@ class _AllSetScreenState extends State<AllSetScreen> {
                   onPressed: isSavingOnboarding ? null : startExploring,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: dark,
-                    foregroundColor: Colors.white,
+                    foregroundColor: JsPalette.onPrimary,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   child: isSavingOnboarding
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
-                            color: Colors.white,
+                            color: JsPalette.surface,
                             strokeWidth: 2,
                           ),
                         )

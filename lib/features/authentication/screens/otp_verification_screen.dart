@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'interests_screen.dart';
 import '../../../core/widgets/js_back_button.dart';
+import '../../../core/theme/js_palette.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
   final String email;
@@ -17,11 +18,11 @@ class OtpVerificationScreen extends StatefulWidget {
 }
 
 class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
-  static const background = Color(0xFFF6F4EF);
-  static const dark = Color(0xFF141615);
-  static const accent = Color(0xFF2E473B);
-  static const muted = Color(0xFF686C67);
-  static const borderColor = Color(0xFFE2DDD2);
+  static Color get background => JsPalette.canvas;
+  static Color get dark => JsPalette.text;
+  static Color get accent => JsPalette.primary;
+  static Color get muted => JsPalette.muted;
+  static Color get borderColor => JsPalette.border;
 
   final List<TextEditingController> controllers = List.generate(
     6,
@@ -202,7 +203,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
         textAlignVertical: TextAlignVertical.center,
         maxLength: 1,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 23,
           fontWeight: FontWeight.w600,
           color: dark,
@@ -210,11 +211,11 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
         decoration: InputDecoration(
           counterText: '',
           filled: true,
-          fillColor: Colors.white,
+          fillColor: JsPalette.surface,
           contentPadding: EdgeInsets.zero,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: borderColor),
+            borderSide: BorderSide(color: borderColor),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
@@ -222,7 +223,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: accent, width: 1.7),
+            borderSide: BorderSide(color: accent, width: 1.7),
           ),
         ),
         onChanged: (value) {
@@ -275,7 +276,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: JsPalette.surface,
                       shape: BoxShape.circle,
                       border: Border.all(color: borderColor),
                     ),
@@ -288,7 +289,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                     ),
                   ),
 
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Verification',
                       textAlign: TextAlign.center,
@@ -300,7 +301,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     width: 42,
                     child: Text(
                       '2 of 3',
@@ -318,11 +319,11 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 child: Container(
                   width: 86,
                   height: 86,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFECE8DF),
+                  decoration: BoxDecoration(
+                    color: JsPalette.surfaceAlt,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.mark_email_unread_outlined,
                     color: accent,
                     size: 38,
@@ -332,7 +333,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
               const SizedBox(height: 30),
 
-              const Center(
+              Center(
                 child: Text(
                   'Check your email',
                   style: TextStyle(
@@ -346,7 +347,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
               const SizedBox(height: 12),
 
-              const Center(
+              Center(
                 child: Text(
                   'We sent a 6-digit verification code to',
                   textAlign: TextAlign.center,
@@ -360,7 +361,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 child: Text(
                   widget.email,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: dark,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -370,7 +371,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
               const SizedBox(height: 45),
 
-              const Text(
+              Text(
                 'Verification code',
                 style: TextStyle(
                   color: dark,
@@ -391,7 +392,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 const SizedBox(height: 12),
                 Text(
                   errorMessage,
-                  style: const TextStyle(color: accent, fontSize: 12),
+                  style: TextStyle(color: accent, fontSize: 12),
                 ),
               ],
 
@@ -401,7 +402,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               Center(
                 child: Column(
                   children: [
-                    const Text(
+                    Text(
                       "Didn't receive the code?",
                       style: TextStyle(color: muted, fontSize: 12),
                     ),
@@ -442,16 +443,16 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                     elevation: 0,
                     backgroundColor: isComplete && !isVerifying
                         ? dark
-                        : const Color(0xFFECE8DF),
+                        : JsPalette.surfaceAlt,
                     foregroundColor: isComplete && !isVerifying
-                        ? Colors.white
+                        ? JsPalette.surface
                         : muted,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(13),
                     ),
                   ),
                   child: isVerifying
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
@@ -476,7 +477,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                   onPressed: isVerifying || isResending
                       ? null
                       : () => Navigator.maybePop(context),
-                  child: const Text(
+                  child: Text(
                     'Change email address',
                     style: TextStyle(
                       color: accent,

@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/demo/demo_mode.dart';
+import '../../missions/models/mission_visit.dart';
+import '../../missions/services/mission_visit_store.dart';
 import '../models/passport_models.dart';
 import 'passport_catalog.dart';
 
@@ -128,7 +130,10 @@ class AchievementProgress {
 
 /// The signed-in traveller's passport, shared by Home and the Passport tab.
 class PassportStore extends ChangeNotifier {
-  PassportStore._();
+  PassportStore._() {
+    // Mission visits change on capture and when the server decides.
+    MissionVisitStore.instance.addListener(notifyListeners);
+  }
 
   static final PassportStore instance = PassportStore._();
 
@@ -147,7 +152,7 @@ class PassportStore extends ChangeNotifier {
   bool get isLoading => _loading;
   bool get canVerify => repository.canVerify;
 
-  static String get _owner => DemoMode.isActive ? 'demo' : (DemoMode.realUserId() ?? 'guest');
+  static String get _owner => DemoMode.isActive ? 'demo' : (DemoMode.currentUserId() ?? 'guest');
 
   Future<void> ensureLoaded({bool force = false}) async {
     final owner = _owner;
@@ -160,15 +165,50 @@ class PassportStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Stamps made official by the server through a photo mission. The
+  /// client only mirrors the server's decision; it never sets it.
+  Map<String, CollectedStamp> get _missionOfficial {
+    final out = <String, CollectedStamp>{};
+    try {
+      for (final v in MissionVisitStore.instance.visits) {
+        if (v.verification != VerificationState.official) continue;
+        if (PassportCatalog.stamp(v.stampId) == null) continue;
+        out.putIfAbsent(
+          v.stampId,
+          () => CollectedStamp(
+            stampId: v.stampId,
+            collectedAt: (v.verifiedAt ?? v.capturedAt).toLocal(),
+            method: CheckInMethod.photoMission,
+          ),
+        );
+      }
+    } catch (_) {
+      // Mission store not available (e.g. some widget tests).
+    }
+    return out;
+  }
+
+  Map<String, CollectedStamp> get _all => {..._missionOfficial, ..._collected};
+
+  /// Mission status for a stamp that is not otherwise collected
+  /// (pending / rejected / official), or null when there is no visit.
+  MissionStampStatus? missionStatus(String stampId) {
+    try {
+      return MissionVisitStore.instance.visitForStamp(stampId)?.stampStatus;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Collected stamps, newest first.
   List<CollectedStamp> get collected =>
-      _collected.values.toList()..sort((a, b) => b.collectedAt.compareTo(a.collectedAt));
+      _all.values.toList()..sort((a, b) => b.collectedAt.compareTo(a.collectedAt));
 
-  int get count => _collected.length;
+  int get count => _all.length;
   int get total => PassportCatalog.stamps.length;
 
-  CollectedStamp? collectedFor(String stampId) => _collected[stampId];
-  bool isCollected(String stampId) => _collected.containsKey(stampId);
+  CollectedStamp? collectedFor(String stampId) => _all[stampId];
+  bool isCollected(String stampId) => _all.containsKey(stampId);
 
   RegionProgress progress(String regionId) {
     final all = PassportCatalog.stampsIn(regionId);
@@ -209,7 +249,7 @@ class PassportStore extends ChangeNotifier {
       ];
 
   int _themed(StampTheme t) =>
-      _collected.keys.where((id) => PassportCatalog.stamp(id)?.theme == t).length;
+      _all.keys.where((id) => PassportCatalog.stamp(id)?.theme == t).length;
 
   Future<CheckInResult> checkIn(String stampId, CheckInMethod method, {String? code}) async {
     final result = await repository.checkIn(stampId, method, code: code);

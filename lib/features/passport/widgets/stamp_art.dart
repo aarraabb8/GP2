@@ -14,6 +14,9 @@ void _closed(Canvas c, List<Offset> pts, Paint p) {
   c.drawPath(path, p);
 }
 
+// Emitted by tool/brand/stamps.py for filled polygons ('f' ops); no
+// current artwork uses one, so the analyzer sees it as unused.
+// ignore: unused_element
 void _filled(Canvas c, List<Offset> pts, Paint p) {
   final path = Path()..addPolygon(pts, true);
   c.drawPath(path, p);

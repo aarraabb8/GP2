@@ -8,6 +8,7 @@ import 'otp_verification_screen.dart';
 import 'login_screen.dart';
 import 'interests_screen.dart';
 import '../../../core/widgets/js_back_button.dart';
+import '../../../core/theme/js_palette.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -17,12 +18,12 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
-  static const Color background = Color(0xFFF6F4EF);
-  static const Color dark = Color(0xFF141615);
-  static const Color accent = Color(0xFF2E473B);
-  static const Color borderColor = Color(0xFFE2DDD2);
-  static const Color muted = Color(0xFF686C67);
-  static const Color buttonDisabled = Color(0xFFECE8DF);
+  static Color get background => JsPalette.canvas;
+  static Color get dark => JsPalette.text;
+  static Color get accent => JsPalette.primary;
+  static Color get borderColor => JsPalette.border;
+  static Color get muted => JsPalette.muted;
+  static Color get buttonDisabled => JsPalette.surfaceAlt;
 
   final firstName = TextEditingController();
   final lastName = TextEditingController();
@@ -209,7 +210,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       padding: const EdgeInsets.only(bottom: 7),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           color: muted,
           fontSize: 12,
           fontWeight: FontWeight.w500,
@@ -235,12 +236,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
         obscureText: isPassword && !passwordVisible,
         autocorrect: false,
         enableSuggestions: !isPassword,
-        style: const TextStyle(color: dark, fontSize: 13),
+        style: TextStyle(color: dark, fontSize: 13),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(color: Color(0xFFB5B0A8), fontSize: 12),
+          hintStyle: TextStyle(color: JsPalette.disabledText, fontSize: 12),
           filled: true,
-          fillColor: Colors.white,
+          fillColor: JsPalette.surface,
           suffixIcon: suffix,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 13,
@@ -248,7 +249,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(11),
-            borderSide: const BorderSide(color: borderColor),
+            borderSide: BorderSide(color: borderColor),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(11),
@@ -291,7 +292,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       height: 46,
       width: 105,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: JsPalette.surface,
         borderRadius: BorderRadius.circular(11),
         border: Border.all(color: borderColor),
       ),
@@ -310,9 +311,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
         showDropDownButton: true,
         alignLeft: false,
         padding: EdgeInsets.zero,
-        textStyle: const TextStyle(color: dark, fontSize: 12),
-        dialogTextStyle: const TextStyle(color: dark),
-        searchStyle: const TextStyle(color: dark),
+        textStyle: TextStyle(color: dark, fontSize: 12),
+        dialogTextStyle: TextStyle(color: dark),
+        searchStyle: TextStyle(color: dark),
         dialogBackgroundColor: background,
       ),
     );
@@ -342,7 +343,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: JsPalette.surface,
                       shape: BoxShape.circle,
                       border: Border.all(color: borderColor),
                     ),
@@ -355,7 +356,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                   ),
 
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Sign up',
                       textAlign: TextAlign.center,
@@ -367,7 +368,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                   ),
 
-                  const SizedBox(
+                  SizedBox(
                     width: 42,
                     child: Text(
                       '1 of 3',
@@ -381,7 +382,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               const SizedBox(height: 25),
 
               // Title
-              const Text(
+              Text(
                 'Create account',
                 style: TextStyle(
                   fontFamily: 'CormorantGaramond',
@@ -394,7 +395,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
               const SizedBox(height: 5),
 
-              const Text(
+              Text(
                 'Start your journey through Jordan.',
                 style: TextStyle(color: muted, fontSize: 12),
               ),
@@ -450,7 +451,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
               if (emailError) ...[
                 const SizedBox(height: 5),
-                const Text(
+                Text(
                   'Enter a valid email address',
                   style: TextStyle(color: accent, fontSize: 11),
                 ),
@@ -480,7 +481,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
               if (phoneError) ...[
                 const SizedBox(height: 5),
-                const Text(
+                Text(
                   'Enter a valid phone number',
                   style: TextStyle(color: accent, fontSize: 11),
                 ),
@@ -507,7 +508,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     showPassword
                         ? Icons.visibility_outlined
                         : Icons.visibility_off_outlined,
-                    color: const Color(0xFF7E5F33),
+                    color: JsPalette.accentText,
                     size: 20,
                   ),
                 ),
@@ -534,7 +535,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     showConfirmPassword
                         ? Icons.visibility_outlined
                         : Icons.visibility_off_outlined,
-                    color: const Color(0xFF7E5F33),
+                    color: JsPalette.accentText,
                     size: 20,
                   ),
                 ),
@@ -542,7 +543,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
               if (confirmError) ...[
                 const SizedBox(height: 5),
-                const Text(
+                Text(
                   'Passwords do not match',
                   style: TextStyle(color: accent, fontSize: 11),
                 ),
@@ -552,7 +553,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
               // Password Requirements
               if (password.text.isEmpty && !submitted)
-                const Text(
+                Text(
                   '8–16 characters, uppercase, lowercase, '
                   'number & symbol',
                   style: TextStyle(color: muted, fontSize: 10),
@@ -573,7 +574,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               // Suggest Strong Password
               InkWell(
                 onTap: isLoading ? null : suggestPassword,
-                child: const Row(
+                child: Row(
                   children: [
                     Expanded(
                       child: Text(
@@ -612,7 +613,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                   const SizedBox(width: 9),
 
-                  const Text(
+                  Text(
                     'Save password',
                     style: TextStyle(color: muted, fontSize: 12),
                   ),
@@ -633,14 +634,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ? dark
                         : buttonDisabled,
                     foregroundColor: canContinue && !isLoading
-                        ? Colors.white
-                        : const Color(0xFF77716A),
+                        ? JsPalette.surface
+                        : JsPalette.muted,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(13),
                     ),
                   ),
                   child: isLoading
-                      ? const SizedBox(
+                      ? SizedBox(
                           height: 20,
                           width: 20,
                           child: CircularProgressIndicator(
@@ -664,7 +665,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               Center(
                 child: Column(
                   children: [
-                    const Text(
+                    Text(
                       'Already have an account?',
                       style: TextStyle(color: dark, fontSize: 11),
                     ),
@@ -680,7 +681,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                 ),
                               );
                             },
-                      child: const Text(
+                      child: Text(
                         'Log in',
                         style: TextStyle(
                           color: accent,

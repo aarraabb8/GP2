@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/provider_data.dart';
 import '../widgets/guides_widgets.dart';
 import 'guide_details_screen.dart';
+import '../../../core/theme/js_palette.dart';
 
 class GuidesScreen extends StatefulWidget {
   const GuidesScreen({super.key});
@@ -56,7 +57,7 @@ class _GuidesScreenState extends State<GuidesScreen> {
               margin: const EdgeInsets.only(bottom: 11),
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: JsPalette.surface,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Column(
