@@ -374,7 +374,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                                 Row(
                                   children: [
                                     _pill(
-                                      'Verified',
+                                      'DEMO profile',
                                       color: JsPalette.oliveTint,
                                       textColor: const Color(0xFF55724A),
                                     ),

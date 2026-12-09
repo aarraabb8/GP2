@@ -20,7 +20,7 @@ class _LocalFoodScreenState extends State<LocalFoodScreen> {
   @override
   Widget build(BuildContext context) {
     return GpPage(
-      title: 'Local food',
+      title: 'Home kitchens (demo)',
       children: [
         gpText('Near Wadi Musa', color: gpSoft),
         const SizedBox(height: 12),
@@ -70,7 +70,7 @@ class _LocalFoodScreenState extends State<LocalFoodScreen> {
                         const SizedBox(height: 5),
                         gpText(service.subtitle, size: 10, color: gpSoft),
                         const SizedBox(height: 5),
-                        gpText('★ 4.8 (87)', size: 11, color: gpClay),
+                        gpText('DEMO · no real reviews', size: 10, color: gpClay),
                       ],
                     ),
                   ),

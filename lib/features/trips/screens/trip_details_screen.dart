@@ -6,6 +6,8 @@ import '../../guides_providers/screens/local_food_screen.dart';
 import '../../guides_providers/screens/packages_screen.dart';
 import '../../guides_providers/screens/transport_screen.dart';
 import '../../guides_providers/widgets/guides_widgets.dart';
+import '../../missions/screens/offline_maps_screen.dart';
+import '../../transport/screens/transport_estimator_screen.dart';
 import '../data/trip_plan_store.dart';
 import '../models/trip_plan.dart';
 import 'my_trips_screen.dart';
@@ -151,6 +153,29 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                         _addChip(Icons.backpack_outlined, 'Package',
                             () => _addMore(const PackagesScreen())),
                       ],
+                    ),
+                    const SizedBox(height: 22),
+                    gpTitle('Getting around & offline', size: 19),
+                    const SizedBox(height: 8),
+                    Container(
+                      decoration: _card,
+                      child: Column(children: [
+                        ListTile(
+                          leading: const Icon(Icons.download_for_offline_outlined),
+                          title: gpText('Maps & offline access', weight: FontWeight.bold),
+                          subtitle: gpText('Download regions before remote areas. Directions need a connection.', size: 11, color: gpSoft),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const OfflineMapsScreen())),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const Icon(Icons.directions_bus_outlined),
+                          title: gpText('Fare estimates between towns', weight: FontWeight.bold),
+                          subtitle: gpText('Taxi tariff, JETT fares where published', size: 11, color: gpSoft),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TransportEstimatorScreen())),
+                        ),
+                      ]),
                     ),
                     const SizedBox(height: 22),
                     _total(plan),

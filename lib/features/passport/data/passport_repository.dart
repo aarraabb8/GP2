@@ -7,6 +7,7 @@ import '../../../core/demo/demo_mode.dart';
 import '../../missions/models/mission_visit.dart';
 import '../../missions/services/mission_visit_store.dart';
 import '../models/passport_models.dart';
+import '../progress/passport_progress.dart';
 import 'passport_catalog.dart';
 
 /// Where passport data comes from.
@@ -92,6 +93,39 @@ class DemoPassportRepository implements PassportRepository {
     return CheckInCollected(stamp);
   }
 
+  /// Sample visits for demos (Figma page 07). Dates are spread over the last
+  /// weeks so the history and challenges read naturally. Gives Level 3 with
+  /// two challenges completed and one in progress.
+  static const List<String> sampleStampIds = [
+    'amman-citadel',
+    'roman-theatre',
+    'oval-plaza',
+    'hadrians-arch',
+    'treasury',
+    'ajloun-forest',
+  ];
+
+  /// Replaces the demo passport with [sampleStampIds]. Demo only.
+  Future<List<CollectedStamp>> seedSample() async {
+    final now = _clock();
+    final list = [
+      for (var i = 0; i < sampleStampIds.length; i++)
+        CollectedStamp(
+          stampId: sampleStampIds[i],
+          collectedAt: now.subtract(Duration(days: 3 * (sampleStampIds.length - i))),
+          method: CheckInMethod.demo,
+        ),
+    ];
+    await _save(list);
+    return list;
+  }
+
+  /// Empties the demo passport. Demo only.
+  Future<void> reset() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_key);
+  }
+
   @override
   Future<void> saveMemory(String stampId, String? memory) async {
     final all = await load();
@@ -154,6 +188,9 @@ class PassportStore extends ChangeNotifier {
 
   static String get _owner => DemoMode.isActive ? 'demo' : (DemoMode.currentUserId() ?? 'guest');
 
+  /// Account key used for per-account local state (e.g. seen celebrations).
+  static String get ownerKey => _owner;
+
   Future<void> ensureLoaded({bool force = false}) async {
     final owner = _owner;
     if (!force && _loadedFor == owner) return;
@@ -199,6 +236,23 @@ class PassportStore extends ChangeNotifier {
       return null;
     }
   }
+
+  /// Stamps whose mission visit is still waiting for the server.
+  List<String> get pendingStampIds {
+    try {
+      return [
+        for (final v in MissionVisitStore.instance.visits)
+          if (v.stampStatus == MissionStampStatus.pending && !isCollected(v.stampId)) v.stampId,
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Points, level and challenges derived from verified stamps (PREVIEW,
+  /// calculated on the device until the points service exists).
+  ProgressSnapshot get progressSnapshot =>
+      computeProgress(verified: _all.values, pendingStampIds: pendingStampIds);
 
   /// Collected stamps, newest first.
   List<CollectedStamp> get collected =>
@@ -269,6 +323,32 @@ class PassportStore extends ChangeNotifier {
       ..._collected,
       stampId: CollectedStamp(stampId: s.stampId, collectedAt: s.collectedAt, method: s.method, memory: clean),
     };
+    notifyListeners();
+  }
+
+  /// Whether the demo passport tools (sample data, reset) are available.
+  bool get canUseDemoTools => DemoMode.isActive && repository is DemoPassportRepository;
+
+  /// Whether points, levels and challenges are shown. Demo accounts always;
+  /// real accounts only once they have a verified stamp (they cannot earn
+  /// points until the verification backend is live).
+  bool get showsProgress => DemoMode.isActive || count > 0;
+
+  /// DEMO ONLY: fills the demo passport with sample visits.
+  Future<void> loadDemoSample() async {
+    final repo = repository;
+    if (!DemoMode.isActive || repo is! DemoPassportRepository) return;
+    final list = await repo.seedSample();
+    _collected = {for (final s in list) s.stampId: s};
+    notifyListeners();
+  }
+
+  /// DEMO ONLY: empties the demo passport.
+  Future<void> resetDemo() async {
+    final repo = repository;
+    if (!DemoMode.isActive || repo is! DemoPassportRepository) return;
+    await repo.reset();
+    _collected = {};
     notifyListeners();
   }
 

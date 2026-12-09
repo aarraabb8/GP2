@@ -11,6 +11,8 @@ import '../data/passport_catalog.dart';
 import '../data/passport_repository.dart';
 import '../widgets/passport_widgets.dart';
 import 'passport_detail_screens.dart';
+import 'progress_screens.dart';
+import '../progress/passport_progress.dart';
 
 /// Display name for the passport cover.
 String passportHolderName() {
@@ -37,10 +39,23 @@ class _PassportScreenState extends State<PassportScreen> {
   @override
   void initState() {
     super.initState();
-    store.ensureLoaded();
+    store.ensureLoaded().then((_) {
+      if (mounted) ProgressCelebrations.check(context, store);
+    });
   }
 
   void _open(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+
+  List<Widget> _progressBlock(ProgressSnapshot snap, int pending) => [
+        const SizedBox(height: 16),
+        LevelCard(snapshot: snap),
+        if (pending > 0) ...[
+          const SizedBox(height: 10),
+          PendingVisitsStrip(count: pending),
+        ],
+        const SizedBox(height: 10),
+        NextStepCard(store: store, snapshot: snap),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +70,8 @@ class _PassportScreenState extends State<PassportScreen> {
           builder: (context, _) {
             final empty = store.count == 0;
             final ach = store.achievements;
+            final snap = store.progressSnapshot;
+            final pending = store.pendingStampIds.length;
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
               children: [
@@ -84,9 +101,17 @@ class _PassportScreenState extends State<PassportScreen> {
                     ),
                   ),
                 ],
+                // PX1: level, pending visits and one next step. A first-time
+                // traveller sees "your first stamp" first, then the level card.
+                if (!empty && store.showsProgress) ..._progressBlock(snap, pending),
                 if (empty) ...[
                   const SizedBox(height: 24),
                   _EmptyPassport(onFind: () => _open(const HiddenGemsScreen())),
+                  if (store.canUseDemoTools) ...[
+                    const SizedBox(height: 16),
+                    const DemoProgressTools(),
+                  ],
+                  if (store.showsProgress) ..._progressBlock(snap, pending),
                 ] else ...[
                   const SizedBox(height: 24),
                   JsSectionHeader(
@@ -137,7 +162,24 @@ class _PassportScreenState extends State<PassportScreen> {
                     ],
                   );
                 }),
+                if (store.showsProgress) ...[
                 const SizedBox(height: 24),
+                JsSectionHeader(
+                  title: context.tr('Challenges', 'التحديات'),
+                  action: context.tr('All challenges', 'كل التحديات'),
+                  onAction: () => _open(const ChallengesScreen()),
+                ),
+                const SizedBox(height: 8),
+                if (snap.activeChallenges.isEmpty)
+                  JsLabel(
+                    context.tr('All current challenges completed. New ones will appear here.', 'أكملت كل التحديات الحالية. ستظهر الجديدة هنا.'),
+                    role: JsText.bodyS,
+                    color: c.textSecondary,
+                  ),
+                for (final p in snap.activeChallenges.take(2))
+                  Padding(padding: const EdgeInsets.only(bottom: 10), child: ChallengeTile(progress: p)),
+                ],
+                const SizedBox(height: 14),
                 JsSectionHeader(
                   title: context.tr('Achievements', 'الإنجازات'),
                   action: context.tr('See all', 'عرض الكل'),
@@ -147,7 +189,10 @@ class _PassportScreenState extends State<PassportScreen> {
                 Row(children: [
                   for (final a in (ach.where((x) => x.earned).followedBy(ach.where((x) => !x.earned))).take(3))
                     Expanded(
-                      child: Column(children: [
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => showAchievementDetail(context, a),
+                        child: Column(children: [
                         AchievementSeal(progress: a),
                         const SizedBox(height: 6),
                         JsLabel(a.achievement.name(context), role: JsText.labelM, maxLines: 2, align: TextAlign.center),
@@ -159,6 +204,7 @@ class _PassportScreenState extends State<PassportScreen> {
                           color: c.textTertiary,
                         ),
                       ]),
+                      ),
                     ),
                 ]),
                 const SizedBox(height: 20),

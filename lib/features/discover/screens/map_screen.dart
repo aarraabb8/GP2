@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/place_data.dart';
-import '../../../core/widgets/maps_coming_soon.dart';
+import '../../map/widgets/jordan_map_view.dart';
 import '../widgets/discover_widgets.dart';
 
 import 'place_details_screen.dart';
@@ -125,14 +125,11 @@ class _MapScreenState extends State<MapScreen> {
             ),
 
             if (!listMode)
-              // MAPS ARE DEFERRED: no painted map or demo pins until real
-              // maps are implemented. The list view below is unchanged.
-              Positioned.fill(
+              // Real map (flutter_map). Pins = researched restaurant towns;
+              // demo places have no verified coordinates so they stay in List.
+              const Positioned.fill(
                 top: 125,
-                child: MapsComingSoon(
-                  actionLabel: 'Show places as a list',
-                  onAction: () => setState(() => listMode = true),
-                ),
+                child: JordanMapView(),
               )
             else
               Positioned.fill(

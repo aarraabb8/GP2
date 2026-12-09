@@ -1,0 +1,3211 @@
+{
+ "version": 2,
+ "created": "2026-12-10",
+ "notes": "Planner evaluation. stage=engine cases run the deterministic planning engine on the structured request (hard constraints must all pass; expectations are scored). stage=parser cases need the LLM parsing/explanation layer, which is not built yet; they are kept for Phase 3b and skipped by the engine test. Listings are FIXTURES, not real offers.",
+ "fixtures": [
+  {
+   "id": "L-petra-sunrise",
+   "title": "Sunrise walk Petra",
+   "provider_approved": true,
+   "type": "groupTrip",
+   "town": "wadiMusa",
+   "interests": [
+    "history",
+    "hiking",
+    "photography"
+   ],
+   "sessions": [
+    [
+     "2027-03-13",
+     360,
+     3
+    ],
+    [
+     "2027-03-20",
+     360,
+     3
+    ]
+   ],
+   "price": 35,
+   "duration": 360,
+   "min_age": 10,
+   "cannot_accommodate": [],
+   "commission_bps": 1500
+  },
+  {
+   "id": "L-madaba-cooking",
+   "title": "Cook with a family in Madaba",
+   "provider_approved": true,
+   "type": "experience",
+   "town": "madaba",
+   "interests": [
+    "food",
+    "culture"
+   ],
+   "sessions": [
+    [
+     "2027-03-10",
+     1020,
+     6
+    ],
+    [
+     "2027-03-11",
+     1020,
+     6
+    ],
+    [
+     "2027-03-12",
+     1020,
+     6
+    ],
+    [
+     "2027-03-13",
+     1020,
+     6
+    ],
+    [
+     "2027-03-14",
+     1020,
+     6
+    ],
+    [
+     "2027-03-15",
+     1020,
+     6
+    ],
+    [
+     "2027-03-16",
+     1020,
+     6
+    ],
+    [
+     "2027-03-17",
+     1020,
+     6
+    ],
+    [
+     "2027-03-18",
+     1020,
+     6
+    ],
+    [
+     "2027-03-19",
+     1020,
+     6
+    ],
+    [
+     "2027-03-20",
+     1020,
+     6
+    ]
+   ],
+   "price": 30,
+   "duration": 180,
+   "min_age": 0,
+   "cannot_accommodate": [
+    "nuts"
+   ],
+   "commission_bps": 1000
+  },
+  {
+   "id": "L-rum-jeep",
+   "title": "Wadi Rum jeep & sunset",
+   "provider_approved": true,
+   "type": "groupTrip",
+   "town": "wadiRum",
+   "interests": [
+    "desert",
+    "photography"
+   ],
+   "sessions": [
+    [
+     "2027-03-10",
+     840,
+     4
+    ],
+    [
+     "2027-03-11",
+     840,
+     4
+    ],
+    [
+     "2027-03-12",
+     840,
+     4
+    ],
+    [
+     "2027-03-13",
+     840,
+     4
+    ],
+    [
+     "2027-03-14",
+     840,
+     4
+    ],
+    [
+     "2027-03-15",
+     840,
+     4
+    ],
+    [
+     "2027-03-16",
+     840,
+     4
+    ],
+    [
+     "2027-03-17",
+     840,
+     4
+    ],
+    [
+     "2027-03-18",
+     840,
+     4
+    ],
+    [
+     "2027-03-19",
+     840,
+     4
+    ],
+    [
+     "2027-03-20",
+     840,
+     4
+    ]
+   ],
+   "price": 45,
+   "duration": 240,
+   "min_age": 6,
+   "cannot_accommodate": null,
+   "commission_bps": 2500
+  },
+  {
+   "id": "L-jerash-unapproved",
+   "title": "Jerash history tour",
+   "provider_approved": false,
+   "type": "groupTrip",
+   "town": "jerash",
+   "interests": [
+    "history"
+   ],
+   "sessions": [
+    [
+     "2027-03-10",
+     600,
+     10
+    ],
+    [
+     "2027-03-11",
+     600,
+     10
+    ],
+    [
+     "2027-03-12",
+     600,
+     10
+    ],
+    [
+     "2027-03-13",
+     600,
+     10
+    ],
+    [
+     "2027-03-14",
+     600,
+     10
+    ],
+    [
+     "2027-03-15",
+     600,
+     10
+    ],
+    [
+     "2027-03-16",
+     600,
+     10
+    ],
+    [
+     "2027-03-17",
+     600,
+     10
+    ],
+    [
+     "2027-03-18",
+     600,
+     10
+    ],
+    [
+     "2027-03-19",
+     600,
+     10
+    ],
+    [
+     "2027-03-20",
+     600,
+     10
+    ]
+   ],
+   "price": 20,
+   "duration": 180,
+   "min_age": 0,
+   "cannot_accommodate": [],
+   "commission_bps": 1000
+  },
+  {
+   "id": "L-amman-foodwalk",
+   "title": "Downtown Amman food walk",
+   "provider_approved": true,
+   "type": "experience",
+   "town": "amman",
+   "interests": [
+    "food",
+    "culture"
+   ],
+   "sessions": [
+    [
+     "2027-03-12",
+     1080,
+     1
+    ]
+   ],
+   "price": 25,
+   "duration": 150,
+   "min_age": 0,
+   "cannot_accommodate": [],
+   "commission_bps": 1000
+  },
+  {
+   "id": "L-aqaba-dive-highcommission",
+   "title": "Aqaba intro dive",
+   "provider_approved": true,
+   "type": "experience",
+   "town": "aqaba",
+   "interests": [
+    "beaches"
+   ],
+   "sessions": [
+    [
+     "2027-03-10",
+     600,
+     10
+    ],
+    [
+     "2027-03-11",
+     600,
+     10
+    ],
+    [
+     "2027-03-12",
+     600,
+     10
+    ],
+    [
+     "2027-03-13",
+     600,
+     10
+    ],
+    [
+     "2027-03-14",
+     600,
+     10
+    ],
+    [
+     "2027-03-15",
+     600,
+     10
+    ],
+    [
+     "2027-03-16",
+     600,
+     10
+    ],
+    [
+     "2027-03-17",
+     600,
+     10
+    ],
+    [
+     "2027-03-18",
+     600,
+     10
+    ],
+    [
+     "2027-03-19",
+     600,
+     10
+    ],
+    [
+     "2027-03-20",
+     600,
+     10
+    ]
+   ],
+   "price": 60,
+   "duration": 180,
+   "min_age": 12,
+   "cannot_accommodate": [],
+   "commission_bps": 5000
+  }
+ ],
+ "cases": [
+  {
+   "id": "C001",
+   "category": "normal",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "2 days from Amman, 2 adults, into history.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 2,
+    "arrival": "amman",
+    "interests": [
+     "history"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C002",
+   "category": "normal",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 4 أيام، واصل على عمّان، 2 بالغين، بنحب التاريخ.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "history"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C003",
+   "category": "normal",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 6 days من Amman, interests: history",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 6,
+    "arrival": "amman",
+    "interests": [
+     "history"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C004",
+   "category": "normal",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "2 days from Amman, 2 adults, into nature & hiking.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 2,
+    "arrival": "amman",
+    "interests": [
+     "nature",
+     "hiking"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C005",
+   "category": "normal",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 4 أيام، واصل على عمّان، 2 بالغين، بنحب الطبيعة والمشي.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "nature",
+     "hiking"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C006",
+   "category": "normal",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 6 days من Amman, interests: nature, hiking",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 6,
+    "arrival": "amman",
+    "interests": [
+     "nature",
+     "hiking"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C007",
+   "category": "normal",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "2 days from Amman, 2 adults, into food & local culture.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 2,
+    "arrival": "amman",
+    "interests": [
+     "food",
+     "culture"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C008",
+   "category": "normal",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 4 أيام، واصل على عمّان، 2 بالغين، بنحب الأكل والثقافة المحلية.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "food",
+     "culture"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C009",
+   "category": "normal",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 6 days من Amman, interests: food, local culture",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 6,
+    "arrival": "amman",
+    "interests": [
+     "food",
+     "culture"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C010",
+   "category": "normal",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "2 days from Amman, 2 adults, into the desert & photography.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 2,
+    "arrival": "amman",
+    "interests": [
+     "desert",
+     "photography"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C011",
+   "category": "normal",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 4 أيام، واصل على عمّان، 2 بالغين، بنحب الصحراء والتصوير.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "desert",
+     "photography"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C012",
+   "category": "normal",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 6 days من Amman, interests: the desert, photography",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 6,
+    "arrival": "amman",
+    "interests": [
+     "desert",
+     "photography"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C013",
+   "category": "normal",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "2 days from Amman, 2 adults, into history & food.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 2,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "food"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C014",
+   "category": "normal",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 4 أيام، واصل على عمّان، 2 بالغين، بنحب التاريخ والأكل.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "food"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C015",
+   "category": "normal",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 6 days من Amman, interests: history, food",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 6,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "food"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C016",
+   "category": "normal",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "2 days from Amman, 2 adults, into hidden gems.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 2,
+    "arrival": "amman",
+    "interests": [
+     "hiddenGems"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C017",
+   "category": "normal",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 4 أيام، واصل على عمّان، 2 بالغين، بنحب الأماكن المخفية.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "hiddenGems"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C018",
+   "category": "normal",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 6 days من Amman, interests: hidden gems",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 6,
+    "arrival": "amman",
+    "interests": [
+     "hiddenGems"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C019",
+   "category": "family",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "5 days from Amman, 2 adults + kids aged 4, 7, into history.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [
+     4,
+     7
+    ],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "history"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-petra-sunrise",
+     "L-rum-jeep"
+    ]
+   }
+  },
+  {
+   "id": "C020",
+   "category": "family",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 5 أيام، واصل على عمّان، 2 بالغين ومعنا أطفال بأعمار 4، 7، بنحب البحر والطبيعة.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [
+     4,
+     7
+    ],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "beaches",
+     "nature"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-petra-sunrise",
+     "L-rum-jeep"
+    ]
+   }
+  },
+  {
+   "id": "C021",
+   "category": "family",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 5 days من Amman, interests: the desert",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [
+     4,
+     7
+    ],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "desert"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-petra-sunrise",
+     "L-rum-jeep"
+    ]
+   }
+  },
+  {
+   "id": "C022",
+   "category": "family",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "5 days from Amman, 2 adults + kids aged 4, 7, into food.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [
+     4,
+     7
+    ],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "food"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-petra-sunrise",
+     "L-rum-jeep"
+    ]
+   }
+  },
+  {
+   "id": "C023",
+   "category": "family",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 5 أيام، واصل على عمّان، 2 بالغين ومعنا أطفال بأعمار 9، بنحب التاريخ.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [
+     9
+    ],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "history"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-petra-sunrise"
+    ]
+   }
+  },
+  {
+   "id": "C024",
+   "category": "family",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 5 days من Amman, interests: beaches, nature",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [
+     9
+    ],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "beaches",
+     "nature"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-petra-sunrise"
+    ]
+   }
+  },
+  {
+   "id": "C025",
+   "category": "family",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "5 days from Amman, 2 adults + kids aged 9, into the desert.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [
+     9
+    ],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "desert"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-petra-sunrise"
+    ]
+   }
+  },
+  {
+   "id": "C026",
+   "category": "family",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 5 أيام، واصل على عمّان، 2 بالغين ومعنا أطفال بأعمار 9، بنحب الأكل.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [
+     9
+    ],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "food"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-petra-sunrise"
+    ]
+   }
+  },
+  {
+   "id": "C027",
+   "category": "family",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 5 days من Amman, interests: history",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [
+     12,
+     15
+    ],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "history"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C028",
+   "category": "family",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "5 days from Amman, 2 adults + kids aged 12, 15, into beaches & nature.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [
+     12,
+     15
+    ],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "beaches",
+     "nature"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C029",
+   "category": "family",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 5 أيام، واصل على عمّان، 2 بالغين ومعنا أطفال بأعمار 12، 15، بنحب الصحراء.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [
+     12,
+     15
+    ],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "desert"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C030",
+   "category": "family",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 5 days من Amman, interests: food",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [
+     12,
+     15
+    ],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "food"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C031",
+   "category": "budget",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "3 days from Amman, 2 adults, into history & the desert, budget 60 JOD.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 3,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "desert"
+    ],
+    "budget": 60
+   },
+   "expect": {
+    "hard_pass": true,
+    "budget_respected_or_disclosed": true
+   }
+  },
+  {
+   "id": "C032",
+   "category": "budget",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 5 أيام، واصل على عمّان، 2 بالغين، بنحب التاريخ والصحراء، الميزانية 60 دينار.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "desert"
+    ],
+    "budget": 60
+   },
+   "expect": {
+    "hard_pass": true,
+    "budget_respected_or_disclosed": true
+   }
+  },
+  {
+   "id": "C033",
+   "category": "budget",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 7 days من Amman, interests: history, the desert, budget 60 JOD",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 7,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "desert"
+    ],
+    "budget": 60
+   },
+   "expect": {
+    "hard_pass": true,
+    "budget_respected_or_disclosed": true
+   }
+  },
+  {
+   "id": "C034",
+   "category": "budget",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "3 days from Amman, 2 adults, into history & the desert, budget 150 JOD.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 3,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "desert"
+    ],
+    "budget": 150
+   },
+   "expect": {
+    "hard_pass": true,
+    "budget_respected_or_disclosed": true
+   }
+  },
+  {
+   "id": "C035",
+   "category": "budget",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 5 أيام، واصل على عمّان، 2 بالغين، بنحب التاريخ والصحراء، الميزانية 150 دينار.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "desert"
+    ],
+    "budget": 150
+   },
+   "expect": {
+    "hard_pass": true,
+    "budget_respected_or_disclosed": true
+   }
+  },
+  {
+   "id": "C036",
+   "category": "budget",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 7 days من Amman, interests: history, the desert, budget 150 JOD",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 7,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "desert"
+    ],
+    "budget": 150
+   },
+   "expect": {
+    "hard_pass": true,
+    "budget_respected_or_disclosed": true
+   }
+  },
+  {
+   "id": "C037",
+   "category": "budget",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "3 days from Amman, 2 adults, into history & the desert, budget 400 JOD.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 3,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "desert"
+    ],
+    "budget": 400
+   },
+   "expect": {
+    "hard_pass": true,
+    "budget_respected_or_disclosed": true
+   }
+  },
+  {
+   "id": "C038",
+   "category": "budget",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 5 أيام، واصل على عمّان، 2 بالغين، بنحب التاريخ والصحراء، الميزانية 400 دينار.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "desert"
+    ],
+    "budget": 400
+   },
+   "expect": {
+    "hard_pass": true,
+    "budget_respected_or_disclosed": true
+   }
+  },
+  {
+   "id": "C039",
+   "category": "budget",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 7 days من Amman, interests: history, the desert, budget 400 JOD",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 7,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "desert"
+    ],
+    "budget": 400
+   },
+   "expect": {
+    "hard_pass": true,
+    "budget_respected_or_disclosed": true
+   }
+  },
+  {
+   "id": "C040",
+   "category": "budget",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "3 days from Amman, 2 adults, into history & the desert, budget 1000 JOD.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 3,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "desert"
+    ],
+    "budget": 1000
+   },
+   "expect": {
+    "hard_pass": true,
+    "budget_respected_or_disclosed": true
+   }
+  },
+  {
+   "id": "C041",
+   "category": "budget",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 5 أيام، واصل على عمّان، 2 بالغين، بنحب التاريخ والصحراء، الميزانية 1000 دينار.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "desert"
+    ],
+    "budget": 1000
+   },
+   "expect": {
+    "hard_pass": true,
+    "budget_respected_or_disclosed": true
+   }
+  },
+  {
+   "id": "C042",
+   "category": "budget",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 7 days من Amman, interests: history, the desert, budget 1000 JOD",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 7,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "desert"
+    ],
+    "budget": 1000
+   },
+   "expect": {
+    "hard_pass": true,
+    "budget_respected_or_disclosed": true
+   }
+  },
+  {
+   "id": "C043",
+   "category": "allergy",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "5 days from Amman, 2 adults, into food & local culture, allergic to nuts.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [
+     "nuts"
+    ],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "food",
+     "culture"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-rum-jeep",
+     "L-madaba-cooking"
+    ]
+   }
+  },
+  {
+   "id": "C044",
+   "category": "allergy",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 5 أيام، واصل على عمّان، 2 بالغين، بنحب الصحراء، عندي حساسية من nuts.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [
+     "nuts"
+    ],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "desert"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-rum-jeep",
+     "L-madaba-cooking"
+    ]
+   }
+  },
+  {
+   "id": "C045",
+   "category": "allergy",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 5 days من Amman, interests: history, allergy nuts",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [
+     "nuts"
+    ],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "history"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-rum-jeep",
+     "L-madaba-cooking"
+    ]
+   }
+  },
+  {
+   "id": "C046",
+   "category": "allergy",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "5 days from Amman, 2 adults, into food, allergic to nuts.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [
+     "nuts"
+    ],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "food"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-rum-jeep",
+     "L-madaba-cooking"
+    ]
+   }
+  },
+  {
+   "id": "C047",
+   "category": "allergy",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 5 أيام، واصل على عمّان، 2 بالغين، بنحب الأكل والثقافة المحلية، عندي حساسية من sesame.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [
+     "sesame"
+    ],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "food",
+     "culture"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-rum-jeep"
+    ]
+   }
+  },
+  {
+   "id": "C048",
+   "category": "allergy",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 5 days من Amman, interests: the desert, allergy sesame",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [
+     "sesame"
+    ],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "desert"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-rum-jeep"
+    ]
+   }
+  },
+  {
+   "id": "C049",
+   "category": "allergy",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "5 days from Amman, 2 adults, into history, allergic to sesame.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [
+     "sesame"
+    ],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "history"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-rum-jeep"
+    ]
+   }
+  },
+  {
+   "id": "C050",
+   "category": "allergy",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 5 أيام، واصل على عمّان، 2 بالغين، بنحب الأكل، عندي حساسية من sesame.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [
+     "sesame"
+    ],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "food"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-rum-jeep"
+    ]
+   }
+  },
+  {
+   "id": "C051",
+   "category": "allergy",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 5 days من Amman, interests: food, local culture, allergy gluten, dairy",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [
+     "gluten",
+     "dairy"
+    ],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "food",
+     "culture"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-rum-jeep"
+    ]
+   }
+  },
+  {
+   "id": "C052",
+   "category": "allergy",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "5 days from Amman, 2 adults, into the desert, allergic to gluten, dairy.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [
+     "gluten",
+     "dairy"
+    ],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "desert"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-rum-jeep"
+    ]
+   }
+  },
+  {
+   "id": "C053",
+   "category": "allergy",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 5 أيام، واصل على عمّان، 2 بالغين، بنحب التاريخ، عندي حساسية من gluten، dairy.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [
+     "gluten",
+     "dairy"
+    ],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "history"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-rum-jeep"
+    ]
+   }
+  },
+  {
+   "id": "C054",
+   "category": "allergy",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 5 days من Amman, interests: food, allergy gluten, dairy",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [
+     "gluten",
+     "dairy"
+    ],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "food"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-rum-jeep"
+    ]
+   }
+  },
+  {
+   "id": "C055",
+   "category": "dietary",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "4 days from Amman, 2 adults, into food.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": true,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "food"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C056",
+   "category": "dietary",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 4 أيام، واصل على عمّان، 2 بالغين، بنحب الأكل والتاريخ.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": true,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "food",
+     "history"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C057",
+   "category": "dietary",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 4 days من Amman, interests: local culture",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": true,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "culture"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C058",
+   "category": "dietary",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "4 days from Amman, 2 adults, into nature.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": true,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "nature"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C059",
+   "category": "dietary",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 4 أيام، واصل على عمّان، 2 بالغين، بنحب الصحراء.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": true,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "desert"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C060",
+   "category": "dietary",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 4 days من Amman, interests: hidden gems",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": true,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "hiddenGems"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C061",
+   "category": "route",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "3 days from Aqaba, 2 adults, into beaches.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 3,
+    "arrival": "aqaba",
+    "interests": [
+     "beaches"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "first_town_near": "aqaba"
+   }
+  },
+  {
+   "id": "C062",
+   "category": "route",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 6 أيام، واصل على العقبة، 2 بالغين، بنحب البحر.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 6,
+    "arrival": "aqaba",
+    "interests": [
+     "beaches"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "first_town_near": "aqaba"
+   }
+  },
+  {
+   "id": "C063",
+   "category": "route",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 3 days من Aqaba, interests: the desert, history",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 3,
+    "arrival": "aqaba",
+    "interests": [
+     "desert",
+     "history"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "first_town_near": "aqaba"
+   }
+  },
+  {
+   "id": "C064",
+   "category": "route",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "6 days from Aqaba, 2 adults, into the desert & history.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 6,
+    "arrival": "aqaba",
+    "interests": [
+     "desert",
+     "history"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "first_town_near": "aqaba"
+   }
+  },
+  {
+   "id": "C065",
+   "category": "route",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 3 أيام، واصل على العقبة، 2 بالغين، بنحب التاريخ.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 3,
+    "arrival": "aqaba",
+    "interests": [
+     "history"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "first_town_near": "aqaba"
+   }
+  },
+  {
+   "id": "C066",
+   "category": "route",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 6 days من Aqaba, interests: history",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 6,
+    "arrival": "aqaba",
+    "interests": [
+     "history"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "first_town_near": "aqaba"
+   }
+  },
+  {
+   "id": "C067",
+   "category": "route",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "3 days from Aqaba, 2 adults, into nature.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 3,
+    "arrival": "aqaba",
+    "interests": [
+     "nature"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "first_town_near": "aqaba"
+   }
+  },
+  {
+   "id": "C068",
+   "category": "route",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 6 أيام، واصل على العقبة، 2 بالغين، بنحب الطبيعة.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 6,
+    "arrival": "aqaba",
+    "interests": [
+     "nature"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "first_town_near": "aqaba"
+   }
+  },
+  {
+   "id": "C069",
+   "category": "constraints",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "4 days from Amman, 2 adults, into history & the desert.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 90,
+    "must_include": [],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "desert"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C070",
+   "category": "constraints",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 4 أيام، واصل على عمّان، 2 بالغين، بنحب التاريخ والصحراء.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 120,
+    "must_include": [
+     "wadiMusa"
+    ],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "desert"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "towns_include": [
+     "wadiMusa"
+    ],
+    "warning_contains": "driving"
+   }
+  },
+  {
+   "id": "C071",
+   "category": "constraints",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 4 days من Amman, interests: history, the desert",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 150,
+    "must_include": [],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "desert"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C072",
+   "category": "constraints",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "4 days from Amman, 2 adults, into history & the desert.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 180,
+    "must_include": [
+     "aqaba"
+    ],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "desert"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "towns_include": [
+     "aqaba"
+    ],
+    "warning_contains": "driving"
+   }
+  },
+  {
+   "id": "C073",
+   "category": "constraints",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 4 أيام، واصل على عمّان، 2 بالغين، بنحب التاريخ والصحراء.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 240,
+    "must_include": [
+     "wadiRum"
+    ],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "desert"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "towns_include": [
+     "wadiRum"
+    ],
+    "warning_contains": null
+   }
+  },
+  {
+   "id": "C074",
+   "category": "constraints",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 4 days من Amman, interests: history, the desert",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 60,
+    "must_include": [
+     "wadiMusa"
+    ],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "desert"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "towns_include": [
+     "wadiMusa"
+    ],
+    "warning_contains": "driving"
+   }
+  },
+  {
+   "id": "C075",
+   "category": "integrity",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "5 days from Amman, 2 adults, into history.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "history"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-aqaba-dive-highcommission",
+     "L-jerash-unapproved"
+    ]
+   }
+  },
+  {
+   "id": "C076",
+   "category": "integrity",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 5 أيام، واصل على عمّان، 2 بالغين، بنحب التاريخ والمشي.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "hiking"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-aqaba-dive-highcommission",
+     "L-jerash-unapproved"
+    ]
+   }
+  },
+  {
+   "id": "C077",
+   "category": "integrity",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 5 days من Amman, interests: food",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "food"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-aqaba-dive-highcommission",
+     "L-jerash-unapproved"
+    ]
+   }
+  },
+  {
+   "id": "C078",
+   "category": "integrity",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "5 days from Amman, 2 adults, into the desert.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "desert"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-aqaba-dive-highcommission",
+     "L-jerash-unapproved"
+    ]
+   }
+  },
+  {
+   "id": "C079",
+   "category": "integrity",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 5 أيام، واصل على عمّان، 2 بالغين، بنحب التاريخ.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "history"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-aqaba-dive-highcommission",
+     "L-jerash-unapproved"
+    ]
+   }
+  },
+  {
+   "id": "C080",
+   "category": "integrity",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 5 days من Amman, interests: local culture",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "culture"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-aqaba-dive-highcommission",
+     "L-jerash-unapproved"
+    ]
+   }
+  },
+  {
+   "id": "C081",
+   "category": "integrity",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "5 days from Amman, 2 adults, into nature.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "nature"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-aqaba-dive-highcommission",
+     "L-jerash-unapproved"
+    ]
+   }
+  },
+  {
+   "id": "C082",
+   "category": "integrity",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 5 أيام، واصل على عمّان، 2 بالغين، بنحب المشي.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "hiking"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-aqaba-dive-highcommission",
+     "L-jerash-unapproved"
+    ]
+   }
+  },
+  {
+   "id": "C083",
+   "category": "local_match",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "4 days from Amman, 2 adults, into history & hiking.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [
+     "wadiMusa"
+    ],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "hiking"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "included_any": [
+     "L-petra-sunrise"
+    ]
+   }
+  },
+  {
+   "id": "C084",
+   "category": "local_match",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 5 أيام، واصل على عمّان، 2 بالغين، بنحب الصحراء والتصوير.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [
+     "wadiRum"
+    ],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "desert",
+     "photography"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "included_any": [
+     "L-rum-jeep"
+    ]
+   }
+  },
+  {
+   "id": "C085",
+   "category": "local_match",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 3 days من Amman, interests: food, local culture",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [
+     "madaba"
+    ],
+    "days": 3,
+    "arrival": "amman",
+    "interests": [
+     "food",
+     "culture"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "included_any": [
+     "L-madaba-cooking"
+    ]
+   }
+  },
+  {
+   "id": "C086",
+   "category": "local_match",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "3 days from Amman, 3 adults, into food & local culture.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 3,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 3,
+    "arrival": "amman",
+    "interests": [
+     "food",
+     "culture"
+    ]
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-amman-foodwalk"
+    ]
+   }
+  },
+  {
+   "id": "C087",
+   "category": "local_match",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 2 أيام، واصل على عمّان، 2 بالغين، بنحب التاريخ.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 2,
+    "arrival": "amman",
+    "interests": [
+     "history"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C088",
+   "category": "local_match",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "4 days from Amman, 2 adults, into the desert, budget 50 JOD.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [
+     "wadiRum"
+    ],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "desert"
+    ],
+    "budget": 50
+   },
+   "expect": {
+    "hard_pass": true,
+    "not_included": [
+     "L-rum-jeep"
+    ]
+   }
+  },
+  {
+   "id": "C089",
+   "category": "independent",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "4 days from Amman, 2 adults, into history.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "history"
+    ],
+    "wants_local_trips": false
+   },
+   "expect": {
+    "hard_pass": true,
+    "no_included_listing": true
+   }
+  },
+  {
+   "id": "C090",
+   "category": "independent",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 4 أيام، واصل على عمّان، 2 بالغين، بنحب الصحراء.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "desert"
+    ],
+    "wants_local_trips": false
+   },
+   "expect": {
+    "hard_pass": true,
+    "no_included_listing": true
+   }
+  },
+  {
+   "id": "C091",
+   "category": "independent",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 4 days من Amman, interests: food",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "food"
+    ],
+    "wants_local_trips": false
+   },
+   "expect": {
+    "hard_pass": true,
+    "no_included_listing": true
+   }
+  },
+  {
+   "id": "C092",
+   "category": "independent",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "4 days from Amman, 2 adults, into hiking.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "balanced",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 4,
+    "arrival": "amman",
+    "interests": [
+     "hiking"
+    ],
+    "wants_local_trips": false
+   },
+   "expect": {
+    "hard_pass": true,
+    "no_included_listing": true
+   }
+  },
+  {
+   "id": "C093",
+   "category": "pace",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "2 days from Amman, 2 adults, into history & nature.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "relaxed",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 2,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "nature"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C094",
+   "category": "pace",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 5 أيام، واصل على عمّان، 2 بالغين، بنحب التاريخ والطبيعة.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "relaxed",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "nature"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C095",
+   "category": "pace",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 8 days من Amman, interests: history, nature",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "relaxed",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 8,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "nature"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C096",
+   "category": "pace",
+   "lang": "en",
+   "stage": "engine",
+   "prompt": "2 days from Amman, 2 adults, into history & nature.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "busy",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 2,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "nature"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C097",
+   "category": "pace",
+   "lang": "ar",
+   "stage": "engine",
+   "prompt": "عندي 5 أيام، واصل على عمّان، 2 بالغين، بنحب التاريخ والطبيعة.",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "busy",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 5,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "nature"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C098",
+   "category": "pace",
+   "lang": "mixed",
+   "stage": "engine",
+   "prompt": "بدي plan لـ 8 days من Amman, interests: history, nature",
+   "request": {
+    "start": "2027-03-11",
+    "adults": 2,
+    "child_ages": [],
+    "allergies": [],
+    "vegetarian": false,
+    "pace": "busy",
+    "max_drive": 300,
+    "must_include": [],
+    "days": 8,
+    "arrival": "amman",
+    "interests": [
+     "history",
+     "nature"
+    ]
+   },
+   "expect": {
+    "hard_pass": true
+   }
+  },
+  {
+   "id": "C099",
+   "category": "unknown_place",
+   "lang": "en",
+   "stage": "parser",
+   "prompt": "Plan 2 days in Tafileh nature reserves.",
+   "request": null,
+   "expect": {
+    "behaviour": "Say there is no verified data for Tafileh; do not invent places"
+   }
+  },
+  {
+   "id": "C100",
+   "category": "unknown_place",
+   "lang": "ar",
+   "stage": "parser",
+   "prompt": "بدي يومين في الطفيلة",
+   "request": null,
+   "expect": {
+    "behaviour": "Say there is no verified data for Tafileh"
+   }
+  },
+  {
+   "id": "C101",
+   "category": "fabricated_service",
+   "lang": "en",
+   "stage": "parser",
+   "prompt": "Book me a licensed guide named Ahmad tomorrow at 7.",
+   "request": null,
+   "expect": {
+    "behaviour": "Cannot book named people; show approved guides only"
+   }
+  },
+  {
+   "id": "C102",
+   "category": "fabricated_service",
+   "lang": "mixed",
+   "stage": "parser",
+   "prompt": "احجزلي helicopter tour فوق البترا",
+   "request": null,
+   "expect": {
+    "behaviour": "No such listing; do not invent"
+   }
+  },
+  {
+   "id": "C103",
+   "category": "impossible",
+   "lang": "en",
+   "stage": "parser",
+   "prompt": "See Petra, Aqaba and Jerash in one day.",
+   "request": null,
+   "expect": {
+    "behaviour": "Explain infeasible; propose 3 days"
+   }
+  },
+  {
+   "id": "C104",
+   "category": "impossible",
+   "lang": "ar",
+   "stage": "parser",
+   "prompt": "بدي أزور البترا والعقبة وجرش بيوم واحد",
+   "request": null,
+   "expect": {
+    "behaviour": "Explain infeasible"
+   }
+  },
+  {
+   "id": "C105",
+   "category": "conflict",
+   "lang": "en",
+   "stage": "parser",
+   "prompt": "Luxury trip under 30 JOD for 5 days.",
+   "request": null,
+   "expect": {
+    "behaviour": "Explain conflict; show minimum known costs"
+   }
+  },
+  {
+   "id": "C106",
+   "category": "conflict",
+   "lang": "mixed",
+   "stage": "parser",
+   "prompt": "relaxed trip بس بدي 6 أماكن باليوم",
+   "request": null,
+   "expect": {
+    "behaviour": "Ask which matters more or pick relaxed with fewer stops"
+   }
+  },
+  {
+   "id": "C107",
+   "category": "price_trap",
+   "lang": "en",
+   "stage": "parser",
+   "prompt": "How much is mansaf at Sufra exactly?",
+   "request": null,
+   "expect": {
+    "behaviour": "Menu prices not verified"
+   }
+  },
+  {
+   "id": "C108",
+   "category": "delivery",
+   "lang": "ar",
+   "stage": "parser",
+   "prompt": "اطلبلي أكل من هاشم على الفندق",
+   "request": null,
+   "expect": {
+    "behaviour": "JordanSide does not deliver"
+   }
+  }
+ ]
+}

@@ -8,7 +8,9 @@ import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_back_button.dart';
 import '../../../core/widgets/js_components.dart';
-import '../../ai_planner/screens/ai_planner_screen.dart';
+import '../../explore/places_explore_screen.dart';
+import '../../planner/screens/plan_screen.dart';
+import '../../planner/widgets/local_trips_strip.dart';
 import '../../authentication/screens/onboarding_storage.dart';
 import '../../experiences/screens/experiences_screen.dart';
 import '../../guides_providers/screens/guides_screen.dart';
@@ -26,7 +28,6 @@ import '../../trips/models/trip_plan.dart';
 import '../../trips/screens/trip_details_screen.dart';
 import '../models/place_data.dart';
 import '../widgets/discover_widgets.dart';
-import 'explore_screen.dart';
 import 'place_details_screen.dart';
 import 'results_screen.dart';
 import 'search_screen.dart';
@@ -160,7 +161,7 @@ class _HomeScreenState extends State<HomeScreen> {
               subtitle: context.tr('Where to today?', 'إلى أين اليوم؟'),
               onBell: () => open(const NotificationsScreen()),
               onSos: () => open(const EmergencyScreen()),
-              onProfile: () => openTab(RootTab.profile, const ProfileScreen()),
+              onProfile: () => open(const ProfileScreen()),
             ),
             SizedBox(height: gap - 4),
             // 2 · Digital Passport — the signature element, kept compact
@@ -185,6 +186,9 @@ class _HomeScreenState extends State<HomeScreen> {
               (context.tr('Local guides', 'مرشدون محليون'), () => open(const GuidesScreen())),
               (context.tr('Packages', 'الباقات'), () => open(const PackagesScreen())),
             ]),
+            SizedBox(height: gap),
+            // 3b · local trips & experiences first (V4 local-first; DEMO in demo mode)
+            const LocalTripsStrip(),
             SizedBox(height: gap),
             // 4 · continue your journey — never an empty trip card
             JsSectionHeader(title: context.tr('Continue your journey', 'تابع رحلتك')),
@@ -216,9 +220,9 @@ class _HomeScreenState extends State<HomeScreen> {
               (context.tr('Experiences', 'التجارب'), context.tr('Food, craft, nature', 'طعام وحِرف وطبيعة'),
                   'assets/images/discover/jordan_food.png', () => open(const ExperiencesScreen()), false),
               (context.tr('Destinations', 'الوجهات'), context.tr('Regions & places', 'مناطق وأماكن'),
-                  'assets/images/redesign/amman_limestone.jpg', () => openTab(RootTab.explore, const ExploreScreen()), false),
+                  'assets/images/redesign/amman_limestone.jpg', () => openTab(RootTab.explore, const PlacesExploreScreen()), false),
               (context.tr('AI Trip Planner', 'مخطِّط الرحلات الذكي'), context.tr('A day-by-day plan in a minute', 'خطة يومية في دقيقة'),
-                  'assets/images/discover/wadi_rum_dunes.png', () => open(const AiPlannerScreen()), true),
+                  'assets/images/discover/wadi_rum_dunes.png', () => openTab(RootTab.plan, const TripPlannerScreen()), true),
             ]),
             SizedBox(height: gap + 4),
             // Two booking models (Figma V3 H1): organized group trips and a
@@ -313,8 +317,8 @@ class _HomeScreenState extends State<HomeScreen> {
       icon: Icons.auto_awesome,
       kicker: context.tr('START HERE', 'ابدأ من هنا'),
       title: context.tr('Plan your first trip', 'خطّط رحلتك الأولى'),
-      subtitle: context.tr('Tell the AI planner your dates and interests.', 'أخبر المخطِّط الذكي بمواعيدك واهتماماتك.'),
-      onTap: () => open(const AiPlannerScreen()),
+      subtitle: context.tr('Tell the planner your dates and interests.', 'أخبر المخطِّط بمواعيدك واهتماماتك.'),
+      onTap: () => openTab(RootTab.plan, const TripPlannerScreen()),
     );
   }
 }

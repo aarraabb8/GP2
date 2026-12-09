@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../bookings/data/booking_store.dart';
 import '../../bookings/screens/my_bookings_screen.dart';
+import '../../bookings/widgets/booking_widgets.dart';
+import '../../../core/theme/js_colors.dart';
+import '../../../core/theme/js_typography.dart';
+import '../plan_trip_sheet.dart';
 import '../../../core/widgets/js_components.dart';
 
 import '../../discover/widgets/discover_widgets.dart';
@@ -10,8 +15,10 @@ import '../models/trip_plan.dart';
 import 'trip_details_screen.dart';
 import '../../../core/theme/js_palette.dart';
 
-/// "Trips" tab (Figma D17–D19): planned trips saved on this device, plus the
-/// Completed / Cancelled tabs that will hold real bookings once booking exists.
+/// "Trips" tab — Trips hub (Figma page 12 · PROPOSED T1): one place for
+/// Upcoming bookings, Plans saved on this device, and Past trips. Replaces the
+/// separate V1 "My trips" (D17–D19) and V3 "My bookings" lists as the entry;
+/// the full bookings screen stays one tap away.
 class MyTripsScreen extends StatefulWidget {
   const MyTripsScreen({super.key});
 
@@ -21,6 +28,7 @@ class MyTripsScreen extends StatefulWidget {
 
 class _MyTripsScreenState extends State<MyTripsScreen> {
   final store = TripPlanStore.instance;
+  final bookings = BookingStore.instance;
   int tab = 0;
   bool loading = true;
 
@@ -31,99 +39,150 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
   }
 
   Future<void> _load() async {
-    await store.ensureLoaded();
+    await Future.wait([store.ensureLoaded(), bookings.ensureLoaded()]);
     if (mounted) setState(() => loading = false);
   }
 
+  void _openBooking(String id) => Navigator.push(
+        context,
+        MaterialPageRoute<void>(builder: (_) => BookingDetailScreen(bookingId: id, store: bookings)),
+      );
+
   @override
   Widget build(BuildContext context) {
+    final c = context.js;
     return Scaffold(
-      backgroundColor: gpCream,
+      backgroundColor: c.canvas,
       bottomNavigationBar: DiscoverNav(selected: 3, onTap: (_) {}),
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: store,
+          listenable: Listenable.merge([store, bookings]),
           builder: (context, _) {
+            final now = bookings.now();
+            final all = bookings.bookings;
+            final upcoming = all.where((b) {
+              final k = bookingBucket(b, now);
+              return k == BookingBucket.upcoming || k == BookingBucket.pending;
+            }).toList()
+              ..sort((a, b) => a.start.compareTo(b.start));
+            final past = all.where((b) {
+              final k = bookingBucket(b, now);
+              return k == BookingBucket.completed || k == BookingBucket.cancelled;
+            }).toList()
+              ..sort((a, b) => b.start.compareTo(a.start));
+            final labels = [
+              '${context.tr('Upcoming', 'القادمة')} (${upcoming.length})',
+              '${context.tr('Plans', 'الخطط')} (${store.plans.length})',
+              context.tr('Past', 'السابقة'),
+            ];
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
               children: [
-                gpTitle('My trips', size: 30),
+                JsLabel(context.tr('Trips', 'رحلاتي'), role: JsText.h1),
                 const SizedBox(height: 4),
-                gpText(
-                  'Plans are saved on this device until booking is available.',
-                  color: gpSoft,
+                JsLabel(
+                  context.tr('What you are planning, have booked and have done.', 'ما تخطّط له وما حجزته وما أنجزته.'),
+                  role: JsText.bodyS,
+                  color: c.textSecondary,
                 ),
                 const SizedBox(height: 14),
-                Material(
-                  color: JsPalette.surface,
-                  borderRadius: BorderRadius.circular(18),
-                  child: ListTile(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                      side: BorderSide(color: gpLine),
-                    ),
-                    leading: const Icon(Icons.confirmation_number_outlined),
-                    title: Text(context.tr('My bookings', 'حجوزاتي')),
-                    subtitle: Text(context.tr('Group trips, private guides, cancellations', 'الرحلات الجماعية والمرشدون الخاصون والإلغاء')),
-                    onTap: () => gpOpen(context, const MyBookingsScreen()),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Material(
-                  color: JsPalette.surface,
-                  borderRadius: BorderRadius.circular(18),
-                  child: ListTile(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                      side: BorderSide(color: gpLine),
-                    ),
-                    leading: const Icon(Icons.photo_library_outlined),
-                    title: const Text('Trip history'),
-                    subtitle: const Text('Your private mission photos'),
-                    trailing: const Icon(Icons.lock_outline, size: 18),
-                    onTap: () => gpOpen(context, const TripHistoryScreen()),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () => showPlanTripSheet(context),
+                    icon: const Icon(Icons.add),
+                    label: Text(context.tr('Plan a trip', 'خطّط رحلة')),
                   ),
                 ),
                 const SizedBox(height: 16),
-                _Tabs(
-                  selected: tab,
-                  labels: const ['Planned', 'Completed', 'Cancelled'],
-                  onChanged: (i) => setState(() => tab = i),
-                ),
+                _Tabs(selected: tab, labels: labels, onChanged: (i) => setState(() => tab = i)),
                 const SizedBox(height: 16),
                 if (loading)
-                  Padding(
-                    padding: EdgeInsets.only(top: 60),
-                    child: Center(
-                      child: CircularProgressIndicator(color: gpClay),
+                  const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: CircularProgressIndicator()))
+                else if (tab == 0) ...[
+                  if (upcoming.isEmpty)
+                    StateMessage(
+                      icon: Icons.luggage_outlined,
+                      title: context.tr('No upcoming trips', 'لا رحلات قادمة'),
+                      body: context.tr('Join a group trip, request a private guide or build your own plan.',
+                          'انضم إلى رحلة جماعية أو اطلب مرشدًا خاصًا أو خطّط رحلتك بنفسك.'),
+                      action: context.tr('Plan a trip', 'خطّط رحلة'),
+                      onAction: () => showPlanTripSheet(context),
                     ),
-                  )
-                else if (tab == 0 && store.plans.isEmpty)
-                  _EmptyState(
-                    icon: Icons.map_outlined,
-                    title: 'No trips planned yet',
-                    message:
-                        'Pick a destination and tap "Plan your trip" to start one.',
-                    action: 'Explore destinations',
-                    onAction: () => openDiscoverTab(context, 1, current: 2),
-                  )
-                else if (tab == 0)
-                  ...store.plans.map((plan) => _TripCard(plan: plan))
-                else
-                  _EmptyState(
-                    icon: tab == 1
-                        ? Icons.verified_outlined
-                        : Icons.event_busy_outlined,
-                    title: tab == 1
-                        ? 'No completed trips yet'
-                        : 'No cancelled trips',
-                    message:
-                        'Booked trips will appear here once online booking is available.',
+                  for (final b in upcoming)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: BookingTile(booking: b, onTap: () => _openBooking(b.id)),
+                    ),
+                ] else if (tab == 1) ...[
+                  if (store.plans.isEmpty)
+                    StateMessage(
+                      icon: Icons.map_outlined,
+                      title: context.tr('No trip plans yet', 'لا خطط رحلات بعد'),
+                      body: context.tr('Plans are saved on this device. Nothing is booked until you book it.',
+                          'تُحفظ الخطط على هذا الجهاز. لا شيء يُحجز حتى تحجزه.'),
+                      action: context.tr('Plan a trip', 'خطّط رحلة'),
+                      onAction: () => showPlanTripSheet(context),
+                    ),
+                  ...store.plans.map((plan) => _TripCard(plan: plan)),
+                ] else ...[
+                  _LinkTile(
+                    icon: Icons.photo_library_outlined,
+                    title: context.tr('Trip history', 'سجل الرحلات'),
+                    subtitle: context.tr('Your private mission photos', 'صور مهماتك الخاصة'),
+                    trailing: Icons.lock_outline,
+                    onTap: () => gpOpen(context, const TripHistoryScreen()),
                   ),
+                  const SizedBox(height: 12),
+                  if (past.isEmpty)
+                    StateMessage(
+                      icon: Icons.verified_outlined,
+                      title: context.tr('No past trips yet', 'لا رحلات سابقة بعد'),
+                      body: context.tr('Completed and cancelled bookings appear here.', 'تظهر هنا الحجوزات المكتملة والملغاة.'),
+                    ),
+                  for (final b in past)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: BookingTile(booking: b, onTap: () => _openBooking(b.id)),
+                    ),
+                ],
+                const SizedBox(height: 8),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: () => gpOpen(context, const MyBookingsScreen()),
+                    icon: const Icon(Icons.confirmation_number_outlined, size: 18),
+                    label: Text(context.tr('All bookings, cancellations & refunds', 'كل الحجوزات والإلغاءات والمبالغ المستردة')),
+                  ),
+                ),
               ],
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+class _LinkTile extends StatelessWidget {
+  const _LinkTile({required this.icon, required this.title, required this.subtitle, required this.onTap, this.trailing});
+  final IconData icon;
+  final String title, subtitle;
+  final IconData? trailing;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    return Material(
+      color: c.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(JsRadius.xl), side: BorderSide(color: c.border)),
+      child: ListTile(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(JsRadius.xl)),
+        leading: Icon(icon, color: c.textBrand),
+        title: Text(title),
+        subtitle: Text(subtitle),
+        trailing: trailing == null ? null : Icon(trailing, size: 18),
+        onTap: onTap,
       ),
     );
   }
@@ -314,60 +373,6 @@ class _Tabs extends StatelessWidget {
                 ),
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({
-    required this.icon,
-    required this.title,
-    required this.message,
-    this.action,
-    this.onAction,
-  });
-
-  final IconData icon;
-  final String title;
-  final String message;
-  final String? action;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.fromLTRB(24, 32, 24, 28),
-      decoration: BoxDecoration(
-        color: JsPalette.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: gpLine),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: JsPalette.surfaceAlt,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: gpClay, size: 30),
-          ),
-          const SizedBox(height: 14),
-          gpTitle(title, size: 18),
-          const SizedBox(height: 6),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: gpSoft, height: 1.4),
-          ),
-          if (action != null && onAction != null) ...[
-            const SizedBox(height: 18),
-            gpButton(action!, onAction!),
-          ],
         ],
       ),
     );

@@ -42,7 +42,7 @@ class ProviderDetailsScreen extends StatelessWidget {
                 color: gpGreen,
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: gpText('✓ Verified', size: 11, color: gpInk),
+              child: gpText('DEMO listing', size: 11, color: gpInk),
             ),
           ],
         ),

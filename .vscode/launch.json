@@ -2,11 +2,39 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "JordanSide demo (Chrome)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "args": [
+        "--web-port",
+        "8787",
+        "--dart-define=JORDANSIDE_DEMO=true"
+      ]
+    },
+    {
+      "name": "JordanSide demo (web server :8787)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "web-server",
+      "args": [
+        "--web-port",
+        "8787",
+        "--web-hostname",
+        "localhost",
+        "--dart-define=JORDANSIDE_DEMO=true"
+      ]
+    },
+    {
       "name": "JordanSide (demo login)",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
-      "args": ["--dart-define=JORDANSIDE_DEMO=true"]
+      "args": [
+        "--dart-define=JORDANSIDE_DEMO=true"
+      ]
     },
     {
       "name": "JordanSide",

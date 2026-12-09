@@ -78,10 +78,13 @@ void main() {
       final search = tester.getRect(find.text('Places, experiences, guides…'));
       expect(passport.top, lessThan(search.top), reason: 'passport comes before search');
       expect(search.bottom, lessThan(fold), reason: 'search must not be pushed below the fold');
-      expect(tester.getRect(find.text('Continue your journey')).bottom, lessThan(fold));
+      // V4 local-first: local trips start in the first viewport; the
+      // personal "continue" card follows below.
+      expect(tester.getRect(find.text('Local trips & experiences')).top, lessThan(fold));
       // Empty passport + no trip: invitation and a planner suggestion,
       // never an empty trip card.
       expect(find.text('Start your passport'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Plan your first trip'), 200, scrollable: find.byType(Scrollable).first);
       expect(find.text('Plan your first trip'), findsOneWidget);
       // V3: categories are photographic tiles below the fold (Figma V3 H1);
       // Hidden Gems replaces the Dead Sea category.

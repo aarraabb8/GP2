@@ -7,13 +7,14 @@ import 'package:jordan_side/core/demo/demo_mode.dart';
 import 'package:jordan_side/core/navigation/root_shell.dart';
 import 'package:jordan_side/core/theme/app_theme.dart';
 import 'package:jordan_side/core/widgets/js_back_button.dart';
-import 'package:jordan_side/features/ai_planner/screens/ai_planner_screen.dart';
+import 'package:jordan_side/features/discover/screens/search_screen.dart';
 import 'package:jordan_side/features/discover/screens/home_screen.dart';
 import 'package:jordan_side/features/passport/data/passport_catalog.dart';
 import 'package:jordan_side/features/passport/data/passport_repository.dart';
 import 'package:jordan_side/features/passport/models/passport_models.dart';
 import 'package:jordan_side/features/passport/screens/passport_screen.dart';
 import 'package:jordan_side/features/passport/widgets/stamp_art.dart';
+import 'package:jordan_side/features/planner/screens/plan_screen.dart';
 import 'package:jordan_side/features/trips/data/trip_plan_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -156,6 +157,44 @@ void main() {
     });
   });
 
+  group('demo progression', () {
+    test('sample progress: level 3, two challenges done, one in progress; reset empties it', () async {
+      DemoMode.debugEnabledOverride = true;
+      expect(DemoMode.start(), isTrue);
+      final store = PassportStore.instance;
+      await store.ensureLoaded(force: true);
+      expect(store.canUseDemoTools, isTrue);
+      expect(store.showsProgress, isTrue);
+
+      await store.loadDemoSample();
+      final s = store.progressSnapshot;
+      expect(store.count, 6);
+      expect(s.points, 175);
+      expect(s.level.number, 3);
+      expect(s.completedChallenges.map((c) => c.challenge.id), containsAll(['first-steps', 'beyond-one-city']));
+      expect(s.activeChallenges.single.challenge.id, 'many-sides');
+      expect(store.collected.every((c) => c.method == CheckInMethod.demo), isTrue);
+
+      // Persisted on the device only.
+      store.debugReset();
+      await store.ensureLoaded(force: true);
+      expect(store.count, 6);
+
+      await store.resetDemo();
+      expect(store.count, 0);
+      expect(store.progressSnapshot.points, 0);
+    });
+
+    test('real accounts: no demo tools and no progress section without stamps', () async {
+      final store = PassportStore.instance;
+      await store.ensureLoaded(force: true);
+      expect(store.canUseDemoTools, isFalse);
+      expect(store.showsProgress, isFalse);
+      await store.loadDemoSample(); // ignored outside demo mode
+      expect(store.count, 0);
+    });
+  });
+
   group('passport screens', () {
     for (final size in const [Size(375, 667), Size(430, 932)]) {
       testWidgets('empty passport at ${size.width}×${size.height}', (tester) async {
@@ -190,24 +229,40 @@ void main() {
       await pumpAt(tester, const RootShell());
       expect(find.byType(HomeScreen), findsOneWidget);
 
-      // Push a detail screen inside the Home tab.
+      // "Plan your first trip" switches to the Plan tab (no second planner).
+      await tester.ensureVisible(find.text('Plan your first trip'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Plan your first trip'));
       await tester.pumpAndSettle();
-      expect(find.byType(AiPlannerScreen), findsOneWidget);
-
-      // Switch to Passport and back: the planner is still on top of Home.
+      expect(find.byType(TripPlannerScreen), findsOneWidget);
       final tabs = find.byType(JsTabBar);
+      await tester.tap(find.descendant(of: tabs, matching: find.text('Home')));
+      await tester.pumpAndSettle();
+
+      // Push a detail screen inside the Home tab.
+      // Home kept its scroll position; scroll back up to the search bar.
+      await tester.scrollUntilVisible(
+        find.text('Places, experiences, guides…'),
+        -300,
+        scrollable: find.descendant(of: find.byType(HomeScreen), matching: find.byType(Scrollable)).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Places, experiences, guides…'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SearchScreen), findsOneWidget);
+
+      // Switch to Passport and back: search is still on top of Home.
       await tester.tap(find.descendant(of: tabs, matching: find.text('Passport')));
       await tester.pumpAndSettle();
       expect(find.byType(PassportScreen), findsOneWidget);
       await tester.tap(find.descendant(of: tabs, matching: find.text('Home')));
       await tester.pumpAndSettle();
-      expect(find.byType(AiPlannerScreen), findsOneWidget);
+      expect(find.byType(SearchScreen), findsOneWidget);
 
       // System Back pops the tab's own screen first.
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.byType(AiPlannerScreen), findsNothing);
+      expect(find.byType(SearchScreen), findsNothing);
       expect(find.byType(HomeScreen), findsOneWidget);
 
       // On another root tab, Back returns to Home instead of leaving.
@@ -221,9 +276,9 @@ void main() {
 
     testWidgets('Arabic tab bar puts Home on the right', (tester) async {
       await pumpAt(tester, const RootShell(), direction: TextDirection.rtl);
-      final home = tester.getCenter(find.text('الرئيسية'));
-      final profile = tester.getCenter(find.text('حسابي').last);
-      expect(home.dx, greaterThan(profile.dx));
+      final home = tester.getCenter(find.descendant(of: find.byType(JsTabBar), matching: find.text('الرئيسية')));
+      final passport = tester.getCenter(find.descendant(of: find.byType(JsTabBar), matching: find.text('الجواز')));
+      expect(home.dx, greaterThan(passport.dx));
     });
 
     testWidgets('back button points the right way and respects PopScope', (tester) async {

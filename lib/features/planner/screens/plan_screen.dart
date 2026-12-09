@@ -1,0 +1,459 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/demo/demo_mode.dart';
+import '../../../core/theme/js_colors.dart';
+import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/js_components.dart';
+import '../../food/data/restaurant_catalog.dart' show JordanTown, RestaurantCatalog;
+import '../../trips/data/trip_plan_store.dart';
+import '../../trips/models/trip_plan.dart';
+import '../../trips/screens/trip_details_screen.dart';
+import '../engine/demo_marketplace.dart';
+import '../engine/planner_catalog.dart';
+import '../engine/planner_models.dart';
+import '../engine/trip_planner_engine.dart';
+
+String interestLabel(BuildContext c, Interest i) => switch (i) {
+      Interest.history => c.tr('History', 'التاريخ'),
+      Interest.nature => c.tr('Nature', 'الطبيعة'),
+      Interest.hiking => c.tr('Hiking', 'المشي'),
+      Interest.food => c.tr('Food', 'الأكل'),
+      Interest.culture => c.tr('Local culture', 'الثقافة المحلية'),
+      Interest.desert => c.tr('Desert', 'الصحراء'),
+      Interest.hiddenGems => c.tr('Hidden gems', 'جواهر خفية'),
+      Interest.beaches => c.tr('Beaches', 'البحر'),
+      Interest.photography => c.tr('Photography', 'التصوير'),
+      Interest.relaxation => c.tr('Relaxation', 'الاسترخاء'),
+    };
+
+String allergenLabel(BuildContext c, Allergen a) => switch (a) {
+      Allergen.nuts => c.tr('Nuts', 'مكسرات'),
+      Allergen.sesame => c.tr('Sesame', 'سمسم'),
+      Allergen.gluten => c.tr('Gluten', 'غلوتين'),
+      Allergen.dairy => c.tr('Dairy', 'ألبان'),
+      Allergen.eggs => c.tr('Eggs', 'بيض'),
+      Allergen.shellfish => c.tr('Shellfish', 'قشريات'),
+    };
+
+String _hm(int m) => '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
+
+String costText(BuildContext c, Cost cost) {
+  if (!cost.isKnown) return c.tr('Price not verified', 'السعر غير متحقق منه');
+  String f(double v) => v.toStringAsFixed(v == v.roundToDouble() ? 0 : 1);
+  final range = cost.minJod == cost.maxJod ? f(cost.minJod!) : '${f(cost.minJod!)}–${f(cost.maxJod!)}';
+  final basis = switch (cost.basis) {
+    CostBasis.listingPrice => c.tr('organizer price', 'سعر المنظّم'),
+    CostBasis.publishedFare => c.tr('reported fare', 'أجرة منشورة'),
+    CostBasis.tariffEstimate => c.tr('estimate', 'تقدير'),
+    CostBasis.sourceRange => c.tr('source range', 'نطاق من مصدر'),
+    CostBasis.unknown => '',
+  };
+  return 'JOD $range · $basis';
+}
+
+/// Plan tab: short questionnaire → planning engine → plan with honest labels.
+class TripPlannerScreen extends StatefulWidget {
+  const TripPlannerScreen({super.key});
+
+  @override
+  State<TripPlannerScreen> createState() => _TripPlannerScreenState();
+}
+
+class _TripPlannerScreenState extends State<TripPlannerScreen> {
+  int step = 0;
+  DateTime start = DateUtils.dateOnly(DateTime.now()).add(const Duration(days: 14));
+  int days = 4, adults = 2, children = 0, youngest = 8;
+  JordanTown arrival = JordanTown.amman;
+  final interests = <Interest>{Interest.history, Interest.food};
+  final allergies = <Allergen>{};
+  final mustInclude = <JordanTown>{};
+  bool vegetarian = false, wantsLocal = true;
+  Pace pace = Pace.balanced;
+  int maxDrive = 300;
+  final budget = TextEditingController();
+  Plan? plan;
+  TripRequest? request;
+  List<Listing> listings = const [];
+  bool saving = false;
+
+  @override
+  void dispose() {
+    budget.dispose();
+    super.dispose();
+  }
+
+  void _build() {
+    final r = TripRequest(
+      startDate: start,
+      days: days,
+      arrival: arrival,
+      adults: adults,
+      childAges: List.filled(children, youngest),
+      interests: interests.toSet(),
+      budgetTotalJod: double.tryParse(budget.text.trim()),
+      allergies: allergies.toSet(),
+      vegetarian: vegetarian,
+      pace: pace,
+      maxDriveMinutesPerDay: maxDrive,
+      wantsLocalTrips: wantsLocal,
+      mustInclude: mustInclude.toSet(),
+    );
+    // Real listings come from approved providers via the backend, which is
+    // not connected yet. Demo mode uses clearly labelled DEMO inventory.
+    listings = DemoMode.isActive ? DemoMarketplace.listings() : const [];
+    setState(() {
+      request = r;
+      plan = TripPlannerEngine(listings: listings).plan(r);
+      step = 2;
+    });
+  }
+
+  Future<void> _save() async {
+    final p = plan, r = request;
+    if (p == null || r == null) return;
+    setState(() => saving = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final store = TripPlanStore.instance;
+    final title = context.tr('$days-day Jordan plan', 'خطة الأردن لـ $days أيام');
+    final created = await store.createPlan(title: title, region: p.days.first.town.nameEn);
+    await store.update(created.copyWith(date: r.startDate, people: r.people));
+    for (var i = 0; i < p.days.length; i++) {
+      for (final it in p.days[i].items) {
+        final perPerson = it.kind == ItemKind.listing && it.cost.isKnown ? (it.cost.minJod! / r.people).round() : 0;
+        await store.addItem(
+          kind: switch (it.kind) {
+            ItemKind.leg => TripItemKind.transport,
+            ItemKind.meal => TripItemKind.food,
+            ItemKind.listing => TripItemKind.package,
+            ItemKind.place => TripItemKind.activity,
+          },
+          title: it.titleEn,
+          pricePerPerson: perPerson,
+          detail: 'Day ${i + 1} · ${_hm(it.startMinute)}${it.kind == ItemKind.listing ? ' · request to book' : ''}',
+        );
+      }
+    }
+    if (!mounted) return;
+    setState(() => saving = false);
+    messenger.showSnackBar(SnackBar(content: Text(context.tr('Saved — find it in Trips › Plans', 'حُفظت — تجدها في رحلاتي › الخطط'))));
+    navigator.push(MaterialPageRoute<void>(builder: (_) => TripDetailsScreen(planId: created.id)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    return Scaffold(
+      backgroundColor: c.canvas,
+      appBar: JsTopBar(
+        title: step == 2 ? context.tr('Your plan', 'خطتك') : context.tr('Plan your trip', 'خطّط رحلتك'),
+        onBack: step == 0 ? null : () => setState(() => step = step == 2 ? 1 : 0),
+      ),
+      body: switch (step) { 0 => _essentials(context), 1 => _optional(context), _ => _result(context) },
+    );
+  }
+
+  Widget _section(String t) => Padding(padding: const EdgeInsets.only(top: 18, bottom: 8), child: JsLabel(t, role: JsText.h3));
+
+  Widget _counter(String label, int value, int min, int max, ValueChanged<int> on) => Row(children: [
+        Expanded(child: JsLabel(label, role: JsText.labelL)),
+        IconButton(onPressed: value > min ? () => on(value - 1) : null, icon: const Icon(Icons.remove_circle_outline), tooltip: '−'),
+        JsLabel('$value', role: JsText.labelL),
+        IconButton(onPressed: value < max ? () => on(value + 1) : null, icon: const Icon(Icons.add_circle_outline), tooltip: '+'),
+      ]);
+
+  Widget _bottom(String label, VoidCallback onTap) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: SizedBox(width: double.infinity, child: ElevatedButton(onPressed: onTap, child: Text(label))),
+        ),
+      );
+
+  Widget _essentials(BuildContext context) {
+    final c = context.js;
+    return Column(children: [
+      Expanded(
+        child: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 24), children: [
+          JsLabel(context.tr('Step 1 of 2 · five quick answers. Everything else is optional.', 'الخطوة 1 من 2 · خمس إجابات سريعة. الباقي اختياري.'),
+              role: JsText.bodyM, color: c.textSecondary),
+          _section(context.tr('When?', 'متى؟')),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.calendar_today_outlined),
+            label: Text(MaterialLocalizations.of(context).formatMediumDate(start)),
+            onPressed: () async {
+              final picked = await showDatePicker(
+                  context: context, initialDate: start, firstDate: DateUtils.dateOnly(DateTime.now()), lastDate: DateTime.now().add(const Duration(days: 730)));
+              if (picked != null && mounted) setState(() => start = picked);
+            },
+          ),
+          _counter(context.tr('Days', 'الأيام'), days, 1, 10, (v) => setState(() => days = v)),
+          _section(context.tr('Arriving in', 'الوصول إلى')),
+          Wrap(spacing: 8, children: [
+            for (final t in [JordanTown.amman, JordanTown.aqaba])
+              ChoiceChip(label: Text(context.tr(t.nameEn, t.nameAr)), selected: arrival == t, onSelected: (_) => setState(() => arrival = t)),
+          ]),
+          _section(context.tr('Who’s coming?', 'مين جاي؟')),
+          _counter(context.tr('Adults', 'بالغون'), adults, 1, 12, (v) => setState(() => adults = v)),
+          _counter(context.tr('Children', 'أطفال'), children, 0, 8, (v) => setState(() => children = v)),
+          if (children > 0) _counter(context.tr('Youngest child’s age', 'عمر أصغر طفل'), youngest, 0, 17, (v) => setState(() => youngest = v)),
+          _section(context.tr('Interests', 'الاهتمامات')),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final i in Interest.values)
+              FilterChip(
+                label: Text(interestLabel(context, i)),
+                selected: interests.contains(i),
+                onSelected: (v) => setState(() => v ? interests.add(i) : interests.remove(i)),
+              ),
+          ]),
+          _section(context.tr('Budget (optional)', 'الميزانية (اختياري)')),
+          TextField(
+            controller: budget,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(labelText: context.tr('Total for the group, JOD', 'المجموع للمجموعة، دينار')),
+          ),
+        ]),
+      ),
+      _bottom(context.tr('Next: optional details', 'التالي: تفاصيل اختيارية'), () => setState(() => step = 1)),
+    ]);
+  }
+
+  Widget _optional(BuildContext context) {
+    final c = context.js;
+    return Column(children: [
+      Expanded(
+        child: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 24), children: [
+          JsLabel(context.tr('Step 2 of 2 · skip anything. Private answers are used only to plan.', 'الخطوة 2 من 2 · تجاوز ما تريد. الإجابات الخاصة تُستخدم للتخطيط فقط.'),
+              role: JsText.bodyM, color: c.textSecondary),
+          _section(context.tr('Allergies — strict rules', 'الحساسية — قواعد صارمة')),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final a in Allergen.values)
+              FilterChip(label: Text(allergenLabel(context, a)), selected: allergies.contains(a), onSelected: (v) => setState(() => v ? allergies.add(a) : allergies.remove(a))),
+          ]),
+          const SizedBox(height: 6),
+          JsLabel(
+            context.tr('Local trips whose organizer hasn’t confirmed they can accommodate your allergy are left out. Restaurant allergen information is not verified — always confirm with them.',
+                'الرحلات التي لم يؤكد منظّمها قدرته على مراعاة حساسيتك تُستبعد. معلومات الحساسية في المطاعم غير متحقق منها — تأكد منهم دائمًا.'),
+            role: JsText.bodyS,
+            color: c.textSecondary,
+          ),
+          SwitchListTile(contentPadding: EdgeInsets.zero, value: vegetarian, onChanged: (v) => setState(() => vegetarian = v), title: Text(context.tr('Vegetarian', 'نباتي'))),
+          _section(context.tr('Pace', 'الوتيرة')),
+          Wrap(spacing: 8, children: [
+            for (final p in Pace.values)
+              ChoiceChip(
+                label: Text(switch (p) { Pace.relaxed => context.tr('Relaxed', 'هادئة'), Pace.balanced => context.tr('Balanced', 'متوازنة'), Pace.busy => context.tr('Busy', 'مزدحمة') }),
+                selected: pace == p,
+                onSelected: (_) => setState(() => pace = p),
+              ),
+          ]),
+          _section(context.tr('Longest drive in a day', 'أطول مسافة قيادة في اليوم')),
+          Wrap(spacing: 8, children: [
+            for (final m in [120, 180, 240, 300])
+              ChoiceChip(label: Text(context.tr('${m ~/ 60} h', '${m ~/ 60} س')), selected: maxDrive == m, onSelected: (_) => setState(() => maxDrive = m)),
+          ]),
+          _section(context.tr('Must include (optional)', 'أماكن لازم تكون (اختياري)')),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final t in PlannerCatalog.route)
+              FilterChip(label: Text(context.tr(t.nameEn, t.nameAr)), selected: mustInclude.contains(t), onSelected: (v) => setState(() => v ? mustInclude.add(t) : mustInclude.remove(t))),
+          ]),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: wantsLocal,
+            onChanged: (v) => setState(() => wantsLocal = v),
+            title: Text(context.tr('Suggest local trips that fit', 'اقترح رحلات محلية مناسبة')),
+            subtitle: Text(context.tr('Ranked by fit only — never by commission.', 'مرتبة حسب الملاءمة فقط — وليس العمولة أبدًا.')),
+          ),
+        ]),
+      ),
+      _bottom(context.tr('Build my plan', 'ابنِ خطتي'), _build),
+    ]);
+  }
+
+  Widget _result(BuildContext context) {
+    final c = context.js;
+    final p = plan!, r = request!;
+    final byId = {for (final l in listings) l.id: l};
+    final top = p.matches.where((m) => byId.containsKey(m.listingId)).toList();
+    return Column(children: [
+      Expanded(
+        child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: c.oliveTint, borderRadius: BorderRadius.circular(JsRadius.lg)),
+            child: JsLabel(
+              context.tr(
+                'Built by JordanSide’s planning engine from verified catalogue data. No AI language model is connected yet. Times and transport costs are estimates; unverified items are listed below.',
+                'بُنيت بمحرّك التخطيط في جوردن سايد من بيانات الكتالوج. لا يوجد نموذج ذكاء اصطناعي لغوي متصل بعد. الأوقات وتكاليف التنقّل تقديرية، والعناصر غير المتحقق منها مذكورة أدناه.',
+              ),
+              role: JsText.bodyS,
+            ),
+          ),
+          const SizedBox(height: 12),
+          JsLabel(
+            '${context.tr('Known costs', 'التكاليف المعروفة')}: JOD ${p.knownCostMin.toStringAsFixed(0)}–${p.knownCostMax.toStringAsFixed(0)}'
+            '${r.budgetTotalJod == null ? '' : ' · ${context.tr('budget', 'الميزانية')} ${r.budgetTotalJod!.toStringAsFixed(0)}'}',
+            role: JsText.labelL,
+          ),
+          for (final w in p.warnings)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(Icons.info_outline, size: 18, color: c.textSecondary),
+                const SizedBox(width: 8),
+                Expanded(child: JsLabel(w, role: JsText.bodyS, color: c.textSecondary)),
+              ]),
+            ),
+          if (listings.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: JsLabel(
+                context.tr('Local trips appear here once providers are approved and the marketplace is connected.', 'ستظهر الرحلات المحلية هنا بعد اعتماد المزوّدين وربط السوق.'),
+                role: JsText.bodyS,
+                color: c.textTertiary,
+              ),
+            ),
+          if (top.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            JsLabel(
+              p.matches.any((m) => m.includedInPlan)
+                  ? context.tr('Local trips in your plan & other options', 'رحلات محلية ضمن خطتك وخيارات أخرى')
+                  : context.tr('Other local trips on your dates', 'رحلات محلية أخرى في تواريخك'),
+              role: JsText.h3,
+            ),
+            for (final m in top.take(3))
+              _MatchCard(listing: byId[m.listingId]!, match: m, people: r.people, onCompare: () => _compare(context, byId[m.listingId]!, m)),
+          ],
+          for (var i = 0; i < p.days.length; i++) _DayCard(index: i, day: p.days[i]),
+          if (p.unverified.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            JsLabel(context.tr('Not verified / not included', 'غير متحقق منه / غير مشمول'), role: JsText.h3),
+            for (final u in p.unverified) JsLabel('• $u', role: JsText.bodyS, color: c.textSecondary),
+          ],
+          const SizedBox(height: 12),
+          OutlinedButton.icon(onPressed: () => setState(() => step = 0), icon: const Icon(Icons.tune), label: Text(context.tr('Change answers', 'غيّر الإجابات'))),
+        ]),
+      ),
+      _bottom(saving ? context.tr('Saving…', 'جارٍ الحفظ…') : context.tr('Save to My Trips', 'احفظ في رحلاتي'), saving ? () {} : _save),
+    ]);
+  }
+
+  void _compare(BuildContext context, Listing l, ListingMatch m) {
+    final r = request!;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            JsLabel(ctx.tr('Compare', 'قارن'), role: JsText.h2),
+            const SizedBox(height: 12),
+            JsLabel(ctx.tr('A · Join the local trip', 'أ · انضم للرحلة المحلية'), role: JsText.labelL),
+            JsLabel('${l.titleEn} · ${l.providerName}', role: JsText.bodyS),
+            JsLabel('JOD ${(l.pricePerPersonJod * r.people).toStringAsFixed(0)} ${ctx.tr('total · organizer price', 'المجموع · سعر المنظّم')}', role: JsText.bodyS),
+            JsLabel('${ctx.tr('Fits because', 'مناسبة لأن')}: ${m.reasons.join(' · ')}', role: JsText.bodyS),
+            JsLabel(ctx.tr('Trade-off: fixed start time; book with the organizer.', 'المقابل: موعد ثابت؛ الحجز مع المنظّم.'), role: JsText.bodyS),
+            const Divider(height: 24),
+            JsLabel(ctx.tr('B · Do it independently', 'ب · بشكل مستقل'), role: JsText.labelL),
+            JsLabel(ctx.tr('Your own pace with the plan’s stops. Transport costs are estimates; entry fees not verified.', 'على راحتك مع محطات الخطة. تكاليف التنقّل تقديرية، ورسوم الدخول غير متحقق منها.'), role: JsText.bodyS),
+            const SizedBox(height: 12),
+            JsLabel(
+              ctx.tr('JordanSide earns a commission only if you book A. It never affects the ranking.', 'تحصل جوردن سايد على عمولة فقط إذا حجزت (أ)، ولا تؤثر على الترتيب أبدًا.'),
+              role: JsText.bodyS,
+              color: ctx.js.textTertiary,
+            ),
+            const SizedBox(height: 12),
+            SizedBox(width: double.infinity, child: OutlinedButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.tr('Close', 'إغلاق')))),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _MatchCard extends StatelessWidget {
+  const _MatchCard({required this.listing, required this.match, required this.people, required this.onCompare});
+  final Listing listing;
+  final ListingMatch match;
+  final int people;
+  final VoidCallback onCompare;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(JsRadius.xl), border: Border.all(color: c.border)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: JsLabel(listing.titleEn, role: JsText.labelL)),
+          if (listing.isDemo) JsLabel('DEMO', role: JsText.caps, color: c.textAccent),
+        ]),
+        JsLabel('${listing.providerName} · ${context.tr(listing.town.nameEn, listing.town.nameAr)}', role: JsText.bodyS, color: c.textSecondary),
+        JsLabel('JOD ${(listing.pricePerPersonJod * people).toStringAsFixed(0)} · ${match.includedInPlan ? context.tr('in your plan', 'ضمن خطتك') : context.tr('option', 'خيار')}',
+            role: JsText.bodyS),
+        JsLabel(match.reasons.join(' · '), role: JsText.bodyS, color: c.textTertiary),
+        Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: onCompare, child: Text(context.tr('Compare', 'قارن')))),
+      ]),
+    );
+  }
+}
+
+class _DayCard extends StatelessWidget {
+  const _DayCard({required this.index, required this.day});
+  final int index;
+  final PlanDay day;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    final date = MaterialLocalizations.of(context).formatShortMonthDay(day.date);
+    return Container(
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(JsRadius.xl), border: Border.all(color: c.border)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        JsLabel('${context.tr('Day', 'اليوم')} ${index + 1} · $date · ${context.tr(day.town.nameEn, day.town.nameAr)}', role: JsText.h3),
+        if (day.driveMinutes > 0)
+          JsLabel(context.tr('About ${day.driveMinutes} min on the road (estimate)', 'حوالي ${day.driveMinutes} دقيقة على الطريق (تقدير)'), role: JsText.bodyS, color: c.textSecondary),
+        for (final it in day.items)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(width: 48, child: JsLabel(_hm(it.startMinute), role: JsText.labelM)),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  JsLabel(_title(context, it), role: JsText.labelL),
+                  JsLabel(
+                    '${switch (it.kind) {
+                      ItemKind.listing => context.tr('Bookable local trip', 'رحلة محلية قابلة للحجز'),
+                      ItemKind.place => context.tr('Suggested place', 'مكان مقترح'),
+                      ItemKind.meal => context.tr('Meal', 'وجبة'),
+                      ItemKind.leg => context.tr('Travel', 'تنقّل'),
+                    }} · ${costText(context, it.cost)}',
+                    role: JsText.bodyS,
+                    color: c.textSecondary,
+                  ),
+                  if (it.note != null) JsLabel(it.note!, role: JsText.bodyS, color: c.textTertiary),
+                ]),
+              ),
+            ]),
+          ),
+      ]),
+    );
+  }
+
+  String _title(BuildContext context, PlanItem it) {
+    if (it.kind == ItemKind.place) {
+      final p = PlannerCatalog.byId(it.refId);
+      if (p != null) return context.tr(p.nameEn, p.nameAr);
+    }
+    if (it.kind == ItemKind.meal) {
+      final r = RestaurantCatalog.byId(it.refId);
+      if (r != null) return context.tr('Lunch · ${r.nameEn}', 'غداء · ${r.nameAr ?? r.nameEn}');
+    }
+    return it.titleEn;
+  }
+}

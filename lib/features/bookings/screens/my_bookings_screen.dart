@@ -13,6 +13,19 @@ import 'private_guide_screen.dart';
 
 enum _Tab { upcoming, pending, completed, cancelled }
 
+/// Which list a booking belongs to. Shared by My bookings and the Trips hub.
+enum BookingBucket { upcoming, pending, completed, cancelled }
+
+BookingBucket bookingBucket(Booking b, DateTime now) {
+  final cancel = b.cancellation;
+  if (cancel != null && cancel.status != CancellationStatus.rejected) return BookingBucket.cancelled;
+  if (b.status == BookingStatus.cancelled || b.status == BookingStatus.declined) return BookingBucket.cancelled;
+  if (b.isExpiredUnconfirmed(now)) return BookingBucket.cancelled;
+  if (b.status == BookingStatus.completed || b.start.isBefore(now)) return BookingBucket.completed;
+  if (b.status == BookingStatus.confirmed) return BookingBucket.upcoming;
+  return BookingBucket.pending;
+}
+
 /// My bookings (Figma page 19, B1): Upcoming · Pending · Completed ·
 /// Cancelled, for both booking models.
 class MyBookingsScreen extends StatefulWidget {
@@ -35,15 +48,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
     store.ensureLoaded();
   }
 
-  _Tab _tabOf(Booking b, DateTime now) {
-    final cancel = b.cancellation;
-    if (cancel != null && cancel.status != CancellationStatus.rejected) return _Tab.cancelled;
-    if (b.status == BookingStatus.cancelled || b.status == BookingStatus.declined) return _Tab.cancelled;
-    if (b.isExpiredUnconfirmed(now)) return _Tab.cancelled;
-    if (b.status == BookingStatus.completed || b.start.isBefore(now)) return _Tab.completed;
-    if (b.status == BookingStatus.confirmed) return _Tab.upcoming;
-    return _Tab.pending;
-  }
+  _Tab _tabOf(Booking b, DateTime now) => _Tab.values[bookingBucket(b, now).index];
 
   @override
   Widget build(BuildContext context) {

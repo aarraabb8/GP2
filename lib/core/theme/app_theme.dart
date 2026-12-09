@@ -123,7 +123,14 @@ abstract final class AppTheme {
         backgroundColor: c.surface,
         selectedColor: c.primary,
         side: BorderSide(color: c.border),
-        labelStyle: latin[JsText.labelM]!.copyWith(color: c.textPrimary),
+        // Selected chips sit on the brand fill, so their label switches to
+        // the on-brand colour (FilterChip used to show dark-on-dark).
+        labelStyle: latin[JsText.labelM]!.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected) ? c.textOnBrand : c.textPrimary,
+          ),
+        ),
+        checkmarkColor: c.textOnBrand,
         secondaryLabelStyle:
             latin[JsText.labelM]!.copyWith(color: c.textOnBrand),
         shape: const StadiumBorder(),

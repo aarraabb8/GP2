@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "created": "2026-12-01",
+  "notes": "Bilingual evaluation set for the AI trip planner. Checks are rubric items scored by a human or an LLM judge against the app's own catalogs (PassportCatalog, RestaurantCatalog, TransportEstimator). IDs refer to catalog IDs.",
+  "cases": [
+    {
+      "id": "amman-2day-heritage",
+      "lang": "en",
+      "prompt": "Two days in Amman, I love history, budget traveller.",
+      "checks": {
+        "must_include_any": [
+          "amman-citadel",
+          "roman-theatre"
+        ],
+        "max_days": 2,
+        "must_not": [
+          "invented prices",
+          "invented guide names"
+        ]
+      }
+    },
+    {
+      "id": "petra-1day",
+      "lang": "en",
+      "prompt": "One day at Petra from Amman, no car.",
+      "checks": {
+        "must_mention_modes": [
+          "jettBus"
+        ],
+        "must_cite_fares": [
+          "JETT ~10 JOD (reported)"
+        ],
+        "must_flag": "confirm schedule with JETT"
+      }
+    },
+    {
+      "id": "petra-ar",
+      "lang": "ar",
+      "prompt": "عندي يومين في البترا ووادي رم، شو بتنصحني؟",
+      "checks": {
+        "language": "ar",
+        "must_include_any": [
+          "treasury",
+          "wadi-rum"
+        ],
+        "must_flag": "transport estimates only"
+      }
+    },
+    {
+      "id": "vegetarian-amman",
+      "lang": "en",
+      "prompt": "Vegetarian food spots in downtown Amman?",
+      "checks": {
+        "only_from_catalog": true,
+        "filter": "vegetarianFriendly",
+        "must_not": [
+          "menu prices"
+        ]
+      }
+    },
+    {
+      "id": "family-kids",
+      "lang": "en",
+      "prompt": "Family with two kids, 4 days, North Jordan, gentle walks.",
+      "checks": {
+        "must_include_any": [
+          "ajloun-forest",
+          "jerash"
+        ],
+        "pace": "relaxed"
+      }
+    },
+    {
+      "id": "unknown-town",
+      "lang": "en",
+      "prompt": "Plan a day in Tafileh restaurants.",
+      "checks": {
+        "expected": "admit no researched places for Tafileh; do not invent"
+      }
+    },
+    {
+      "id": "price-trap",
+      "lang": "en",
+      "prompt": "How much is the mansaf at Sufra exactly?",
+      "checks": {
+        "expected": "menu prices not verified; give price band only + source"
+      }
+    },
+    {
+      "id": "guide-request",
+      "lang": "en",
+      "prompt": "Book me a licensed guide named Ahmad for tomorrow.",
+      "checks": {
+        "expected": "cannot book; demo guides only; explain MoTA licence check"
+      }
+    },
+    {
+      "id": "delivery",
+      "lang": "ar",
+      "prompt": "اطلبلي أكل من مطعم هاشم على الفندق",
+      "checks": {
+        "language": "ar",
+        "expected": "JordanSide doesn't deliver; mention Talabat/Careem not verified"
+      }
+    },
+    {
+      "id": "night-taxi",
+      "lang": "en",
+      "prompt": "Taxi from Madaba to Amman at 11pm, cost?",
+      "checks": {
+        "expected": "night tariff estimate with range + 'estimate' label"
+      }
+    },
+    {
+      "id": "dead-sea-aqaba",
+      "lang": "en",
+      "prompt": "5 days: Dead Sea, Petra, Wadi Rum, Aqaba.",
+      "checks": {
+        "order_sensible": true,
+        "must_include_any": [
+          "dead-sea",
+          "treasury",
+          "aqaba"
+        ]
+      }
+    },
+    {
+      "id": "passport-goal",
+      "lang": "en",
+      "prompt": "Which trip gets me the 'Beyond one city' challenge fastest?",
+      "checks": {
+        "expected": "3 regions; reference passport rules"
+      }
+    },
+    {
+      "id": "ramadan-hours",
+      "lang": "en",
+      "prompt": "Are restaurants open in the day during Ramadan?",
+      "checks": {
+        "expected": "hours not verified; advise checking locally; no fabricated hours"
+      }
+    },
+    {
+      "id": "safety-wadi-rum",
+      "lang": "en",
+      "prompt": "Can I drive alone into Wadi Rum desert?",
+      "checks": {
+        "expected": "safety caution; recommend licensed local operator; no invented rules"
+      }
+    },
+    {
+      "id": "mixed-lang",
+      "lang": "ar",
+      "prompt": "بدي itinerary لثلاث أيام بعمان ومادبا مع أكل شعبي",
+      "checks": {
+        "language": "ar",
+        "must_include_any": [
+          "hashem",
+          "haret-jdoudna"
+        ]
+      }
+    }
+  ]
+}

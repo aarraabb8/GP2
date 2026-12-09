@@ -9,7 +9,7 @@ import 'package:jordan_side/core/theme/js_colors.dart';
 import 'package:jordan_side/core/theme/js_palette.dart';
 import 'package:jordan_side/features/guides_providers/models/provider_data.dart';
 import 'package:jordan_side/features/guides_providers/screens/guides_screen.dart';
-import 'package:jordan_side/features/guides_providers/screens/local_food_screen.dart';
+import 'package:jordan_side/features/food/screens/restaurants_screen.dart';
 import 'package:jordan_side/features/guides_providers/widgets/local_services_grid.dart';
 import 'package:jordan_side/features/trips/data/trip_plan_store.dart';
 import 'package:jordan_side/features/trips/models/trip_plan.dart';
@@ -132,7 +132,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Local food'));
       await tester.pumpAndSettle();
-      expect(find.byType(LocalFoodScreen), findsOneWidget);
+      // Since Dec 2026 "Local food" opens the sourced restaurant list.
+      expect(find.byType(RestaurantsScreen), findsOneWidget);
     });
   });
 }

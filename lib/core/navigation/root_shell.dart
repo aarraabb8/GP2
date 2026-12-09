@@ -5,21 +5,23 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../features/discover/screens/explore_screen.dart';
+import '../../features/explore/places_explore_screen.dart';
 import '../../features/discover/screens/home_screen.dart';
 import '../../features/missions/services/mission_sync_service.dart';
 import '../../features/missions/services/offline_map_store.dart';
 import '../../features/passport/data/passport_catalog.dart';
 import '../../features/passport/screens/passport_detail_screens.dart';
 import '../../features/passport/screens/passport_screen.dart';
-import '../../features/profile/screens/profile_screen.dart';
+import '../../features/planner/screens/plan_screen.dart';
 import '../../features/trips/screens/my_trips_screen.dart';
 import '../theme/js_colors.dart';
 import '../theme/js_typography.dart';
 import '../widgets/js_components.dart';
 
-/// The five root destinations (Figma "Nav/Tab Bar V2").
-enum RootTab { home, explore, passport, trips, profile }
+/// The five root destinations (Figma "Nav/Tab Bar V4", local-first):
+/// Home (local trips & people) · Explore (places) · Plan (trip planner) ·
+/// Trips · Passport. Profile opens from the Home header avatar.
+enum RootTab { home, explore, plan, trips, passport }
 
 /// Lets screens inside the shell switch tabs without knowing about it.
 class RootShellScope extends InheritedWidget {
@@ -55,10 +57,13 @@ class RootShell extends StatefulWidget {
     final stamp = PassportCatalog.stamp(stampId);
     if (state == null || stamp == null) return;
     state._select(RootTab.passport.index);
-    final nav = state._keys[RootTab.passport.index].currentState;
-    nav?.popUntil((r) => r.isFirst);
-    nav?.push(MaterialPageRoute<void>(builder: (_) => RegionScreen(regionId: stamp.regionId)));
-    nav?.push(MaterialPageRoute<void>(builder: (_) => StampDetailScreen(stampId: stampId)));
+    // The Passport tab's navigator may not exist until the next frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final nav = state._keys[RootTab.passport.index].currentState;
+      nav?.popUntil((r) => r.isFirst);
+      nav?.push(MaterialPageRoute<void>(builder: (_) => RegionScreen(regionId: stamp.regionId)));
+      nav?.push(MaterialPageRoute<void>(builder: (_) => StampDetailScreen(stampId: stampId)));
+    });
   }
 
   @override
@@ -86,10 +91,10 @@ class _RootShellState extends State<RootShell> {
 
   Widget _root(RootTab t) => switch (t) {
         RootTab.home => const HomeScreen(),
-        RootTab.explore => const ExploreScreen(),
-        RootTab.passport => const PassportScreen(),
+        RootTab.explore => const PlacesExploreScreen(),
+        RootTab.plan => const TripPlannerScreen(),
         RootTab.trips => const MyTripsScreen(),
-        RootTab.profile => const ProfileScreen(),
+        RootTab.passport => const PassportScreen(),
       };
 
   void _select(int i) {
@@ -145,8 +150,8 @@ class _RootShellState extends State<RootShell> {
   }
 }
 
-/// Bottom tab bar (Figma "Nav/Tab Bar V2"): Home · Explore · Passport ·
-/// Trips · Profile, always labelled. Row order follows the reading
+/// Bottom tab bar (Figma "Nav/Tab Bar V4"): Home · Explore · Plan ·
+/// Trips · Passport, always labelled. Row order follows the reading
 /// direction, so Home sits on the right in Arabic.
 class JsTabBar extends StatelessWidget {
   const JsTabBar({super.key, required this.selected, required this.onTap});
@@ -157,9 +162,9 @@ class JsTabBar extends StatelessWidget {
   static const _icons = [
     Icons.home_outlined,
     Icons.explore_outlined,
-    Icons.badge_outlined,
+    Icons.auto_awesome_outlined,
     Icons.calendar_month_outlined,
-    Icons.person_outline,
+    Icons.badge_outlined,
   ];
 
   @override
@@ -168,9 +173,9 @@ class JsTabBar extends StatelessWidget {
     final labels = [
       context.tr('Home', 'الرئيسية'),
       context.tr('Explore', 'استكشف'),
-      context.tr('Passport', 'الجواز'),
+      context.tr('Plan', 'خطّط'),
       context.tr('Trips', 'رحلاتي'),
-      context.tr('Profile', 'حسابي'),
+      context.tr('Passport', 'الجواز'),
     ];
     return Material(
       color: c.navBg,
@@ -201,7 +206,8 @@ class JsTabBar extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(15),
                               ),
                               // Basalt on brass = 7.1:1.
-                              child: i == 2
+                              alignment: Alignment.center,
+                              child: i == 4
                                   ? JsPassportIcon(size: 22, color: selected == i ? JsColors.basalt : c.navFgMuted)
                                   : Icon(_icons[i], size: 22, color: selected == i ? JsColors.basalt : c.navFgMuted),
                             ),

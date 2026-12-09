@@ -16,6 +16,7 @@ import '../../missions/services/mission_visit_store.dart';
 import '../data/passport_catalog.dart';
 import '../data/passport_repository.dart';
 import '../models/passport_models.dart';
+import 'progress_screens.dart';
 import '../widgets/passport_widgets.dart';
 
 void _push(BuildContext context, Widget page) =>
@@ -764,7 +765,10 @@ class AchievementsScreen extends StatelessWidget {
                 for (final a in store.achievements)
                   SizedBox(
                     width: w,
-                    child: _card(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => showAchievementDetail(context, a),
+                      child: _card(
                       context,
                       Column(children: [
                         AchievementSeal(progress: a, size: 80),
@@ -777,6 +781,7 @@ class AchievementsScreen extends StatelessWidget {
                           color: c.textTertiary,
                         ),
                       ]),
+                    ),
                     ),
                   ),
               ]);

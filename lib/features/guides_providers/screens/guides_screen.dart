@@ -26,6 +26,8 @@ class _GuidesScreenState extends State<GuidesScreen> {
     return GpPage(
       title: 'Guides - Petra',
       children: [
+        const DemoGuidesNotice(),
+        const SizedBox(height: 12),
         Wrap(
           spacing: 6,
           runSpacing: 7,
@@ -74,7 +76,7 @@ class _GuidesScreenState extends State<GuidesScreen> {
                         gpText(g.location, color: gpSoft, size: 10),
                         const SizedBox(height: 4),
                         gpText(
-                          '★ ${g.rating} (${g.reviews})  ·  Verified',
+                          'DEMO profile · sample rating ${g.rating}',
                           color: gpClay,
                           size: 11,
                         ),

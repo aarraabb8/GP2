@@ -26,3 +26,30 @@ class GpPage extends StatelessWidget {
  @override Widget build(BuildContext context)=>Scaffold(backgroundColor:gpCream,appBar:AppBar(backgroundColor:gpCream,centerTitle:true,elevation:0,automaticallyImplyLeading:false,leading:back&&Navigator.of(context).canPop()?const Center(child:JsBackButton()):null,leadingWidth:64,title:Text(title,style:TextStyle(fontSize:12,color:gpInk)),toolbarHeight:52),body:SafeArea(child:ListView(padding:const EdgeInsets.fromLTRB(18,8,18,24),children:children)),bottomNavigationBar:bottom==null?null:SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(18,10,18,12),child:bottom!)));
 }
 class GpReviewCard extends StatelessWidget {final String name,comment;const GpReviewCard({super.key,required this.name,required this.comment});@override Widget build(BuildContext context)=>Container(margin:const EdgeInsets.only(bottom:9),padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:JsPalette.surface,border:Border.all(color:gpLine),borderRadius:BorderRadius.circular(13)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[CircleAvatar(radius:16,backgroundColor:gpLine,child:Text('SK',style:TextStyle(color:gpClay,fontSize:10))),const SizedBox(width:9),Expanded(child:gpText(name,weight:FontWeight.bold)),gpText('Oct 2026',size:10,color:gpSoft)]),const SizedBox(height:8),gpText('★ 5.0',color:gpClay),const SizedBox(height:6),gpText(comment)]));}
+
+/// Honest notice shown above demo guide listings: these are sample profiles,
+/// not real people, plus how a traveller can verify a licensed guide today.
+class DemoGuidesNotice extends StatelessWidget {
+  const DemoGuidesNotice({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: JsPalette.surface,
+          border: Border.all(color: gpLine),
+          borderRadius: BorderRadius.circular(13),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          gpText('Demo guides', weight: FontWeight.bold),
+          const SizedBox(height: 4),
+          gpText(
+            'These are sample profiles for the prototype, not real guides; ratings are placeholders. '
+            'Before hiring any guide in Jordan, ask to see their Ministry of Tourism & Antiquities guide licence card, '
+            'or ask the Jordan Tour Guides Association or your hotel to confirm it.',
+            size: 11,
+            color: gpSoft,
+          ),
+        ]),
+      );
+}

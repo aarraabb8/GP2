@@ -7,6 +7,8 @@ import 'filters_screen.dart';
 import 'place_details_screen.dart';
 import 'map_screen.dart';
 import '../../../core/theme/js_palette.dart';
+import '../../../core/widgets/js_components.dart';
+import '../../suggest_place/suggest_place_screen.dart';
 
 class ResultsScreen extends StatefulWidget {
   final String query;
@@ -213,12 +215,23 @@ class _ResultsScreenState extends State<ResultsScreen> {
                 children: [
                   if (matches.isEmpty)
                     Padding(
-                      padding: EdgeInsets.all(30),
-                      child: Center(
-                        child: Text(
-                          'No matching places yet',
-                          style: TextStyle(color: soft),
-                        ),
+                      padding: const EdgeInsets.all(30),
+                      child: Column(
+                        children: [
+                          Text(
+                            context.tr('No matching places yet', 'لا أماكن مطابقة بعد'),
+                            style: TextStyle(color: soft),
+                          ),
+                          const SizedBox(height: 8),
+                          // Figma page 01 flow 9: Suggest a place from an empty search.
+                          TextButton.icon(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(builder: (_) => const SuggestPlaceScreen()),
+                            ),
+                            icon: const Icon(Icons.add_location_alt_outlined),
+                            label: Text(context.tr('Can’t find it? Suggest a place', 'لم تجده؟ اقترح مكانًا')),
+                          ),
+                        ],
                       ),
                     ),
 

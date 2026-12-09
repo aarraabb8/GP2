@@ -6,6 +6,7 @@ import '../../../core/theme/js_typography.dart';
 
 import '../models/place_data.dart';
 import '../../../core/navigation/root_shell.dart';
+import '../../profile/screens/profile_screen.dart';
 import '../../../core/theme/js_palette.dart';
 
 /// Switches bottom-navigation tabs.
@@ -17,14 +18,21 @@ import '../../../core/theme/js_palette.dart';
 /// Tab order (Figma "Nav/Tab Bar V2"): 0 Home · 1 Explore · 2 Passport ·
 /// 3 Trips · 4 Profile.
 void openDiscoverTab(BuildContext context, int index, {int? current}) {
+  // Legacy order → V4 tabs. Profile is no longer a tab: open it as a page.
+  const legacy = [RootTab.home, RootTab.explore, RootTab.passport, RootTab.trips, null];
+  final tab = legacy[index.clamp(0, 4)];
+  if (tab == null) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen()));
+    return;
+  }
   final shell = RootShellScope.maybeOf(context);
   if (shell != null) {
-    shell.select(index);
+    shell.select(tab.index);
     return;
   }
   Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
     PageRouteBuilder<void>(
-      pageBuilder: (_, __, ___) => RootShell(initialTab: RootTab.values[index.clamp(0, 4)]),
+      pageBuilder: (_, __, ___) => RootShell(initialTab: tab),
       transitionDuration: Duration.zero,
       reverseTransitionDuration: Duration.zero,
     ),
