@@ -52,6 +52,14 @@ export interface Listing {
 
 export type BookingStatus = 'requested' | 'confirmed' | 'declined' | 'cancelled_by_tourist' | 'cancelled_by_provider' | 'completed';
 
+/** One step in a booking's life, written by whoever caused it. */
+export interface BookingEvent {
+  at: string; // ISO date-time
+  kind: 'requested' | 'confirmed' | 'declined' | 'cancelled' | 'completed' | 'note';
+  by: 'tourist' | 'provider' | 'admin' | 'system';
+  note?: string;
+}
+
 export interface Booking {
   id: string;
   ref: string;
@@ -63,6 +71,9 @@ export interface Booking {
   grossJod: number;
   status: BookingStatus;
   disputeOpen: boolean;
+  /** Cancellation policy version the tourist agreed to. Never changes after booking. */
+  policyVersion: number;
+  events: BookingEvent[];
   isDemo: boolean;
 }
 
@@ -81,11 +92,24 @@ export interface AuditEntry {
   details: string;
 }
 
+export type Role = 'owner' | 'reviewer' | 'support';
+
 export interface Admin {
   id: string;
   name: string;
-  role: 'owner' | 'reviewer' | 'support';
+  role: Role;
 }
+
+/** What each role may do. The backend must enforce the same table. */
+export type Permission =
+  | 'verify' | 'suspend_providers' | 'moderate_listings' | 'moderate_reviews' | 'resolve_disputes'
+  | 'booking_notes' | 'feedback' | 'places' | 'policy' | 'notify' | 'export';
+
+export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
+  owner: ['verify', 'suspend_providers', 'moderate_listings', 'moderate_reviews', 'resolve_disputes', 'booking_notes', 'feedback', 'places', 'policy', 'notify', 'export'],
+  reviewer: ['verify', 'moderate_listings', 'moderate_reviews', 'places', 'notify', 'export'],
+  support: ['resolve_disputes', 'booking_notes', 'feedback', 'notify', 'export'],
+};
 
 /** Required checklist before an approval can be saved. */
 export const VERIFICATION_CHECKLIST = [
@@ -120,6 +144,7 @@ export interface Dispute {
   status: 'open' | 'resolved';
   outcome?: DisputeOutcome;
   resolutionNote?: string;
+  resolvedAt?: string;
   isDemo: boolean;
 }
 
@@ -146,4 +171,25 @@ export interface PlaceRecord {
 export interface CancellationTier {
   label: string;
   refundPercent: number;
+}
+
+/** A published cancellation policy. Versions are never edited, only superseded. */
+export interface PolicyVersion {
+  version: number;
+  effectiveFrom: string; // ISO date
+  tiers: CancellationTier[];
+  publishedBy: string;
+  note: string;
+}
+
+/** A message waiting for the messaging service. Nothing is sent from the admin itself. */
+export interface Notice {
+  id: string;
+  at: string;
+  toKind: 'provider' | 'tourist' | 'all_providers';
+  toLabel: string;
+  subject: string;
+  body: string;
+  related: string; // e.g. provider/prv-a, booking/bk-3
+  status: 'queued';
 }

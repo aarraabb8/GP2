@@ -1,24 +1,28 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { DecisionError } from '../data/api';
+import { api, DecisionError, useCan } from '../data/api';
+import { downloadCsv, type Cell } from '../csv';
+import { getLang, t } from '../i18n';
 
 /* ───────────── Status pills ───────────── */
 
 const pillTone: Record<string, string> = {
-  pending: 'warn', changes_requested: 'warn', requested: 'warn', open: 'warn', new: 'warn',
+  pending: 'warn', changes_requested: 'warn', requested: 'warn', open: 'warn', new: 'warn', queued: 'warn',
   approved: 'ok', published: 'ok', confirmed: 'ok', completed: 'ok', resolved: 'ok', visible: 'ok', done: 'ok',
   rejected: 'bad', suspended: 'bad', declined: 'bad', cancelled_by_provider: 'bad', hidden: 'bad',
   cancelled_by_tourist: 'muted', draft: 'muted',
 };
 
+export const statusLabel = (status: string) => t(status.replace(/_/g, ' '));
+
 export function StatusPill({ status }: { status: string }) {
-  return <span className={`pill pill-${pillTone[status] ?? 'muted'}`}>{status.replace(/_/g, ' ')}</span>;
+  return <span className={`pill pill-${pillTone[status] ?? 'muted'}`}>{statusLabel(status)}</span>;
 }
 
 export function DemoTag() {
-  return <span className="pill pill-demo" title="Sample record, not real">DEMO</span>;
+  return <span className="pill pill-demo" title={t('Sample record, not real')}>DEMO</span>;
 }
 
-/* ───────────── Icons (inline, 20px, currentColor) ───────────── */
+/* ───────────── Icons (inline, currentColor) ───────────── */
 
 const paths: Record<string, string> = {
   back: 'M15 18l-6-6 6-6',
@@ -38,11 +42,18 @@ const paths: Record<string, string> = {
   key: 'M15 7a4 4 0 1 1-3.9 5H9v2H7v2H4v-3l5.1-5.1A4 4 0 0 1 15 7z',
   check: 'M5 12l5 5L20 7',
   x: 'M6 6l12 12 M18 6L6 18',
+  bell: 'M6 16V11a6 6 0 1 1 12 0v5l2 2H4z M10 21h4',
+  download: 'M12 4v11 M7 10l5 5 5-5 M5 20h14',
+  globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9 M12 3C9.5 5.7 8.2 8.7 8.2 12s1.3 6.3 3.8 9',
+  lock: 'M6 11h12v10H6z M8 11V8a4 4 0 0 1 8 0v3',
 };
+
+/** Arrows point "forward"/"back" in reading order, so they mirror in Arabic. */
+const directional = new Set(['back', 'chevron']);
 
 export function Icon({ name, size = 18 }: { name: keyof typeof paths | string; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className={directional.has(name) ? 'flip' : undefined} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {(paths[name] ?? '').split(' M').map((d, i) => <path key={i} d={i === 0 ? d : `M${d}`} />)}
     </svg>
   );
@@ -54,7 +65,7 @@ export interface Crumb { label: string; href?: string }
 
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
-    <nav className="crumbs" aria-label="Breadcrumb">
+    <nav className="crumbs" aria-label={t('Breadcrumb')}>
       {items.map((c, i) => (
         <span key={i} className="crumb">
           {i > 0 && <Icon name="chevron" size={14} />}
@@ -88,7 +99,7 @@ export function Card({ title, children, className, right }: { title?: string; ch
       {(title || right) && (
         <div className="card-head">
           {title && <h3>{title}</h3>}
-          {right}
+          {right && <div className="row">{right}</div>}
         </div>
       )}
       {children}
@@ -100,20 +111,96 @@ export function Empty({ text }: { text: string }) {
   return <p className="empty">{text}</p>;
 }
 
-export const fmtDate = (iso?: string) =>
-  iso ? new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+/** Note shown when the current role can't use a page's actions. */
+export function RoleNote({ allowed }: { allowed: boolean }) {
+  if (allowed) return null;
+  return <p className="alert small"><Icon name="lock" size={14} /> {t('Your role can view this page but not change it.')}</p>;
+}
 
-export const providerTypeLabel = (t: string) => (t === 'licensed_guide' ? 'Licensed guide' : t === 'business' ? 'Tourism business' : 'Local host');
+const locale = () => (getLang() === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB');
+
+export const fmtDate = (iso?: string) =>
+  iso ? new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString(locale(), { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+
+export const fmtDateTime = (iso: string) =>
+  new Date(iso).toLocaleString(locale(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+export const providerTypeLabel = (ty: string) => t(ty === 'licensed_guide' ? 'Licensed guide' : ty === 'business' ? 'Tourism business' : 'Local host');
 
 export const docLabel = (k: string) =>
-  ({ identity: 'National ID', mota_guide_licence: 'MoTA guide licence', commercial_registration: 'Commercial registration', tourism_approval: 'Tourism approval', venue_licence: 'Venue licence' })[k] ?? k;
+  t(({ identity: 'National ID', mota_guide_licence: 'MoTA guide licence', commercial_registration: 'Commercial registration', tourism_approval: 'Tourism approval', venue_licence: 'Venue licence' } as Record<string, string>)[k] ?? k);
+
+export const adminName = (id: string, admins: { id: string; name: string }[]) => admins.find((a) => a.id === id)?.name ?? id;
+
+/* ───────────── Timeline ───────────── */
+
+export interface TimelineItem { at: string; title: ReactNode; detail?: ReactNode; tone?: 'ok' | 'warn' | 'bad' | 'muted' }
+
+export function Timeline({ items, empty }: { items: TimelineItem[]; empty: string }) {
+  if (items.length === 0) return <Empty text={empty} />;
+  return (
+    <ol className="tl">
+      {items.map((it, i) => (
+        <li key={i} className={`tl-${it.tone ?? 'muted'}`}>
+          <span className="tl-dot" aria-hidden="true" />
+          <div>
+            <div className="tl-title">{it.title}</div>
+            {it.detail && <div className="small muted">{it.detail}</div>}
+          </div>
+          <time className="small muted nowrap" dateTime={it.at}>{it.at.length > 10 ? fmtDateTime(it.at) : fmtDate(it.at)}</time>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/* ───────────── Bar chart (one series, values labelled) ───────────── */
+
+export function BarChart({ rows, unit = '' }: { rows: { label: string; value: number; href?: string }[]; unit?: string }) {
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  return (
+    <div className="bars" role="table">
+      {rows.map((r) => {
+        const inner = (
+          <>
+            <span className="bar-l" role="cell">{r.label}</span>
+            <span className="bar-track" role="cell" aria-hidden="true"><span className="bar-fill" style={{ width: `${(r.value / max) * 100}%` }} /></span>
+            <span className="bar-v" role="cell">{unit}{r.value}</span>
+          </>
+        );
+        return r.href
+          ? <a key={r.label} className="bar-row" role="row" href={r.href} title={`${r.label}: ${unit}${r.value}`}>{inner}</a>
+          : <div key={r.label} className="bar-row" role="row" title={`${r.label}: ${unit}${r.value}`}>{inner}</div>;
+      })}
+    </div>
+  );
+}
+
+/* ───────────── CSV export button ───────────── */
+
+export function ExportButton({ kind, header, rows }: { kind: string; header: string[]; rows: () => Cell[][] }) {
+  const allowed = useCan('export');
+  const { run } = useFeedback();
+  const go = () => {
+    const data = rows();
+    run(() => {
+      api.logExport(kind, data.length);
+      downloadCsv(`jordanside-${kind}-DEMO-${new Date().toISOString().slice(0, 10)}.csv`, header, data);
+    }, t('CSV downloaded ({n} rows)', { n: data.length }));
+  };
+  return (
+    <button className="btn btn-secondary btn-sm" onClick={go} disabled={!allowed} title={allowed ? t('Download as CSV (Excel opens it)') : t('Your role cannot do this')}>
+      <Icon name="download" size={14} /> {t('Export CSV')}
+    </button>
+  );
+}
 
 /* ───────────── Toasts + confirm dialog ───────────── */
 
 interface ToastItem { id: number; text: string; tone: 'ok' | 'bad' }
-interface ConfirmReq { title: string; body: string; confirmLabel: string; danger?: boolean; needReason?: boolean; resolve: (reason: string | null) => void }
+interface ConfirmReq { title: string; body: string; confirmLabel: string; danger?: boolean; needReason?: boolean; reasonLabel?: string; resolve: (reason: string | null) => void }
 
-interface Feedback {
+interface FeedbackCtx {
   toast: (text: string, tone?: 'ok' | 'bad') => void;
   /** Resolves with the typed reason ("" when no reason field), or null when cancelled. */
   confirm: (o: Omit<ConfirmReq, 'resolve'>) => Promise<string | null>;
@@ -121,7 +208,7 @@ interface Feedback {
   run: (fn: () => void, success: string) => boolean;
 }
 
-const Ctx = createContext<Feedback | null>(null);
+const Ctx = createContext<FeedbackCtx | null>(null);
 export const useFeedback = () => {
   const c = useContext(Ctx);
   if (!c) throw new Error('FeedbackProvider missing');
@@ -137,14 +224,14 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
 
   const toast = useCallback((text: string, tone: 'ok' | 'bad' = 'ok') => {
     const id = seq.current++;
-    setToasts((t) => [...t, { id, text, tone }]);
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3800);
+    setToasts((x) => [...x, { id, text, tone }]);
+    setTimeout(() => setToasts((x) => x.filter((y) => y.id !== id)), 3800);
   }, []);
 
   const confirm = useCallback((o: Omit<ConfirmReq, 'resolve'>) => new Promise<string | null>((resolve) => { setReason(''); setReq({ ...o, resolve }); }), []);
 
   const run = useCallback((fn: () => void, success: string) => {
-    try { fn(); toast(success); return true; } catch (e) { toast(e instanceof DecisionError ? e.message : 'Something went wrong', 'bad'); return false; }
+    try { fn(); toast(success); return true; } catch (e) { toast(e instanceof DecisionError ? t(e.message) : t('Something went wrong'), 'bad'); return false; }
   }, [toast]);
 
   const close = (value: string | null) => { req?.resolve(value); setReq(null); };
@@ -161,8 +248,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={{ toast, confirm, run }}>
       {children}
       <div className="toasts" role="status" aria-live="polite">
-        {toasts.map((t) => (
-          <div key={t.id} className={`toast toast-${t.tone}`}><Icon name={t.tone === 'ok' ? 'check' : 'x'} size={16} /> {t.text}</div>
+        {toasts.map((x) => (
+          <div key={x.id} className={`toast toast-${x.tone}`}><Icon name={x.tone === 'ok' ? 'check' : 'x'} size={16} /> {x.text}</div>
         ))}
       </div>
       {req && (
@@ -170,9 +257,9 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
           <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" ref={dialogRef} onClick={(e) => e.stopPropagation()}>
             <h3 id="dlg-title">{req.title}</h3>
             <p className="muted">{req.body}</p>
-            {req.needReason && <textarea placeholder="Reason (required — recorded in the audit log)" value={reason} onChange={(e) => setReason(e.target.value)} />}
+            {req.needReason && <textarea aria-label={req.reasonLabel ?? t('Reason')} placeholder={req.reasonLabel ?? t('Reason (required — recorded in the audit log)')} value={reason} onChange={(e) => setReason(e.target.value)} />}
             <div className="row end">
-              <button className="btn btn-secondary" onClick={() => close(null)}>Cancel</button>
+              <button className="btn btn-secondary" onClick={() => close(null)}>{t('Cancel')}</button>
               <button
                 className={`btn ${req.danger ? 'btn-danger-solid' : 'btn-primary'}`}
                 disabled={req.needReason && !reason.trim()}

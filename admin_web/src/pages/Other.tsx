@@ -1,45 +1,85 @@
 import { useState } from 'react';
-import { api, commissionFor, hasExpiredDocument, useAdminState } from '../data/api';
-import type { BookingStatus } from '../data/types';
-import { Card, DemoTag, docLabel, Empty, fmtDate, Icon, PageHeader, providerTypeLabel, StatusPill, useFeedback } from '../components/ui';
+import { api, can, commissionFor, expiringSoon, hasExpiredDocument, useAdminState, useCan } from '../data/api';
+import type { BookingStatus, Notice, Permission, Role } from '../data/types';
+import { ROLE_PERMISSIONS } from '../data/types';
+import {
+  adminName, BarChart, Card, DemoTag, docLabel, Empty, ExportButton, fmtDate, Icon, PageHeader, providerTypeLabel,
+  RoleNote, statusLabel, StatusPill, Timeline, useFeedback, type TimelineItem,
+} from '../components/ui';
+import { t } from '../i18n';
+
+/* ───────────── Overview ───────────── */
 
 export function Overview() {
   const s = useAdminState();
-  const expiring = s.providers.filter((p) => p.status === 'approved' && p.documents.some((d) => d.expiresOn && d.expiresOn < new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10)));
-  const tiles: [string, number, string, string][] = [
-    ['Applications waiting', s.providers.filter((p) => p.status === 'pending').length, '#verification', 'shield'],
-    ['Open disputes', s.disputes.filter((d) => d.status === 'open').length, '#disputes', 'scale'],
-    ['Reported reviews', s.reviews.filter((r) => r.reported).length, '#reviews', 'star'],
-    ['Booking requests', s.bookings.filter((b) => b.status === 'requested').length, '#bookings', 'ticket'],
-    ['Approved providers', s.providers.filter((p) => p.status === 'approved').length, '#providers', 'users'],
-    ['Published listings', s.listings.filter((l) => l.status === 'published').length, '#listings', 'map'],
-    ['New feedback', s.feedback.filter((f) => f.status === 'new').length, '#feedback', 'chat'],
-    ['Places to re-check', s.places.filter((p) => p.needsRecheck).length, '#places', 'pin'],
+  const { run } = useFeedback();
+  const canNotify = can(s.currentAdmin.role, 'notify');
+  const expiring = s.providers.map((p) => ({ p, on: expiringSoon(p, 30) })).filter((x) => x.on);
+  const reminded = (id: string) => s.notices.some((n) => n.related === `provider/${id}` && n.subject === 'Your licence expires soon');
+  const tiles: [string, number, string, string, boolean][] = [
+    ['Applications waiting', s.providers.filter((p) => p.status === 'pending').length, '#verification', 'shield', true],
+    ['Open disputes', s.disputes.filter((d) => d.status === 'open').length, '#disputes', 'scale', true],
+    ['Reported reviews', s.reviews.filter((r) => r.reported).length, '#reviews', 'star', true],
+    ['Licences expiring (30 days)', expiring.length, '#overview-expiring', 'key', true],
+    ['Booking requests', s.bookings.filter((b) => b.status === 'requested').length, '#bookings', 'ticket', false],
+    ['Approved providers', s.providers.filter((p) => p.status === 'approved').length, '#providers', 'users', false],
+    ['New feedback', s.feedback.filter((f) => f.status === 'new').length, '#feedback', 'chat', false],
+    ['Messages waiting to send', s.notices.length, '#notifications', 'bell', false],
   ];
+  const byStatus: BookingStatus[] = ['requested', 'confirmed', 'completed', 'cancelled_by_tourist', 'cancelled_by_provider', 'declined'];
+  const listing = (id: string) => s.listings.find((l) => l.id === id);
+  const commissionByProvider = s.providers
+    .map((p) => ({ label: p.displayName, href: `#provider-${p.id}`, value: Math.round(s.bookings.filter((b) => b.providerId === p.id).reduce((sum, b) => sum + (commissionFor(b, listing(b.listingId), s.rules)?.amountJod ?? 0), 0) * 100) / 100 }))
+    .filter((r) => r.value > 0)
+    .sort((a, b) => b.value - a.value);
   return (
     <>
-      <PageHeader title="Overview" sub="What needs attention today. Counts come from the current data source; no revenue is shown until a payment provider is connected." />
+      <PageHeader title={t('Overview')} sub={t('What needs attention today. Counts come from the current data source; no revenue is shown until a payment provider is connected.')} />
       <div className="tiles">
-        {tiles.map(([label, n, href, icon]) => (
-          <a className={`tile ${n > 0 && ['Applications waiting', 'Open disputes', 'Reported reviews'].includes(label) ? 'tile-hot' : ''}`} key={label} href={href}>
+        {tiles.map(([label, n, href, icon, hot]) => (
+          <a className={`tile ${n > 0 && hot ? 'tile-hot' : ''}`} key={label} href={href === '#overview-expiring' ? '#overview' : href}
+            onClick={href === '#overview-expiring' ? (e) => { e.preventDefault(); document.getElementById('expiring')?.scrollIntoView({ behavior: 'smooth' }); } : undefined}>
             <span className="tile-top"><Icon name={icon} size={18} /><span className="tile-n">{n}</span></span>
-            <span className="tile-l">{label}</span>
+            <span className="tile-l">{t(label)}</span>
           </a>
         ))}
       </div>
-      {expiring.length > 0 && (
-        <Card title="Licences expiring within 30 days">
-          <ul className="plain">{expiring.map((p) => <li key={p.id}><a href={`#provider-${p.id}`}>{p.displayName}</a></li>)}</ul>
+      <div className="cols">
+        <Card title={t('Bookings by status')} className="grow" right={<DemoTag />}>
+          <BarChart rows={byStatus.map((st) => ({ label: statusLabel(st), value: s.bookings.filter((b) => b.status === st).length, href: '#bookings' }))} />
+          <p className="muted small">{t('Count of bookings in the current data. Sample data only — not a real trend.')}</p>
         </Card>
-      )}
-      <Card title="Recent activity" right={<a className="link" href="#audit">Full audit log →</a>}>
-        <ul className="timeline">
-          {s.audit.slice(0, 6).map((a) => <li key={a.id}><span className="muted small">{a.at.replace('T', ' ')}</span><span><strong>{a.action}</strong> · {a.target} · {a.actor}</span></li>)}
-        </ul>
+        <Card title={t('Commission owed by provider (JOD, not collected)')} className="side" right={<DemoTag />}>
+          {commissionByProvider.length === 0 ? <Empty text={t('No confirmed or completed bookings yet.')} /> : <BarChart rows={commissionByProvider} unit="JOD " />}
+          <p className="muted small">{t('Confirmed and completed bookings under the current rates.')}</p>
+        </Card>
+      </div>
+      <div id="expiring">
+        <Card title={t('Licences expiring within 30 days')}>
+          {expiring.length === 0 ? <Empty text={t('No licences expire in the next 30 days.')} /> : (
+            <table>
+              <thead><tr><th>{t('Provider')}</th><th>{t('Expires')}</th><th /></tr></thead>
+              <tbody>{expiring.map(({ p, on }) => (
+                <tr key={p.id}>
+                  <td><a href={`#provider-${p.id}`}>{p.displayName}</a> {p.isDemo && <DemoTag />}</td>
+                  <td className="nowrap bad">{fmtDate(on)}</td>
+                  <td className="right">{reminded(p.id)
+                    ? <span className="pill pill-ok">{t('Reminder queued')}</span>
+                    : <button className="btn btn-secondary btn-sm" disabled={!canNotify} onClick={() => run(() => api.sendExpiryReminder(p.id), t('Reminder queued'))}><Icon name="bell" size={14} /> {t('Send reminder')}</button>}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          )}
+        </Card>
+      </div>
+      <Card title={t('Recent activity')} right={<a className="link" href="#audit">{t('Full audit log')} →</a>}>
+        <Timeline empty={t('No admin actions yet.')} items={s.audit.slice(0, 6).map((a) => ({ at: a.at, title: <><code>{a.action}</code> · {a.target}</>, detail: `${adminName(a.actor, s.admins)}${a.details ? ` — ${a.details}` : ''}` }))} />
       </Card>
     </>
   );
 }
+
+/* ───────────── Providers ───────────── */
 
 export function Providers() {
   const { providers, listings } = useAdminState();
@@ -48,20 +88,25 @@ export function Providers() {
   const rows = providers.filter((p) => (status === 'all' || p.status === status) && `${p.displayName} ${p.region}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <>
-      <PageHeader title="Providers" sub="Guides, hosts and businesses. Open one to see documents, listings and history." right={<input type="search" placeholder="Search name or region" value={q} onChange={(e) => setQ(e.target.value)} />} />
+      <PageHeader title={t('Providers')} sub={t('Guides, hosts and businesses. Open one to see documents, listings and history.')}
+        right={<>
+          <input type="search" aria-label={t('Search name or region')} placeholder={t('Search name or region')} value={q} onChange={(e) => setQ(e.target.value)} />
+          <ExportButton kind="providers" header={['id', 'name', 'category', 'region', 'status', 'approved_on', 'listings', 'next_expiry', 'demo']}
+            rows={() => rows.map((p) => [p.id, p.displayName, p.type, p.region, p.status, p.approvedAt ?? '', listings.filter((l) => l.providerId === p.id).length, p.documents.map((d) => d.expiresOn).filter(Boolean).sort()[0] ?? '', p.isDemo])} />
+        </>} />
       <div className="row filters">
-        {['all', 'approved', 'pending', 'changes_requested', 'rejected', 'suspended'].map((s) => (
-          <button key={s} className={`chip ${status === s ? 'chip-on' : ''}`} onClick={() => setStatus(s)}>{s.replace(/_/g, ' ')}</button>
+        {['all', 'approved', 'pending', 'changes_requested', 'rejected', 'suspended'].map((st) => (
+          <button key={st} className={`chip ${status === st ? 'chip-on' : ''}`} onClick={() => setStatus(st)}>{statusLabel(st)}</button>
         ))}
       </div>
       <Card>
-        {rows.length === 0 ? <Empty text="No providers match." /> : (
+        {rows.length === 0 ? <Empty text={t('No providers match.')} /> : (
           <table>
-            <thead><tr><th>Name</th><th>Category</th><th>Region</th><th>Status</th><th>Approved</th><th>Listings</th><th /></tr></thead>
+            <thead><tr><th>{t('Name')}</th><th>{t('Category')}</th><th>{t('Region')}</th><th>{t('Status')}</th><th>{t('Approved')}</th><th>{t('Listings')}</th><th /></tr></thead>
             <tbody>
               {rows.map((p) => (
                 <tr key={p.id} className="clickable" onClick={() => (location.hash = `provider-${p.id}`)}>
-                  <td><strong>{p.displayName}</strong> {p.isDemo && <DemoTag />}</td>
+                  <td><strong>{p.displayName}</strong> {p.isDemo && <DemoTag />}{expiringSoon(p) && <span className="pill pill-warn gap-l">{t('licence expiring')}</span>}</td>
                   <td>{providerTypeLabel(p.type)}</td>
                   <td>{p.region}</td>
                   <td><StatusPill status={p.status} /></td>
@@ -78,84 +123,127 @@ export function Providers() {
   );
 }
 
+/** Writes a message into the outbox. Nothing is sent until a messaging service exists. */
+export function MessageForm({ to }: { to: Pick<Notice, 'toKind' | 'toLabel' | 'related'> }) {
+  const allowed = useCan('notify');
+  const { run } = useFeedback();
+  const [subject, setSubject] = useState('');
+  const [body, setBody] = useState('');
+  if (!allowed) return <p className="muted small"><Icon name="lock" size={14} /> {t('Your role cannot send messages.')}</p>;
+  return (
+    <div className="stack">
+      <input aria-label={t('Subject')} placeholder={t('Subject')} value={subject} onChange={(e) => setSubject(e.target.value)} />
+      <textarea aria-label={t('Message')} placeholder={t('Message to {name}', { name: to.toLabel })} value={body} onChange={(e) => setBody(e.target.value)} />
+      <div className="row end">
+        <button className="btn btn-primary btn-sm" disabled={!subject.trim() || !body.trim()}
+          onClick={() => run(() => api.sendMessage(to, subject, body), t('Message queued — see Notifications')) && (setSubject(''), setBody(''))}>
+          <Icon name="bell" size={14} /> {t('Queue message')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function ProviderDetail({ id }: { id: string }) {
   const s = useAdminState();
   const { run, confirm } = useFeedback();
+  const canSuspend = can(s.currentAdmin.role, 'suspend_providers');
   const p = s.providers.find((x) => x.id === id);
-  if (!p) return <Empty text="Provider not found." />;
+  if (!p) return <Empty text={t('Provider not found.')} />;
   const lst = s.listings.filter((l) => l.providerId === id);
+  const bks = s.bookings.filter((b) => b.providerId === id);
   const history = s.audit.filter((a) => a.target.startsWith(`provider/${id}`));
+  const exp = expiringSoon(p, 60);
   const suspend = async () => {
-    const reason = await confirm({ title: `Suspend ${p.displayName}?`, body: 'They disappear from the tourist app and their published listings are suspended. Existing bookings are not cancelled automatically.', confirmLabel: 'Suspend', danger: true, needReason: true });
-    if (reason !== null) run(() => api.suspendProvider(p.id, reason), 'Provider suspended');
+    const reason = await confirm({ title: t('Suspend {name}?', { name: p.displayName }), body: t('They disappear from the tourist app and their published listings are suspended. Existing bookings are not cancelled automatically.'), confirmLabel: t('Suspend'), danger: true, needReason: true });
+    if (reason !== null) run(() => api.suspendProvider(p.id, reason), t('Provider suspended'));
   };
   return (
     <>
-      <PageHeader back={{ href: '#providers', label: 'Providers' }} title={p.displayName} sub={`${providerTypeLabel(p.type)} · ${p.region} · ${p.languages.join(', ')} · ${p.specialties.join(', ')}`}
+      <PageHeader back={{ href: '#providers', label: t('Providers') }} title={p.displayName} sub={`${providerTypeLabel(p.type)} · ${p.region} · ${p.languages.join(', ')} · ${p.specialties.join(', ')}`}
         right={<>
           <StatusPill status={p.status} />{p.isDemo && <DemoTag />}
-          {p.status === 'approved' && <button className="btn btn-danger" onClick={suspend}>Suspend</button>}
-          {p.status === 'suspended' && <button className="btn btn-secondary" onClick={() => run(() => api.restoreProvider(p.id), 'Provider restored')}>Restore</button>}
-          {p.status === 'pending' && <a className="btn btn-primary" href={`#review-${p.id}`}>Review application</a>}
+          {p.status === 'approved' && <button className="btn btn-danger" disabled={!canSuspend} title={canSuspend ? undefined : t('Your role cannot do this')} onClick={suspend}>{t('Suspend')}</button>}
+          {p.status === 'suspended' && <button className="btn btn-secondary" disabled={!canSuspend} onClick={() => run(() => api.restoreProvider(p.id), t('Provider restored'))}>{t('Restore')}</button>}
+          {p.status === 'pending' && <a className="btn btn-primary" href={`#review-${p.id}`}>{t('Review application')}</a>}
         </>} />
+      {exp && (
+        <div className="alert alert-warn row">
+          <span>{t('A document expires on {date}.', { date: fmtDate(exp) })}</span>
+          <button className="btn btn-secondary btn-sm" disabled={!can(s.currentAdmin.role, 'notify')} onClick={() => run(() => api.sendExpiryReminder(p.id), t('Reminder queued'))}><Icon name="bell" size={14} /> {t('Send reminder')}</button>
+        </div>
+      )}
       <div className="cols">
-        <Card title="Documents" className="grow">
+        <Card title={t('Documents')} className="grow">
           <table>
-            <thead><tr><th>Document</th><th>Number</th><th>Expires</th><th /></tr></thead>
+            <thead><tr><th>{t('Document')}</th><th>{t('Number')}</th><th>{t('Expires')}</th><th /></tr></thead>
             <tbody>{p.documents.map((d) => (
               <tr key={d.kind}><td>{docLabel(d.kind)}</td><td>{d.number ?? '—'}</td><td className={d.expiresOn && hasExpiredDocument({ ...p, documents: [d] }) ? 'bad' : ''}>{fmtDate(d.expiresOn)}</td>
-                <td className="right"><button className="btn btn-ghost btn-sm" onClick={() => run(() => api.viewDocument(p.id, d.kind), 'Document view logged')}>View</button></td></tr>
+                <td className="right"><button className="btn btn-ghost btn-sm" disabled={!can(s.currentAdmin.role, 'verify')} onClick={() => run(() => api.viewDocument(p.id, d.kind), t('Document view logged'))}>{t('View')}</button></td></tr>
             ))}</tbody>
           </table>
         </Card>
-        <Card title="Badge shown to tourists" className="side">
+        <Card title={t('Badge shown to tourists')} className="side">
           {p.status === 'approved'
-            ? <p><strong>{providerTypeLabel(p.type)}</strong> · checked by JordanSide on {fmtDate(p.approvedAt)}</p>
-            : <p className="muted">Not visible to tourists ({p.status.replace(/_/g, ' ')}).</p>}
-          {p.lastDecisionReason && <p className="small muted">Last reason: “{p.lastDecisionReason}”</p>}
+            ? <p><strong>{providerTypeLabel(p.type)}</strong> · {t('checked by JordanSide on {date}', { date: fmtDate(p.approvedAt) })}</p>
+            : <p className="muted">{t('Not visible to tourists')} ({statusLabel(p.status)}).</p>}
+          {p.lastDecisionReason && <p className="small muted">{t('Last reason')}: “{p.lastDecisionReason}”</p>}
         </Card>
       </div>
-      <Card title={`Listings (${lst.length})`}>
-        {lst.length === 0 ? <Empty text="No listings yet." /> : (
-          <ul className="plain">{lst.map((l) => <li key={l.id}><a href="#listings">{l.title}</a> <StatusPill status={l.status} /></li>)}</ul>
-        )}
-      </Card>
-      <Card title="History">
-        {history.length === 0 ? <Empty text="No admin actions yet." /> : (
-          <ul className="timeline">{history.map((h) => <li key={h.id}><span className="muted small">{h.at.replace('T', ' ')}</span><span><strong>{h.action}</strong> by {h.actor}{h.details ? ` — ${h.details}` : ''}</span></li>)}</ul>
-        )}
+      <div className="cols">
+        <Card title={`${t('Listings')} (${lst.length})`} className="grow">
+          {lst.length === 0 ? <Empty text={t('No listings yet.')} /> : (
+            <ul className="plain">{lst.map((l) => <li key={l.id}><a href="#listings">{l.title}</a> <StatusPill status={l.status} /></li>)}</ul>
+          )}
+          <h3>{t('Bookings')} ({bks.length})</h3>
+          {bks.length === 0 ? <Empty text={t('No bookings yet.')} /> : (
+            <ul className="plain">{bks.map((b) => <li key={b.id}><a href={`#booking-${b.id}`}>{b.ref}</a> · {fmtDate(b.date)} <StatusPill status={b.status} /></li>)}</ul>
+          )}
+        </Card>
+        <Card title={t('Message this provider')} className="side">
+          <MessageForm to={{ toKind: 'provider', toLabel: p.displayName, related: `provider/${p.id}` }} />
+        </Card>
+      </div>
+      <Card title={t('History')}>
+        <Timeline empty={t('No admin actions yet.')} items={history.map((h) => ({ at: h.at, title: <><code>{h.action}</code> · {adminName(h.actor, s.admins)}</>, detail: h.details }))} />
       </Card>
     </>
   );
 }
 
+/* ───────────── Listings ───────────── */
+
 export function Listings() {
   const { listings, providers } = useAdminState();
+  const allowed = useCan('moderate_listings');
   const { run, confirm } = useFeedback();
   const name = (id: string) => providers.find((p) => p.id === id)?.displayName ?? id;
   const suspend = async (id: string, title: string) => {
-    const reason = await confirm({ title: `Suspend “${title}”?`, body: 'Tourists can no longer see or book it. The provider is told the reason.', confirmLabel: 'Suspend listing', danger: true, needReason: true });
-    if (reason !== null) run(() => api.setListingSuspended(id, true, reason), 'Listing suspended');
+    const reason = await confirm({ title: t('Suspend “{title}”?', { title }), body: t('Tourists can no longer see or book it. The provider is told the reason.'), confirmLabel: t('Suspend listing'), danger: true, needReason: true });
+    if (reason !== null) run(() => api.setListingSuspended(id, true, reason), t('Listing suspended'));
   };
   return (
     <>
-      <PageHeader title="Listings" sub="Trips and experiences published by approved providers." />
+      <PageHeader title={t('Listings')} sub={t('Trips and experiences published by approved providers.')}
+        right={<ExportButton kind="listings" header={['id', 'title', 'type', 'provider', 'region', 'price_per_person_jod', 'min_group', 'max_group', 'status', 'demo']}
+          rows={() => listings.map((l) => [l.id, l.title, l.type, name(l.providerId), l.region, l.pricePerPersonJod, l.minGroup, l.maxGroup, l.status, l.isDemo])} />} />
+      <RoleNote allowed={allowed} />
       <Card>
         <table>
-          <thead><tr><th>Title</th><th>Type</th><th>Provider</th><th>Region</th><th className="right">Price / person</th><th>Group</th><th>Status</th><th /></tr></thead>
+          <thead><tr><th>{t('Title')}</th><th>{t('Type')}</th><th>{t('Provider')}</th><th>{t('Region')}</th><th className="right">{t('Price / person')}</th><th>{t('Group')}</th><th>{t('Status')}</th><th /></tr></thead>
           <tbody>
             {listings.map((l) => (
               <tr key={l.id}>
                 <td><strong>{l.title}</strong> {l.isDemo && <DemoTag />}{l.suspendedReason && <div className="muted small">{l.suspendedReason}</div>}</td>
-                <td>{l.type.replace('_', ' ')}</td>
+                <td>{t(l.type.replace('_', ' '))}</td>
                 <td><a href={`#provider-${l.providerId}`}>{name(l.providerId)}</a></td>
                 <td>{l.region}</td>
                 <td className="right nowrap">JOD {l.pricePerPersonJod}</td>
-                <td>{l.minGroup}–{l.maxGroup}</td>
+                <td className="nowrap">{l.minGroup}–{l.maxGroup}</td>
                 <td><StatusPill status={l.status} /></td>
                 <td className="right">
-                  {l.status === 'published' && <button className="btn btn-danger btn-sm" onClick={() => suspend(l.id, l.title)}>Suspend</button>}
-                  {l.status === 'suspended' && <button className="btn btn-secondary btn-sm" onClick={() => run(() => api.setListingSuspended(l.id, false), 'Listing restored')}>Restore</button>}
+                  {l.status === 'published' && <button className="btn btn-danger btn-sm" disabled={!allowed} onClick={() => suspend(l.id, l.title)}>{t('Suspend')}</button>}
+                  {l.status === 'suspended' && <button className="btn btn-secondary btn-sm" disabled={!allowed} onClick={() => run(() => api.setListingSuspended(l.id, false), t('Listing restored'))}>{t('Restore')}</button>}
                 </td>
               </tr>
             ))}
@@ -166,6 +254,8 @@ export function Listings() {
   );
 }
 
+/* ───────────── Bookings ───────────── */
+
 const STATUSES: (BookingStatus | 'all')[] = ['all', 'requested', 'confirmed', 'completed', 'cancelled_by_tourist', 'cancelled_by_provider', 'declined'];
 
 export function Bookings() {
@@ -173,32 +263,35 @@ export function Bookings() {
   const [filter, setFilter] = useState<BookingStatus | 'all'>('all');
   const rows = bookings.filter((b) => filter === 'all' || b.status === filter);
   const listing = (id: string) => listings.find((l) => l.id === id);
-  const owed = rows.reduce((s, b) => s + (commissionFor(b, listing(b.listingId), rules)?.amountJod ?? 0), 0);
+  const pname = (id: string) => providers.find((p) => p.id === id)?.displayName ?? id;
+  const owed = rows.reduce((sum, b) => sum + (commissionFor(b, listing(b.listingId), rules)?.amountJod ?? 0), 0);
   return (
     <>
-      <PageHeader title="Bookings" sub="Payments are not connected: bookings are “request to book · pay the organizer on the day”. Commission shows what would be owed under the agreed rate." />
+      <PageHeader title={t('Bookings')} sub={t('Payments are not connected: bookings are “request to book · pay the organizer on the day”. Commission shows what would be owed under the agreed rate.')}
+        right={<ExportButton kind="bookings" header={['ref', 'listing', 'provider', 'tourist', 'date', 'seats', 'gross_jod', 'commission_rate_pct', 'commission_jod', 'status', 'policy_version', 'dispute_open', 'demo']}
+          rows={() => rows.map((b) => { const c = commissionFor(b, listing(b.listingId), rules); return [b.ref, listing(b.listingId)?.title ?? b.listingId, pname(b.providerId), b.touristLabel, b.date, b.seats, b.grossJod, c ? c.rateBps / 100 : '', c ? c.amountJod.toFixed(2) : '', b.status, b.policyVersion, b.disputeOpen, b.isDemo]; })} />} />
       <div className="row filters">
-        {STATUSES.map((s) => <button key={s} className={`chip ${filter === s ? 'chip-on' : ''}`} onClick={() => setFilter(s)}>{s.replace(/_/g, ' ')}</button>)}
+        {STATUSES.map((st) => <button key={st} className={`chip ${filter === st ? 'chip-on' : ''}`} onClick={() => setFilter(st)}>{statusLabel(st)}</button>)}
       </div>
-      <Card right={<span className="muted small">Commission owed on shown rows: <strong>JOD {owed.toFixed(2)}</strong> (not collected)</span>}>
-        {rows.length === 0 ? <Empty text="No bookings with this status." /> : (
+      <Card right={<span className="muted small">{t('Commission owed on shown rows')}: <strong>JOD {owed.toFixed(2)}</strong> ({t('not collected')})</span>}>
+        {rows.length === 0 ? <Empty text={t('No bookings with this status.')} /> : (
           <table>
-            <thead><tr><th>Ref</th><th>Listing</th><th>Provider</th><th>Date</th><th className="right">Seats</th><th className="right">Gross</th><th className="right">Rate</th><th className="right">Commission</th><th>Status</th></tr></thead>
+            <thead><tr><th>{t('Ref')}</th><th>{t('Listing')}</th><th>{t('Provider')}</th><th>{t('Date')}</th><th className="right">{t('Seats')}</th><th className="right">{t('Gross')}</th><th className="right">{t('Commission')}</th><th>{t('Status')}</th><th /></tr></thead>
             <tbody>
               {rows.map((b) => {
                 const l = listing(b.listingId);
                 const c = commissionFor(b, l, rules);
                 return (
-                  <tr key={b.id}>
-                    <td className="nowrap"><strong>{b.ref}</strong> {b.isDemo && <DemoTag />}</td>
+                  <tr key={b.id} className="clickable" onClick={() => (location.hash = `booking-${b.id}`)}>
+                    <td className="nowrap"><a href={`#booking-${b.id}`} onClick={(e) => e.stopPropagation()}><strong>{b.ref}</strong></a> {b.isDemo && <DemoTag />}</td>
                     <td>{l?.title ?? b.listingId}</td>
-                    <td><a href={`#provider-${b.providerId}`}>{providers.find((p) => p.id === b.providerId)?.displayName}</a></td>
+                    <td>{pname(b.providerId)}</td>
                     <td className="nowrap">{fmtDate(b.date)}</td>
                     <td className="right">{b.seats}</td>
                     <td className="right nowrap">JOD {b.grossJod}</td>
-                    <td className="right">{c ? `${c.rateBps / 100}%` : '—'}</td>
-                    <td className="right nowrap">{c ? `JOD ${c.amountJod.toFixed(2)}` : '—'}</td>
-                    <td><StatusPill status={b.status} />{b.disputeOpen && <a className="pill pill-bad gap-l" href="#disputes">dispute</a>}</td>
+                    <td className="right nowrap">{c ? `JOD ${c.amountJod.toFixed(2)} · ${c.rateBps / 100}%` : '—'}</td>
+                    <td className="nowrap"><StatusPill status={b.status} />{b.disputeOpen && <span className="pill pill-bad gap-l">{t('dispute')}</span>}</td>
+                    <td className="right"><Icon name="chevron" size={16} /></td>
                   </tr>
                 );
               })}
@@ -210,18 +303,93 @@ export function Bookings() {
   );
 }
 
+const EVENT_TITLE: Record<string, string> = {
+  requested: 'Booking requested', confirmed: 'Confirmed', declined: 'Declined', cancelled: 'Cancelled', completed: 'Trip completed', note: 'Admin note',
+};
+const EVENT_TONE: Record<string, TimelineItem['tone']> = { requested: 'warn', confirmed: 'ok', completed: 'ok', declined: 'bad', cancelled: 'bad', note: 'muted' };
+
+export function BookingDetail({ id }: { id: string }) {
+  const s = useAdminState();
+  const { run } = useFeedback();
+  const canNote = can(s.currentAdmin.role, 'booking_notes');
+  const [note, setNote] = useState('');
+  const b = s.bookings.find((x) => x.id === id);
+  if (!b) return <Empty text={t('Booking not found.')} />;
+  const l = s.listings.find((x) => x.id === b.listingId);
+  const p = s.providers.find((x) => x.id === b.providerId);
+  const c = commissionFor(b, l, s.rules);
+  const policy = s.policies.find((v) => v.version === b.policyVersion);
+  const latest = s.policies[s.policies.length - 1];
+  const dispute = s.disputes.filter((d) => d.bookingId === id);
+  const items: TimelineItem[] = [
+    ...b.events.map((e) => ({ at: e.at, title: `${t(EVENT_TITLE[e.kind])} · ${t(e.by)}`, detail: e.note, tone: EVENT_TONE[e.kind] })),
+    ...dispute.flatMap((d) => [
+      { at: `${d.openedAt}T00:00:00`, title: `${t('Dispute opened')} · ${t(d.openedBy)}`, detail: d.summary, tone: 'bad' as const },
+      ...(d.status === 'resolved' && d.resolvedAt ? [{ at: d.resolvedAt, title: `${t('Dispute resolved')} · ${statusLabel(d.outcome ?? '')}`, detail: d.resolutionNote, tone: 'ok' as const }] : []),
+    ]),
+    ...s.reviews.filter((r) => r.bookingId === id).map((r) => ({ at: `${r.createdAt}T00:00:00`, title: `${t('Review posted')} · ${'★'.repeat(r.rating)}`, detail: r.text, tone: 'muted' as const })),
+    ...s.notices.filter((n) => n.related === `booking/${id}`).map((n) => ({ at: n.at, title: `${t('Message queued')} → ${n.toLabel}`, detail: n.subject, tone: 'muted' as const })),
+  ].sort((x, y) => x.at.localeCompare(y.at));
+  return (
+    <>
+      <PageHeader back={{ href: '#bookings', label: t('Bookings') }} title={`${t('Booking')} ${b.ref}`} sub={`${l?.title ?? b.listingId} · ${fmtDate(b.date)}`}
+        right={<><StatusPill status={b.status} />{b.disputeOpen && <a className="pill pill-bad" href="#disputes">{t('dispute open')}</a>}{b.isDemo && <DemoTag />}</>} />
+      <div className="cols">
+        <Card title={t('Summary')} className="grow">
+          <dl className="facts">
+            <dt>{t('Listing')}</dt><dd>{l?.title ?? b.listingId}</dd>
+            <dt>{t('Provider')}</dt><dd>{p ? <a href={`#provider-${p.id}`}>{p.displayName}</a> : b.providerId}</dd>
+            <dt>{t('Tourist')}</dt><dd>{b.touristLabel}</dd>
+            <dt>{t('Trip date')}</dt><dd>{fmtDate(b.date)}</dd>
+            <dt>{t('Seats')}</dt><dd>{b.seats}</dd>
+            <dt>{t('Gross')}</dt><dd>JOD {b.grossJod} <span className="muted small">({t('paid to the organizer on the day')})</span></dd>
+            <dt>{t('Commission')}</dt><dd>{c ? `JOD ${c.amountJod.toFixed(2)} · ${c.rateBps / 100}% (${t('not collected')})` : t('None — booking not confirmed')}</dd>
+          </dl>
+        </Card>
+        <Card title={t('Cancellation policy v{n}', { n: b.policyVersion })} className="side">
+          <p className="muted small">{t('The version the tourist agreed to when booking. Later changes do not apply to this booking.')}</p>
+          {policy && <table><tbody>{policy.tiers.map((tier) => <tr key={tier.label}><td>{t(tier.label)}</td><td className="right nowrap">{tier.refundPercent}%</td></tr>)}</tbody></table>}
+          {latest.version !== b.policyVersion && <p className="small alert">{t('Current policy is v{n}; this booking keeps v{m}.', { n: latest.version, m: b.policyVersion })}</p>}
+        </Card>
+      </div>
+      <Card title={t('Timeline')}>
+        <Timeline items={items} empty={t('No events yet.')} />
+      </Card>
+      <div className="cols">
+        <Card title={t('Internal note')} className="grow">
+          {canNote ? (
+            <>
+              <textarea aria-label={t('Internal note')} placeholder={t('Only admins see this. It is added to the timeline and the audit log.')} value={note} onChange={(e) => setNote(e.target.value)} />
+              <div className="row end"><button className="btn btn-primary btn-sm" disabled={!note.trim()} onClick={() => run(() => api.addBookingNote(b.id, note), t('Note added')) && setNote('')}>{t('Add note')}</button></div>
+            </>
+          ) : <p className="muted small"><Icon name="lock" size={14} /> {t('Your role cannot add booking notes.')}</p>}
+        </Card>
+        <Card title={t('Message the tourist')} className="side">
+          <MessageForm to={{ toKind: 'tourist', toLabel: b.touristLabel, related: `booking/${b.id}` }} />
+        </Card>
+      </div>
+    </>
+  );
+}
+
+/* ───────────── Audit log ───────────── */
+
 export function AuditLog() {
-  const { audit } = useAdminState();
+  const { audit, admins } = useAdminState();
   const [q, setQ] = useState('');
   const rows = audit.filter((a) => `${a.action} ${a.target} ${a.actor} ${a.details}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <>
-      <PageHeader title="Audit log" sub="Append-only: who did what, when, to which record. It cannot be edited from here." right={<input type="search" placeholder="Search actions, targets, admins" value={q} onChange={(e) => setQ(e.target.value)} />} />
+      <PageHeader title={t('Audit log')} sub={t('Append-only: who did what, when, to which record. It cannot be edited from here.')}
+        right={<>
+          <input type="search" aria-label={t('Search actions, targets, admins')} placeholder={t('Search actions, targets, admins')} value={q} onChange={(e) => setQ(e.target.value)} />
+          <ExportButton kind="audit" header={['time', 'admin_id', 'admin', 'action', 'target', 'details']} rows={() => rows.map((a) => [a.at, a.actor, adminName(a.actor, admins), a.action, a.target, a.details])} />
+        </>} />
       <Card>
-        {rows.length === 0 ? <Empty text="No entries match." /> : (
+        {rows.length === 0 ? <Empty text={t('No entries match.')} /> : (
           <table>
-            <thead><tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
-            <tbody>{rows.map((a) => <tr key={a.id}><td className="nowrap">{a.at.replace('T', ' ')}</td><td>{a.actor}</td><td><code>{a.action}</code></td><td>{a.target}</td><td>{a.details}</td></tr>)}</tbody>
+            <thead><tr><th>{t('Time')}</th><th>{t('Admin')}</th><th>{t('Action')}</th><th>{t('Target')}</th><th>{t('Details')}</th></tr></thead>
+            <tbody>{rows.map((a) => <tr key={a.id}><td className="nowrap">{a.at.replace('T', ' ')}</td><td className="nowrap">{adminName(a.actor, admins)}</td><td><code>{a.action}</code></td><td>{a.target}</td><td>{a.details}</td></tr>)}</tbody>
           </table>
         )}
       </Card>
@@ -229,15 +397,43 @@ export function AuditLog() {
   );
 }
 
+/* ───────────── Admins & roles ───────────── */
+
+const PERM_LABEL: Record<Permission, string> = {
+  verify: 'Verify applications', suspend_providers: 'Suspend providers', moderate_listings: 'Suspend listings', moderate_reviews: 'Hide reviews',
+  resolve_disputes: 'Resolve disputes', booking_notes: 'Booking notes', feedback: 'Handle feedback', places: 'Check place sources',
+  policy: 'Change commission & policy', notify: 'Queue messages', export: 'Export CSV',
+};
+const ROLES: Role[] = ['owner', 'reviewer', 'support'];
+
 export function Admins() {
   const { admins, currentAdmin } = useAdminState();
   return (
     <>
-      <PageHeader title="Admins & roles" sub="Roles are enforced by the backend. Owner: everything. Reviewer: verification, listings, reviews. Support: disputes and feedback." />
-      <Card>
+      <PageHeader title={t('Admins & roles')} sub={t('What each role can do. The backend must enforce the same table; the admin only mirrors it.')} />
+      <Card title={t('Admins')}>
         <table>
-          <thead><tr><th>ID</th><th>Name</th><th>Role</th></tr></thead>
-          <tbody>{admins.map((a) => <tr key={a.id}><td>{a.id}</td><td>{a.name}{a.id === currentAdmin.id && <span className="pill pill-muted gap-l">you</span>}</td><td>{a.role}</td></tr>)}</tbody>
+          <thead><tr><th>{t('Name')}</th><th>{t('Role')}</th><th /></tr></thead>
+          <tbody>{admins.map((a) => (
+            <tr key={a.id}>
+              <td>{a.name} <DemoTag />{a.id === currentAdmin.id && <span className="pill pill-ok gap-l">{t('you')}</span>}</td>
+              <td>{t(a.role)}</td>
+              <td className="right">{a.id !== currentAdmin.id && <button className="btn btn-secondary btn-sm" onClick={() => api.switchAdmin(a.id)}>{t('View as this role')}</button>}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+        <p className="muted small">{t('Demo only: switching role here shows which buttons each role gets. A real admin signs in and cannot change their own role.')}</p>
+      </Card>
+      <Card title={t('Permissions')}>
+        <table>
+          <thead><tr><th>{t('Action')}</th>{ROLES.map((r) => <th key={r} className="center">{t(r)}</th>)}</tr></thead>
+          <tbody>{(Object.keys(PERM_LABEL) as Permission[]).map((perm) => (
+            <tr key={perm}><td>{t(PERM_LABEL[perm])}</td>{ROLES.map((r) => (
+              <td key={r} className="center">{ROLE_PERMISSIONS[r].includes(perm)
+                ? <span className="yes" aria-label={t('allowed')}><Icon name="check" size={16} /></span>
+                : <span className="no" aria-label={t('not allowed')}>—</span>}</td>
+            ))}</tr>
+          ))}</tbody>
         </table>
       </Card>
     </>

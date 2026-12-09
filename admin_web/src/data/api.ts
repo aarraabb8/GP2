@@ -1,18 +1,19 @@
 // The admin talks to the backend only through AdminApi. Today the only
 // implementation is DemoAdminApi (in-memory, resets on reload). When Khaled's
 // backend contract is agreed, add a RemoteAdminApi that calls it with the
-// signed-in admin's token; role checks must happen on the server.
+// signed-in admin's token; role checks must happen on the server too —
+// the checks here only mirror them so the UI behaves the same.
 
 import { useSyncExternalStore } from 'react';
 import {
-  demoAdmins, demoAudit, demoBookings, demoCancellation, demoCommissionRules, demoDisputes, demoFeedback,
-  demoListings, demoProviders, demoReviews, placeRecords,
+  demoAdmins, demoAudit, demoBookings, demoCommissionRules, demoDisputes, demoFeedback,
+  demoListings, demoPolicies, demoProviders, demoReviews, placeRecords,
 } from './demoData';
 import type {
   Admin, AuditEntry, Booking, CancellationTier, CommissionRule, Dispute, DisputeOutcome, Feedback, Listing,
-  PlaceRecord, Provider, Review,
+  Notice, Permission, PlaceRecord, PolicyVersion, Provider, Review, Role,
 } from './types';
-import { VERIFICATION_CHECKLIST } from './types';
+import { ROLE_PERMISSIONS, VERIFICATION_CHECKLIST } from './types';
 
 export interface AdminState {
   providers: Provider[];
@@ -24,7 +25,8 @@ export interface AdminState {
   places: PlaceRecord[];
   audit: AuditEntry[];
   rules: CommissionRule[];
-  cancellation: CancellationTier[];
+  policies: PolicyVersion[];
+  notices: Notice[];
   admins: Admin[];
   currentAdmin: Admin;
   mode: 'demo' | 'live';
@@ -35,6 +37,8 @@ export type Decision = 'approve' | 'request_changes' | 'reject';
 export interface AdminApi {
   getState(): AdminState;
   subscribe(listener: () => void): () => void;
+  /** Demo only: act as another sample admin to see what each role can do. */
+  switchAdmin(adminId: string): void;
   viewDocument(providerId: string, kind: string): void;
   decide(providerId: string, decision: Decision, opts: { reason?: string; checklist: boolean[] }): void;
   setListingSuspended(listingId: string, suspended: boolean, reason?: string): void;
@@ -42,13 +46,20 @@ export interface AdminApi {
   restoreProvider(providerId: string): void;
   setReviewHidden(reviewId: string, hidden: boolean, reason?: string): void;
   resolveDispute(disputeId: string, outcome: DisputeOutcome, note: string): void;
+  addBookingNote(bookingId: string, note: string): void;
   setFeedbackDone(id: string, done: boolean): void;
   markPlaceChecked(id: string): void;
   flagPlaceRecheck(id: string): void;
   setCommissionRate(scope: CommissionRule['scope'], key: string | undefined, rateBps: number): void;
+  publishPolicy(tiers: CancellationTier[], note: string): void;
+  sendExpiryReminder(providerId: string): void;
+  sendMessage(to: Pick<Notice, 'toKind' | 'toLabel' | 'related'>, subject: string, body: string): void;
+  logExport(kind: string, rows: number): void;
 }
 
 export class DecisionError extends Error {}
+
+export const can = (role: Role, p: Permission) => ROLE_PERMISSIONS[role].includes(p);
 
 /** Commission owed on a booking under the matching rule (provider > category > default). */
 export function commissionFor(b: Booking, listing: Listing | undefined, rules: CommissionRule[]): { rateBps: number; amountJod: number } | null {
@@ -65,10 +76,21 @@ export const todayIso = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
+export const addDaysIso = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+
 /** True when any licence or approval document has an expiry in the past. */
 export function hasExpiredDocument(p: Provider, today = todayIso()): boolean {
   return p.documents.some((d) => d.expiresOn !== undefined && d.expiresOn < today);
 }
+
+/** Earliest document expiry within `days`, for approved providers. */
+export function expiringSoon(p: Provider, days = 30): string | undefined {
+  if (p.status !== 'approved') return undefined;
+  const limit = addDaysIso(days);
+  return p.documents.map((d) => d.expiresOn).filter((e): e is string => !!e && e <= limit).sort()[0];
+}
+
+export const currentPolicy = (s: AdminState) => s.policies[s.policies.length - 1];
 
 const need = (v: string | undefined, msg: string) => {
   if (!v || !v.trim()) throw new DecisionError(msg);
@@ -86,7 +108,8 @@ class DemoAdminApi implements AdminApi {
     places: structuredClone(placeRecords),
     audit: structuredClone(demoAudit),
     rules: structuredClone(demoCommissionRules),
-    cancellation: structuredClone(demoCancellation),
+    policies: structuredClone(demoPolicies),
+    notices: [],
     admins: demoAdmins,
     currentAdmin: demoAdmins[0],
     mode: 'demo',
@@ -101,19 +124,40 @@ class DemoAdminApi implements AdminApi {
     return () => this.listeners.delete(l);
   };
 
-  private commit(next: Partial<AdminState>, audit?: Omit<AuditEntry, 'id' | 'at' | 'actor'>) {
-    const now = new Date();
-    const at = `${todayIso()}T${now.toTimeString().slice(0, 8)}`;
-    const entries = audit ? [{ id: `a-${now.getTime()}-${this.seq++}`, at, actor: this.state.currentAdmin.id, ...audit }, ...this.state.audit] : this.state.audit;
-    this.state = { ...this.state, ...next, audit: entries };
+  private now() {
+    return `${todayIso()}T${new Date().toTimeString().slice(0, 8)}`;
+  }
+
+  private guard(p: Permission) {
+    if (!can(this.state.currentAdmin.role, p)) throw new DecisionError('Your role cannot do this');
+  }
+
+  private notice(n: Omit<Notice, 'id' | 'at' | 'status'>): Notice {
+    return { ...n, id: `n-${Date.now()}-${this.seq++}`, at: this.now(), status: 'queued' };
+  }
+
+  private providerName(id: string) {
+    return this.state.providers.find((p) => p.id === id)?.displayName ?? id;
+  }
+
+  private commit(next: Partial<AdminState>, audit?: Omit<AuditEntry, 'id' | 'at' | 'actor'>, notices: Notice[] = []) {
+    const entries = audit ? [{ id: `a-${Date.now()}-${this.seq++}`, at: this.now(), actor: this.state.currentAdmin.id, ...audit }, ...this.state.audit] : this.state.audit;
+    this.state = { ...this.state, ...next, audit: entries, notices: [...notices, ...(next.notices ?? this.state.notices)] };
     this.listeners.forEach((l) => l());
   }
 
+  switchAdmin(adminId: string) {
+    const a = this.state.admins.find((x) => x.id === adminId);
+    if (a) { this.state = { ...this.state, currentAdmin: a }; this.listeners.forEach((l) => l()); }
+  }
+
   viewDocument(providerId: string, kind: string) {
+    this.guard('verify');
     this.commit({}, { action: 'document.view', target: `provider/${providerId}/${kind}`, details: 'Viewed (demo: no file is stored)' });
   }
 
   decide(providerId: string, decision: Decision, opts: { reason?: string; checklist: boolean[] }) {
+    this.guard('verify');
     const p = this.state.providers.find((x) => x.id === providerId);
     if (!p) throw new DecisionError('Provider not found');
     if (p.status !== 'pending') throw new DecisionError('Only pending applications can be decided');
@@ -131,21 +175,28 @@ class DemoAdminApi implements AdminApi {
       ...p, status, lastDecisionReason: reason,
       ...(decision === 'approve' ? { approvedAt: todayIso(), approvedBy: this.state.currentAdmin.id } : {}),
     };
+    const subject = decision === 'approve' ? 'Your application is approved' : decision === 'reject' ? 'Your application was not approved' : 'Changes needed on your application';
     this.commit(
       { providers: this.state.providers.map((x) => (x.id === providerId ? updated : x)) },
       { action: `provider.${decision}`, target: `provider/${providerId}`, details: reason || 'Checklist complete' },
+      [this.notice({ toKind: 'provider', toLabel: p.displayName, subject, body: reason || 'You now appear to tourists with the “Checked by JordanSide” badge.', related: `provider/${providerId}` })],
     );
   }
 
   setListingSuspended(listingId: string, suspended: boolean, reason?: string) {
+    this.guard('moderate_listings');
     const r = suspended ? need(reason, 'A reason is required to suspend a listing') : '';
+    const l = this.state.listings.find((x) => x.id === listingId);
+    if (!l) throw new DecisionError('Listing not found');
     this.commit(
-      { listings: this.state.listings.map((l) => (l.id === listingId ? { ...l, status: suspended ? 'suspended' : 'published', suspendedReason: suspended ? r : undefined } : l)) },
+      { listings: this.state.listings.map((x) => (x.id === listingId ? { ...x, status: suspended ? 'suspended' : 'published', suspendedReason: suspended ? r : undefined } : x)) },
       { action: suspended ? 'listing.suspend' : 'listing.restore', target: `listing/${listingId}`, details: r },
+      [this.notice({ toKind: 'provider', toLabel: this.providerName(l.providerId), subject: suspended ? `Listing suspended: ${l.title}` : `Listing restored: ${l.title}`, body: r || 'Tourists can see and book it again.', related: `listing/${listingId}` })],
     );
   }
 
   suspendProvider(providerId: string, reason: string) {
+    this.guard('suspend_providers');
     const r = need(reason, 'A reason is required to suspend a provider');
     this.commit(
       {
@@ -153,38 +204,62 @@ class DemoAdminApi implements AdminApi {
         listings: this.state.listings.map((l) => (l.providerId === providerId && l.status === 'published' ? { ...l, status: 'suspended', suspendedReason: 'Provider suspended' } : l)),
       },
       { action: 'provider.suspend', target: `provider/${providerId}`, details: r },
+      [this.notice({ toKind: 'provider', toLabel: this.providerName(providerId), subject: 'Your account is suspended', body: r, related: `provider/${providerId}` })],
     );
   }
 
   restoreProvider(providerId: string) {
+    this.guard('suspend_providers');
     this.commit(
       { providers: this.state.providers.map((p) => (p.id === providerId && p.status === 'suspended' ? { ...p, status: 'approved' } : p)) },
       { action: 'provider.restore', target: `provider/${providerId}`, details: 'Listings stay suspended until restored one by one' },
+      [this.notice({ toKind: 'provider', toLabel: this.providerName(providerId), subject: 'Your account is active again', body: 'Your listings stay paused until each one is checked and restored.', related: `provider/${providerId}` })],
     );
   }
 
   setReviewHidden(reviewId: string, hidden: boolean, reason?: string) {
+    this.guard('moderate_reviews');
     const r = hidden ? need(reason, 'A reason is required to hide a review') : '';
+    const v = this.state.reviews.find((x) => x.id === reviewId);
+    const b = v && this.state.bookings.find((x) => x.id === v.bookingId);
     this.commit(
-      { reviews: this.state.reviews.map((v) => (v.id === reviewId ? { ...v, status: hidden ? 'hidden' : 'visible', hiddenReason: hidden ? r : undefined, reported: false } : v)) },
+      { reviews: this.state.reviews.map((x) => (x.id === reviewId ? { ...x, status: hidden ? 'hidden' : 'visible', hiddenReason: hidden ? r : undefined, reported: false } : x)) },
       { action: hidden ? 'review.hide' : 'review.restore', target: `review/${reviewId}`, details: r },
+      hidden && b ? [this.notice({ toKind: 'tourist', toLabel: b.touristLabel, subject: 'Your review was hidden', body: r, related: `review/${reviewId}` })] : [],
     );
   }
 
   resolveDispute(disputeId: string, outcome: DisputeOutcome, note: string) {
+    this.guard('resolve_disputes');
     const n = need(note, 'Write a resolution note — it is sent to both sides');
     const d = this.state.disputes.find((x) => x.id === disputeId);
     if (!d || d.status !== 'open') throw new DecisionError('Dispute is not open');
+    const b = this.state.bookings.find((x) => x.id === d.bookingId);
+    const subject = `Dispute on ${b?.ref ?? d.bookingId} resolved: ${outcome.replace(/_/g, ' ')}`;
     this.commit(
       {
-        disputes: this.state.disputes.map((x) => (x.id === disputeId ? { ...x, status: 'resolved', outcome, resolutionNote: n } : x)),
-        bookings: this.state.bookings.map((b) => (b.id === d.bookingId ? { ...b, disputeOpen: false } : b)),
+        disputes: this.state.disputes.map((x) => (x.id === disputeId ? { ...x, status: 'resolved', outcome, resolutionNote: n, resolvedAt: this.now() } : x)),
+        bookings: this.state.bookings.map((x) => (x.id === d.bookingId ? { ...x, disputeOpen: false } : x)),
       },
-      { action: 'dispute.resolve', target: `dispute/${disputeId}`, details: `${outcome.replace(/_/g, ' ')} · ${n}` },
+      { action: 'dispute.resolve', target: `booking/${d.bookingId}`, details: `${outcome.replace(/_/g, ' ')} · ${n}` },
+      b ? [
+        this.notice({ toKind: 'tourist', toLabel: b.touristLabel, subject, body: n, related: `booking/${b.id}` }),
+        this.notice({ toKind: 'provider', toLabel: this.providerName(b.providerId), subject, body: n, related: `booking/${b.id}` }),
+      ] : [],
+    );
+  }
+
+  addBookingNote(bookingId: string, note: string) {
+    this.guard('booking_notes');
+    const n = need(note, 'Write the note first');
+    this.commit(
+      { bookings: this.state.bookings.map((b) => (b.id === bookingId ? { ...b, events: [...b.events, { at: this.now(), kind: 'note', by: 'admin', note: n }] } : b)) },
+      { action: 'booking.note', target: `booking/${bookingId}`, details: n },
     );
   }
 
   setFeedbackDone(id: string, done: boolean) {
+    this.guard('feedback');
     this.commit(
       { feedback: this.state.feedback.map((f) => (f.id === id ? { ...f, status: done ? 'done' : 'new' } : f)) },
       { action: done ? 'feedback.done' : 'feedback.reopen', target: `feedback/${id}`, details: '' },
@@ -192,6 +267,7 @@ class DemoAdminApi implements AdminApi {
   }
 
   markPlaceChecked(id: string) {
+    this.guard('places');
     this.commit(
       { places: this.state.places.map((p) => (p.id === id ? { ...p, checkedOn: todayIso(), needsRecheck: false } : p)) },
       { action: 'place.checked', target: `place/${id}`, details: 'Sources re-checked' },
@@ -199,6 +275,7 @@ class DemoAdminApi implements AdminApi {
   }
 
   flagPlaceRecheck(id: string) {
+    this.guard('places');
     this.commit(
       { places: this.state.places.map((p) => (p.id === id ? { ...p, needsRecheck: true } : p)) },
       { action: 'place.flag', target: `place/${id}`, details: 'Flagged for re-check' },
@@ -206,6 +283,7 @@ class DemoAdminApi implements AdminApi {
   }
 
   setCommissionRate(scope: CommissionRule['scope'], key: string | undefined, rateBps: number) {
+    this.guard('policy');
     if (!Number.isFinite(rateBps) || rateBps < 0 || rateBps > 3000) throw new DecisionError('Rate must be between 0% and 30%');
     const exists = this.state.rules.some((r) => r.scope === scope && r.key === key);
     const rules = exists
@@ -213,10 +291,56 @@ class DemoAdminApi implements AdminApi {
       : [...this.state.rules, { scope, key, rateBps }];
     this.commit({ rules }, { action: 'commission.set', target: `commission/${scope}${key ? `/${key}` : ''}`, details: `${rateBps / 100}%` });
   }
+
+  publishPolicy(tiers: CancellationTier[], note: string) {
+    this.guard('policy');
+    const n = need(note, 'Say what changed — providers see this note');
+    if (tiers.length === 0) throw new DecisionError('Add at least one tier');
+    for (const t of tiers) {
+      if (!t.label.trim()) throw new DecisionError('Every tier needs a label');
+      if (!Number.isInteger(t.refundPercent) || t.refundPercent < 0 || t.refundPercent > 100) throw new DecisionError('Refunds must be whole numbers from 0 to 100');
+    }
+    const prev = this.state.policies[this.state.policies.length - 1];
+    if (JSON.stringify(prev.tiers) === JSON.stringify(tiers)) throw new DecisionError('Nothing changed from the current version');
+    const version = prev.version + 1;
+    const v: PolicyVersion = { version, effectiveFrom: todayIso(), tiers: tiers.map((t) => ({ label: t.label.trim(), refundPercent: t.refundPercent })), publishedBy: this.state.currentAdmin.id, note: n };
+    this.commit(
+      { policies: [...this.state.policies, v] },
+      { action: 'policy.publish', target: `policy/v${version}`, details: n },
+      [this.notice({ toKind: 'all_providers', toLabel: 'All approved providers', subject: `Cancellation policy v${version}`, body: `${n} Applies to new bookings only; existing bookings keep v${prev.version}.`, related: `policy/v${version}` })],
+    );
+  }
+
+  sendExpiryReminder(providerId: string) {
+    this.guard('notify');
+    const p = this.state.providers.find((x) => x.id === providerId);
+    const exp = p && expiringSoon(p, 60);
+    if (!p || !exp) throw new DecisionError('No licence is close to expiry');
+    this.commit({}, { action: 'notice.expiry_reminder', target: `provider/${providerId}`, details: `Expires ${exp}` }, [
+      this.notice({ toKind: 'provider', toLabel: p.displayName, subject: 'Your licence expires soon', body: `A document on your profile expires on ${exp}. Upload the renewed one to keep your badge.`, related: `provider/${providerId}` }),
+    ]);
+  }
+
+  sendMessage(to: Pick<Notice, 'toKind' | 'toLabel' | 'related'>, subject: string, body: string) {
+    this.guard('notify');
+    const s = need(subject, 'Write a subject');
+    const b = need(body, 'Write the message');
+    this.commit({}, { action: 'notice.message', target: to.related, details: s }, [this.notice({ ...to, subject: s, body: b })]);
+  }
+
+  logExport(kind: string, rows: number) {
+    this.guard('export');
+    this.commit({}, { action: 'export.csv', target: kind, details: `${rows} rows` });
+  }
 }
 
 export const api: AdminApi = new DemoAdminApi();
 
 export function useAdminState(): AdminState {
   return useSyncExternalStore(api.subscribe, api.getState);
+}
+
+/** True when the signed-in admin's role allows `p`. */
+export function useCan(p: Permission): boolean {
+  return can(useAdminState().currentAdmin.role, p);
 }

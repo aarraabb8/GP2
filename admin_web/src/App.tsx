@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { useAdminState } from './data/api';
+import { api, useAdminState } from './data/api';
 import { Breadcrumbs, FeedbackProvider, Icon, type Crumb } from './components/ui';
 import { ApplicationReview, VerificationQueue } from './pages/Verification';
-import { Admins, AuditLog, Bookings, Listings, Overview, ProviderDetail, Providers } from './pages/Other';
-import { AiEvaluation, Disputes, FeedbackPage, Places, Reviews, Settings } from './pages/More';
+import { Admins, AuditLog, BookingDetail, Bookings, Listings, Overview, ProviderDetail, Providers } from './pages/Other';
+import { AiEvaluation, Disputes, FeedbackPage, Notifications, Places, Reviews, Settings } from './pages/More';
+import { setLang, t, useLang } from './i18n';
 
 /** Sidebar, grouped by job. `id` is the URL hash (#providers). */
 const GROUPS: { title: string; items: { id: string; label: string; icon: string }[] }[] = [
@@ -24,6 +25,7 @@ const GROUPS: { title: string; items: { id: string; label: string; icon: string 
     { id: 'feedback', label: 'App feedback', icon: 'chat' },
   ] },
   { title: 'Platform', items: [
+    { id: 'notifications', label: 'Notifications', icon: 'bell' },
     { id: 'settings', label: 'Policy settings', icon: 'gear' },
     { id: 'audit', label: 'Audit log', icon: 'list' },
     { id: 'admins', label: 'Admins & roles', icon: 'key' },
@@ -32,10 +34,14 @@ const GROUPS: { title: string; items: { id: string; label: string; icon: string 
 
 const LABEL: Record<string, string> = Object.fromEntries(GROUPS.flatMap((g) => g.items.map((i) => [i.id, i.label])));
 
+/** Detail routes: <prefix><id> → the section it lives under. */
+const DETAIL: [prefix: string, section: string][] = [['review-', 'verification'], ['provider-', 'providers'], ['booking-', 'bookings']];
+
 const readHash = () => (location.hash.replace(/^#/, '') || 'overview');
 
 export default function App() {
   const s = useAdminState();
+  const lang = useLang();
   const [route, setRoute] = useState(readHash);
 
   useEffect(() => {
@@ -44,16 +50,23 @@ export default function App() {
     return () => window.removeEventListener('hashchange', on);
   }, []);
 
-  // Detail routes: review-<id>, provider-<id>
-  const [section, detailId] = route.startsWith('review-')
-    ? ['verification', route.slice(7)]
-    : route.startsWith('provider-') ? ['providers', route.slice(9)] : [route in LABEL ? route : 'overview', null];
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  }, [lang]);
 
-  const crumbs: Crumb[] = [{ label: 'Admin', href: '#overview' }];
-  if (section !== 'overview') crumbs.push({ label: LABEL[section], href: `#${section}` });
-  if (detailId) {
-    const p = s.providers.find((x) => x.id === detailId);
-    crumbs.push({ label: route.startsWith('review-') ? `Review · ${p?.displayName ?? detailId}` : p?.displayName ?? detailId });
+  const detail = DETAIL.find(([prefix]) => route.startsWith(prefix));
+  const section = detail ? detail[1] : route in LABEL ? route : 'overview';
+  const detailId = detail ? route.slice(detail[0].length) : null;
+
+  const crumbs: Crumb[] = [{ label: t('Admin'), href: '#overview' }];
+  if (section !== 'overview') crumbs.push({ label: t(LABEL[section]), href: `#${section}` });
+  if (detailId && detail) {
+    if (detail[0] === 'booking-') crumbs.push({ label: s.bookings.find((b) => b.id === detailId)?.ref ?? detailId });
+    else {
+      const p = s.providers.find((x) => x.id === detailId);
+      crumbs.push({ label: detail[0] === 'review-' ? `${t('Review')} · ${p?.displayName ?? detailId}` : p?.displayName ?? detailId });
+    }
   }
 
   const badge: Record<string, number> = {
@@ -61,53 +74,65 @@ export default function App() {
     disputes: s.disputes.filter((d) => d.status === 'open').length,
     reviews: s.reviews.filter((r) => r.reported).length,
     feedback: s.feedback.filter((f) => f.status === 'new').length,
+    notifications: s.notices.length,
   };
 
   return (
-    <FeedbackProvider>
+    <FeedbackProvider key={lang}>
       <div className="shell">
         <aside className="sidebar">
-          <a className="brand" href="#overview">JordanSide <span>Admin</span></a>
-          <nav aria-label="Admin sections">
+          <a className="brand" href="#overview">JordanSide <span>{t('Admin')}</span></a>
+          <nav aria-label={t('Admin sections')}>
             {GROUPS.map((g) => (
               <div className="nav-group" key={g.title || 'top'}>
-                {g.title && <div className="nav-title">{g.title}</div>}
+                {g.title && <div className="nav-title">{t(g.title)}</div>}
                 {g.items.map((i) => (
                   <a key={i.id} href={`#${i.id}`} className={`nav ${section === i.id ? 'nav-on' : ''}`} aria-current={section === i.id ? 'page' : undefined}>
                     <Icon name={i.icon} size={18} />
-                    <span className="nav-l">{i.label}</span>
-                    {badge[i.id] > 0 && <span className="badge">{badge[i.id]}</span>}
+                    <span className="nav-l">{t(i.label)}</span>
+                    {badge[i.id] > 0 && <span className={`badge ${i.id === 'notifications' ? 'badge-soft' : ''}`}>{badge[i.id]}</span>}
                   </a>
                 ))}
               </div>
             ))}
           </nav>
           <div className="who">
-            <div className="who-avatar">{s.currentAdmin.name.slice(0, 1)}</div>
-            <div>
+            <div className="who-avatar">{s.currentAdmin.name.slice(5, 6) || s.currentAdmin.name.slice(0, 1)}</div>
+            <div className="who-text">
               <div>{s.currentAdmin.name}</div>
-              <div className="who-role">{s.currentAdmin.role}</div>
+              <label className="who-role">
+                <span className="sr">{t('Role (demo)')}</span>
+                <select value={s.currentAdmin.id} onChange={(e) => api.switchAdmin(e.target.value)} title={t('Demo only: see what each role can do')}>
+                  {s.admins.map((a) => <option key={a.id} value={a.id}>{t(a.role)} · {t('demo')}</option>)}
+                </select>
+              </label>
             </div>
           </div>
         </aside>
-        <main className="main">
+        <main className="main" id="main">
           <div className="topbar">
             <Breadcrumbs items={crumbs} />
-            {s.mode === 'demo' && <span className="demo-flag" title="Not connected to the JordanSide backend. Changes reset on reload.">DEMO DATA</span>}
+            <div className="row">
+              <button className="btn btn-ghost btn-sm" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} lang={lang === 'ar' ? 'en' : 'ar'}>
+                <Icon name="globe" size={16} /> {lang === 'ar' ? 'English' : 'العربية'}
+              </button>
+              {s.mode === 'demo' && <span className="demo-flag" title={t('Not connected to the JordanSide backend. Changes reset on reload.')}>{t('DEMO DATA')}</span>}
+            </div>
           </div>
           {s.mode === 'demo' && section === 'overview' && (
-            <div className="alert alert-warn">DEMO data — not connected to the JordanSide backend. Changes live in this browser tab only and reset on reload. No real people, licences or payments.</div>
+            <div className="alert alert-warn">{t('DEMO data — not connected to the JordanSide backend. Changes live in this browser tab only and reset on reload. No real people, licences or payments.')}</div>
           )}
           {section === 'overview' && <Overview />}
           {section === 'verification' && (detailId ? <ApplicationReview key={detailId} id={detailId} /> : <VerificationQueue />)}
-          {section === 'providers' && (detailId ? <ProviderDetail id={detailId} /> : <Providers />)}
+          {section === 'providers' && (detailId ? <ProviderDetail key={detailId} id={detailId} /> : <Providers />)}
+          {section === 'bookings' && (detailId ? <BookingDetail key={detailId} id={detailId} /> : <Bookings />)}
           {section === 'listings' && <Listings />}
-          {section === 'bookings' && <Bookings />}
           {section === 'disputes' && <Disputes />}
           {section === 'reviews' && <Reviews />}
           {section === 'places' && <Places />}
           {section === 'ai' && <AiEvaluation />}
           {section === 'feedback' && <FeedbackPage />}
+          {section === 'notifications' && <Notifications />}
           {section === 'settings' && <Settings />}
           {section === 'audit' && <AuditLog />}
           {section === 'admins' && <Admins />}
