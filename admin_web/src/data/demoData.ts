@@ -76,3 +76,32 @@ export const demoAdmins: Admin[] = [
 export const demoAudit: AuditEntry[] = [
   { id: 'a-1', at: `${day(-25)}T10:12:00`, actor: 'admin-01', action: 'provider.approve', target: 'provider/prv-d', details: 'Licensed guide · licence expiry recorded (sample)' },
 ];
+
+import type { CancellationTier, Dispute, Feedback, PlaceRecord, Review } from './types';
+import placesJson from './places.json';
+
+export const demoReviews: Review[] = [
+  { id: 'rv-1', bookingId: 'bk-3', providerId: 'prv-d', rating: 5, text: 'Sample review text written for the demo.', createdAt: day(-3), status: 'visible', reported: false, isDemo: true },
+  { id: 'rv-2', bookingId: 'bk-3', providerId: 'prv-d', rating: 2, text: 'Sample review reported by the provider as off-topic (demo).', createdAt: day(-2), status: 'visible', reported: true, isDemo: true },
+];
+
+export const demoDisputes: Dispute[] = [
+  { id: 'ds-1', bookingId: 'bk-3', openedBy: 'tourist', summary: 'Sample dispute: trip started late (demo).', openedAt: day(-2), status: 'open', isDemo: true },
+];
+
+export const demoFeedback: Feedback[] = [
+  { id: 'fb-1', from: 'Tourist 1', area: 'Plan', text: 'Sample feedback: add hotels to the plan (demo).', createdAt: day(-1), status: 'new', isDemo: true },
+  { id: 'fb-2', from: 'Organizer D', area: 'Bookings', text: 'Sample feedback: show tourist dietary notes earlier (demo).', createdAt: day(-5), status: 'new', isDemo: true },
+];
+
+/** Real catalogue records from the app (lib/features/food/data/restaurant_catalog.dart). */
+export const placeRecords: PlaceRecord[] = (placesJson as { id: string; name: string; town: string; sources: { title: string; url: string }[] }[])
+  .map((p) => ({ ...p, kind: 'restaurant' as const, checkedOn: '2026-12-01', needsRecheck: false }));
+
+/** Same tiers the tourist app shows on a listing (placeholder until agreed with providers). */
+export const demoCancellation: CancellationTier[] = [
+  { label: 'More than 48 h before', refundPercent: 100 },
+  { label: '24–48 h before', refundPercent: 50 },
+  { label: 'Less than 24 h', refundPercent: 0 },
+  { label: 'Organizer cancels / too few people', refundPercent: 100 },
+];

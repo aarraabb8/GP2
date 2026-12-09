@@ -95,3 +95,55 @@ export const VERIFICATION_CHECKLIST = [
   'Licence not expired · expiry recorded',
   'Category is right (guide vs business vs host)',
 ] as const;
+
+export interface Review {
+  id: string;
+  bookingId: string; // reviews exist only for completed bookings
+  providerId: string;
+  rating: number; // 1–5
+  text: string;
+  createdAt: string;
+  status: 'visible' | 'hidden';
+  hiddenReason?: string;
+  reported: boolean;
+  isDemo: boolean;
+}
+
+export type DisputeOutcome = 'full_refund' | 'partial_refund' | 'no_refund' | 'no_action';
+
+export interface Dispute {
+  id: string;
+  bookingId: string;
+  openedBy: 'tourist' | 'provider';
+  summary: string;
+  openedAt: string;
+  status: 'open' | 'resolved';
+  outcome?: DisputeOutcome;
+  resolutionNote?: string;
+  isDemo: boolean;
+}
+
+export interface Feedback {
+  id: string;
+  from: string;
+  area: string;
+  text: string;
+  createdAt: string;
+  status: 'new' | 'done';
+  isDemo: boolean;
+}
+
+export interface PlaceRecord {
+  id: string;
+  name: string;
+  town: string;
+  kind: 'restaurant';
+  sources: { title: string; url: string }[];
+  checkedOn: string;
+  needsRecheck: boolean;
+}
+
+export interface CancellationTier {
+  label: string;
+  refundPercent: number;
+}
