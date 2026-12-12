@@ -257,7 +257,9 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
     final date = plan.date;
     return Container(
       decoration: _card,
-      child: Column(
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
         children: [
           ListTile(
             leading: Icon(Icons.calendar_today_outlined, color: gpClay),
@@ -306,6 +308,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

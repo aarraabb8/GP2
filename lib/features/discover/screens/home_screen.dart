@@ -352,8 +352,13 @@ class _GuestHeader extends StatelessWidget {
   final VoidCallback onSignIn;
   @override
   Widget build(BuildContext context) => Row(children: [
-        const JsLogo(height: 30),
-        const Spacer(),
+        const Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FittedBox(fit: BoxFit.scaleDown, child: JsLogo(height: 30)),
+          ),
+        ),
+        const SizedBox(width: 12),
         OutlinedButton(
           style: OutlinedButton.styleFrom(minimumSize: const Size(64, 40)),
           onPressed: onSignIn,

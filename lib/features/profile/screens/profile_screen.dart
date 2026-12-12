@@ -115,7 +115,10 @@ class ProfileScreen extends StatelessWidget {
           builder: (context, _) => ListView(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
             children: [
-              JsLabel(context.tr('Profile', 'حسابي'), role: JsText.h1),
+              Row(children: [
+                if (Navigator.of(context).canPop()) ...[const JsBackButton(), const SizedBox(width: 12)],
+                Expanded(child: JsLabel(context.tr('Account', 'الحساب'), role: JsText.h2)),
+              ]),
               const SizedBox(height: 18),
               Container(
                 padding: const EdgeInsets.all(18),
@@ -151,11 +154,31 @@ class ProfileScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 16),
+              Material(
+                color: JsColors.basalt,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(JsRadius.xl), side: BorderSide(color: c.borderBrass)),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(JsRadius.xl),
+                  onTap: () => Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(builder: (_) => const ProviderWorkspaceScreen())),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(children: [
+                      const Icon(Icons.wb_sunny_outlined, color: JsColors.brass),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          JsLabel(context.tr('Switch to provider mode', 'التحويل إلى وضع المزوّد'), role: JsText.labelL, color: JsColors.limestone),
+                          JsLabel(context.tr('Your listings, sessions and earnings', 'عروضك وجلساتك وأرباحك'), role: JsText.bodyS, color: const Color(0xFFC9C6BD)),
+                        ]),
+                      ),
+                      const Icon(Icons.chevron_right, color: JsColors.brass),
+                    ]),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               _section(context, [
-                _row(context, Icons.storefront_outlined, context.tr('Provider mode', 'وضع المزوّد'),
-                    () => gpOpen(context, const ProviderWorkspaceScreen()),
-                    subtitle: context.tr('Your listings, sessions and earnings', 'عروضك وجلساتك وأرباحك')),
                 _row(context, Icons.confirmation_number_outlined, context.tr('My bookings', 'حجوزاتي'),
                     () => gpOpen(context, const MyBookingsScreen())),
                 _row(context, Icons.map_outlined, context.tr('My trips', 'رحلاتي'),

@@ -152,6 +152,8 @@ class _Today extends StatelessWidget {
         _TripCard(trip: next, onTap: () => onOpen(next)),
       const SizedBox(height: 20),
       JsSectionHeader(title: context.tr('This week', 'هذا الأسبوع')),
+      if (upcoming.where((t) => t.start.difference(now).inDays < 7).skip(next == null ? 0 : 1).isEmpty)
+        JsLabel(context.tr('Nothing else scheduled in the next 7 days.', 'لا شيء آخر مجدول خلال 7 أيام.'), role: JsText.bodyS, color: c.textTertiary),
       for (final t in upcoming.where((t) => t.start.difference(now).inDays < 7).skip(next == null ? 0 : 1))
         ListTile(
           contentPadding: EdgeInsets.zero,

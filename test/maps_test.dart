@@ -157,8 +157,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('Location permission is off'), findsOneWidget);
       expect(find.text('Open settings'), findsOneWidget);
-      await tester.tap(find.text('Amman'));
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text('Amman').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
       expect(find.text('Around Amman · chosen manually'), findsOneWidget);
       expect(loc.requests, 0, reason: 'never re-prompt after a permanent denial');
     });

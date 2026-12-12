@@ -165,20 +165,12 @@ class _JsMapState extends State<JsMap> {
             retinaMode: cfg.supportsRetina && RetinaMode.isHighDensity(context),
             errorTileCallback: (_, __, ___) => _onTileError(),
           ),
-          if (widget.areas.isNotEmpty)
-            CircleLayer(circles: [
-              for (final (p, r) in widget.areas)
-                CircleMarker(
-                  point: p,
-                  radius: r,
-                  useRadiusInMeter: true,
-                  color: c.primary.withValues(alpha: 0.14),
-                  borderColor: c.primary,
-                  borderStrokeWidth: 1.5,
-                ),
-            ]),
-          if (widget.route.length > 1)
-            PolylineLayer(polylines: [Polyline(points: widget.route, strokeWidth: 4, color: c.primary)]),
+          // Route and approximate areas are painted with our own layer:
+          // flutter_map 8.3's PolylineLayer/CircleLayer hit a debug
+          // assertion ("Infinite loop going beyond 30 for world width") on
+          // the web build and drew nothing.
+          if (widget.areas.isNotEmpty || widget.route.length > 1)
+            _OverlayLayer(route: widget.route, areas: widget.areas, color: c.primary),
           MarkerLayer(markers: [
             for (final p in widget.points)
               Marker(
@@ -322,4 +314,68 @@ class MapUnavailable extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Paints the route polyline and approximate-area circles in screen space
+/// (independent of flutter_map's multi-world feature layers).
+class _OverlayLayer extends StatelessWidget {
+  const _OverlayLayer({required this.route, required this.areas, required this.color});
+  final List<LatLng> route;
+  final List<(LatLng, double)> areas;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final camera = MapCamera.of(context);
+    Offset px(LatLng p) => camera.latLngToScreenOffset(p);
+    const d = Distance();
+    final circles = <(Offset, double)>[
+      for (final (p, meters) in areas)
+        () {
+          final c = px(p);
+          final edge = px(d.offset(p, meters, 0));
+          return (c, (c - edge).distance);
+        }(),
+    ];
+    return IgnorePointer(
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: _OverlayPainter(points: [for (final p in route) px(p)], circles: circles, color: color),
+      ),
+    );
+  }
+}
+
+class _OverlayPainter extends CustomPainter {
+  _OverlayPainter({required this.points, required this.circles, required this.color});
+  final List<Offset> points;
+  final List<(Offset, double)> circles;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final (c, r) in circles) {
+      canvas.drawCircle(c, r, Paint()..color = color.withValues(alpha: 0.16));
+      canvas.drawCircle(c, r, Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5);
+    }
+    if (points.length > 1) {
+      final path = Path()..moveTo(points.first.dx, points.first.dy);
+      for (final p in points.skip(1)) {
+        path.lineTo(p.dx, p.dy);
+      }
+      canvas.drawPath(path, Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_OverlayPainter old) => true;
 }
