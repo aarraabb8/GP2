@@ -7,7 +7,7 @@ import '../discover/screens/search_screen.dart';
 import '../food/data/restaurant_catalog.dart';
 import '../food/screens/restaurants_screen.dart';
 import '../hidden_gems/screens/hidden_gems_screen.dart';
-import '../map/widgets/jordan_map_view.dart';
+import '../map/screens/explore_map_screen.dart';
 import '../passport/screens/passport_detail_screens.dart';
 import '../planner/engine/planner_catalog.dart';
 import '../transport/screens/transport_estimator_screen.dart';
@@ -24,7 +24,7 @@ class PlacesExploreScreen extends StatelessWidget {
     final tiles = <(IconData, String, String, VoidCallback)>[
       (Icons.auto_stories_outlined, context.tr('Hidden gems', 'جواهر خفية'), context.tr('Less-visited, with stories', 'أماكن أقل زيارة مع حكاياتها'), () => push(const HiddenGemsScreen())),
       (Icons.restaurant_outlined, context.tr('Food', 'الأكل'), context.tr('${RestaurantCatalog.all.length} researched places', '${RestaurantCatalog.all.length} مكانًا موثّقًا'), () => push(const RestaurantsScreen())),
-      (Icons.map_outlined, context.tr('Map', 'الخريطة'), context.tr('Towns with places to eat', 'مدن فيها أماكن للأكل'), () => push(const _MapPage())),
+      (Icons.map_outlined, context.tr('Map', 'الخريطة'), context.tr('Places, food & what’s near you', 'أماكن وأكل وما هو قريب منك'), () => push(const ExploreMapScreen())),
       (Icons.directions_bus_outlined, context.tr('Getting around', 'التنقّل'), context.tr('Fare estimates with sources', 'تقدير الأجرة مع المصادر'), () => push(const TransportEstimatorScreen())),
     ];
     final towns = PlannerCatalog.route.where((t) => PlannerCatalog.inTown(t).isNotEmpty).toList();
@@ -91,14 +91,4 @@ class PlacesExploreScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-class _MapPage extends StatelessWidget {
-  const _MapPage();
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: JsTopBar(title: context.tr('Map', 'الخريطة')),
-        body: const JordanMapView(),
-      );
 }

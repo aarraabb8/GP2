@@ -12,6 +12,7 @@ import '../engine/demo_marketplace.dart';
 import '../engine/planner_catalog.dart';
 import '../engine/planner_models.dart';
 import '../engine/trip_planner_engine.dart';
+import '../../map/widgets/plan_route_map.dart';
 
 String interestLabel(BuildContext c, Interest i) => switch (i) {
       Interest.history => c.tr('History', 'التاريخ'),
@@ -324,6 +325,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
             for (final m in top.take(3))
               _MatchCard(listing: byId[m.listingId]!, match: m, people: r.people, onCompare: () => _compare(context, byId[m.listingId]!, m)),
           ],
+          PlanRouteMap(days: p.days, listings: listings),
           for (var i = 0; i < p.days.length; i++) _DayCard(index: i, day: p.days[i]),
           if (p.unverified.isNotEmpty) ...[
             const SizedBox(height: 12),

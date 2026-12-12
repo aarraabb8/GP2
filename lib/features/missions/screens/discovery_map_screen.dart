@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_back_button.dart';
 import '../../../core/widgets/js_components.dart';
-import '../../../core/widgets/maps_coming_soon.dart';
+import '../../map/data/map_points.dart';
+import '../../map/widgets/js_map.dart';
 import '../data/mission_catalog.dart';
 import '../mission_config.dart';
 import '../models/discovery_point.dart';
@@ -20,9 +22,10 @@ import 'mission_visit_screen.dart';
 
 /// Figma B1 "Discovery map" with the C1 / C2 point sheet.
 ///
-/// MAPS ARE DEFERRED: the map itself is replaced by [MapsComingSoon] and no
-/// map package is used (none ships in the web build). The discovery points,
-/// their states and the capture flow keep working as a list. Location is
+/// The interactive map (MapTiler via flutter_map) shows the region's points;
+/// tapping one opens its sheet. Offline map downloads are NOT implemented
+/// (Maps phase), so without a connection the map shows its failure state and
+/// the list below keeps working. Location is
 /// read once when the screen opens (if already permitted) and again only
 /// when the traveller taps "Check my location" — never in the background.
 class DiscoveryMapScreen extends StatefulWidget {
@@ -133,7 +136,34 @@ class _DiscoveryMapScreenState extends State<DiscoveryMapScreen> {
                 align: TextAlign.center,
               ),
               const SizedBox(height: 16),
-              const MapsComingSoon(compact: true),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(JsRadius.xl),
+                child: SizedBox(
+                  height: 240,
+                  child: JsMap(
+                    initialCenter: points.isEmpty ? jordanCentre : LatLng(points.first.latitude, points.first.longitude),
+                    initialZoom: 13,
+                    me: _fix == null ? null : LatLng(_fix!.latitude, _fix!.longitude),
+                    points: [
+                      for (final p in points)
+                        MapPoint(
+                          id: p.id,
+                          category: MapCategory.place,
+                          position: LatLng(p.latitude, p.longitude),
+                          titleEn: p.nameEn,
+                          titleAr: p.nameAr,
+                          subtitleEn: p.placeEn,
+                          subtitleAr: p.placeAr,
+                          stampId: p.stampId,
+                        ),
+                    ],
+                    onSelect: (m) {
+                      final p = MissionCatalog.point(m.id);
+                      if (p != null) _openPoint(p);
+                    },
+                  ),
+                ),
+              ),
               const SizedBox(height: 20),
               JsLabel(
                 points.isEmpty
