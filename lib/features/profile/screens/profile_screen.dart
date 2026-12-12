@@ -31,11 +31,11 @@ import 'profile_settings_screens.dart';
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
-  ({String name, String subtitle, bool demo}) _identity() {
+  ({String name, String subtitle, bool demo}) _identity(BuildContext context) {
     if (DemoMode.isActive) {
       return (
-        name: 'Demo explorer',
-        subtitle: 'Local demo account · not signed in',
+        name: context.tr('Demo explorer', 'مستكشف تجريبي'),
+        subtitle: context.tr('Local demo account · not signed in', 'حساب تجريبي محلي · غير مسجّل الدخول'),
         demo: true,
       );
     }
@@ -98,7 +98,7 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.js;
     final settings = AppSettings.instance;
-    final me = _identity();
+    final me = _identity(context);
     final initials = me.name
         .split(' ')
         .where((p) => p.isNotEmpty)

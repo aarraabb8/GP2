@@ -347,7 +347,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
               ],
             ),
           ),
-          gpText(item.pricePerPerson == 0 ? (Directionality.of(context) == TextDirection.rtl ? 'السعر غير محدد' : 'No price set') : 'JOD ${item.pricePerPerson}', weight: FontWeight.bold),
+          gpText(item.pricePerPerson == 0 ? (Directionality.of(context) == TextDirection.rtl ? 'السعر غير محدد' : 'No price set') : jodText(context, '${item.pricePerPerson}'), weight: FontWeight.bold),
           IconButton(
             tooltip: 'Remove ${item.title}',
             onPressed: () async {
@@ -399,14 +399,14 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'JOD $perPerson × ${plan.people}',
+                  '${jodText(context, '$perPerson')} × ${plan.people}',
                   style: TextStyle(color: JsPalette.onPrimary.withValues(alpha: 0.7), fontSize: 11),
                 ),
               ],
             ),
           ),
           Text(
-            'JOD ${plan.total}',
+            jodText(context, '${plan.total}'),
             style: TextStyle(
               color: JsPalette.surface,
               fontSize: 24,

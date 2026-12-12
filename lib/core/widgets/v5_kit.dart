@@ -372,3 +372,43 @@ class JsRegionTile extends StatelessWidget {
     );
   }
 }
+
+/// "Sat 13 Dec" / "السبت 13 ديسمبر" with Western digits in both languages, as
+/// everywhere else in the app (Material's Arabic dates use Arabic-Indic digits,
+/// which the display font does not draw). Adds the year when it is not this
+/// year, and the time when [time] is true.
+String jsDate(BuildContext context, DateTime d, {bool time = false}) {
+  const en = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const ar = ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
+  const mEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const mAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  final rtl = context.isRtl;
+  var out = '${(rtl ? ar : en)[d.weekday - 1]} ${d.day} ${(rtl ? mAr : mEn)[d.month - 1]}';
+  if (d.year != DateTime.now().year) out += ' ${d.year}';
+  if (time) out += ' · ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+  return out;
+}
+
+/// "13 Dec" / "13 ديسمبر" with Western digits (see [jsDate]).
+String jsShortDate(BuildContext context, DateTime d) {
+  const mEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const mAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  return '${d.day} ${(context.isRtl ? mAr : mEn)[d.month - 1]}';
+}
+
+/// Arabic count phrase with the right number form: 1 → [one], 2 → [two],
+/// 3–10 → "n [few]", otherwise "n [many]".
+String arCount(int n, {required String one, required String two, required String few, required String many}) => switch (n) {
+      1 => one,
+      2 => two,
+      >= 3 && <= 10 => '$n $few',
+      _ => '$n $many',
+    };
+
+/// "1 place" / "3 places" / "مكان واحد" / "3 أماكن".
+String jsPlaces(BuildContext context, int n) => context.isRtl
+    ? arCount(n, one: 'مكان واحد', two: 'مكانان', few: 'أماكن', many: 'مكانًا')
+    : '$n ${n == 1 ? 'place' : 'places'}';
+
+/// "JOD 70" / "70 د.أ" for the current language.
+String jodText(BuildContext c, String amount) => c.isRtl ? '$amount د.أ' : 'JOD $amount';

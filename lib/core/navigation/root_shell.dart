@@ -127,8 +127,9 @@ class _RootShellState extends State<RootShell> {
       child: RootShellScope(
         index: _index,
         select: _select,
-        child: Scaffold(
-          body: IndexedStack(
+        child: LayoutBuilder(builder: (context, box) {
+          final wide = box.maxWidth >= JsTabBar.railBreakpoint;
+          final stack = IndexedStack(
             index: _index,
             children: [
               for (final t in RootTab.values)
@@ -142,9 +143,31 @@ class _RootShellState extends State<RootShell> {
                       )
                     : const SizedBox.shrink(),
             ],
-          ),
-          bottomNavigationBar: JsTabBar(selected: _index, onTap: _select),
-        ),
+          );
+          if (!wide) {
+            return Scaffold(body: stack, bottomNavigationBar: JsTabBar(selected: _index, onTap: _select));
+          }
+          // Tablet landscape / desktop: side rail, and the phone-first
+          // screens in a centred column instead of stretched edge to edge.
+          final c = context.js;
+          return Scaffold(
+            backgroundColor: c.canvas,
+            body: Row(children: [
+              JsSideRail(selected: _index, onTap: _select),
+              Expanded(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: JsTabBar.wideContentWidth),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(border: BorderDirectional(start: BorderSide(color: c.border), end: BorderSide(color: c.border))),
+                      child: stack,
+                    ),
+                  ),
+                ),
+              ),
+            ]),
+          );
+        }),
       ),
     );
   }
@@ -158,6 +181,26 @@ class JsTabBar extends StatelessWidget {
 
   final int selected;
   final ValueChanged<int> onTap;
+
+  /// From this width the shell shows [JsSideRail] instead of the bottom bar.
+  static const double railBreakpoint = 840;
+
+  /// Width of the centred content column on wide screens.
+  static const double wideContentWidth = 720;
+
+  static List<String> labelsOf(BuildContext context) => [
+        context.tr('Home', 'الرئيسية'),
+        context.tr('Explore', 'استكشف'),
+        context.tr('Plan', 'خطّط'),
+        context.tr('Trips', 'رحلاتي'),
+        context.tr('Passport', 'الجواز'),
+      ];
+
+  static Widget iconOf(BuildContext context, int i, bool on) {
+    final c = context.js;
+    final color = on ? JsColors.basalt : c.navFgMuted;
+    return i == 4 ? JsPassportIcon(size: 22, color: color) : Icon(_icons[i], size: 22, color: color);
+  }
 
   static const _icons = [
     Icons.home_outlined,
@@ -276,4 +319,63 @@ class _PassportIconPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_PassportIconPainter o) => o.color != color;
+}
+
+/// Side navigation for wide windows: the same five destinations as
+/// [JsTabBar], stacked vertically, always labelled.
+class JsSideRail extends StatelessWidget {
+  const JsSideRail({super.key, required this.selected, required this.onTap});
+
+  final int selected;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    final labels = JsTabBar.labelsOf(context);
+    return Material(
+      color: c.navBg,
+      child: SafeArea(
+        child: SizedBox(
+          width: 96,
+          child: Column(children: [
+            const SizedBox(height: 20),
+            for (var i = 0; i < 5; i++)
+              Semantics(
+                selected: selected == i,
+                button: true,
+                label: labels[i],
+                child: ExcludeSemantics(
+                  child: InkWell(
+                    onTap: () => onTap(i),
+                    child: SizedBox(
+                      height: 72,
+                      width: double.infinity,
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          width: 52,
+                          height: 32,
+                          decoration: BoxDecoration(color: selected == i ? c.accent : Colors.transparent, borderRadius: BorderRadius.circular(16)),
+                          alignment: Alignment.center,
+                          child: JsTabBar.iconOf(context, i, selected == i),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          labels[i],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: JsType.of(context, JsText.labelM, color: selected == i ? c.navFg : c.navFgMuted)
+                              .copyWith(fontSize: 12, height: 1.2, fontWeight: selected == i ? FontWeight.w600 : FontWeight.w500),
+                        ),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
 }

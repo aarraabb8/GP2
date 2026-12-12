@@ -5,6 +5,7 @@ import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_back_button.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/v5_kit.dart';
 import '../../discover/models/place_data.dart';
 import '../../discover/screens/place_details_screen.dart';
 import '../../missions/data/mission_catalog.dart';
@@ -248,7 +249,7 @@ class StampDetailScreen extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   Column(children: [
                     _fact(context, Icons.calendar_today_outlined, context.tr('Collected', 'تاريخ الجمع'),
-                        '${MaterialLocalizations.of(context).formatFullDate(got.collectedAt)} · ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(got.collectedAt))}'),
+                        jsDate(context, got.collectedAt, time: true)),
                     _fact(context, Icons.place_outlined, context.tr('Region', 'المنطقة'), region.name(context)),
                     _fact(context, Icons.verified_user_outlined, context.tr('Verified by', 'طريقة التحقق'), methodLabel(context, got.method)),
                   ]),

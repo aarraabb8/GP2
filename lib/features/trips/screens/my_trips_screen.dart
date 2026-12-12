@@ -190,7 +190,7 @@ class _TripCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.js;
     final date = plan.date;
-    final when = date == null ? context.tr('Date not set', 'التاريخ غير محدد') : MaterialLocalizations.of(context).formatMediumDate(date);
+    final when = date == null ? context.tr('Date not set', 'التاريخ غير محدد') : jsDate(context, date);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(

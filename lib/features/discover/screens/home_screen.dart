@@ -282,7 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ink: r.inkLight,
                         height: 160,
                         title: r.name(context),
-                        subtitle: context.tr('${PassportCatalog.stampsIn(r.id).length} places', '${PassportCatalog.stampsIn(r.id).length} أماكن'),
+                        subtitle: jsPlaces(context, PassportCatalog.stampsIn(r.id).length),
                       ),
                     ),
                   ),
@@ -376,7 +376,7 @@ class _NextTripCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.js;
-    final date = plan.date == null ? '' : MaterialLocalizations.of(context).formatMediumDate(plan.date!);
+    final date = plan.date == null ? '' : jsDate(context, plan.date!);
     return JsCard(
       onTap: onTap,
       padding: const EdgeInsets.all(10),
@@ -412,7 +412,6 @@ class _FeaturedListing extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.js;
     final next = listing.sessions.isEmpty ? null : listing.sessions.first;
-    final loc = MaterialLocalizations.of(context);
     return JsCard(
       onTap: onTap,
       padding: EdgeInsets.zero,
@@ -430,7 +429,7 @@ class _FeaturedListing extends StatelessWidget {
             const SizedBox(height: 6),
             if (next != null)
               JsIconLine(Icons.calendar_today_outlined,
-                  '${loc.formatShortMonthDay(next.date)} · ${TimeOfDay(hour: next.startMinute ~/ 60, minute: next.startMinute % 60).format(context)}'),
+                  '${jsShortDate(context, next.date)} · ${TimeOfDay(hour: next.startMinute ~/ 60, minute: next.startMinute % 60).format(context)}'),
             const SizedBox(height: 4),
             JsIconLine(Icons.place_outlined, context.tr(listing.town.nameEn, listing.town.nameAr)),
             const SizedBox(height: 8),
@@ -449,7 +448,7 @@ class _FeaturedListing extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   JsLabel(context.tr('per person · sample price', 'للشخص · سعر تجريبي'), role: JsText.bodyS, color: c.textTertiary),
-                  JsLabel('JOD ${listing.pricePerPersonJod.toStringAsFixed(0)}', role: JsText.h3),
+                  JsLabel(jodText(context, listing.pricePerPersonJod.toStringAsFixed(0)), role: JsText.h3),
                 ]),
               ),
               FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(72, 40)), onPressed: onTap, child: Text(context.tr('View', 'عرض'))),
@@ -480,7 +479,7 @@ class _MiniListing extends StatelessWidget {
           const SizedBox(height: 6),
           JsLabel(bidi(listing.titleEn), role: JsText.labelL, maxLines: 2),
           JsLabel('${listing.providerName} · ${context.tr(listing.town.nameEn, listing.town.nameAr)}', role: JsText.bodyS, color: c.textSecondary, maxLines: 1),
-          JsLabel('JOD ${listing.pricePerPersonJod.toStringAsFixed(0)} · ${context.tr('sample', 'تجريبي')}', role: JsText.labelM),
+          JsLabel('${jodText(context, listing.pricePerPersonJod.toStringAsFixed(0))} · ${context.tr('sample', 'تجريبي')}', role: JsText.labelM),
         ]),
       ),
     );

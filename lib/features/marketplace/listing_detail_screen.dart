@@ -65,7 +65,6 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.js;
-    final loc = MaterialLocalizations.of(context);
     final hours = (l.durationMinutes / 60);
     final sessions = l.sessions.take(6).toList();
     final centre = LatLng(l.town.lat, l.town.lng);
@@ -102,7 +101,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                       const SizedBox(width: 8),
                       _Fact(icon: Icons.groups_2_outlined, value: l.minAge > 0 ? '${l.minAge}+' : context.tr('All ages', 'كل الأعمار'), label: context.tr('Age', 'العمر')),
                       const SizedBox(width: 8),
-                      _Fact(icon: Icons.payments_outlined, value: 'JOD ${l.pricePerPersonJod.toStringAsFixed(0)}', label: context.tr('per person', 'للشخص')),
+                      _Fact(icon: Icons.payments_outlined, value: jodText(context, l.pricePerPersonJod.toStringAsFixed(0)), label: context.tr('per person', 'للشخص')),
                     ]),
                     const SizedBox(height: 24),
                     JsLabel(context.tr('Your organizer', 'المنظّم'), role: JsText.h3),
@@ -152,7 +151,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                     border: Border.all(color: sel ? c.primary : c.border),
                                   ),
                                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                    JsLabel(loc.formatShortMonthDay(s.date), role: JsText.labelL, color: sel ? c.textOnBrand : (full ? c.textDisabled : c.textPrimary)),
+                                    JsLabel(jsShortDate(context, s.date), role: JsText.labelL, color: sel ? c.textOnBrand : (full ? c.textDisabled : c.textPrimary)),
                                     JsLabel(TimeOfDay(hour: s.startMinute ~/ 60, minute: s.startMinute % 60).format(context), role: JsText.bodyS, color: sel ? c.textOnBrand : c.textSecondary),
                                     JsLabel(full ? context.tr('Full', 'مكتمل') : context.tr('${s.seatsLeft} left', 'بقي ${s.seatsLeft}'),
                                         role: JsText.labelM, color: sel ? c.textOnBrand : (full ? c.textDisabled : c.warning)),
@@ -213,7 +212,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   JsLabel(l.isDemo ? context.tr('per person · sample price', 'للشخص · سعر تجريبي') : context.tr('per person', 'للشخص'), role: JsText.bodyS, color: c.textTertiary),
-                  JsLabel('JOD ${l.pricePerPersonJod.toStringAsFixed(0)}', role: JsText.h3),
+                  JsLabel(jodText(context, l.pricePerPersonJod.toStringAsFixed(0)), role: JsText.h3),
                 ]),
               ),
               FilledButton(onPressed: _request, child: Text(context.tr('Request to book', 'اطلب الحجز'))),

@@ -5,6 +5,7 @@ import '../../../core/navigation/root_shell.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/v5_kit.dart';
 import '../engine/demo_marketplace.dart';
 import '../engine/planner_models.dart';
 
@@ -58,7 +59,7 @@ class _ListingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.js;
     final next = listing.sessions.isEmpty ? null : listing.sessions.first;
-    final when = next == null ? '' : MaterialLocalizations.of(context).formatShortMonthDay(next.date);
+    final when = next == null ? '' : jsShortDate(context, next.date);
     return SizedBox(
       width: 250,
       child: Material(
@@ -84,7 +85,7 @@ class _ListingCard extends StatelessWidget {
               const Spacer(),
               JsLabel('${listing.providerName} · ${context.tr(listing.town.nameEn, listing.town.nameAr)}', role: JsText.bodyS, color: c.textSecondary, maxLines: 1),
               JsLabel(
-                '${context.tr('Next', 'الأقرب')}: $when · ${next?.seatsLeft ?? 0} ${context.tr('seats left', 'مقاعد متبقية')} · JOD ${listing.pricePerPersonJod.toStringAsFixed(0)}',
+                '${context.tr('Next', 'الأقرب')}: $when · ${next?.seatsLeft ?? 0} ${context.tr('seats left', 'مقاعد متبقية')} · ${jodText(context, listing.pricePerPersonJod.toStringAsFixed(0))}',
                 role: JsText.bodyS,
                 maxLines: 1,
               ),

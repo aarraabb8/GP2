@@ -89,8 +89,8 @@ abstract final class MapPoints {
             position: LatLng(t.lat, t.lng),
             titleEn: '${t.nameEn} · places to eat',
             titleAr: '${t.nameAr} · أماكن للأكل',
-            subtitleEn: '${RestaurantCatalog.inTown(t).length} researched places · town centre',
-            subtitleAr: '${RestaurantCatalog.inTown(t).length} أماكن موثّقة · مركز المدينة',
+            subtitleEn: '${_enPlaces(RestaurantCatalog.inTown(t).length)} · town centre',
+            subtitleAr: '${_arPlaces(RestaurantCatalog.inTown(t).length)} · مركز المدينة',
             approximate: true,
             town: t,
           ),
@@ -193,3 +193,12 @@ List<Listing> listingsNear(Iterable<JordanTown> stops, Iterable<Listing> listing
       if (pts.any((p) => d.as(LengthUnit.Kilometer, p, LatLng(l.town.lat, l.town.lng)) <= km)) l,
   ];
 }
+
+String _enPlaces(int n) => '$n researched ${n == 1 ? 'place' : 'places'}';
+
+String _arPlaces(int n) => switch (n) {
+      1 => 'مكان موثّق واحد',
+      2 => 'مكانان موثّقان',
+      >= 3 && <= 10 => '$n أماكن موثّقة',
+      _ => '$n مكانًا موثّقًا',
+    };

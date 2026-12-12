@@ -118,7 +118,7 @@ class _ProviderWorkspaceScreenState extends State<ProviderWorkspaceScreen> {
   }
 }
 
-String _date(BuildContext context, DateTime d) => MaterialLocalizations.of(context).formatMediumDate(d);
+String _date(BuildContext context, DateTime d) => jsDate(context, d);
 
 class _Today extends StatelessWidget {
   const _Today({required this.trips, required this.store, required this.onOpen, required this.onNew});

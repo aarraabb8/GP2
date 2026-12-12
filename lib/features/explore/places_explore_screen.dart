@@ -127,7 +127,7 @@ class _PlacesExploreScreenState extends State<PlacesExploreScreen> {
                   ink: r.inkLight,
                   height: 150,
                   title: r.name(context),
-                  subtitle: context.tr('${PassportCatalog.stampsIn(r.id).length} places', '${PassportCatalog.stampsIn(r.id).length} أماكن'),
+                  subtitle: jsPlaces(context, PassportCatalog.stampsIn(r.id).length),
                 ),
               ),
             ),
@@ -158,7 +158,7 @@ class _PlacesExploreScreenState extends State<PlacesExploreScreen> {
     final stamps = PassportCatalog.stamps.where((s) => s.theme == theme).toList();
     final store = PassportStore.instance;
     return [
-      JsSectionHeader(title: context.tr('${stamps.length} places', '${stamps.length} أماكن')),
+      JsSectionHeader(title: jsPlaces(context, stamps.length)),
       for (final s in stamps)
         _PlaceRow(
           title: s.name(context),

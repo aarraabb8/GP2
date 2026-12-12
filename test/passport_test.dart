@@ -281,6 +281,17 @@ void main() {
       expect(home.dx, greaterThan(passport.dx));
     });
 
+    testWidgets('wide window uses a side rail and a centred column', (tester) async {
+      await pumpAt(tester, const RootShell(), size: const Size(1280, 800));
+      expect(tester.takeException(), isNull);
+      expect(find.byType(JsSideRail), findsOneWidget);
+      expect(find.byType(JsTabBar), findsNothing);
+      expect(tester.getSize(find.byType(HomeScreen)).width, lessThanOrEqualTo(JsTabBar.wideContentWidth));
+      await tester.tap(find.descendant(of: find.byType(JsSideRail), matching: find.text('Plan')));
+      await tester.pumpAndSettle();
+      expect(find.byType(TripPlannerScreen), findsOneWidget);
+    });
+
     testWidgets('back button points the right way and respects PopScope', (tester) async {
       for (final (dir, icon, label) in [
         (TextDirection.ltr, Icons.chevron_left, 'Back'),

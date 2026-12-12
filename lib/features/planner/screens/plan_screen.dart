@@ -4,6 +4,7 @@ import '../../../core/demo/demo_mode.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/v5_kit.dart';
 import '../../food/data/restaurant_catalog.dart' show JordanTown, RestaurantCatalog;
 import '../../trips/data/trip_plan_store.dart';
 import '../../trips/models/trip_plan.dart';
@@ -36,6 +37,72 @@ String allergenLabel(BuildContext c, Allergen a) => switch (a) {
       Allergen.shellfish => c.tr('Shellfish', 'قشريات'),
     };
 
+
+String _townAr(String en) {
+  for (final t in JordanTown.values) {
+    if (t.nameEn == en) return t.nameAr;
+  }
+  return en;
+}
+
+/// The planning engine speaks English (its tests pin that text); this shows
+/// its reasons and warnings in Arabic when the app is in Arabic.
+String planText(BuildContext c, String s) {
+  if (!c.isRtl) return s;
+  const fixed = {
+    'on your dates': 'في تواريخك',
+    'Visit time is an estimate': 'وقت الزيارة تقديري',
+    'DEMO listing': 'عرض تجريبي',
+    'Prices not verified · allergen information not verified — confirm with the restaurant':
+        'الأسعار غير متحقق منها · معلومات الحساسية غير متحقق منها — تأكد مع المطعم',
+    'within budget': 'ضمن الميزانية',
+    'over remaining budget': 'فوق الميزانية المتبقية',
+    'approved provider': 'مزوّد معتمد',
+    'starts before you can arrive': 'تبدأ قبل أن تتمكن من الوصول',
+    'in a town not on this route': 'في بلدة ليست على هذا المسار',
+    'provider not approved': 'المزوّد غير معتمد',
+    'organizer has not declared allergy handling': 'لم يصرّح المنظّم عن التعامل مع الحساسية',
+    'organizer cannot accommodate your allergy': 'لا يستطيع المنظّم مراعاة حساسيتك',
+    'no session with enough seats on your dates': 'لا يوجد موعد بمقاعد كافية في تواريخك',
+    'No bookable local trip matched your dates and needs; this plan is fully independent.':
+        'لم تطابق أي رحلة محلية قابلة للحجز تواريخك واحتياجاتك؛ هذه الخطة مستقلة بالكامل.',
+  };
+  final hit = fixed[s];
+  if (hit != null) return hit;
+  RegExpMatch? m;
+  if ((m = RegExp(r'^matches (.+)$').firstMatch(s)) != null) {
+    final names = m!.group(1)!.split(', ').map((n) {
+      final i = Interest.values.where((v) => v.name == n);
+      return i.isEmpty ? n : interestLabel(c, i.first);
+    });
+    return 'تناسب اهتمامك: ${names.join('، ')}';
+  }
+  if ((m = RegExp(r'^Taxi meter estimate × (\d+) car\(s\) · confirm price before riding$').firstMatch(s)) != null) {
+    return 'تقدير عدّاد التاكسي × ${m!.group(1)} سيارة · تأكد من السعر قبل الركوب';
+  }
+  if ((m = RegExp(r'^JETT bus · reported fare per person × (\d+)$').firstMatch(s)) != null) {
+    return 'باص جت · أجرة منشورة للشخص × ${m!.group(1)}';
+  }
+  if ((m = RegExp(r'^Lunch · (.+)$').firstMatch(s)) != null) return 'غداء · ${m!.group(1)}';
+  if ((m = RegExp(r'^(.+) → (.+)$').firstMatch(s)) != null) return '${_townAr(m!.group(1)!)} ← ${_townAr(m.group(2)!)}';
+  if ((m = RegExp(r'^Too many required places for (\d+) day\(s\); kept the first \d+\.$').firstMatch(s)) != null) {
+    return 'أماكن مطلوبة أكثر مما تتسع له ${m!.group(1)} أيام؛ أبقينا الأولى فقط.';
+  }
+  if ((m = RegExp(r'^Reaching (.+) needs about (\d+) min of driving, more than your limit of (\d+) min\.$').firstMatch(s)) != null) {
+    return 'الوصول إلى ${_townAr(m!.group(1)!)} يحتاج نحو ${m.group(2)} دقيقة قيادة، أكثر من حدّك البالغ ${m.group(3)} دقيقة.';
+  }
+  if ((m = RegExp(r'^Skipped (.+): about (\d+) min of driving exceeds your daily limit\.$').firstMatch(s)) != null) {
+    return 'تخطّينا ${_townAr(m!.group(1)!)}: نحو ${m.group(2)} دقيقة قيادة تتجاوز حدّك اليومي.';
+  }
+  if ((m = RegExp(r'^Day (\d+) in (.+) has free time — no more catalogue places here\.$').firstMatch(s)) != null) {
+    return 'في اليوم ${m!.group(1)} في ${_townAr(m.group(2)!)} وقت حر — لا أماكن أخرى في الكتالوج هنا.';
+  }
+  if ((m = RegExp(r'^Over budget: known costs start at JOD (\d+), above your JOD (\d+)\.$').firstMatch(s)) != null) {
+    return 'فوق الميزانية: التكاليف المعروفة تبدأ من ${m!.group(1)} د.أ، أعلى من ميزانيتك ${m.group(2)} د.أ.';
+  }
+  return s;
+}
+
 String _hm(int m) => '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
 
 String costText(BuildContext c, Cost cost) {
@@ -49,7 +116,7 @@ String costText(BuildContext c, Cost cost) {
     CostBasis.sourceRange => c.tr('source range', 'نطاق من مصدر'),
     CostBasis.unknown => '',
   };
-  return 'JOD $range · $basis';
+  return '${jodText(c, range)} · $basis';
 }
 
 /// Plan tab: short questionnaire → planning engine → plan with honest labels.
@@ -181,7 +248,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
           _section(context.tr('When?', 'متى؟')),
           OutlinedButton.icon(
             icon: const Icon(Icons.calendar_today_outlined),
-            label: Text(MaterialLocalizations.of(context).formatMediumDate(start)),
+            label: Text(jsDate(context, start)),
             onPressed: () async {
               final picked = await showDatePicker(
                   context: context, initialDate: start, firstDate: DateUtils.dateOnly(DateTime.now()), lastDate: DateTime.now().add(const Duration(days: 730)));
@@ -292,7 +359,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
           ),
           const SizedBox(height: 12),
           JsLabel(
-            '${context.tr('Known costs', 'التكاليف المعروفة')}: JOD ${p.knownCostMin.toStringAsFixed(0)}–${p.knownCostMax.toStringAsFixed(0)}'
+            '${context.tr('Known costs', 'التكاليف المعروفة')}: ${jodText(context, '${p.knownCostMin.toStringAsFixed(0)}–${p.knownCostMax.toStringAsFixed(0)}')}'
             '${r.budgetTotalJod == null ? '' : ' · ${context.tr('budget', 'الميزانية')} ${r.budgetTotalJod!.toStringAsFixed(0)}'}',
             role: JsText.labelL,
           ),
@@ -302,7 +369,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Icon(Icons.info_outline, size: 18, color: c.textSecondary),
                 const SizedBox(width: 8),
-                Expanded(child: JsLabel(w, role: JsText.bodyS, color: c.textSecondary)),
+                Expanded(child: JsLabel(planText(context, w), role: JsText.bodyS, color: c.textSecondary)),
               ]),
             ),
           if (listings.isEmpty)
@@ -352,9 +419,9 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
             JsLabel(ctx.tr('Compare', 'قارن'), role: JsText.h2),
             const SizedBox(height: 12),
             JsLabel(ctx.tr('A · Join the local trip', 'أ · انضم للرحلة المحلية'), role: JsText.labelL),
-            JsLabel('${l.titleEn} · ${l.providerName}', role: JsText.bodyS),
-            JsLabel('JOD ${(l.pricePerPersonJod * r.people).toStringAsFixed(0)} ${ctx.tr('total · organizer price', 'المجموع · سعر المنظّم')}', role: JsText.bodyS),
-            JsLabel('${ctx.tr('Fits because', 'مناسبة لأن')}: ${m.reasons.join(' · ')}', role: JsText.bodyS),
+            JsLabel('${bidi(l.titleEn)} · ${bidi(l.providerName)}', role: JsText.bodyS),
+            JsLabel('${jodText(ctx, (l.pricePerPersonJod * r.people).toStringAsFixed(0))} ${ctx.tr('total · organizer price', 'المجموع · سعر المنظّم')}', role: JsText.bodyS),
+            JsLabel('${ctx.tr('Fits because', 'مناسبة لأن')}: ${m.reasons.map((x) => planText(ctx, x)).join(' · ')}', role: JsText.bodyS),
             JsLabel(ctx.tr('Trade-off: fixed start time; book with the organizer.', 'المقابل: موعد ثابت؛ الحجز مع المنظّم.'), role: JsText.bodyS),
             const Divider(height: 24),
             JsLabel(ctx.tr('B · Do it independently', 'ب · بشكل مستقل'), role: JsText.labelL),
@@ -390,13 +457,13 @@ class _MatchCard extends StatelessWidget {
       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(JsRadius.xl), border: Border.all(color: c.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: JsLabel(listing.titleEn, role: JsText.labelL)),
+          Expanded(child: JsLabel(bidi(listing.titleEn), role: JsText.labelL)),
           if (listing.isDemo) JsLabel('DEMO', role: JsText.caps, color: c.textAccent),
         ]),
-        JsLabel('${listing.providerName} · ${context.tr(listing.town.nameEn, listing.town.nameAr)}', role: JsText.bodyS, color: c.textSecondary),
-        JsLabel('JOD ${(listing.pricePerPersonJod * people).toStringAsFixed(0)} · ${match.includedInPlan ? context.tr('in your plan', 'ضمن خطتك') : context.tr('option', 'خيار')}',
+        JsLabel('${bidi(listing.providerName)} · ${context.tr(listing.town.nameEn, listing.town.nameAr)}', role: JsText.bodyS, color: c.textSecondary),
+        JsLabel('${jodText(context, (listing.pricePerPersonJod * people).toStringAsFixed(0))} · ${match.includedInPlan ? context.tr('in your plan', 'ضمن خطتك') : context.tr('option', 'خيار')}',
             role: JsText.bodyS),
-        JsLabel(match.reasons.join(' · '), role: JsText.bodyS, color: c.textTertiary),
+        JsLabel(match.reasons.map((x) => planText(context, x)).join(' · '), role: JsText.bodyS, color: c.textTertiary),
         Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: onCompare, child: Text(context.tr('Compare', 'قارن')))),
       ]),
     );
@@ -411,7 +478,7 @@ class _DayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.js;
-    final date = MaterialLocalizations.of(context).formatShortMonthDay(day.date);
+    final date = jsDate(context, day.date);
     return Container(
       margin: const EdgeInsets.only(top: 16),
       padding: const EdgeInsets.all(14),
@@ -438,7 +505,7 @@ class _DayCard extends StatelessWidget {
                     role: JsText.bodyS,
                     color: c.textSecondary,
                   ),
-                  if (it.note != null) JsLabel(it.note!, role: JsText.bodyS, color: c.textTertiary),
+                  if (it.note != null) JsLabel(planText(context, it.note!), role: JsText.bodyS, color: c.textTertiary),
                 ]),
               ),
             ]),
@@ -456,6 +523,6 @@ class _DayCard extends StatelessWidget {
       final r = RestaurantCatalog.byId(it.refId);
       if (r != null) return context.tr('Lunch · ${r.nameEn}', 'غداء · ${r.nameAr ?? r.nameEn}');
     }
-    return it.titleEn;
+    return it.kind == ItemKind.listing ? bidi(it.titleEn) : planText(context, it.titleEn);
   }
 }

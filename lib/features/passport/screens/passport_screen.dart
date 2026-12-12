@@ -15,8 +15,8 @@ import 'progress_screens.dart';
 import '../progress/passport_progress.dart';
 
 /// Display name for the passport cover.
-String passportHolderName() {
-  if (DemoMode.isActive) return 'Demo explorer';
+String passportHolderName([BuildContext? context]) {
+  if (DemoMode.isActive) return context == null ? 'Demo explorer' : context.tr('Demo explorer', 'مستكشف تجريبي');
   final user = Supabase.instance.client.auth.currentUser;
   final meta = user?.userMetadata ?? const {};
   final full = '${meta['first_name'] ?? ''} ${meta['last_name'] ?? ''}'.trim();
@@ -90,7 +90,7 @@ class _PassportScreenState extends State<PassportScreen> {
                   ),
                 ]),
                 const SizedBox(height: 16),
-                PassportCover(holder: passportHolderName(), store: store),
+                PassportCover(holder: passportHolderName(context), store: store),
                 if (!store.canVerify) ...[
                   const SizedBox(height: 12),
                   _Notice(
