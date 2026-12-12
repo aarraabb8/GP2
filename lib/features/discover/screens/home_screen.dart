@@ -277,10 +277,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: InkWell(
                       borderRadius: BorderRadius.circular(JsRadius.xl),
                       onTap: () => _open(RegionScreen(regionId: r.id)),
-                      child: JsPhoto(JsImages.forPlace(r.nameEn), height: 160, overlay: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        JsLabel(r.name(context), role: JsText.labelL, color: jsOnImage),
-                        JsLabel(context.tr('${PassportCatalog.stampsIn(r.id).length} places', '${PassportCatalog.stampsIn(r.id).length} أماكن'), role: JsText.bodyS, color: jsOnImage),
-                      ])),
+                      child: JsRegionTile(
+                        photo: JsImages.forRegion(r.id),
+                        ink: r.inkLight,
+                        height: 160,
+                        title: r.name(context),
+                        subtitle: context.tr('${PassportCatalog.stampsIn(r.id).length} places', '${PassportCatalog.stampsIn(r.id).length} أماكن'),
+                      ),
                     ),
                   ),
               ]),
@@ -312,7 +315,7 @@ class _SignedInHeader extends StatelessWidget {
       const SizedBox(width: 10),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          JsLabel(context.tr('Marhaba, $name', 'مرحبا يا $name'), role: JsText.title, maxLines: 1),
+          JsLabel(context.tr('Marhaba, $name', 'مرحبا يا ${name == 'Explorer' ? 'مستكشف' : bidi(name)}'), role: JsText.title, maxLines: 1),
           JsLabel(context.tr('Where to today?', 'إلى أين اليوم؟'), role: JsText.bodyS, color: c.textTertiary),
         ]),
       ),
@@ -382,7 +385,7 @@ class _NextTripCard extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            JsLabel(plan.title, role: JsText.labelL, maxLines: 1),
+            JsLabel(bidi(plan.title), role: JsText.labelL, maxLines: 1),
             JsLabel('$date · ${context.tr('${plan.people} people', '${plan.people} أشخاص')}', role: JsText.bodyS, color: c.textSecondary),
             const SizedBox(height: 4),
             JsBadge(context.tr('${plan.items.length} stops planned', '${plan.items.length} محطات مخططة'), tone: JsTone.brand),
@@ -423,7 +426,7 @@ class _FeaturedListing extends StatelessWidget {
               JsBadge(context.tr('Sample content', 'محتوى تجريبي'), tone: JsTone.warning),
             ]),
             const SizedBox(height: 8),
-            JsLabel(listing.titleEn, role: JsText.title, maxLines: 2),
+            JsLabel(bidi(listing.titleEn), role: JsText.title, maxLines: 2),
             const SizedBox(height: 6),
             if (next != null)
               JsIconLine(Icons.calendar_today_outlined,
@@ -475,7 +478,7 @@ class _MiniListing extends StatelessWidget {
           const SizedBox(height: 8),
           JsBadge(_typeLabel(context, listing.type)),
           const SizedBox(height: 6),
-          JsLabel(listing.titleEn, role: JsText.labelL, maxLines: 2),
+          JsLabel(bidi(listing.titleEn), role: JsText.labelL, maxLines: 2),
           JsLabel('${listing.providerName} · ${context.tr(listing.town.nameEn, listing.town.nameAr)}', role: JsText.bodyS, color: c.textSecondary, maxLines: 1),
           JsLabel('JOD ${listing.pricePerPersonJod.toStringAsFixed(0)} · ${context.tr('sample', 'تجريبي')}', role: JsText.labelM),
         ]),

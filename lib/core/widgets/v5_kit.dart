@@ -23,6 +23,17 @@ abstract final class JsImages {
   static const amra = 'assets/images/redesign/qusayr_amra.jpg';
   static const salt = 'assets/images/redesign/salt_courtyard.jpg';
 
+  /// Photo for a Passport region, or null when the app has no photo of that
+  /// place (better an honest coloured tile than another town's photo).
+  static String? forRegion(String regionId) => switch (regionId) {
+        'amman' => amman,
+        'ajloun' => ajloun,
+        'petra' => petra,
+        'wadirum' => rum,
+        'deadsea' => deadSea,
+        _ => null,
+      };
+
   /// Best photo for a free-text town or region name.
   static String forPlace(String name) {
     final n = name.toLowerCase();
@@ -322,4 +333,42 @@ class JsReadableWidth extends StatelessWidget {
         alignment: Alignment.topCenter,
         child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child),
       );
+}
+
+/// Isolates user or catalogue text (e.g. an English plan title) so it keeps
+/// its own direction inside Arabic UI (Unicode FSI … PDI).
+String bidi(String text) => '\u2068$text\u2069';
+
+/// Region tile: photo when we have one, otherwise a tile in the region's ink.
+class JsRegionTile extends StatelessWidget {
+  const JsRegionTile({super.key, required this.photo, required this.ink, required this.title, required this.subtitle, required this.height});
+  final String? photo;
+  final Color ink;
+  final String title, subtitle;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final overlay = Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+      JsLabel(title, role: JsText.title, color: jsOnImage, maxLines: 2),
+      JsLabel(subtitle, role: JsText.bodyS, color: jsOnImage),
+    ]);
+    if (photo != null) return JsPhoto(photo!, height: height, overlay: overlay, semanticLabel: title);
+    return Container(
+      height: height,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(JsRadius.xl),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color.lerp(ink, const Color(0xFF141615), 0.15)!, Color.lerp(ink, const Color(0xFF141615), 0.55)!],
+        ),
+      ),
+      child: Stack(children: [
+        const PositionedDirectional(top: 0, end: 0, child: Icon(Icons.landscape_outlined, color: Color(0x99F6F4EF))),
+        Align(alignment: AlignmentDirectional.bottomStart, child: overlay),
+      ]),
+    );
+  }
 }

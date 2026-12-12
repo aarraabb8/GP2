@@ -93,7 +93,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                       if (l.isDemo) JsBadge(context.tr('Sample content', 'محتوى تجريبي'), tone: JsTone.warning),
                     ]),
                     const SizedBox(height: 10),
-                    JsLabel(l.titleEn, role: JsText.h1),
+                    JsLabel(bidi(l.titleEn), role: JsText.h1),
                     const SizedBox(height: 8),
                     JsIconLine(Icons.place_outlined, context.tr(l.town.nameEn, l.town.nameAr)),
                     const SizedBox(height: 16),

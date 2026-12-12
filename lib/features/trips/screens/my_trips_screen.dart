@@ -206,7 +206,7 @@ class _TripCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  JsLabel(context.tr('Your plan: ${plan.title}', 'خطتك: ${plan.title}'), role: JsText.labelL, maxLines: 2),
+                  JsLabel(context.tr('Your plan: ${plan.title}', 'خطتك: ${bidi(plan.title)}'), role: JsText.labelL, maxLines: 2),
                   const SizedBox(height: 2),
                   JsLabel(
                     '$when · ${context.tr('${plan.people} people', '${plan.people} أشخاص')} · ${context.tr('${plan.items.length} stops', '${plan.items.length} محطات')}',

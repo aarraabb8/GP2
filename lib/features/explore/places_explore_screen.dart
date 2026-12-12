@@ -122,14 +122,12 @@ class _PlacesExploreScreenState extends State<PlacesExploreScreen> {
               child: InkWell(
                 borderRadius: BorderRadius.circular(JsRadius.xl),
                 onTap: () => _push(RegionScreen(regionId: r.id)),
-                child: JsPhoto(
-                  JsImages.forPlace(r.nameEn),
+                child: JsRegionTile(
+                  photo: JsImages.forRegion(r.id),
+                  ink: r.inkLight,
                   height: 150,
-                  semanticLabel: r.name(context),
-                  overlay: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    JsLabel(r.name(context), role: JsText.title, color: jsOnImage, maxLines: 2),
-                    JsLabel(context.tr('${PassportCatalog.stampsIn(r.id).length} places', '${PassportCatalog.stampsIn(r.id).length} أماكن'), role: JsText.bodyS, color: jsOnImage),
-                  ]),
+                  title: r.name(context),
+                  subtitle: context.tr('${PassportCatalog.stampsIn(r.id).length} places', '${PassportCatalog.stampsIn(r.id).length} أماكن'),
                 ),
               ),
             ),
