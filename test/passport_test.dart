@@ -229,10 +229,10 @@ void main() {
       await pumpAt(tester, const RootShell());
       expect(find.byType(HomeScreen), findsOneWidget);
 
-      // "Plan your first trip" switches to the Plan tab (no second planner).
-      await tester.ensureVisible(find.text('Plan your first trip'));
+      // The empty-state action switches to the Plan tab (no second planner).
+      await tester.ensureVisible(find.text('Plan your own trip meanwhile'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Plan your first trip'));
+      await tester.tap(find.text('Plan your own trip meanwhile'));
       await tester.pumpAndSettle();
       expect(find.byType(TripPlannerScreen), findsOneWidget);
       final tabs = find.byType(JsTabBar);
@@ -242,12 +242,12 @@ void main() {
       // Push a detail screen inside the Home tab.
       // Home kept its scroll position; scroll back up to the search bar.
       await tester.scrollUntilVisible(
-        find.text('Places, experiences, guides…'),
+        find.text('Search experiences, places, people'),
         -300,
         scrollable: find.descendant(of: find.byType(HomeScreen), matching: find.byType(Scrollable)).first,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Places, experiences, guides…'));
+      await tester.tap(find.text('Search experiences, places, people'));
       await tester.pumpAndSettle();
       expect(find.byType(SearchScreen), findsOneWidget);
 

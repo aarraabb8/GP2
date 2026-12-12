@@ -46,20 +46,21 @@ void main() {
   });
 
   group('WelcomeScreen', () {
-    testWidgets('shows all four entry actions', (tester) async {
+    testWidgets('shows the V5 entry actions', (tester) async {
       await pumpPhone(tester, const WelcomeScreen());
 
-      expect(find.text('Jordan, the quiet way.'), findsOneWidget);
-      expect(find.text('Get started'), findsOneWidget);
-      expect(find.text('Log in'), findsOneWidget);
-      expect(find.text('Become a guide'), findsOneWidget);
-      expect(find.text('Become a partner'), findsOneWidget);
+      expect(find.text('Experience Jordan with the people who live here'), findsOneWidget);
+      expect(find.text('English'), findsOneWidget);
+      expect(find.text('العربية'), findsOneWidget);
+      expect(find.text('Start exploring'), findsOneWidget);
+      expect(find.text('Sign in or create account'), findsOneWidget);
+      expect(find.text('Join as a provider'), findsOneWidget);
     });
 
     testWidgets('Log In opens the login screen', (tester) async {
       await pumpPhone(tester, const WelcomeScreen());
 
-      await tester.tap(find.text('Log in'));
+      await tester.tap(find.text('Sign in or create account'));
       await tester.pumpAndSettle();
 
       expect(find.byType(LoginScreen), findsOneWidget);

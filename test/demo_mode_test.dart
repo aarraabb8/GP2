@@ -82,7 +82,7 @@ void main() {
       expect(DemoMode.isEnabled, isFalse);
       expect(find.text('Try demo (no account)'), findsNothing);
       expect(find.text('Start demo'), findsNothing);
-      await tapVisible(tester, find.text('Log in'));
+      await tapVisible(tester, find.text('Sign in or create account'));
       expect(find.text('Demo login (no account)'), findsNothing);
       expect(DemoMode.start(), isFalse);
       expect(DemoMode.isActive, isFalse);
@@ -170,7 +170,7 @@ void main() {
       tester,
     ) async {
       await pumpShell(tester);
-      await tapVisible(tester, find.text('Log in'));
+      await tapVisible(tester, find.text('Sign in or create account'));
       expect(find.byType(LoginScreen), findsOneWidget);
 
       await tapVisible(tester, find.text('Demo login (no account)'));

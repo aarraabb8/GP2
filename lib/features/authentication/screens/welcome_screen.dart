@@ -1,138 +1,209 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/brand/js_logo.dart';
 import '../../../core/demo/demo_bar.dart';
+import '../../../core/demo/demo_mode.dart';
+import '../../../core/navigation/root_shell.dart';
+import '../../../core/theme/app_settings.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
-import '../../../core/widgets/heritage.dart';
-import '../../../core/demo/demo_mode.dart';
-import 'signup_screen.dart';
-import 'login_screen.dart';
+import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/v5_kit.dart';
 import '../../guide_partner_signup/guide_partner_signup.dart';
+import 'login_screen.dart';
 
+/// Figma V5 · S1 Welcome — language choice and guest entry.
+///
+/// Full-bleed Amman photo, the JordanSide lockup, a language switch that
+/// changes the whole app immediately, "Start exploring" (guest browsing,
+/// no account needed), and sign-in. Providers have their own entry.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
-  void _push(BuildContext context, Widget page) => Navigator.push(
-        context,
-        MaterialPageRoute<void>(builder: (context) => page),
-      );
+  void _push(BuildContext context, Widget page) =>
+      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
+
+  Future<void> _provider(BuildContext context) async {
+    final role = await showModalBottomSheet<SignupRole>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            JsLabel(ctx.tr('Become a provider', 'انضم كمزوّد'), role: JsText.h2),
+            const SizedBox(height: 4),
+            JsLabel(ctx.tr('Every provider is checked by JordanSide before going live.', 'تتحقق جوردن سايد من كل مزوّد قبل النشر.'),
+                role: JsText.bodyS, color: ctx.js.textSecondary),
+            const SizedBox(height: 12),
+            ListTile(
+              leading: const Icon(Icons.badge_outlined),
+              title: Text(ctx.tr('Licensed guide', 'مرشد مرخّص')),
+              subtitle: Text(ctx.tr('Tours, hikes and private guiding', 'جولات ومشي وإرشاد خاص')),
+              onTap: () => Navigator.pop(ctx, SignupRole.guide),
+            ),
+            ListTile(
+              leading: const Icon(Icons.storefront_outlined),
+              title: Text(ctx.tr('Host, operator or service partner', 'مضيف أو مشغّل أو شريك خدمات')),
+              subtitle: Text(ctx.tr('Home cooking, camps, transport, food', 'طبخ منزلي، مخيمات، نقل، طعام')),
+              onTap: () => Navigator.pop(ctx, SignupRole.partner),
+            ),
+          ]),
+        ),
+      ),
+    );
+    if (role != null && context.mounted) _push(context, GuidePartnerSignupScreen(role: role));
+  }
 
   @override
   Widget build(BuildContext context) {
-    final c = context.js;
-    Widget link(String text, VoidCallback onTap, {bool strong = false}) =>
-        InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Text(
-              text,
-              textAlign: TextAlign.center,
-              style: JsType.of(
-                context,
-                strong ? JsText.labelL : JsText.labelM,
-                color: c.textBrand,
-              ).copyWith(
-                decoration: strong ? TextDecoration.underline : null,
-                decorationColor: c.textBrand,
-              ),
+    final settings = AppSettings.instance;
+    return Scaffold(
+      backgroundColor: JsColors.basalt,
+      body: Stack(fit: StackFit.expand, children: [
+        Image.asset(JsImages.amman, fit: BoxFit.cover, excludeFromSemantics: true),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x00141615), Color(0x66141615), Color(0xE6141615)],
+              stops: [0.15, 0.45, 0.85],
             ),
           ),
-        );
-
-    return Scaffold(
-      backgroundColor: c.canvas,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, box) => SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: box.maxHeight - 28),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Arched hero — Amman limestone (Figma A2 Welcome).
-                  SizedBox(
-                    height: (box.maxHeight * 0.5).clamp(240.0, 440.0),
-                    child: ArchClip(
-                      topRadiusFactor: 0.5,
-                      borderColor: c.borderBrass,
-                      child: Image.asset(
-                        'assets/images/redesign/amman_limestone.jpg',
-                        fit: BoxFit.cover,
-                      ),
+        ),
+        SafeArea(
+          child: LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight - 36),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 460),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: JsLogo(height: 36, colorway: JsLogoColorway.dark),
+                        ),
+                        const SizedBox(height: 18),
+                        JsLabel(
+                          context.tr('Experience Jordan with the people who live here', 'عِش الأردن مع أهله'),
+                          role: JsText.display,
+                          color: jsOnImage,
+                        ),
+                        const SizedBox(height: 10),
+                        JsLabel(
+                          context.tr(
+                            'Local guides and hosts, places worth the trip, and a passport of everywhere you’ve been — for visitors and for Jordanians.',
+                            'مرشدون ومضيفون محليون، أماكن تستحق الزيارة، وجواز لكل مكان زرته — للزوار وللأردنيين.',
+                          ),
+                          role: JsText.bodyL,
+                          color: jsOnImage,
+                        ),
+                        const SizedBox(height: 20),
+                        ListenableBuilder(
+                          listenable: settings,
+                          builder: (context, _) => _LanguageSwitch(
+                            arabic: settings.isArabic,
+                            onChanged: (ar) => settings.setLanguage(ar ? AppLanguage.arabic : AppLanguage.english),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        FilledButton(
+                          onPressed: () => Navigator.pushAndRemoveUntil(
+                            context,
+                            MaterialPageRoute<void>(builder: (_) => const RootShell()),
+                            (_) => false,
+                          ),
+                          child: Text(context.tr('Start exploring', 'ابدأ الاستكشاف')),
+                        ),
+                        const SizedBox(height: 10),
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: JsColors.limestone,
+                            foregroundColor: JsColors.basalt,
+                            side: BorderSide.none,
+                          ),
+                          onPressed: () => _push(context, const LoginScreen()),
+                          child: Text(context.tr('Sign in or create account', 'سجّل الدخول أو أنشئ حسابًا')),
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                          JsLabel(context.tr('Guide, host or operator?', 'مرشد أو مضيف أو مشغّل؟'), role: JsText.bodyM, color: jsOnImage),
+                          TextButton(
+                            onPressed: () => _provider(context),
+                            child: Text(context.tr('Join as a provider', 'انضم كمزوّد'), style: const TextStyle(color: JsColors.brass)),
+                          ),
+                        ]),
+                        if (DemoMode.isEnabled)
+                          TextButton(
+                            onPressed: () async {
+                              final navigator = Navigator.of(context);
+                              final messenger = ScaffoldMessenger.of(context);
+                              if (!await startDemo(navigator)) {
+                                messenger.showSnackBar(SnackBar(
+                                  content: Text(context.tr('Demo is unavailable while signed in to a real account.', 'العرض التجريبي غير متاح أثناء تسجيل الدخول بحساب حقيقي.')),
+                                ));
+                              }
+                            },
+                            child: Text(context.tr('Try demo (no account)', 'جرّب العرض التجريبي (بدون حساب)'),
+                                style: const TextStyle(color: jsOnImage, decoration: TextDecoration.underline, decorationColor: jsOnImage)),
+                          ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      Container(width: 24, height: 4, color: c.primary),
-                      const SizedBox(width: 6),
-                      Container(width: 12, height: 4, color: c.borderStrong),
-                      const SizedBox(width: 6),
-                      Container(width: 12, height: 4, color: c.borderStrong),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  const JsLabel('Jordan, the quiet way.', role: JsText.h1),
-                  const SizedBox(height: 6),
-                  JsLabel(
-                    'Local guides, family kitchens and places most visitors '
-                    'drive past.',
-                    role: JsText.bodyM,
-                    color: c.textSecondary,
-                  ),
-                  const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: () => _push(context, const SignUpScreen()),
-                    child: const Text('Get started'),
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton(
-                    onPressed: () => _push(context, const LoginScreen()),
-                    child: const Text('Log in'),
-                  ),
-                  const SizedBox(height: 12),
-                  link(
-                    'Become a guide',
-                    () => _push(
-                      context,
-                      const GuidePartnerSignupScreen(role: SignupRole.guide),
-                    ),
-                  ),
-                  link(
-                    'Become a partner',
-                    () => _push(
-                      context,
-                      const GuidePartnerSignupScreen(role: SignupRole.partner),
-                    ),
-                  ),
-                  // Local demo entry - shown only in demo-enabled debug builds.
-                  if (DemoMode.isEnabled)
-                    link(
-                      'Try demo (no account)',
-                      () async {
-                        final navigator = Navigator.of(context);
-                        final messenger = ScaffoldMessenger.of(context);
-                        final started = await startDemo(navigator);
-                        if (!started) {
-                          messenger.showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Demo is unavailable while signed in to a real account.',
-                              ),
-                            ),
-                          );
-                        }
-                      },
-                      strong: true,
-                    ),
-                ],
+                ),
               ),
             ),
           ),
         ),
+      ]),
+    );
+  }
+}
+
+class _LanguageSwitch extends StatelessWidget {
+  const _LanguageSwitch({required this.arabic, required this.onChanged});
+  final bool arabic;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget seg(String label, bool selected, bool value) => Expanded(
+          child: Semantics(
+            button: true,
+            selected: selected,
+            child: GestureDetector(
+              onTap: () => onChanged(value),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: selected ? JsColors.limestone : Colors.transparent,
+                  borderRadius: BorderRadius.circular(JsRadius.lg - 2),
+                ),
+                child: Text(label,
+                    style: JsType.of(context, JsText.labelL, color: selected ? JsColors.basalt : jsOnImage)),
+              ),
+            ),
+          ),
+        );
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0x33141615),
+        borderRadius: BorderRadius.circular(JsRadius.lg + 2),
+        border: Border.all(color: const Color(0x66F6F4EF)),
       ),
+      child: Row(textDirection: TextDirection.ltr, children: [
+        seg('English', !arabic, false),
+        seg('العربية', arabic, true),
+      ]),
     );
   }
 }

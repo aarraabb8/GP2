@@ -6,41 +6,41 @@ import '../../../core/demo/demo_mode.dart';
 import '../../../core/navigation/root_shell.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
-import '../../../core/widgets/js_back_button.dart';
 import '../../../core/widgets/js_components.dart';
-import '../../explore/places_explore_screen.dart';
-import '../../planner/screens/plan_screen.dart';
-import '../../planner/widgets/local_trips_strip.dart';
-import '../../authentication/screens/onboarding_storage.dart';
+import '../../../core/widgets/v5_kit.dart';
+import '../../authentication/screens/login_screen.dart';
+import '../../bookings/screens/group_trips_screen.dart';
 import '../../experiences/screens/experiences_screen.dart';
+import '../../food/screens/restaurants_screen.dart';
 import '../../guides_providers/screens/guides_screen.dart';
-import '../../guides_providers/screens/packages_screen.dart';
 import '../../hidden_gems/screens/hidden_gems_screen.dart';
+import '../../map/data/map_points.dart';
+import '../../map/screens/explore_map_screen.dart';
 import '../../notifications/screens/notifications_screen.dart';
 import '../../passport/data/passport_catalog.dart';
 import '../../passport/data/passport_repository.dart';
 import '../../passport/screens/passport_detail_screens.dart';
 import '../../passport/screens/passport_screen.dart';
-import '../../passport/widgets/passport_widgets.dart';
+import '../../planner/engine/demo_marketplace.dart';
+import '../../planner/engine/planner_models.dart';
+import '../../planner/screens/plan_screen.dart';
 import '../../profile/screens/profile_screen.dart';
 import '../../trips/data/trip_plan_store.dart';
 import '../../trips/models/trip_plan.dart';
+import '../../trips/screens/my_trips_screen.dart';
 import '../../trips/screens/trip_details_screen.dart';
-import '../models/place_data.dart';
 import '../widgets/discover_widgets.dart';
-import 'place_details_screen.dart';
-import 'results_screen.dart';
 import 'search_screen.dart';
-import '../../guides_providers/widgets/local_services_grid.dart';
-import '../../bookings/screens/group_trips_screen.dart';
-import '../../bookings/screens/private_guide_screen.dart';
-import '../../emergency/emergency_screen.dart';
 
-/// Home V2 — passport-first (Figma page 11, H1/H2).
+/// Home V5 (Figma page 11 · H1 signed in, H2 guest).
 ///
-/// Order: compact header · Digital Passport preview · search + suggestion
-/// chips · continue your journey · four Explore shortcuts · two curated
-/// picks. Search stays in the first viewport at every supported size.
+/// Header · search · quick filters · your next trip · local experiences this
+/// week · find by experience · verified local people · passport progress ·
+/// plan CTA · explore by region.
+///
+/// Local experiences come from approved providers via the backend, which is
+/// not connected yet: in a demo session they are DEMO listings marked
+/// "Sample content"; otherwise the section shows an honest empty state.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -49,86 +49,46 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  List<String> selectedInterests = [];
-  bool loadingInterests = true;
-  final Set<String> _dismissed = {};
-
   @override
   void initState() {
     super.initState();
-    loadInterests();
     TripPlanStore.instance.ensureLoaded();
     PassportStore.instance.ensureLoaded();
   }
 
-  Future<void> loadInterests() async {
-    // Real Supabase user, or the local demo id while demo mode is active.
-    final userId = DemoMode.onboardingUserId();
-    if (userId == null) {
-      if (!mounted) return;
-      setState(() {
-        selectedInterests = [];
-        loadingInterests = false;
-      });
-      return;
-    }
+  bool get _signedIn {
+    if (DemoMode.isActive) return true;
     try {
-      final interests = await OnboardingStorage.getInterests(userId);
-      if (!mounted) return;
-      setState(() {
-        selectedInterests = interests;
-        loadingInterests = false;
-      });
+      return Supabase.instance.client.auth.currentUser != null;
     } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        selectedInterests = [];
-        loadingInterests = false;
-      });
+      return false;
     }
   }
 
-  String getUserName() {
+  String get _name {
     if (DemoMode.isActive) return 'Explorer';
-    final user = Supabase.instance.client.auth.currentUser;
-    if (user == null) return 'Explorer';
-    final metadata = user.userMetadata ?? {};
-    final rawName = metadata['first_name'] ??
-        metadata['full_name'] ??
-        metadata['name'] ??
-        metadata['username'];
-    final name = rawName?.toString().trim() ?? '';
-    if (name.isNotEmpty) return name.split(RegExp(r'\s+')).first;
-    final email = user.email?.trim() ?? '';
-    if (email.isNotEmpty) return email.split('@').first;
-    return 'Explorer';
+    try {
+      final user = Supabase.instance.client.auth.currentUser;
+      if (user == null) return 'Explorer';
+      final m = user.userMetadata ?? {};
+      final raw = (m['first_name'] ?? m['full_name'] ?? m['name'] ?? m['username'])?.toString().trim() ?? '';
+      if (raw.isNotEmpty) return raw.split(RegExp(r'\s+')).first;
+      final email = user.email ?? '';
+      return email.isNotEmpty ? email.split('@').first : 'Explorer';
+    } catch (_) {
+      return 'Explorer';
+    }
   }
 
-  void open(Widget page) {
-    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
-  }
+  void _open(Widget page) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
 
-  /// Switches to a root tab when inside the shell, otherwise pushes it.
-  void openTab(RootTab tab, Widget fallback) {
+  void _tab(RootTab tab, Widget fallback) {
     final shell = RootShellScope.maybeOf(context);
     if (shell != null) {
       shell.select(tab.index);
     } else {
-      open(fallback);
+      _open(fallback);
     }
-  }
-
-  String _greeting(String name) {
-    final hour = DateTime.now().hour;
-    if (context.isRtl) {
-      return hour < 12 ? 'صباح الخير يا $name' : 'مساء الخير يا $name';
-    }
-    final part = hour < 12
-        ? 'morning'
-        : hour < 18
-            ? 'afternoon'
-            : 'evening';
-    return 'Good $part, $name';
   }
 
   static TripPlan? _nextTrip(List<TripPlan> plans) {
@@ -141,448 +101,442 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.js;
-    final compact = MediaQuery.sizeOf(context).height < 700;
-    final gap = compact ? 14.0 : 20.0;
-    final picks = loadingInterests
-        ? const <PlaceData>[]
-        : recommendedPlaces(selectedInterests).where((p) => !_dismissed.contains(p.id)).take(2).toList();
-
+    final signedIn = _signedIn;
+    final listings = DemoMode.isActive ? DemoMarketplace.listings() : const <Listing>[];
+    const gap = SizedBox(height: 24);
     return Scaffold(
       backgroundColor: c.canvas,
       bottomNavigationBar: const DiscoverNav(selected: 0),
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(20, compact ? 8 : 12, 20, 32),
-          children: [
-            // 1 · compact header
-            _Header(
-              greeting: _greeting(getUserName()),
-              subtitle: context.tr('Where to today?', 'إلى أين اليوم؟'),
-              onBell: () => open(const NotificationsScreen()),
-              onSos: () => open(const EmergencyScreen()),
-              onProfile: () => open(const ProfileScreen()),
-            ),
-            SizedBox(height: gap - 4),
-            // 2 · Digital Passport — the signature element, kept compact
-            ListenableBuilder(
-              listenable: PassportStore.instance,
-              builder: (context, _) => PassportPreviewCard(
-                store: PassportStore.instance,
-                onTap: () => openTab(RootTab.passport, const PassportScreen()),
+        child: JsReadableWidth(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            children: [
+              signedIn
+                  ? _SignedInHeader(
+                      name: _name,
+                      onProfile: () => _open(const ProfileScreen()),
+                      onBell: () => _open(const NotificationsScreen()),
+                    )
+                  : _GuestHeader(onSignIn: () => _open(const LoginScreen())),
+              const SizedBox(height: 14),
+              if (!signedIn) ...[
+                JsLabel(context.tr('Discover Jordan through the people who know it best', 'اكتشف الأردن مع من يعرفونه أكثر'), role: JsText.h1),
+                const SizedBox(height: 14),
+              ],
+              JsSearchBar(
+                hint: context.tr('Search experiences, places, people', 'ابحث عن تجارب وأماكن وأشخاص'),
+                onTap: () => _open(const SearchScreen()),
+                onFilter: () => _open(const SearchScreen()),
               ),
-            ),
-            SizedBox(height: gap),
-            // 3 · search
-            JsSearchBar(
-              hint: context.tr('Places, experiences, guides…', 'أماكن، تجارب، مرشدون…'),
-              onTap: () => open(const SearchScreen()),
-            ),
-            const SizedBox(height: 10),
-            _SuggestionChips(items: [
-              (context.tr('Petra', 'البترا'), () => _openPlace('petra')),
-              (context.tr('Wadi Rum', 'وادي رم'), () => _openPlace('rum')),
-              (context.tr('Experiences', 'التجارب'), () => open(const ExperiencesScreen())),
-              (context.tr('Local guides', 'مرشدون محليون'), () => open(const GuidesScreen())),
-              (context.tr('Packages', 'الباقات'), () => open(const PackagesScreen())),
-            ]),
-            SizedBox(height: gap),
-            // 3b · local trips & experiences first (V4 local-first; DEMO in demo mode)
-            const LocalTripsStrip(),
-            SizedBox(height: gap),
-            // 4 · continue your journey — never an empty trip card
-            JsSectionHeader(title: context.tr('Continue your journey', 'تابع رحلتك')),
-            const SizedBox(height: 8),
-            ListenableBuilder(
-              listenable: Listenable.merge([TripPlanStore.instance, PassportStore.instance]),
-              builder: (context, _) => _continueCard(context),
-            ),
-            SizedBox(height: gap + 4),
-            // 5 · meet local Jordan — the people behind the trip
-            JsSectionHeader(title: context.tr('Meet local Jordan', 'تعرّف على أهل الأردن')),
-            const SizedBox(height: 10),
-            const LocalServicesGrid(),
-            SizedBox(height: gap + 4),
-            // 6 · explore Jordan — four shortcuts
-            JsSectionHeader(title: context.tr('Explore Jordan', 'استكشف الأردن')),
-            const SizedBox(height: 10),
-            // Photographic categories (Figma V3 H1). Hidden Gems takes the
-            // Dead Sea's old category slot; the Dead Sea stays a destination.
-            _Shortcuts(items: [
-              (context.tr('Hidden Gems', 'الجواهر الخفية'), context.tr('Untold stories of Jordan', 'حكايات الأردن غير المروية'),
-                  'assets/images/redesign/salt_courtyard.jpg', () => open(const HiddenGemsScreen()), false),
-              (context.tr('Culture & heritage', 'الثقافة والتراث'), context.tr('Petra, Jerash & more', 'البترا وجرش والمزيد'),
-                  'assets/images/discover/petra_siq.png', () => open(const ResultsScreen(query: 'Culture')), false),
-              (context.tr('Camping & desert', 'التخييم والصحراء'), context.tr('Nights under the stars', 'ليالٍ تحت النجوم'),
-                  'assets/images/discover/wadi_rum_camp.png', () => open(const ResultsScreen(query: 'Camping')), false),
-              (context.tr('Hiking & nature', 'المشي والطبيعة'), context.tr('Trails and reserves', 'مسارات ومحميات'),
-                  'assets/images/discover/dana_village.png', () => open(const ResultsScreen(query: 'Hiking')), false),
-              (context.tr('Experiences', 'التجارب'), context.tr('Food, craft, nature', 'طعام وحِرف وطبيعة'),
-                  'assets/images/discover/jordan_food.png', () => open(const ExperiencesScreen()), false),
-              (context.tr('Destinations', 'الوجهات'), context.tr('Regions & places', 'مناطق وأماكن'),
-                  'assets/images/redesign/amman_limestone.jpg', () => openTab(RootTab.explore, const PlacesExploreScreen()), false),
-              (context.tr('AI Trip Planner', 'مخطِّط الرحلات الذكي'), context.tr('A day-by-day plan in a minute', 'خطة يومية في دقيقة'),
-                  'assets/images/discover/wadi_rum_dunes.png', () => openTab(RootTab.plan, const TripPlannerScreen()), true),
-            ]),
-            SizedBox(height: gap + 4),
-            // Two booking models (Figma V3 H1): organized group trips and a
-            // private guide on your own date.
-            JsSectionHeader(
-              title: context.tr('Group trips', 'رحلات جماعية'),
-              action: context.tr('See all', 'عرض الكل'),
-              onAction: () => open(const GroupTripsScreen()),
-            ),
-            const SizedBox(height: 10),
-            _BookingCard(
-              icon: Icons.groups_outlined,
-              title: context.tr('Organized group trips', 'رحلات جماعية منظَّمة'),
-              body: context.tr('Scheduled trips with local guides. Book a seat and see who it suits.',
-                  'رحلات مجدولة مع مرشدين محليين. احجز مقعدًا واعرف لمن تناسب.'),
-              onTap: () => open(const GroupTripsScreen()),
-            ),
-            const SizedBox(height: 10),
-            _BookingCard(
-              icon: Icons.person_pin_circle_outlined,
-              title: context.tr('Prefer your own date?', 'تفضّل موعدًا خاصًا بك؟'),
-              body: context.tr('Book a private local guide — guide fee from JOD 20.', 'احجز مرشدًا محليًا خاصًا — أجرة المرشد تبدأ من 20 د.أ.'),
-              onTap: () => open(const PrivateGuideScreen()),
-            ),
-            if (picks.isNotEmpty) ...[
-              SizedBox(height: gap + 4),
-              // 6 · curated — two picks with a visible reason, dismissible
-              JsSectionHeader(title: context.tr('Picked for you', 'مختارة لك')),
               const SizedBox(height: 10),
               SizedBox(
-                height: 214,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    for (final p in picks)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 12),
-                        child: _PickCard(
-                          place: p,
-                          reason: selectedInterests.isEmpty
-                              ? context.tr('Popular this week', 'رائج هذا الأسبوع')
-                              : context.tr('Because you like ${selectedInterests.first}', 'لأنك تحب ${selectedInterests.first}'),
-                          onOpen: () => open(PlaceDetailsScreen(place: p)),
-                          onDismiss: () => setState(() => _dismissed.add(p.id)),
-                        ),
-                      ),
+                height: 40,
+                child: ListView(scrollDirection: Axis.horizontal, children: [
+                  for (final (label, page) in <(String, Widget)>[
+                    (context.tr('This weekend', 'هذا الأسبوع'), const GroupTripsScreen()),
+                    (context.tr('Food', 'أكل'), const RestaurantsScreen()),
+                    (context.tr('Hiking', 'مشي'), const ExploreMapScreen(initialCategory: MapCategory.place)),
+                    (context.tr('Experiences', 'التجارب'), const ExperiencesScreen()),
+                    (context.tr('Hidden gems', 'جواهر خفية'), const HiddenGemsScreen()),
+                  ]) ...[
+                    JsChip(label: label, selected: false, onTap: () => _open(page)),
+                    const SizedBox(width: 8),
                   ],
+                ]),
+              ),
+              ListenableBuilder(
+                listenable: TripPlanStore.instance,
+                builder: (context, _) {
+                  final next = _nextTrip(TripPlanStore.instance.plans);
+                  if (next == null) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 24),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      JsSectionHeader(
+                        title: context.tr('Your next trip', 'رحلتك القادمة'),
+                        action: context.tr('My Trips', 'رحلاتي'),
+                        onAction: () => _tab(RootTab.trips, const MyTripsScreen()),
+                      ),
+                      _NextTripCard(plan: next, onTap: () => _open(TripDetailsScreen(planId: next.id))),
+                    ]),
+                  );
+                },
+              ),
+              gap,
+              JsSectionHeader(
+                title: context.tr('Local experiences this week', 'تجارب محلية هذا الأسبوع'),
+                action: listings.isEmpty ? null : context.tr('See all', 'عرض الكل'),
+                onAction: () => _open(const GroupTripsScreen()),
+              ),
+              JsLabel(
+                context.tr('Run by guides and hosts JordanSide has checked. Prices are set by them.', 'ينظّمها مرشدون ومضيفون تحققت منهم جوردن سايد. الأسعار يحددونها.'),
+                role: JsText.bodyS,
+                color: c.textTertiary,
+              ),
+              const SizedBox(height: 12),
+              if (listings.isEmpty)
+                JsNotice(
+                  tone: JsTone.brand,
+                  icon: Icons.verified_outlined,
+                  title: context.tr('Local trips from approved guides and hosts will appear here', 'ستظهر هنا رحلات مرشدين ومضيفين معتمدين'),
+                  text: context.tr('Every organizer is checked by JordanSide before they are listed.', 'كل منظّم تتحقق منه جوردن سايد قبل إدراجه.'),
+                  action: context.tr('Plan your own trip meanwhile', 'خطّط رحلتك بنفسك حاليًا'),
+                  onAction: () => _tab(RootTab.plan, const TripPlannerScreen()),
+                )
+              else ...[
+                _FeaturedListing(listing: listings.first, onTap: () => _listingSheet(listings.first)),
+                const SizedBox(height: 12),
+                JsHScroll(height: 232, children: [
+                  for (final l in listings.skip(1)) _MiniListing(listing: l, onTap: () => _listingSheet(l)),
+                ]),
+              ],
+              gap,
+              JsSectionHeader(title: context.tr('Find by experience', 'ابحث حسب التجربة')),
+              const SizedBox(height: 8),
+              LayoutBuilder(builder: (context, box) {
+                final w = (box.maxWidth - 12) / 2;
+                final tiles = <(String, String, String, Widget)>[
+                  (JsImages.food, context.tr('Food & home cooking', 'أكل وطبخ منزلي'), context.tr('Cook and eat with families', 'اطبخ وكُل مع العائلات'), const ExperiencesScreen()),
+                  (JsImages.dana, context.tr('Hiking & trails', 'مشي ومسارات'), context.tr('Guided day hikes', 'مشي نهاري مع مرشد'), const GroupTripsScreen()),
+                  (JsImages.camp, context.tr('Desert & camping', 'صحراء وتخييم'), context.tr('With licensed operators', 'مع مشغّلين مرخّصين'), const GroupTripsScreen()),
+                  (JsImages.salt, context.tr('Crafts & culture', 'حرف وثقافة'), context.tr('Workshops, music, markets', 'ورش وموسيقى وأسواق'), const HiddenGemsScreen()),
+                ];
+                return Wrap(spacing: 12, runSpacing: 12, children: [
+                  for (final (img, t, s, page) in tiles)
+                    SizedBox(
+                      width: w,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(JsRadius.xl),
+                        onTap: () => _open(page),
+                        child: JsPhoto(img, height: 112, overlay: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          JsLabel(t, role: JsText.labelL, color: jsOnImage, maxLines: 2),
+                          JsLabel(s, role: JsText.bodyS, color: jsOnImage, maxLines: 1),
+                        ])),
+                      ),
+                    ),
+                ]);
+              }),
+              gap,
+              JsSectionHeader(
+                title: context.tr('Verified local people', 'أشخاص محليون موثّقون'),
+                action: context.tr('See all', 'عرض الكل'),
+                onAction: () => _open(const GuidesScreen()),
+              ),
+              if (listings.isEmpty)
+                JsLabel(context.tr('Profiles appear once guides and hosts are approved.', 'تظهر الملفات بعد اعتماد المرشدين والمضيفين.'), role: JsText.bodyS, color: c.textTertiary)
+              else
+                for (final p in {for (final l in listings) l.providerName: l}.values.take(3))
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: JsAvatar(p.providerName),
+                    title: Text(p.providerName),
+                    subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('${context.tr('DEMO', 'تجريبي')} · ${context.tr(p.town.nameEn, p.town.nameAr)}'),
+                      const SizedBox(height: 4),
+                      JsBadge(context.tr('Sample profile', 'ملف تجريبي'), tone: JsTone.warning),
+                    ]),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _listingSheet(p),
+                  ),
+              gap,
+              ListenableBuilder(
+                listenable: PassportStore.instance,
+                builder: (context, _) => _PassportCard(
+                  store: PassportStore.instance,
+                  onTap: () => _tab(RootTab.passport, const PassportScreen()),
                 ),
               ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _openPlace(String id) {
-    final p = placeById(id);
-    if (p != null) open(PlaceDetailsScreen(place: p));
-  }
-
-  Widget _continueCard(BuildContext context) {
-    final trip = _nextTrip(TripPlanStore.instance.plans);
-    if (trip != null) {
-      final days = trip.date!.difference(DateUtils.dateOnly(DateTime.now())).inDays;
-      final when = switch (days) {
-        0 => context.tr('TODAY', 'اليوم'),
-        1 => context.tr('TOMORROW', 'غدًا'),
-        _ => context.tr('IN $days DAYS', 'بعد $days يوماً'),
-      };
-      return _JourneyCard(
-        icon: Icons.calendar_today_outlined,
-        kicker: '$when · ${trip.people} ${context.tr(trip.people == 1 ? 'person' : 'people', 'أشخاص')}',
-        title: trip.title,
-        subtitle: context.tr('${trip.items.length} stops planned', '${trip.items.length} محطات مخطَّطة'),
-        onTap: () => open(TripDetailsScreen(planId: trip.id)),
-      );
-    }
-    final store = PassportStore.instance;
-    final next = store.nextMilestone;
-    if (next != null) {
-      final stamp = PassportCatalog.stampsIn(next.region.id).firstWhere((s) => !store.isCollected(s.id));
-      return _JourneyCard(
-        icon: Icons.approval_outlined,
-        kicker: context.tr('NEXT STAMP', 'الختم التالي'),
-        title: stamp.name(context),
-        subtitle: context.tr('Completes ${next.region.nameEn} when you visit.', 'يكمل ${next.region.nameAr} عند زيارته.'),
-        onTap: () => open(StampDetailScreen(stampId: stamp.id)),
-      );
-    }
-    return _JourneyCard(
-      icon: Icons.auto_awesome,
-      kicker: context.tr('START HERE', 'ابدأ من هنا'),
-      title: context.tr('Plan your first trip', 'خطّط رحلتك الأولى'),
-      subtitle: context.tr('Tell the planner your dates and interests.', 'أخبر المخطِّط بمواعيدك واهتماماتك.'),
-      onTap: () => openTab(RootTab.plan, const TripPlannerScreen()),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.greeting, required this.subtitle, required this.onBell, required this.onProfile, required this.onSos});
-
-  final String greeting;
-  final String subtitle;
-  final VoidCallback onBell;
-  final VoidCallback onProfile;
-  final VoidCallback onSos;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.js;
-    return Row(
-      children: [
-        JsLogoMark(size: 36, colorway: logoColorwayFor(context)),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              JsLabel(greeting, role: JsText.title, maxLines: 2),
-              JsLabel(subtitle, role: JsText.bodyS, color: c.textSecondary, maxLines: 1),
+              const SizedBox(height: 16),
+              InkWell(
+                borderRadius: BorderRadius.circular(JsRadius.xl),
+                onTap: () => _tab(RootTab.plan, const TripPlannerScreen()),
+                child: JsPhoto(
+                  JsImages.amman,
+                  height: 150,
+                  overlay: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    JsLabel(context.tr('Plan a trip around your dates', 'خطّط رحلة حسب تواريخك'), role: JsText.title, color: jsOnImage),
+                    JsLabel(context.tr('Get a day-by-day plan. Local experiences appear only when they fit.', 'خطة يومًا بيوم. التجارب المحلية تظهر فقط عندما تناسب.'),
+                        role: JsText.bodyS, color: jsOnImage, maxLines: 2),
+                  ]),
+                ),
+              ),
+              gap,
+              JsSectionHeader(
+                title: context.tr('Explore Jordan by region', 'استكشف الأردن حسب المنطقة'),
+                action: context.tr('Explore', 'استكشف'),
+                onAction: () => _tab(RootTab.explore, const ExploreMapScreen()),
+              ),
+              const SizedBox(height: 8),
+              JsHScroll(height: 160, children: [
+                for (final r in PassportCatalog.regions)
+                  SizedBox(
+                    width: 130,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(JsRadius.xl),
+                      onTap: () => _open(RegionScreen(regionId: r.id)),
+                      child: JsPhoto(JsImages.forPlace(r.nameEn), height: 160, overlay: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        JsLabel(r.name(context), role: JsText.labelL, color: jsOnImage),
+                        JsLabel(context.tr('${PassportCatalog.stampsIn(r.id).length} places', '${PassportCatalog.stampsIn(r.id).length} أماكن'), role: JsText.bodyS, color: jsOnImage),
+                      ])),
+                    ),
+                  ),
+              ]),
             ],
           ),
         ),
-        const SizedBox(width: 8),
-        JsIconTile(icon: Icons.sos_outlined, label: context.tr('Emergency', 'الطوارئ'), onTap: onSos),
-        const SizedBox(width: 8),
-        JsIconTile(icon: Icons.notifications_none_outlined, label: context.tr('Notifications', 'الإشعارات'), badge: true, onTap: onBell),
-        const SizedBox(width: 8),
-        JsIconTile(icon: Icons.person_outline, label: context.tr('Profile', 'حسابي'), onTap: onProfile),
-      ],
-    );
-  }
-}
-
-class _SuggestionChips extends StatelessWidget {
-  const _SuggestionChips({required this.items});
-  final List<(String, VoidCallback)> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.js;
-    return SizedBox(
-      height: 34,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: items.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, i) => ActionChip(
-          label: Text(items[i].$1),
-          onPressed: items[i].$2,
-          labelStyle: JsType.of(context, JsText.labelM, color: c.textSecondary),
-          backgroundColor: c.surface,
-          side: BorderSide(color: c.border),
-          shape: const StadiumBorder(),
-          visualDensity: VisualDensity.compact,
-        ),
       ),
     );
   }
-}
 
-class _JourneyCard extends StatelessWidget {
-  const _JourneyCard({required this.icon, required this.kicker, required this.title, required this.subtitle, required this.onTap});
-  final IconData icon;
-  final String kicker, title, subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.js;
-    return Material(
-      color: c.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: c.border)),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 10, 12),
-          child: Row(children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(color: c.oliveTint, borderRadius: BorderRadius.circular(12)),
-              child: Icon(icon, color: c.textBrand),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                JsLabel(kicker, role: JsText.caps, color: c.textAccent, maxLines: 1),
-                JsLabel(title, role: JsText.title, maxLines: 1),
-                JsLabel(subtitle, role: JsText.bodyS, color: c.textSecondary, maxLines: 1),
-              ]),
-            ),
-            JsForwardIcon(color: c.textTertiary),
-          ]),
-        ),
-      ),
-    );
-  }
-}
-
-class _Shortcuts extends StatelessWidget {
-  const _Shortcuts({required this.items});
-  final List<(String, String, String, VoidCallback, bool)> items;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget tile((String, String, String, VoidCallback, bool) it) {
-      final (title, sub, image, onTap, brand) = it;
-      return Semantics(
-        button: true,
-        label: '$title. $sub',
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: SizedBox(
-            height: 128,
-            child: Stack(fit: StackFit.expand, children: [
-              Image.asset(image, fit: BoxFit.cover, excludeFromSemantics: true),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, (brand ? JsColors.olive : Colors.black).withValues(alpha: 0.78)],
-                  ),
+  void _listingSheet(Listing l) => showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (ctx) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              JsBadge(ctx.tr('Sample content', 'محتوى تجريبي'), tone: JsTone.warning),
+              const SizedBox(height: 8),
+              JsLabel(l.titleEn, role: JsText.h3),
+              const SizedBox(height: 6),
+              JsLabel(
+                ctx.tr('This is DEMO content: the organizer, price and seats are examples. Real trips are published by guides and partners approved by JordanSide, and booked as a request the organizer accepts.',
+                    'هذا محتوى تجريبي: المنظّم والسعر والمقاعد أمثلة. الرحلات الحقيقية ينشرها مرشدون وشركاء معتمدون من جوردن سايد، وتُحجز كطلب يقبله المنظّم.'),
+                role: JsText.bodyM,
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    _tab(RootTab.plan, const TripPlannerScreen());
+                  },
+                  child: Text(ctx.tr('See it in a plan', 'شاهدها ضمن خطة')),
                 ),
               ),
-              if (brand)
-                PositionedDirectional(
-                  top: 10,
-                  start: 10,
-                  child: Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(color: JsColors.brass, borderRadius: BorderRadius.circular(8)),
-                    child: const Icon(Icons.auto_awesome, size: 16, color: JsColors.basalt),
-                  ),
-                ),
-              PositionedDirectional(
-                start: 12,
-                end: 12,
-                bottom: 10,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  JsLabel(title, role: JsText.title, color: Colors.white, maxLines: 2),
-                  JsLabel(sub, role: JsText.bodyS, color: Colors.white.withValues(alpha: 0.88), maxLines: 1),
-                ]),
-              ),
-              Material(type: MaterialType.transparency, child: InkWell(onTap: onTap)),
             ]),
           ),
         ),
       );
-    }
+}
 
-    return Column(children: [
-      for (var i = 0; i < items.length; i += 2) ...[
-        if (i > 0) const SizedBox(height: 12),
-        if (i + 1 < items.length)
-          Row(children: [
-            Expanded(child: tile(items[i])),
-            const SizedBox(width: 12),
-            Expanded(child: tile(items[i + 1])),
-          ])
-        else
-          tile(items[i]),
-      ],
+class _SignedInHeader extends StatelessWidget {
+  const _SignedInHeader({required this.name, required this.onProfile, required this.onBell});
+  final String name;
+  final VoidCallback onProfile, onBell;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    return Row(children: [
+      JsLogoMark(size: 28, colorway: logoColorwayFor(context), semanticLabel: null),
+      const SizedBox(width: 10),
+      Semantics(button: true, label: context.tr('Account', 'الحساب'), child: InkWell(onTap: onProfile, customBorder: const CircleBorder(), child: JsAvatar(name))),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          JsLabel(context.tr('Marhaba, $name', 'مرحبا يا $name'), role: JsText.title, maxLines: 1),
+          JsLabel(context.tr('Where to today?', 'إلى أين اليوم؟'), role: JsText.bodyS, color: c.textTertiary),
+        ]),
+      ),
+      JsIconButtonSquare(icon: Icons.notifications_none, label: context.tr('Notifications', 'الإشعارات'), onTap: onBell),
     ]);
   }
 }
 
-class _BookingCard extends StatelessWidget {
-  const _BookingCard({required this.icon, required this.title, required this.body, required this.onTap});
-  final IconData icon;
-  final String title, body;
-  final VoidCallback onTap;
+class _GuestHeader extends StatelessWidget {
+  const _GuestHeader({required this.onSignIn});
+  final VoidCallback onSignIn;
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        const JsLogo(height: 30),
+        const Spacer(),
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(minimumSize: const Size(64, 40)),
+          onPressed: onSignIn,
+          child: Text(context.tr('Sign in', 'تسجيل الدخول')),
+        ),
+      ]);
+}
 
+/// 44×44 bordered square icon button (Figma iconBtn).
+class JsIconButtonSquare extends StatelessWidget {
+  const JsIconButtonSquare({super.key, required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
     final c = context.js;
-    return Material(
-      color: c.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: c.border)),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(color: c.oliveTint, borderRadius: BorderRadius.circular(12)),
-              child: Icon(icon, color: c.textBrand),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                JsLabel(title, role: JsText.title),
-                JsLabel(body, role: JsText.bodyS, color: c.textSecondary),
-              ]),
-            ),
-            JsForwardIcon(color: c.textSecondary),
-          ]),
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: c.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(JsRadius.pill), side: BorderSide(color: c.border)),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(width: 44, height: 44, child: Icon(icon, color: c.textPrimary, size: 22)),
         ),
       ),
     );
   }
 }
 
-class _PickCard extends StatelessWidget {
-  const _PickCard({required this.place, required this.reason, required this.onOpen, required this.onDismiss});
-  final PlaceData place;
-  final String reason;
-  final VoidCallback onOpen, onDismiss;
+class _NextTripCard extends StatelessWidget {
+  const _NextTripCard({required this.plan, required this.onTap});
+  final TripPlan plan;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    final date = plan.date == null ? '' : MaterialLocalizations.of(context).formatMediumDate(plan.date!);
+    return JsCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(10),
+      child: Row(children: [
+        JsPhoto(JsImages.forPlace(plan.region ?? plan.title), width: 72, height: 72, radius: JsRadius.lg),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            JsLabel(plan.title, role: JsText.labelL, maxLines: 1),
+            JsLabel('$date · ${context.tr('${plan.people} people', '${plan.people} أشخاص')}', role: JsText.bodyS, color: c.textSecondary),
+            const SizedBox(height: 4),
+            JsBadge(context.tr('${plan.items.length} stops planned', '${plan.items.length} محطات مخططة'), tone: JsTone.brand),
+          ]),
+        ),
+        Icon(Icons.chevron_right, color: c.textTertiary),
+      ]),
+    );
+  }
+}
+
+String _typeLabel(BuildContext context, ListingType t) => switch (t) {
+      ListingType.groupTrip => context.tr('Group trip', 'رحلة جماعية'),
+      ListingType.privateTour => context.tr('Private tour', 'جولة خاصة'),
+      ListingType.experience => context.tr('Experience', 'تجربة'),
+    };
+
+class _FeaturedListing extends StatelessWidget {
+  const _FeaturedListing({required this.listing, required this.onTap});
+  final Listing listing;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.js;
-    return SizedBox(
-      width: 240,
-      child: Material(
-        color: c.surface,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: c.border)),
-        child: InkWell(
-          onTap: onOpen,
+    final next = listing.sessions.isEmpty ? null : listing.sessions.first;
+    final loc = MaterialLocalizations.of(context);
+    return JsCard(
+      onTap: onTap,
+      padding: EdgeInsets.zero,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        JsPhoto(JsImages.forPlace(listing.town.nameEn), height: 170, radius: 0),
+        Padding(
+          padding: const EdgeInsets.all(14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Stack(children: [
-              placePhoto(place.image, width: 240, height: 124),
-              PositionedDirectional(
-                top: 6,
-                end: 6,
-                child: Material(
-                  color: Colors.black.withValues(alpha: 0.38),
-                  shape: const CircleBorder(),
-                  child: IconButton(
-                    tooltip: context.tr('Not interested', 'غير مهتم'),
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.close, size: 16, color: Colors.white),
-                    onPressed: onDismiss,
-                  ),
-                ),
-              ),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              JsBadge(_typeLabel(context, listing.type)),
+              JsBadge(context.tr('Sample content', 'محتوى تجريبي'), tone: JsTone.warning),
             ]),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                JsLabel(place.name, role: JsText.title, maxLines: 1),
-                const SizedBox(height: 4),
-                Row(children: [
-                  Icon(Icons.auto_awesome, size: 14, color: c.textAccent),
-                  const SizedBox(width: 6),
-                  Expanded(child: JsLabel(reason, role: JsText.bodyS, color: c.textSecondary, maxLines: 1)),
+            const SizedBox(height: 8),
+            JsLabel(listing.titleEn, role: JsText.title, maxLines: 2),
+            const SizedBox(height: 6),
+            if (next != null)
+              JsIconLine(Icons.calendar_today_outlined,
+                  '${loc.formatShortMonthDay(next.date)} · ${TimeOfDay(hour: next.startMinute ~/ 60, minute: next.startMinute % 60).format(context)}'),
+            const SizedBox(height: 4),
+            JsIconLine(Icons.place_outlined, context.tr(listing.town.nameEn, listing.town.nameAr)),
+            const SizedBox(height: 8),
+            Row(children: [
+              JsAvatar(listing.providerName, size: 28),
+              const SizedBox(width: 8),
+              Expanded(child: JsLabel(listing.providerName, role: JsText.labelM, maxLines: 1)),
+              if (listing.providerApproved) JsBadge(context.tr('Approved', 'معتمد'), tone: JsTone.success),
+            ]),
+            if (next != null) ...[
+              const SizedBox(height: 10),
+              JsLabel(context.tr('${next.seatsLeft} seats left', '${next.seatsLeft} مقاعد متبقية'), role: JsText.labelM, color: c.warning),
+            ],
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  JsLabel(context.tr('per person · sample price', 'للشخص · سعر تجريبي'), role: JsText.bodyS, color: c.textTertiary),
+                  JsLabel('JOD ${listing.pricePerPersonJod.toStringAsFixed(0)}', role: JsText.h3),
                 ]),
-              ]),
-            ),
+              ),
+              FilledButton(onPressed: onTap, child: Text(context.tr('View', 'عرض'))),
+            ]),
           ]),
         ),
+      ]),
+    );
+  }
+}
+
+class _MiniListing extends StatelessWidget {
+  const _MiniListing({required this.listing, required this.onTap});
+  final Listing listing;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    return SizedBox(
+      width: 200,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(JsRadius.xl),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          JsPhoto(JsImages.forPlace(listing.town.nameEn), height: 120),
+          const SizedBox(height: 8),
+          JsBadge(_typeLabel(context, listing.type)),
+          const SizedBox(height: 6),
+          JsLabel(listing.titleEn, role: JsText.labelL, maxLines: 2),
+          JsLabel('${listing.providerName} · ${context.tr(listing.town.nameEn, listing.town.nameAr)}', role: JsText.bodyS, color: c.textSecondary, maxLines: 1),
+          JsLabel('JOD ${listing.pricePerPersonJod.toStringAsFixed(0)} · ${context.tr('sample', 'تجريبي')}', role: JsText.labelM),
+        ]),
       ),
+    );
+  }
+}
+
+class _PassportCard extends StatelessWidget {
+  const _PassportCard({required this.store, required this.onTap});
+  final PassportStore store;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    return JsCard(
+      onTap: onTap,
+      color: c.oliveTint,
+      borderColor: c.oliveTint,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.menu_book_outlined, color: c.textBrand),
+          const SizedBox(width: 8),
+          Expanded(child: JsLabel(context.tr('Your Jordan Passport', 'جوازك الأردني'), role: JsText.title)),
+          Icon(Icons.chevron_right, color: c.textBrand),
+        ]),
+        const SizedBox(height: 4),
+        JsLabel(
+          store.count == 0
+              ? context.tr('Start your passport — visit a place and verify it', 'ابدأ جوازك — زر مكانًا وتحقق من زيارتك')
+              : context.tr('${store.count} of ${store.total} places · ${store.regionsStarted} regions started',
+                  '${store.count} من ${store.total} مكانًا · ${store.regionsStarted} مناطق بدأت'),
+          role: JsText.bodyS,
+          color: c.textSecondary,
+        ),
+        const SizedBox(height: 10),
+        JsProgress(store.total == 0 ? 0 : store.count / store.total),
+        const SizedBox(height: 8),
+        JsLabel(context.tr('Places are free to collect — no booking needed.', 'الأماكن مجانية للجمع — بدون حجز.'), role: JsText.bodyS, color: c.textTertiary),
+      ]),
     );
   }
 }

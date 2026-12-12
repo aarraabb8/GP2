@@ -67,38 +67,33 @@ void main() {
   });
 
   for (final size in const [Size(375, 667), Size(390, 844), Size(430, 932)]) {
-    testWidgets('Home V2 first viewport fits at ${size.width}×${size.height}',
+    testWidgets('Home V5 (guest) first viewport fits at ${size.width}×${size.height}',
         (tester) async {
       await pumpAt(tester, const HomeScreen(), size: size);
       expect(tester.takeException(), isNull);
-      expect(find.text('Where to today?'), findsOneWidget);
-      // Passport first, then search: both fully above the tab bar.
+      // Guest header: sign-in, no personal greeting.
+      expect(find.text('Sign in'), findsOneWidget);
       final fold = size.height - 64;
-      final passport = tester.getRect(find.text('DIGITAL PASSPORT'));
-      final search = tester.getRect(find.text('Places, experiences, guides…'));
-      expect(passport.top, lessThan(search.top), reason: 'passport comes before search');
-      expect(search.bottom, lessThan(fold), reason: 'search must not be pushed below the fold');
-      // V4 local-first: local trips start in the first viewport; the
-      // personal "continue" card follows below.
-      expect(tester.getRect(find.text('Local trips & experiences')).top, lessThan(fold));
-      // Empty passport + no trip: invitation and a planner suggestion,
-      // never an empty trip card.
-      expect(find.text('Start your passport'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Plan your first trip'), 200, scrollable: find.byType(Scrollable).first);
-      expect(find.text('Plan your first trip'), findsOneWidget);
-      // V3: categories are photographic tiles below the fold (Figma V3 H1);
-      // Hidden Gems replaces the Dead Sea category.
-      await tester.scrollUntilVisible(find.text('Hidden Gems'), 300, scrollable: find.byType(Scrollable).first);
-      expect(find.text('Hidden Gems'), findsOneWidget);
-      expect(find.text('Dead Sea'), findsNothing);
+      final search = tester.getRect(find.text('Search experiences, places, people'));
+      expect(search.bottom, lessThan(fold), reason: 'search must stay in the first viewport');
+      expect(tester.getRect(find.text('Local experiences this week')).top, lessThan(fold + 200));
+      // No backend listings and no demo session: honest empty state.
+      expect(find.text('Local trips from approved guides and hosts will appear here'), findsOneWidget);
+      expect(find.text('Sample content'), findsNothing);
+      final list = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(find.text('Your Jordan Passport'), 300, scrollable: list);
+      expect(find.text('Your Jordan Passport'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Plan a trip around your dates'), 300, scrollable: list);
+      await tester.scrollUntilVisible(find.text('Explore Jordan by region'), 300, scrollable: list);
+      expect(tester.takeException(), isNull);
     });
   }
 
   testWidgets('Home renders Arabic copy in RTL', (tester) async {
     await pumpAt(tester, const HomeScreen(), direction: TextDirection.rtl);
     expect(tester.takeException(), isNull);
-    expect(find.text('إلى أين اليوم؟'), findsOneWidget);
-    expect(find.text('الجواز الرقمي'), findsOneWidget);
+    expect(find.text('ابحث عن تجارب وأماكن وأشخاص'), findsOneWidget);
+    expect(find.text('تجارب محلية هذا الأسبوع'), findsOneWidget);
     expect(find.text('التجارب'), findsWidgets);
     expect(find.text('الرئيسية'), findsOneWidget);
   });
