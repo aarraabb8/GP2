@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../provider/provider_workspace_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/demo/demo_bar.dart';
@@ -151,6 +153,9 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 22),
               _section(context, [
+                _row(context, Icons.storefront_outlined, context.tr('Provider mode', 'وضع المزوّد'),
+                    () => gpOpen(context, const ProviderWorkspaceScreen()),
+                    subtitle: context.tr('Your listings, sessions and earnings', 'عروضك وجلساتك وأرباحك')),
                 _row(context, Icons.confirmation_number_outlined, context.tr('My bookings', 'حجوزاتي'),
                     () => gpOpen(context, const MyBookingsScreen())),
                 _row(context, Icons.map_outlined, context.tr('My trips', 'رحلاتي'),
