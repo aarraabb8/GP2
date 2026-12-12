@@ -42,7 +42,12 @@ class _ProviderWorkspaceScreenState extends State<ProviderWorkspaceScreen> {
   Future<void> _load() async {
     try {
       final t = await _store.myGuideTrips();
-      if (mounted) setState(() => (_trips, _error) = (t, null));
+      if (mounted) {
+        setState(() {
+          _trips = t;
+          _error = null;
+        });
+      }
     } catch (e) {
       if (mounted) setState(() => _error = e);
     }

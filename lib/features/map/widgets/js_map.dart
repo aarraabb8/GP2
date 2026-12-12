@@ -56,6 +56,7 @@ class JsMap extends StatefulWidget {
     this.onMapTap,
     this.interactive = true,
     this.config,
+    this.fitPoints = const [],
   });
 
   final List<MapPoint> points;
@@ -87,6 +88,9 @@ class JsMap extends StatefulWidget {
 
   /// Overrides [MapConfig.current] (tests).
   final MapConfig? config;
+
+  /// When two or more points are given, the camera starts fitted to them.
+  final List<LatLng> fitPoints;
 
   @override
   State<JsMap> createState() => _JsMapState();
@@ -143,6 +147,9 @@ class _JsMapState extends State<JsMap> {
         options: MapOptions(
           initialCenter: widget.initialCenter,
           initialZoom: widget.initialZoom,
+          initialCameraFit: widget.fitPoints.length < 2
+              ? null
+              : CameraFit.bounds(bounds: LatLngBounds.fromPoints(widget.fitPoints), padding: const EdgeInsets.all(48), maxZoom: 12),
           minZoom: 5.5,
           maxZoom: 17,
           backgroundColor: c.surfaceAlt,

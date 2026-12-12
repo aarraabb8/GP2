@@ -13,9 +13,8 @@ import 'package:jordan_side/features/planner/engine/demo_marketplace.dart';
 import 'package:latlong2/latlong.dart';
 
 class _FakeLocation implements LocationService {
-  _FakeLocation(this.state, {this.fix});
+  _FakeLocation(this.state);
   LocationAvailability state;
-  final LocationFix? fix;
   int requests = 0;
   @override
   Future<LocationAvailability> availability() async => state;
@@ -27,8 +26,7 @@ class _FakeLocation implements LocationService {
 
   @override
   Future<LocationFix> currentFix() async {
-    if (fix == null) throw const LocationUnavailable(LocationAvailability.denied);
-    return fix!;
+    throw const LocationUnavailable(LocationAvailability.denied);
   }
 
   @override

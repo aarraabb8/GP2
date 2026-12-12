@@ -67,8 +67,8 @@ class WelcomeScreen extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0x00141615), Color(0x66141615), Color(0xE6141615)],
-              stops: [0.15, 0.45, 0.85],
+              colors: [Color(0x59141615), Color(0x99141615), Color(0xF2141615)],
+              stops: [0.0, 0.4, 0.85],
             ),
           ),
         ),
@@ -78,11 +78,13 @@ class WelcomeScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: box.maxHeight - 36),
-                child: Center(
+                child: IntrinsicHeight(
+                  child: Align(
+                  alignment: Alignment.bottomCenter,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 460),
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const Align(
@@ -144,10 +146,9 @@ class WelcomeScreen extends StatelessWidget {
                             onPressed: () async {
                               final navigator = Navigator.of(context);
                               final messenger = ScaffoldMessenger.of(context);
+                              final msg = context.tr('Demo is unavailable while signed in to a real account.', 'العرض التجريبي غير متاح أثناء تسجيل الدخول بحساب حقيقي.');
                               if (!await startDemo(navigator)) {
-                                messenger.showSnackBar(SnackBar(
-                                  content: Text(context.tr('Demo is unavailable while signed in to a real account.', 'العرض التجريبي غير متاح أثناء تسجيل الدخول بحساب حقيقي.')),
-                                ));
+                                messenger.showSnackBar(SnackBar(content: Text(msg)));
                               }
                             },
                             child: Text(context.tr('Try demo (no account)', 'جرّب العرض التجريبي (بدون حساب)'),
@@ -156,6 +157,7 @@ class WelcomeScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                ),
                 ),
               ),
             ),

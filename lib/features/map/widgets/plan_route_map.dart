@@ -56,7 +56,7 @@ class PlanRouteMap extends StatelessWidget {
         borderRadius: BorderRadius.circular(JsRadius.xl),
         child: SizedBox(
           height: height,
-          child: JsMap(initialCenter: centre, initialZoom: zoom, route: route, stops: stops, points: points),
+          child: JsMap(initialCenter: centre, initialZoom: zoom, route: route, stops: stops, points: points, fitPoints: route),
         ),
       ),
       if (points.isNotEmpty) ...[

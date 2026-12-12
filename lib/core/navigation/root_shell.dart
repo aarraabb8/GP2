@@ -162,7 +162,7 @@ class JsTabBar extends StatelessWidget {
   static const _icons = [
     Icons.home_outlined,
     Icons.explore_outlined,
-    Icons.auto_awesome_outlined,
+    Icons.route_outlined,
     Icons.calendar_month_outlined,
     Icons.badge_outlined,
   ];

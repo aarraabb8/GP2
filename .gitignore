@@ -49,3 +49,6 @@ app.*.map.json
 # Local map provider keys (never commit)
 maps.local.json
 *.local.json
+tool/test_results.txt
+tool/analyze_results.txt
+tool/run_demo_web.log

@@ -470,7 +470,7 @@ class _FeaturedListing extends StatelessWidget {
                   JsLabel('JOD ${listing.pricePerPersonJod.toStringAsFixed(0)}', role: JsText.h3),
                 ]),
               ),
-              FilledButton(onPressed: onTap, child: Text(context.tr('View', 'عرض'))),
+              FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(72, 40)), onPressed: onTap, child: Text(context.tr('View', 'عرض'))),
             ]),
           ]),
         ),

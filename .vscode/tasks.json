@@ -1,0 +1,26 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "JS: flutter test (log to tool/test_results.txt)",
+      "type": "shell",
+      "command": "flutter test --reporter expanded > tool/test_results.txt 2>&1; echo EXIT:$LASTEXITCODE >> tool/test_results.txt",
+      "options": { "shell": { "executable": "powershell.exe", "args": ["-NoProfile", "-Command"] } },
+      "problemMatcher": []
+    },
+    {
+      "label": "JS: flutter analyze (log to tool/analyze_results.txt)",
+      "type": "shell",
+      "command": "flutter analyze > tool/analyze_results.txt 2>&1; echo EXIT:$LASTEXITCODE >> tool/analyze_results.txt",
+      "options": { "shell": { "executable": "powershell.exe", "args": ["-NoProfile", "-Command"] } },
+      "problemMatcher": []
+    },
+    {
+      "label": "JS: demo web server :8787",
+      "type": "shell",
+      "command": "flutter run -d web-server --web-port 8787 --web-hostname localhost --dart-define=JORDANSIDE_DEMO=true --print-dtd",
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}

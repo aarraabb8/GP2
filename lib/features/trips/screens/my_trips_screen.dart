@@ -6,6 +6,7 @@ import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../plan_trip_sheet.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/v5_kit.dart';
 
 import '../../discover/widgets/discover_widgets.dart';
 import '../../guides_providers/widgets/guides_widgets.dart';
@@ -71,30 +72,22 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
             }).toList()
               ..sort((a, b) => b.start.compareTo(a.start));
             final labels = [
-              '${context.tr('Upcoming', 'القادمة')} (${upcoming.length})',
-              '${context.tr('Plans', 'الخطط')} (${store.plans.length})',
-              context.tr('Past', 'السابقة'),
+              '${context.tr('Upcoming', 'القادمة')} · ${upcoming.length}',
+              '${context.tr('Plans', 'الخطط')} · ${store.plans.length}',
+              '${context.tr('Past', 'السابقة')} · ${past.length}',
             ];
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
               children: [
-                JsLabel(context.tr('Trips', 'رحلاتي'), role: JsText.h1),
-                const SizedBox(height: 4),
-                JsLabel(
-                  context.tr('What you are planning, have booked and have done.', 'ما تخطّط له وما حجزته وما أنجزته.'),
-                  role: JsText.bodyS,
-                  color: c.textSecondary,
-                ),
-                const SizedBox(height: 14),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
+                Row(children: [
+                  Expanded(child: JsLabel(context.tr('My Trips', 'رحلاتي'), role: JsText.h2)),
+                  IconButton.filledTonal(
+                    tooltip: context.tr('Plan a trip', 'خطّط رحلة'),
                     onPressed: () => showPlanTripSheet(context),
                     icon: const Icon(Icons.add),
-                    label: Text(context.tr('Plan a trip', 'خطّط رحلة')),
                   ),
-                ),
-                const SizedBox(height: 16),
+                ]),
+                const SizedBox(height: 12),
                 _Tabs(selected: tab, labels: labels, onChanged: (i) => setState(() => tab = i)),
                 const SizedBox(height: 16),
                 if (loading)
@@ -195,73 +188,37 @@ class _TripCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.js;
     final date = plan.date;
-    final when = date == null
-        ? 'Date not set'
-        : '${date.day} ${_month(date.month)} ${date.year}';
-
+    final when = date == null ? context.tr('Date not set', 'التاريخ غير محدد') : MaterialLocalizations.of(context).formatMediumDate(date);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Material(
-        color: JsPalette.surface,
-        borderRadius: BorderRadius.circular(18),
+        color: c.oliveTint,
+        borderRadius: BorderRadius.circular(JsRadius.xl),
         clipBehavior: Clip.antiAlias,
-        elevation: 0,
         child: InkWell(
           onTap: () => gpOpen(context, TripDetailsScreen(planId: plan.id)),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: gpLine),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AspectRatio(
-                  aspectRatio: 16 / 7,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      tripImage(plan.image),
-                      const Positioned(
-                        top: 12,
-                        left: 12,
-                        child: LocalPlanBadge(),
-                      ),
-                    ],
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(children: [
+              Icon(Icons.route_outlined, color: c.textBrand),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  JsLabel(context.tr('Your plan: ${plan.title}', 'خطتك: ${plan.title}'), role: JsText.labelL, maxLines: 2),
+                  const SizedBox(height: 2),
+                  JsLabel(
+                    '$when · ${context.tr('${plan.people} people', '${plan.people} أشخاص')} · ${context.tr('${plan.items.length} stops', '${plan.items.length} محطات')}',
+                    role: JsText.bodyS,
+                    color: c.textSecondary,
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      gpTitle(plan.title, size: 19),
-                      const SizedBox(height: 6),
-                      gpText(
-                        '$when · ${plan.people} '
-                        '${plan.people == 1 ? 'person' : 'people'} · '
-                        '${plan.items.length} '
-                        '${plan.items.length == 1 ? 'service' : 'services'}',
-                        color: gpSoft,
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          gpText('Estimated total', color: gpSoft),
-                          const Spacer(),
-                          gpText(
-                            'JOD ${plan.total}',
-                            size: 16,
-                            weight: FontWeight.bold,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+                  const SizedBox(height: 6),
+                  const LocalPlanBadge(),
+                ]),
+              ),
+              Icon(Icons.chevron_right, color: c.textBrand),
+            ]),
           ),
         ),
       ),
@@ -274,30 +231,8 @@ class LocalPlanBadge extends StatelessWidget {
   const LocalPlanBadge({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: JsPalette.surface.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.phone_android, size: 12, color: gpInk),
-          SizedBox(width: 4),
-          Text(
-            'Saved on device · not booked',
-            style: TextStyle(
-              fontSize: 10,
-              color: gpInk,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      JsBadge(context.tr('Saved on device · not booked', 'محفوظة على الجهاز · غير محجوزة'), icon: Icons.phone_android);
 }
 
 /// Trip cover image, or a sand-toned placeholder when there is none.
@@ -323,11 +258,6 @@ Widget tripImage(String? path) {
   );
 }
 
-String _month(int m) => const [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ][m - 1];
-
 class _Tabs extends StatelessWidget {
   const _Tabs({
     required this.selected,
@@ -341,34 +271,28 @@ class _Tabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.js;
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: JsPalette.surfaceAlt,
-        borderRadius: BorderRadius.circular(14),
-      ),
+      decoration: BoxDecoration(color: c.surfaceAlt, borderRadius: BorderRadius.circular(JsRadius.lg + 2)),
       child: Row(
         children: [
           for (var i = 0; i < labels.length; i++)
             Expanded(
-              child: GestureDetector(
-                onTap: () => onChanged(i),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  height: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: i == selected ? JsPalette.surface : Colors.transparent,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Text(
-                    labels[i],
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight:
-                          i == selected ? FontWeight.w700 : FontWeight.w500,
-                      color: i == selected ? gpInk : gpSoft,
+              child: Semantics(
+                button: true,
+                selected: i == selected,
+                child: GestureDetector(
+                  onTap: () => onChanged(i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: i == selected ? c.surface : Colors.transparent,
+                      borderRadius: BorderRadius.circular(JsRadius.lg - 1),
                     ),
+                    child: JsLabel(labels[i], role: JsText.labelM, color: i == selected ? c.textPrimary : c.textSecondary, maxLines: 1),
                   ),
                 ),
               ),

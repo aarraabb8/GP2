@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/widgets/js_back_button.dart';
+import '../../../core/widgets/v5_kit.dart';
 import '../../guides_providers/screens/guides_screen.dart';
 import '../../guides_providers/screens/local_food_screen.dart';
 import '../../guides_providers/screens/packages_screen.dart';
@@ -198,7 +199,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          tripImage(plan.image),
+          tripImage(plan.image ?? JsImages.forPlace(plan.region ?? plan.title)),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -343,7 +344,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
               ],
             ),
           ),
-          gpText('JOD ${item.pricePerPerson}', weight: FontWeight.bold),
+          gpText(item.pricePerPerson == 0 ? (Directionality.of(context) == TextDirection.rtl ? 'السعر غير محدد' : 'No price set') : 'JOD ${item.pricePerPerson}', weight: FontWeight.bold),
           IconButton(
             tooltip: 'Remove ${item.title}',
             onPressed: () async {
