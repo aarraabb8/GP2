@@ -15,6 +15,7 @@ import '../../food/screens/restaurants_screen.dart';
 import '../../guides_providers/screens/guides_screen.dart';
 import '../../hidden_gems/screens/hidden_gems_screen.dart';
 import '../../map/data/map_points.dart';
+import '../../marketplace/listing_detail_screen.dart';
 import '../../map/screens/explore_map_screen.dart';
 import '../../notifications/screens/notifications_screen.dart';
 import '../../passport/data/passport_catalog.dart';
@@ -290,37 +291,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _listingSheet(Listing l) => showModalBottomSheet<void>(
-        context: context,
-        showDragHandle: true,
-        builder: (ctx) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              JsBadge(ctx.tr('Sample content', 'محتوى تجريبي'), tone: JsTone.warning),
-              const SizedBox(height: 8),
-              JsLabel(l.titleEn, role: JsText.h3),
-              const SizedBox(height: 6),
-              JsLabel(
-                ctx.tr('This is DEMO content: the organizer, price and seats are examples. Real trips are published by guides and partners approved by JordanSide, and booked as a request the organizer accepts.',
-                    'هذا محتوى تجريبي: المنظّم والسعر والمقاعد أمثلة. الرحلات الحقيقية ينشرها مرشدون وشركاء معتمدون من جوردن سايد، وتُحجز كطلب يقبله المنظّم.'),
-                role: JsText.bodyM,
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    _tab(RootTab.plan, const TripPlannerScreen());
-                  },
-                  child: Text(ctx.tr('See it in a plan', 'شاهدها ضمن خطة')),
-                ),
-              ),
-            ]),
-          ),
-        ),
-      );
+  void _listingSheet(Listing l) => _open(ListingDetailScreen(
+        listing: l,
+        onSeeInPlan: () => _tab(RootTab.plan, const TripPlannerScreen()),
+      ));
 }
 
 class _SignedInHeader extends StatelessWidget {

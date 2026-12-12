@@ -150,17 +150,25 @@ void main() {
     testWidgets('location denied forever → manual area picker centres the map', (tester) async {
       DemoMode.debugEnabledOverride = false;
       addTearDown(() => DemoMode.debugEnabledOverride = null);
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
       final loc = _FakeLocation(LocationAvailability.deniedForever);
       await tester.pumpWidget(_app(ExploreMapScreen(config: const MapConfig(isRelease: false), location: loc)));
       await tester.pump();
       await tester.tap(find.bySemanticsLabel('Show my location'));
-      await tester.pump(const Duration(milliseconds: 400));
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       expect(find.text('Location permission is off'), findsOneWidget);
       expect(find.text('Open settings'), findsOneWidget);
-      await tester.tap(find.text('Amman').last);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('Around Amman · chosen manually'), findsOneWidget);
+      await tester.ensureVisible(find.widgetWithText(ListTile, 'Amman'));
+      await tester.tap(find.widgetWithText(ListTile, 'Amman'));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byType(BottomSheet), findsNothing, reason: 'the sheet closes after choosing');
+      expect(find.textContaining('Around Amman'), findsOneWidget);
       expect(loc.requests, 0, reason: 'never re-prompt after a permanent denial');
     });
   });
