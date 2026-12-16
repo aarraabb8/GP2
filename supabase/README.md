@@ -25,6 +25,7 @@ is the exact SQL that Supabase recorded, under the same version number, so
 | 20261216151953 | `fix_burdah_arabic_name.sql` | Corrects one Arabic activity name |
 | 20261216152030 | `fix_guides_profile_guard_invoker.sql` | Makes the guide profile guard actually block self-edits of ratings and status |
 | 20261216152120 | `admin_updates_guides.sql` | Admins can edit guide rows (for example verify a licence) |
+| 20261216154034 | `group_trips_visible_to_tourists.sql` | Fixes approved group trips being hidden from tourists |
 
 How the app should read destinations and guide profiles:
 [`DESTINATIONS_AND_GUIDES_API.md`](DESTINATIONS_AND_GUIDES_API.md).
