@@ -20,6 +20,14 @@ is the exact SQL that Supabase recorded, under the same version number, so
 | 20261216130954 | `group_trips_admin_review.sql` | Tourists see a trip only after an admin approves it |
 | 20261216133511 | `connect_handoff_features_to_app_bookings.sql` | Reviews, complaints, notifications, ranking and guide approval work on `app_bookings` |
 | 20261216133606 | `retire_handoff_booking_flow.sql` | Closes API access to the old `trips` / `bookings` / listings tables (nothing deleted) |
+| 20261216151714 | `destination_and_guide_profiles.sql` | Destination photos, activities, prices; guide profile fields; `guide_profiles()` |
+| 20261216151945 | `seed_five_real_destinations.sql` | Petra, Wadi Rum, Jerash, Dead Sea, Ajloun Castle with credited photos |
+| 20261216151953 | `fix_burdah_arabic_name.sql` | Corrects one Arabic activity name |
+| 20261216152030 | `fix_guides_profile_guard_invoker.sql` | Makes the guide profile guard actually block self-edits of ratings and status |
+| 20261216152120 | `admin_updates_guides.sql` | Admins can edit guide rows (for example verify a licence) |
+
+How the app should read destinations and guide profiles:
+[`DESTINATIONS_AND_GUIDES_API.md`](DESTINATIONS_AND_GUIDES_API.md).
 
 The first two replace the older `20261119000000_digital_passport.sql` and
 `20261120000000_discovery_missions.sql` (removed; they are in git history).
