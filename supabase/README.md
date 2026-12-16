@@ -1,28 +1,42 @@
-# Supabase — read before running anything
+# Supabase: read before running anything
 
-**Live project:** the team's GP1 database. It already has `users`, `tourists`,
-`guides`, `trips`, `bookings`, `reviews`, `destinations` and `notifications`,
-which were created in the dashboard and have no migration files here.
+**Live project:** JordanSide-dev. The GP1 tables (`users`, `tourists`,
+`guides`, `reviews`, `destinations`, `notifications`, `complaints` and others) were built
+in the dashboard and have no migration files here.
 
-## Status of the files here (2026-11-24)
+## Applied migrations (2026-12-16)
 
-| File | Status |
-|---|---|
-| `migrations/20261119000000_digital_passport.sql` | Reviewed. Apply only after a full backup and the RLS inspection |
-| `migrations/20261120000000_discovery_missions.sql` | Reviewed. Apply right after passport, under the same conditions |
-| `unsafe_do_not_apply/UNSAFE_20261123_bookings_and_suggestions.sql.disabled` | **UNSAFE. Never apply.** It collides with GP1 `bookings`. It was moved out of `migrations/` and starts with a statement that aborts |
+Every file in `migrations/` is already applied to the live project. Each file
+is the exact SQL that Supabase recorded, under the same version number, so
+`supabase db push` will not run any of them again.
 
-The replacement bookings migration, which builds on GP1 `trips`/`bookings` for
-private guide bookings and adds new `group_trips` / `group_trip_bookings`
-tables, is still a **draft**. It waits on the owner's schema inspection and the
-team's decisions. It will be added to `migrations/` only after it has been
-approved and tested on a staging copy.
+| Version | File | What it does |
+|---|---|---|
+| 20261216123003 | `digital_passport.sql` | Passport regions, stamps, check-ins |
+| 20261216123045 | `discovery_missions.sql` | Photo missions, `submit_discovery_visit`, `mission-photos` bucket |
+| 20261216123406 | `app_bookings_bridge.sql` | `group_trips`, `app_bookings`, cancellations, booking RPCs, `my_bookings` view |
+| 20261216123451 | `suggestions_feedback_profile_sync.sql` | Place suggestions, `app_feedback` view, profile sync to `public.users` |
+| 20261216123608 | `tighten_booked_seats_grant.sql` | Signed-out users cannot read booking views |
+| 20261216130954 | `group_trips_admin_review.sql` | Tourists see a trip only after an admin approves it |
+| 20261216133511 | `connect_handoff_features_to_app_bookings.sql` | Reviews, complaints, notifications, ranking and guide approval work on `app_bookings` |
+| 20261216133606 | `retire_handoff_booking_flow.sql` | Closes API access to the old `trips` / `bookings` / listings tables (nothing deleted) |
+
+The first two replace the older `20261119000000_digital_passport.sql` and
+`20261120000000_discovery_missions.sql` (removed; they are in git history).
+
+## Design decision (2026-12-16)
+
+- Bookings use `group_trips` + `app_bookings`, the tables the Flutter app calls.
+- The old `trips`, `bookings`, `trip_listings`, `budget` and related functions
+  are retired. They were empty. API access is revoked; the tables still exist.
+- Only approved guides create trips. Only admins make a trip visible
+  (`review_group_trip`).
 
 ## Rules
 
-- Do **not** run `supabase db push` against the live project until the team
-  agrees which files in `migrations/` should be applied. `db push` applies
-  every file in `migrations/` that the remote has not recorded yet.
+- Never move `unsafe_do_not_apply/UNSAFE_20261123_bookings_and_suggestions.sql.disabled`
+  into `migrations/`. It collides with existing tables and was never applied.
+- New changes go in a new file with a newer version number. Do not edit a file
+  that is already applied.
 - Take a backup first (`pg_dump -Fc`). Never commit connection strings or the
   service-role key.
-- Never move the `.disabled` file back into `migrations/`.
