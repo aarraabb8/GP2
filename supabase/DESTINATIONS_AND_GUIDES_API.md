@@ -91,4 +91,6 @@ number removes the "verified" badge until an admin checks it again.
 
 Gallery photos: insert into `guide_photos` (`guide_id` = own id, `url`,
 `caption_en`, `caption_ar`, `sort_order`). Upload the image to the public
-`photos` bucket first and store its public URL.
+`photos` bucket under `<your user id>/...` first and store its public URL.
+The database rejects a URL outside the guide's own folder. Full upload steps
+are in [`CONTENT_AND_PHOTOS_API.md`](CONTENT_AND_PHOTOS_API.md).

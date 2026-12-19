@@ -4,7 +4,7 @@
 `guides`, `reviews`, `destinations`, `notifications`, `complaints` and others) were built
 in the dashboard and have no migration files here.
 
-## Applied migrations (2026-12-16)
+## Applied migrations (last updated 2026-12-19)
 
 Every file in `migrations/` is already applied to the live project. Each file
 is the exact SQL that Supabase recorded, under the same version number, so
@@ -26,9 +26,15 @@ is the exact SQL that Supabase recorded, under the same version number, so
 | 20261216152030 | `fix_guides_profile_guard_invoker.sql` | Makes the guide profile guard actually block self-edits of ratings and status |
 | 20261216152120 | `admin_updates_guides.sql` | Admins can edit guide rows (for example verify a licence) |
 | 20261216154034 | `group_trips_visible_to_tourists.sql` | Fixes approved group trips being hidden from tourists |
+| 20261219113940 | `content_catalog_tables.sql` | Towns, restaurants, hidden gems, achievements, offline map areas; passport colours and mission texts |
+| 20261219114952 | `seed_content_catalog.sql` | Copies that content from the Dart files, unchanged |
+| 20261219115100 | `photo_uploads.sql` | Ownership checks on every photo, `place_photos` with admin review, private file listing |
+| 20261219115156 | `photo_uploads_hardening.sql` | Security scanner follow-up for the photo functions |
 
-How the app should read destinations and guide profiles:
-[`DESTINATIONS_AND_GUIDES_API.md`](DESTINATIONS_AND_GUIDES_API.md).
+How the app should read the data:
+- Destinations and guide profiles: [`DESTINATIONS_AND_GUIDES_API.md`](DESTINATIONS_AND_GUIDES_API.md)
+- Restaurants, hidden gems, passport, missions, offline maps and photo uploads:
+  [`CONTENT_AND_PHOTOS_API.md`](CONTENT_AND_PHOTOS_API.md)
 
 The first two replace the older `20261119000000_digital_passport.sql` and
 `20261120000000_discovery_missions.sql` (removed; they are in git history).
