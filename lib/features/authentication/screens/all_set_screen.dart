@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/demo/demo_mode.dart';
 import '../../../core/widgets/js_back_button.dart';
+import '../../../core/widgets/js_components.dart';
+import 'where_to_screen.dart';
 
 import 'auth_gate.dart';
 import 'onboarding_storage.dart';
@@ -40,6 +42,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'amman_downtown',
       'name': 'Downtown Heritage Walk',
+      'nameAr': 'جولة تراثية في وسط البلد',
       'governorate': 'Amman',
       'areas': ['Downtown Amman', 'Jabal Amman', 'Rainbow Street'],
       'interests': ['Culture & Traditions', 'Local Food'],
@@ -49,6 +52,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'amman_iraq',
       'name': 'Iraq Al Amir Exploration',
+      'nameAr': 'استكشاف عراق الأمير',
       'governorate': 'Amman',
       'areas': ['Iraq Al Amir', 'Naour'],
       'interests': ['Hidden Gems', 'History & Heritage', 'Hiking & Nature'],
@@ -58,6 +62,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'amman_weibdeh',
       'name': 'Jabal Al Weibdeh Art Walk',
+      'nameAr': 'جولة فنية في جبل اللويبدة',
       'governorate': 'Amman',
       'areas': ['Jabal Al Weibdeh'],
       'interests': ['Culture & Traditions', 'Local Food'],
@@ -67,6 +72,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'irbid_ummqais',
       'name': 'Umm Qais Heritage Walk',
+      'nameAr': 'جولة تراثية في أم قيس',
       'governorate': 'Irbid',
       'areas': ['Umm Qais', 'Bani Kinana'],
       'interests': ['History & Heritage', 'Hiking & Nature'],
@@ -76,6 +82,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'irbid_pella',
       'name': 'Pella Archaeological Visit',
+      'nameAr': 'زيارة آثار طبقة فحل',
       'governorate': 'Irbid',
       'areas': ['Pella', 'Al Aghwar Al Shamaliyah'],
       'interests': ['History & Heritage', 'Hidden Gems'],
@@ -85,6 +92,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'zarqa_azraq',
       'name': 'Azraq Wetland Visit',
+      'nameAr': 'زيارة محمية الأزرق المائية',
       'governorate': 'Zarqa',
       'areas': ['Azraq'],
       'interests': ['Hiking & Nature', 'Hidden Gems'],
@@ -94,6 +102,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'zarqa_castles',
       'name': 'Desert Castles Discovery',
+      'nameAr': 'اكتشاف قصور الصحراء',
       'governorate': 'Zarqa',
       'areas': ['Qasr Amra', 'Qasr Al Hallabat'],
       'interests': ['History & Heritage', 'Desert Experiences'],
@@ -103,6 +112,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'balqa_salt',
       'name': 'As Salt Heritage Walk',
+      'nameAr': 'جولة تراثية في السلط',
       'governorate': 'Balqa',
       'areas': ['As Salt'],
       'interests': ['Culture & Traditions', 'Local Food'],
@@ -112,6 +122,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'balqa_zai',
       'name': 'Zai Countryside Walk',
+      'nameAr': 'جولة في ريف زي',
       'governorate': 'Balqa',
       'areas': ['Zai', 'Allan'],
       'interests': ['Hiking & Nature', 'Camping & Stargazing'],
@@ -121,6 +132,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'madaba_nebo',
       'name': 'Mount Nebo Visit',
+      'nameAr': 'زيارة جبل نيبو',
       'governorate': 'Madaba',
       'areas': ['Mount Nebo', 'Faisaliyah'],
       'interests': ['History & Heritage'],
@@ -130,6 +142,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'madaba_mukawir',
       'name': 'Mukawir Hill Exploration',
+      'nameAr': 'استكشاف تلة مكاور',
       'governorate': 'Madaba',
       'areas': ['Mukawir', 'Dhiban'],
       'interests': ['Hiking & Nature', 'History & Heritage'],
@@ -139,6 +152,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'karak_castle',
       'name': 'Karak Castle Discovery',
+      'nameAr': 'اكتشاف قلعة الكرك',
       'governorate': 'Karak',
       'areas': ['Karak City', 'Karak Castle'],
       'interests': ['History & Heritage'],
@@ -148,6 +162,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'karak_mujib',
       'name': 'Wadi Mujib Adventure',
+      'nameAr': 'مغامرة وادي الموجب',
       'governorate': 'Karak',
       'areas': ['Wadi Mujib'],
       'interests': ['Adventure', 'Hiking & Nature'],
@@ -157,6 +172,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'tafilah_dana',
       'name': 'Dana Village Trail',
+      'nameAr': 'مسار قرية ضانا',
       'governorate': 'Tafilah',
       'areas': ['Dana', 'Dana Village', 'Qadisiyah'],
       'interests': ['Hiking & Nature', 'Hidden Gems', 'Culture & Traditions'],
@@ -166,6 +182,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'tafilah_afra',
       'name': 'Afra Springs Visit',
+      'nameAr': 'زيارة ينابيع عفرا',
       'governorate': 'Tafilah',
       'areas': ['Afra'],
       'interests': ['Hidden Gems', 'Hiking & Nature'],
@@ -175,6 +192,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'maan_petra',
       'name': 'Petra Heritage Exploration',
+      'nameAr': 'استكشاف تراث البترا',
       'governorate': 'Ma\'an',
       'areas': ['Petra', 'Wadi Musa', 'Little Petra'],
       'interests': ['History & Heritage', 'Hiking & Nature'],
@@ -184,6 +202,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'maan_shobak',
       'name': 'Shobak Castle Visit',
+      'nameAr': 'زيارة قلعة الشوبك',
       'governorate': 'Ma\'an',
       'areas': ['Shobak', 'Shobak Castle'],
       'interests': ['History & Heritage', 'Hidden Gems'],
@@ -193,6 +212,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'aqaba_rum',
       'name': 'Wadi Rum Sunset',
+      'nameAr': 'غروب وادي رم',
       'governorate': 'Aqaba',
       'areas': ['Wadi Rum', 'Rum Village', 'Disi'],
       'interests': ['Desert Experiences', 'Camping & Stargazing', 'Adventure'],
@@ -202,6 +222,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'aqaba_beach',
       'name': 'Aqaba Coastal Escape',
+      'nameAr': 'رحلة ساحلية في العقبة',
       'governorate': 'Aqaba',
       'areas': ['Aqaba City', 'South Beach', 'Tala Bay', 'Ayla'],
       'interests': ['Adventure', 'Local Food'],
@@ -211,6 +232,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'mafraq_ummjimal',
       'name': 'Umm Al Jimal Heritage Visit',
+      'nameAr': 'زيارة تراث أم الجمال',
       'governorate': 'Mafraq',
       'areas': ['Umm Al Jimal'],
       'interests': ['History & Heritage', 'Hidden Gems'],
@@ -220,6 +242,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'mafraq_safawi',
       'name': 'Eastern Desert Exploration',
+      'nameAr': 'استكشاف البادية الشرقية',
       'governorate': 'Mafraq',
       'areas': ['Al Safawi', 'Al Ruwaished'],
       'interests': ['Desert Experiences', 'Adventure'],
@@ -229,6 +252,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'jerash_ruins',
       'name': 'Jerash Ancient City Walk',
+      'nameAr': 'جولة في مدينة جرش الأثرية',
       'governorate': 'Jerash',
       'areas': ['Jerash City', 'Jerash Archaeological Site'],
       'interests': ['History & Heritage'],
@@ -238,6 +262,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'jerash_dibbeen',
       'name': 'Dibbeen Forest Walk',
+      'nameAr': 'جولة في غابات دبين',
       'governorate': 'Jerash',
       'areas': ['Dibbeen', 'Burma'],
       'interests': ['Hiking & Nature', 'Camping & Stargazing'],
@@ -247,6 +272,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'ajloun_forest',
       'name': 'Ajloun Forest Walk',
+      'nameAr': 'جولة في غابات عجلون',
       'governorate': 'Ajloun',
       'areas': ['Ajloun Forest', 'Rasoun', 'Orjan'],
       'interests': ['Hiking & Nature', 'Camping & Stargazing'],
@@ -256,6 +282,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
     {
       'id': 'ajloun_castle',
       'name': 'Ajloun Castle Heritage Visit',
+      'nameAr': 'زيارة قلعة عجلون التراثية',
       'governorate': 'Ajloun',
       'areas': ['Ajloun City', 'Ajloun Castle', 'Anjara'],
       'interests': ['History & Heritage'],
@@ -381,7 +408,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  name,
+                  context.tr(name, item['nameAr'] as String?),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -403,7 +430,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
                     const SizedBox(width: 3),
                     Expanded(
                       child: Text(
-                        item['governorate'] as String,
+                        context.tr(item['governorate'] as String, placeNameAr[item['governorate']]),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: muted, fontSize: 11),
@@ -415,7 +442,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
                 const SizedBox(height: 8),
 
                 Text(
-                  'Suggested for you',
+                  context.tr('Suggested for you', 'مقترح لك'),
                   style: TextStyle(
                     color: accent,
                     fontSize: 11,
@@ -455,7 +482,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
 
     if (userId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please log in to continue.')),
+        SnackBar(content: Text(context.tr('Please log in to continue.', 'يُرجى تسجيل الدخول للمتابعة.'))),
       );
       return;
     }
@@ -483,8 +510,8 @@ class _AllSetScreenState extends State<AllSetScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not save your preferences. Try again.'),
+        SnackBar(
+          content: Text(context.tr('Could not save your preferences. Try again.', 'تعذّر حفظ تفضيلاتك. حاول مرة أخرى.')),
         ),
       );
     } finally {
@@ -525,7 +552,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
               const SizedBox(height: 20),
 
               Text(
-                'Picked for you',
+                context.tr('Picked for you', 'اخترناها لك'),
                 style: TextStyle(
                   fontFamily: 'CormorantGaramond',
                   color: dark,
@@ -537,7 +564,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
               const SizedBox(height: 10),
 
               Text(
-                'Based on your destinations and interests',
+                context.tr('Based on your destinations and interests', 'بناءً على وجهاتك واهتماماتك'),
                 style: TextStyle(color: muted, fontSize: 12),
               ),
 
@@ -556,7 +583,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
                       Icon(Icons.travel_explore, size: 36, color: accent),
                       SizedBox(height: 12),
                       Text(
-                        'No matching places yet',
+                        context.tr('No matching places yet', 'لا توجد أماكن مطابقة بعد'),
                         style: TextStyle(
                           color: dark,
                           fontWeight: FontWeight.w600,
@@ -564,7 +591,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
                       ),
                       SizedBox(height: 8),
                       Text(
-                        'Try other areas or a different activity level.',
+                        context.tr('Try other areas or a different activity level.', 'جرّب مناطق أخرى أو مستوى نشاط مختلفًا.'),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: muted, fontSize: 12),
                       ),
@@ -598,8 +625,8 @@ class _AllSetScreenState extends State<AllSetScreen> {
                             strokeWidth: 2,
                           ),
                         )
-                      : const Text(
-                          'Start exploring',
+                      : Text(
+                          context.tr('Start exploring', 'ابدأ الاستكشاف'),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/widgets/js_components.dart';
 
 import 'package:flutter/material.dart';
 import '../../../core/brand/js_logo.dart';
@@ -93,7 +94,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'DISCOVER · PLAN · EXPERIENCE',
+                  context.tr('DISCOVER · PLAN · EXPERIENCE', 'اكتشف · خطّط · عِش التجربة'),
                   textAlign: TextAlign.center,
                   style: JsType.latin[JsText.caps]!
                       .copyWith(color: JsColors.brass),

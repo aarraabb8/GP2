@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import '../../core/widgets/js_back_button.dart';
+import '../../core/widgets/js_components.dart';
 import '../../core/theme/js_palette.dart';
 
 part 'models/signup_draft.dart';
@@ -42,7 +43,137 @@ class GuidePartnerSignupScreen extends StatefulWidget {
       _GuidePartnerSignupScreenState();
 }
 
+/// Arabic for every fixed text in guide and partner sign-up. Values that are
+/// saved (service names, document names) stay English; only the display
+/// is translated, through [_GuidePartnerSignupScreenState._t].
+const Map<String, String> _signupAr = {
+  'Not sent yet': 'لم يُرسَل بعد',
+  'Not approved': 'لم يُعتمد',
+  'Action required': 'مطلوب إجراء',
+  'Become a guide': 'انضم كمرشد',
+  'Guide services': 'خدمات المرشد',
+  'Guide verification': 'التحقق من المرشد',
+  'Become a partner': 'انضم كشريك',
+  'Partner details': 'بيانات الشريك',
+  'Service & pricing': 'الخدمة والسعر',
+  'Partner documents': 'وثائق الشريك',
+  'Saved on this device only': 'محفوظ على هذا الجهاز فقط',
+  'Please review the admin feedback': 'يُرجى مراجعة ملاحظات الإدارة',
+  'Tell travelers who you are': 'عرّف المسافرين بنفسك',
+  'Choose the services you can offer': 'اختر الخدمات التي تقدّمها',
+  'Verify your identity before approval': 'أثبت هويتك قبل الاعتماد',
+  'Choose the kind of service you provide': 'اختر نوع الخدمة التي تقدّمها',
+  'How can travelers reach you?': 'كيف يتواصل معك المسافرون؟',
+  'Describe the service and its price': 'صِف الخدمة وسعرها',
+  'Upload documents for your service': 'ارفع وثائق خدمتك',
+  'PROFILE': 'الملف الشخصي',
+  'SERVICES': 'الخدمات',
+  'DOCUMENTS': 'الوثائق',
+  'SERVICE TYPE': 'نوع الخدمة',
+  'CONTACT': 'التواصل',
+  'LISTING': 'العرض',
+  'VERIFICATION': 'التحقق',
+  'APPLICATION NOT SENT': 'الطلب لم يُرسَل',
+  'APPLICATION UPDATE': 'تحديث الطلب',
+  'Back': 'رجوع',
+  'Back to sign in': 'العودة إلى تسجيل الدخول',
+  'Resubmit documents': 'أعد إرسال الوثائق',
+  'Submit for review': 'إرسال للمراجعة',
+  'Continue': 'متابعة',
+  'Required field': 'حقل مطلوب',
+  'Upload': 'رفع',
+  'Replace': 'استبدال',
+  'Required': 'مطلوب',
+  'Optional': 'اختياري',
+  'Application needs changes': 'الطلب بحاجة إلى تعديلات',
+  'Documents need changes': 'الوثائق بحاجة إلى تعديلات',
+  'Application not sent': 'لم يُرسَل الطلب',
+  'Please review the feedback and resubmit.': 'يُرجى مراجعة الملاحظات وإعادة الإرسال.',
+  'Guide and partner sign-up is not connected to JordanSide yet, so nothing was sent to an admin and no one will review it. Your answers stay on this device.':
+      'تسجيل المرشدين والشركاء غير مرتبط بـ JordanSide بعد، لذلك لم يُرسَل شيء إلى الإدارة ولن يراجعه أحد. تبقى إجاباتك على هذا الجهاز.',
+  'ADMIN FEEDBACK': 'ملاحظات الإدارة',
+  'Please upload a clearer document.': 'يُرجى رفع نسخة أوضح من الوثيقة.',
+  'Could not select file. Please try again.': 'تعذّر اختيار الملف. حاول مرة أخرى.',
+  'Select at least one service': 'اختر خدمة واحدة على الأقل',
+  'PERSONAL INFORMATION': 'المعلومات الشخصية',
+  'Full name': 'الاسم الكامل',
+  'Enter your full name': 'أدخل اسمك الكامل',
+  'Profile photo': 'الصورة الشخصية',
+  'Choose a photo to upload': 'اختر صورة لرفعها',
+  'Short bio': 'نبذة قصيرة',
+  'A short introduction about yourself': 'تعريف قصير بنفسك',
+  'GUIDE EXPERTISE': 'خبرات المرشد',
+  'Languages spoken': 'اللغات التي تتحدثها',
+  'Arabic, English': 'العربية، الإنجليزية',
+  'Specialties': 'مجالات التخصص',
+  'Hiking, history, local culture': 'المشي، التاريخ، الثقافة المحلية',
+  'WHAT DO YOU OFFER?': 'ماذا تقدّم؟',
+  'Guided experiences': 'تجارب بإرشاد',
+  'Local food experiences': 'تجارب الطعام المحلي',
+  'Transport service': 'خدمة نقل',
+  'Personalized trips & local guiding': 'رحلات مخصصة وإرشاد محلي',
+  'Cultural and traditional cuisine': 'مطبخ ثقافي وتقليدي',
+  'Optional additional service': 'خدمة إضافية اختيارية',
+  'You can add service details and prices when you create your trip listings.':
+      'يمكنك إضافة تفاصيل الخدمة والأسعار عند إنشاء عروض رحلاتك.',
+  'AVAILABILITY': 'التوفّر',
+  'Preferred guiding area': 'منطقة الإرشاد المفضلة',
+  'Petra, Wadi Rum, Ajloun...': 'البترا، وادي رم، عجلون...',
+  'Languages for trips': 'لغات الرحلات',
+  'Select your languages': 'اختر لغاتك',
+  'IDENTITY AND PORTFOLIO': 'الهوية ونماذج الأعمال',
+  'National ID': 'الهوية الوطنية',
+  'Portfolio photos or videos': 'صور أو مقاطع من أعمالك',
+  'Certifications': 'الشهادات',
+  'Once guide sign-up is connected, an admin will review your application. You can publish trips after approval.':
+      'عند ربط تسجيل المرشدين، ستراجع الإدارة طلبك. يمكنك نشر الرحلات بعد الاعتماد.',
+  'Transport company': 'شركة نقل',
+  'Independent driver': 'سائق مستقل',
+  'Food vendor': 'مزوّد طعام',
+  'Home cook': 'طاهٍ منزلي',
+  'Fleet and professional drivers': 'أسطول وسائقون محترفون',
+  'Own vehicle': 'مركبة خاصة',
+  'Registered kitchen or restaurant': 'مطبخ أو مطعم مسجّل',
+  'Home kitchen': 'مطبخ منزلي',
+  'You will only be asked for documents relevant to your selected service type.':
+      'سيُطلب منك فقط ما يخص نوع الخدمة التي اخترتها من وثائق.',
+  'BUSINESS INFORMATION': 'معلومات النشاط',
+  'Contact name': 'اسم جهة التواصل',
+  'Phone number': 'رقم الهاتف',
+  'Email address': 'البريد الإلكتروني',
+  'Service or business name': 'اسم الخدمة أو النشاط',
+  'Enter the service name': 'أدخل اسم الخدمة',
+  'Operating area': 'منطقة العمل',
+  'Amman, Petra, Wadi Rum...': 'عمّان، البترا، وادي رم...',
+  'SERVICE INFORMATION': 'معلومات الخدمة',
+  'Service title': 'عنوان الخدمة',
+  'Private driver in Petra': 'سائق خاص في البترا',
+  'Service description': 'وصف الخدمة',
+  'What is included in your service?': 'ماذا تشمل خدمتك؟',
+  'Price (JOD)': 'السعر (د.أ)',
+  'Enter your price': 'أدخل السعر',
+  'Pricing unit': 'وحدة التسعير',
+  'Per trip / per person / per hour': 'لكل رحلة / لكل شخص / لكل ساعة',
+  'Food vendors can list menu items and prices. Drivers can list their transport services.':
+      'يمكن لمزوّدي الطعام إدراج أصناف القائمة وأسعارها، ويمكن للسائقين إدراج خدمات النقل.',
+  'FOR TRANSPORT PROVIDERS': 'لمزوّدي النقل',
+  'FOR FOOD PROVIDERS': 'لمزوّدي الطعام',
+  'Driver license': 'رخصة القيادة',
+  'Vehicle registration': 'رخصة المركبة',
+  'Vehicle insurance': 'تأمين المركبة',
+  'Business registration': 'السجل التجاري',
+  'Food safety certificate': 'شهادة سلامة الغذاء',
+  'Food partners: show business or food-safety documents when required by the admin.':
+      'شركاء الطعام: قدّموا وثائق النشاط أو سلامة الغذاء عند طلب الإدارة.',
+  'Food partners may be asked for business or food-safety documents by the admin.':
+      'قد تطلب الإدارة من شركاء الطعام وثائق النشاط أو سلامة الغذاء.',
+};
+
 class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
+  /// Fixed sign-up text in the app language; unknown text (a file name)
+  /// is shown as it is.
+  String _t(String en) => context.tr(en, _signupAr[en]);
+
   late final SignupDraft draft;
   final formKey = GlobalKey<FormState>();
 
@@ -93,8 +224,8 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not select file. Please try again.'),
+          SnackBar(
+            content: Text(_t('Could not select file. Please try again.')),
           ),
         );
       }
@@ -107,7 +238,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
 
     if (guide && step == 1 && draft.services.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select at least one service')),
+        SnackBar(content: Text(_t('Select at least one service'))),
       );
       return;
     }
@@ -130,7 +261,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
 
       if (missing.isNotEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Please upload: ${missing.join(', ')}')),
+          SnackBar(content: Text(context.tr('Please upload: ${missing.join(', ')}', 'يُرجى رفع: ${missing.map(_t).join('، ')}'))),
         );
         return;
       }
@@ -200,9 +331,13 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
             'Upload documents for your service',
           ][step];
 
-    final stepLabel = guide
-        ? 'STEP ${step + 1} OF 3 · ${['PROFILE', 'SERVICES', 'DOCUMENTS'][step]}'
-        : 'STEP ${step + 1} OF 4 · ${['SERVICE TYPE', 'CONTACT', 'LISTING', 'VERIFICATION'][step]}';
+    final stepName = guide
+        ? ['PROFILE', 'SERVICES', 'DOCUMENTS'][step]
+        : ['SERVICE TYPE', 'CONTACT', 'LISTING', 'VERIFICATION'][step];
+    final stepLabel = context.tr(
+      'STEP ${step + 1} OF ${lastStep + 1} · $stepName',
+      'الخطوة ${step + 1} من ${lastStep + 1} · ${_t(stepName)}',
+    );
 
     return Scaffold(
       backgroundColor: _bg,
@@ -215,7 +350,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                 children: [
                   Semantics(
                     button: true,
-                    label: 'Back',
+                    label: _t('Back'),
                     child: InkWell(
                       onTap: back,
                       borderRadius: BorderRadius.circular(25),
@@ -230,7 +365,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                   ),
                   Expanded(
                     child: Text(
-                      title,
+                      _t(title),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
@@ -252,9 +387,10 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                   children: [
                     Text(
                       pending
-                          ? 'APPLICATION SUBMITTED'
+                          // Nothing is sent yet, so it must not say "submitted".
+                          ? _t('APPLICATION NOT SENT')
                           : changes
-                          ? 'APPLICATION UPDATE'
+                          ? _t('APPLICATION UPDATE')
                           : stepLabel,
                       style: TextStyle(
                         color: _clay,
@@ -265,7 +401,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      subtitle,
+                      _t(subtitle),
                       style: TextStyle(color: _muted, fontSize: 12),
                     ),
                     const SizedBox(height: 12),
@@ -320,13 +456,13 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                       elevation: 0,
                     ),
                     child: Text(
-                      pending
+                      _t(pending
                           ? 'Back to sign in'
                           : changes
                           ? 'Resubmit documents'
                           : step == lastStep
                           ? 'Submit for review'
-                          : 'Continue',
+                          : 'Continue'),
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -345,7 +481,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
   Widget _section(String title) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: Text(
-      title,
+      _t(title),
       style: TextStyle(
         color: _clay,
         fontSize: 10,
@@ -368,7 +504,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
+          _t(label),
           style: TextStyle(
             fontSize: 12,
             color: _ink,
@@ -382,10 +518,10 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
           keyboardType: keyboard,
           style: TextStyle(fontSize: 13, color: _ink),
           validator: (value) => required && (value?.trim().isEmpty ?? true)
-              ? 'Required field'
+              ? _t('Required field')
               : null,
           decoration: InputDecoration(
-            hintText: hint,
+            hintText: _t(hint),
             hintStyle: TextStyle(fontSize: 12, color: _muted),
             filled: true,
             fillColor: JsPalette.surface,
@@ -423,7 +559,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
       borderRadius: BorderRadius.circular(10),
     ),
     child: Text(
-      text,
+      _t(text),
       style: TextStyle(fontSize: 11, color: _muted, height: 1.4),
     ),
   );
@@ -443,14 +579,14 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
         children: [
           Expanded(
             child: Text(
-              label,
+              _t(label),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: _muted, fontSize: 12),
             ),
           ),
           Text(
-            'Upload',
+            _t('Upload'),
             style: TextStyle(
               color: _clay,
               fontSize: 11,
@@ -480,7 +616,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title,
+                    _t(title),
                     style: TextStyle(
                       color: _ink,
                       fontSize: 12,
@@ -490,7 +626,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                   const SizedBox(height: 3),
                   Text(
                     draft.documents[title]?.name ??
-                        (required ? 'Required' : 'Optional'),
+                        _t(required ? 'Required' : 'Optional'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: _muted, fontSize: 10),
@@ -499,7 +635,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
               ),
             ),
             Text(
-              draft.documents.containsKey(title) ? 'Replace' : 'Upload',
+              _t(draft.documents.containsKey(title) ? 'Replace' : 'Upload'),
               style: TextStyle(
                 color: _clay,
                 fontSize: 11,
@@ -529,9 +665,9 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
         ),
         const SizedBox(height: 25),
         Text(
-          rejected
+          _t(rejected
               ? (guide ? 'Application needs changes' : 'Documents need changes')
-              : 'Application not sent',
+              : 'Application not sent'),
           textAlign: TextAlign.center,
           style: TextStyle(
             color: _ink,
@@ -541,10 +677,10 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
         ),
         const SizedBox(height: 10),
         Text(
-          rejected
+          _t(rejected
               ? 'Please review the feedback and resubmit.'
               // Sign-up has no backend yet: say so instead of promising a review.
-              : 'Guide and partner sign-up is not connected to JordanSide yet, so nothing was sent to an admin and no one will review it. Your answers stay on this device.',
+              : 'Guide and partner sign-up is not connected to JordanSide yet, so nothing was sent to an admin and no one will review it. Your answers stay on this device.'),
           textAlign: TextAlign.center,
           style: TextStyle(color: _muted, fontSize: 12, height: 1.5),
         ),
@@ -562,7 +698,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'ADMIN FEEDBACK',
+                  _t('ADMIN FEEDBACK'),
                   style: TextStyle(
                     color: _clay,
                     fontSize: 10,
@@ -571,7 +707,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                 ),
                 const SizedBox(height: 7),
                 Text(
-                  draft.adminFeedback,
+                  _t(draft.adminFeedback),
                   style: TextStyle(
                     color: _muted,
                     fontSize: 12,

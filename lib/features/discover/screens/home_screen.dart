@@ -41,6 +41,7 @@ import '../widgets/category_widgets.dart';
 import '../widgets/discover_widgets.dart';
 import 'results_screen.dart';
 import 'search_screen.dart';
+import '../../planner/demo_listing_text.dart';
 
 /// Home V5 (Figma page 11 · H1 signed in, H2 guest).
 ///
@@ -120,17 +121,17 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   String get _name {
-    if (DemoMode.isActive) return 'Explorer';
+    if (DemoMode.isActive) return context.tr('Explorer', 'مستكشف');
     try {
       final user = Supabase.instance.client.auth.currentUser;
-      if (user == null) return 'Explorer';
+      if (user == null) return context.tr('Explorer', 'مستكشف');
       final m = user.userMetadata ?? {};
       final raw = (m['first_name'] ?? m['full_name'] ?? m['name'] ?? m['username'])?.toString().trim() ?? '';
       if (raw.isNotEmpty) return raw.split(RegExp(r'\s+')).first;
       final email = user.email ?? '';
-      return email.isNotEmpty ? email.split('@').first : 'Explorer';
+      return email.isNotEmpty ? email.split('@').first : context.tr('Explorer', 'مستكشف');
     } catch (_) {
-      return 'Explorer';
+      return context.tr('Explorer', 'مستكشف');
     }
   }
 
@@ -296,7 +297,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: JsAvatar(p.providerName),
-                    title: Text(p.providerName),
+                    title: Text(listingText(context, p.providerName)),
                     subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('${context.tr('DEMO', 'تجريبي')} · ${context.tr(p.town.nameEn, p.town.nameAr)}'),
                       const SizedBox(height: 4),
@@ -482,7 +483,7 @@ class _NextTripCard extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             JsLabel(bidi(plan.title), role: JsText.labelL, maxLines: 1),
-            JsLabel('$date · ${context.tr('${plan.people} people', '${plan.people} أشخاص')}', role: JsText.bodyS, color: c.textSecondary),
+            JsLabel('$date · ${context.tr(plan.people == 1 ? '1 person' : '${plan.people} people', arCount(plan.people, one: 'شخص واحد', two: 'شخصان', few: 'أشخاص', many: 'شخصًا'))}', role: JsText.bodyS, color: c.textSecondary),
             const SizedBox(height: 4),
             JsBadge(context.tr('${plan.items.length} stops planned', '${plan.items.length} محطات مخططة'), tone: JsTone.brand),
           ]),
@@ -521,7 +522,7 @@ class _FeaturedListing extends StatelessWidget {
               JsBadge(context.tr('Sample content', 'محتوى تجريبي'), tone: JsTone.warning),
             ]),
             const SizedBox(height: 8),
-            JsLabel(bidi(listing.titleEn), role: JsText.title, maxLines: 2),
+            JsLabel(listingText(context, listing.titleEn), role: JsText.title, maxLines: 2),
             const SizedBox(height: 6),
             if (next != null)
               JsIconLine(Icons.calendar_today_outlined,
@@ -532,7 +533,7 @@ class _FeaturedListing extends StatelessWidget {
             Row(children: [
               JsAvatar(listing.providerName, size: 28),
               const SizedBox(width: 8),
-              Expanded(child: JsLabel(listing.providerName, role: JsText.labelM, maxLines: 1)),
+              Expanded(child: JsLabel(listingText(context, listing.providerName), role: JsText.labelM, maxLines: 1)),
               // A sample organizer was never checked: no approval badge.
               if (listing.isDemo)
                 JsBadge(context.tr('Sample · not checked', 'عيّنة · غير مُتحقَّق منها'), tone: JsTone.neutral)
@@ -577,8 +578,8 @@ class _MiniListing extends StatelessWidget {
           const SizedBox(height: 8),
           JsBadge(_typeLabel(context, listing.type)),
           const SizedBox(height: 6),
-          JsLabel(bidi(listing.titleEn), role: JsText.labelL, maxLines: 2),
-          JsLabel('${listing.providerName} · ${context.tr(listing.town.nameEn, listing.town.nameAr)}', role: JsText.bodyS, color: c.textSecondary, maxLines: 1),
+          JsLabel(listingText(context, listing.titleEn), role: JsText.labelL, maxLines: 2),
+          JsLabel('${listingText(context, listing.providerName)} · ${context.tr(listing.town.nameEn, listing.town.nameAr)}', role: JsText.bodyS, color: c.textSecondary, maxLines: 1),
           JsLabel('${jodText(context, listing.pricePerPersonJod.toStringAsFixed(0))} · ${context.tr('sample', 'تجريبي')}', role: JsText.labelM),
         ]),
       ),

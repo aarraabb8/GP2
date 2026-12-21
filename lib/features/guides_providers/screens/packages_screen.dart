@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/v5_kit.dart';
+import '../../../core/widgets/js_components.dart';
 
 import '../models/provider_data.dart';
 import '../widgets/guides_widgets.dart';
@@ -15,7 +17,7 @@ class PackagesScreen extends StatefulWidget {
 class _PackagesScreenState extends State<PackagesScreen> {
   String selectedCategory = 'All';
 
-  final List<String> categories = const ['All', 'Hiking', 'Culture', 'Camping'];
+  final List<String> categories = ['All', 'Hiking', 'Culture', 'Camping'];
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +26,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
     }).toList();
 
     return GpPage(
-      title: 'Packages',
+      title: context.tr('Packages', 'الباقات'),
       children: [
         // Category filters
         SingleChildScrollView(
@@ -34,7 +36,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
               return Padding(
                 padding: const EdgeInsets.only(right: 7),
                 child: gpChip(
-                  category,
+                  context.tr(category, const {'All': 'الكل', 'Hiking': 'المشي', 'Culture': 'الثقافة', 'Camping': 'التخييم'}[category]),
                   selected: selectedCategory == category,
                   onTap: () {
                     setState(() {
@@ -54,7 +56,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 35),
             child: Center(
-              child: gpText('No packages available', color: gpSoft),
+              child: gpText(context.tr('No packages available', 'لا توجد باقات متاحة'), color: gpSoft),
             ),
           ),
 
@@ -103,7 +105,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: gpText(
-                        package.duration,
+                        context.tr(package.duration, demoProviderAr[package.duration]),
                         size: 10,
                         weight: FontWeight.w600,
                       ),
@@ -119,12 +121,12 @@ class _PackagesScreenState extends State<PackagesScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Package name
-                  gpText(package.title, size: 16, weight: FontWeight.bold),
+                  gpText(context.tr(package.title, demoProviderAr[package.title]), size: 16, weight: FontWeight.bold),
 
                   const SizedBox(height: 7),
 
                   // Category
-                  gpText(package.category, size: 11, color: gpSoft),
+                  gpText(context.tr(package.category, const {'Hiking': 'المشي', 'Culture': 'الثقافة', 'Camping': 'التخييم'}[package.category]), size: 11, color: gpSoft),
 
                   const SizedBox(height: 12),
 
@@ -141,9 +143,9 @@ class _PackagesScreenState extends State<PackagesScreen> {
 
                       const Spacer(),
 
-                      gpText('From ', size: 11, color: gpSoft),
+                      gpText(context.tr('From ', 'يبدأ من '), size: 11, color: gpSoft),
                       gpText(
-                        'JOD ${package.price}',
+                        jodText(context, '${package.price}'),
                         size: 14,
                         weight: FontWeight.bold,
                       ),
@@ -167,8 +169,8 @@ class _PackagesScreenState extends State<PackagesScreen> {
                           borderRadius: BorderRadius.circular(11),
                         ),
                       ),
-                      child: const Text(
-                        'View package details',
+                      child: Text(
+                        context.tr('View package details', 'عرض تفاصيل الباقة'),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,

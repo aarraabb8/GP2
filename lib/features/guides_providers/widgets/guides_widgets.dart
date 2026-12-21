@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/js_back_button.dart';
 import '../../../core/widgets/js_image.dart';
 import '../../../core/theme/js_palette.dart';
@@ -26,7 +27,7 @@ class GpPage extends StatelessWidget {
  const GpPage({super.key,required this.title,required this.children,this.bottom,this.back=true});
  @override Widget build(BuildContext context)=>Scaffold(backgroundColor:gpCream,appBar:AppBar(backgroundColor:gpCream,centerTitle:true,elevation:0,automaticallyImplyLeading:false,leading:back&&Navigator.of(context).canPop()?const Center(child:JsBackButton()):null,leadingWidth:64,title:Text(title,style:TextStyle(fontSize:12,color:gpInk)),toolbarHeight:52),body:SafeArea(child:ListView(padding:const EdgeInsets.fromLTRB(18,8,18,24),children:children)),bottomNavigationBar:bottom==null?null:SafeArea(child:Padding(padding:const EdgeInsets.fromLTRB(18,10,18,12),child:bottom!)));
 }
-class GpReviewCard extends StatelessWidget {final String name,comment;const GpReviewCard({super.key,required this.name,required this.comment});@override Widget build(BuildContext context)=>Container(margin:const EdgeInsets.only(bottom:9),padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:JsPalette.surface,border:Border.all(color:gpLine),borderRadius:BorderRadius.circular(13)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[CircleAvatar(radius:16,backgroundColor:gpLine,child:Text('SK',style:TextStyle(color:gpClay,fontSize:10))),const SizedBox(width:9),Expanded(child:gpText(name,weight:FontWeight.bold)),gpText('Oct 2026',size:10,color:gpSoft)]),const SizedBox(height:8),gpText('★ 5.0',color:gpClay),const SizedBox(height:6),gpText(comment)]));}
+class GpReviewCard extends StatelessWidget {final String name,comment;const GpReviewCard({super.key,required this.name,required this.comment});@override Widget build(BuildContext context)=>Container(margin:const EdgeInsets.only(bottom:9),padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:JsPalette.surface,border:Border.all(color:gpLine),borderRadius:BorderRadius.circular(13)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[CircleAvatar(radius:16,backgroundColor:gpLine,child:Text(context.tr('SK', 'س ك'),style:TextStyle(color:gpClay,fontSize:10))),const SizedBox(width:9),Expanded(child:gpText(name,weight:FontWeight.bold)),gpText(context.tr('Oct 2026', 'أكتوبر 2026'),size:10,color:gpSoft)]),const SizedBox(height:8),gpText('★ 5.0',color:gpClay),const SizedBox(height:6),gpText(comment)]));}
 
 /// Honest notice shown above demo guide listings: these are sample profiles,
 /// not real people, plus how a traveller can verify a licensed guide today.
@@ -42,12 +43,16 @@ class DemoGuidesNotice extends StatelessWidget {
           borderRadius: BorderRadius.circular(13),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          gpText('Demo guides', weight: FontWeight.bold),
+          gpText(context.tr('Demo guides', 'مرشدون تجريبيون'), weight: FontWeight.bold),
           const SizedBox(height: 4),
           gpText(
-            'These are sample profiles for the prototype, not real guides; ratings are placeholders. '
-            'Before hiring any guide in Jordan, ask to see their Ministry of Tourism & Antiquities guide licence card, '
-            'or ask the Jordan Tour Guides Association or your hotel to confirm it.',
+            context.tr(
+                'These are sample profiles for the prototype, not real guides; ratings are placeholders. '
+                'Before hiring any guide in Jordan, ask to see their Ministry of Tourism & Antiquities guide licence card, '
+                'or ask the Jordan Tour Guides Association or your hotel to confirm it.',
+                'هذه ملفات تجريبية للنموذج الأولي وليست لمرشدين حقيقيين، والتقييمات افتراضية. '
+                'قبل التعاقد مع أي مرشد في الأردن، اطلب رؤية بطاقة ترخيص الإرشاد الصادرة عن وزارة السياحة والآثار، '
+                'أو تأكّد منها عبر جمعية الأدلاء السياحيين الأردنية أو فندقك.'),
             size: 11,
             color: gpSoft,
           ),

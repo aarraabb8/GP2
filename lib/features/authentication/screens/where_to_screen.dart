@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/widgets/js_back_button.dart';
+import '../../../core/widgets/js_components.dart';
 import 'all_set_screen.dart';
 import '../../../core/theme/js_palette.dart';
 
@@ -11,6 +12,143 @@ class WhereToScreen extends StatefulWidget {
   @override
   State<WhereToScreen> createState() => _WhereToScreenState();
 }
+
+/// Arabic names for the governorates and areas above (display only;
+/// the English name stays the saved value).
+const Map<String, String> placeNameAr = {
+  'Amman': 'عمّان',
+  'Downtown Amman': 'وسط البلد',
+  'Jabal Amman': 'جبل عمّان',
+  'Jabal Al Weibdeh': 'جبل اللويبدة',
+  'Rainbow Street': 'شارع الرينبو',
+  'Abdoun': 'عبدون',
+  'Sweifieh': 'الصويفية',
+  'Dabouq': 'دابوق',
+  'Khalda': 'خلدا',
+  'Tla Al Ali': 'تلاع العلي',
+  'Shmeisani': 'الشميساني',
+  'Marj Al Hamam': 'مرج الحمام',
+  'Naour': 'ناعور',
+  'Iraq Al Amir': 'عراق الأمير',
+  'Sahab': 'سحاب',
+  'Al Jizah': 'الجيزة',
+  'Al Qastal': 'القسطل',
+  'Irbid': 'إربد',
+  'Irbid City': 'مدينة إربد',
+  'Umm Qais': 'أم قيس',
+  'Pella': 'طبقة فحل',
+  'Al Ramtha': 'الرمثا',
+  'Al Husn': 'الحصن',
+  'Bani Kinana': 'بني كنانة',
+  'Kufr Asad': 'كفر أسد',
+  'Al Mazar Al Shamali': 'المزار الشمالي',
+  'Al Koura': 'الكورة',
+  'Al Aghwar Al Shamaliyah': 'الأغوار الشمالية',
+  'Zarqa': 'الزرقاء',
+  'Zarqa City': 'مدينة الزرقاء',
+  'Russeifa': 'الرصيفة',
+  'Hashemiyah': 'الهاشمية',
+  'Azraq': 'الأزرق',
+  'Qasr Amra': 'قصر عمرة',
+  'Qasr Al Hallabat': 'قصر الحلابات',
+  'Dhuleil': 'الضليل',
+  'Birayn': 'بيرين',
+  'Balqa': 'البلقاء',
+  'As Salt': 'السلط',
+  'Fuheis': 'الفحيص',
+  'Mahis': 'ماحص',
+  'Ain Al Basha': 'عين الباشا',
+  'Al Arda': 'العارضة',
+  'Deir Alla': 'دير علا',
+  'South Shuna': 'الشونة الجنوبية',
+  'Zai': 'زي',
+  'Allan': 'علان',
+  'Madaba': 'مادبا',
+  'Madaba City': 'مدينة مادبا',
+  'Mount Nebo': 'جبل نيبو',
+  'Ma\'in': 'ماعين',
+  'Ma\'in Hot Springs': 'حمامات ماعين',
+  'Mukawir': 'مكاور',
+  'Dhiban': 'ذيبان',
+  'Libb': 'لب',
+  'Faisaliyah': 'الفيصلية',
+  'Karak': 'الكرك',
+  'Karak City': 'مدينة الكرك',
+  'Karak Castle': 'قلعة الكرك',
+  'Al Qasr': 'القصر',
+  'Al Mazar Al Janoubi': 'المزار الجنوبي',
+  'Mutah': 'مؤتة',
+  'Ghor Al Safi': 'غور الصافي',
+  'Wadi Mujib': 'وادي الموجب',
+  'Qatraneh': 'القطرانة',
+  'Rabba': 'الربة',
+  'Tafilah': 'الطفيلة',
+  'Tafilah City': 'مدينة الطفيلة',
+  'Dana': 'ضانا',
+  'Dana Village': 'قرية ضانا',
+  'Busaira': 'بصيرا',
+  'Afra': 'عفرا',
+  'Al Hasa': 'الحسا',
+  'Rashadiyah': 'الرشادية',
+  'Qadisiyah': 'القادسية',
+  'Ma\'an': 'معان',
+  'Ma\'an City': 'مدينة معان',
+  'Petra': 'البترا',
+  'Wadi Musa': 'وادي موسى',
+  'Little Petra': 'البترا الصغيرة',
+  'Shobak': 'الشوبك',
+  'Shobak Castle': 'قلعة الشوبك',
+  'Al Jafr': 'الجفر',
+  'Al Husseiniyah': 'الحسينية',
+  'Al Qweira Road Area': 'منطقة طريق القويرة',
+  'Aqaba': 'العقبة',
+  'Aqaba City': 'مدينة العقبة',
+  'South Beach': 'الشاطئ الجنوبي',
+  'Tala Bay': 'تالا باي',
+  'Ayla': 'أيلة',
+  'Wadi Rum': 'وادي رم',
+  'Rum Village': 'قرية رم',
+  'Disi': 'الديسة',
+  'Al Quwayrah': 'القويرة',
+  'Mafraq': 'المفرق',
+  'Mafraq City': 'مدينة المفرق',
+  'Umm Al Jimal': 'أم الجمال',
+  'Al Khalidiyah': 'الخالدية',
+  'Al Ruwaished': 'الرويشد',
+  'Al Hosha': 'الحوشا',
+  'Balama': 'بلعما',
+  'Al Sarhan': 'السرحان',
+  'Al Safawi': 'الصفاوي',
+  'Jerash': 'جرش',
+  'Jerash City': 'مدينة جرش',
+  'Jerash Archaeological Site': 'موقع جرش الأثري',
+  'Souf': 'سوف',
+  'Sakib': 'ساكب',
+  'Dibbeen': 'دبين',
+  'Al Kitta': 'الكتة',
+  'Burma': 'برما',
+  'Al Mastaba': 'المصطبة',
+  'Ajloun': 'عجلون',
+  'Ajloun City': 'مدينة عجلون',
+  'Ajloun Castle': 'قلعة عجلون',
+  'Ajloun Forest': 'غابات عجلون',
+  'Anjara': 'عنجرة',
+  'Orjan': 'أورجان',
+  'Rasoun': 'راسون',
+  'Ishtafina': 'اشتفينا',
+  'Kufranjah': 'كفرنجة',
+  'Sakhra': 'صخرة',
+  'Al Wahadneh': 'الوهادنة',
+};
+
+const Map<String, String> _activityAr = {
+  'Easy': 'سهل',
+  'Moderate': 'متوسط',
+  'Challenging': 'صعب',
+  'Short, flat walks': 'مسارات قصيرة ومستوية',
+  'Half-day hikes': 'مسارات لنصف يوم',
+  'Full-day trails': 'مسارات ليوم كامل',
+};
 
 class _WhereToScreenState extends State<WhereToScreen> {
   static Color get background => JsPalette.canvas;
@@ -209,7 +347,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
           border: Border.all(color: selected ? dark : border),
         ),
         child: Text(
-          name,
+          context.tr(name, placeNameAr[name]),
           style: TextStyle(
             color: selected ? JsPalette.onPrimary : dark,
             fontSize: isArea ? 12 : 13,
@@ -259,7 +397,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title,
+                    context.tr(title, _activityAr[title]),
                     style: TextStyle(
                       color: dark,
                       fontSize: 15,
@@ -268,7 +406,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    subtitle,
+                    context.tr(subtitle, _activityAr[subtitle]),
                     style: TextStyle(color: muted, fontSize: 12),
                   ),
                 ],
@@ -348,7 +486,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
               const SizedBox(height: 27),
 
               Text(
-                'Where to?',
+                context.tr('Where to?', 'إلى أين؟'),
                 style: TextStyle(
                   fontFamily: 'CormorantGaramond',
                   color: dark,
@@ -360,14 +498,14 @@ class _WhereToScreenState extends State<WhereToScreen> {
               const SizedBox(height: 8),
 
               Text(
-                'Choose the places you would love to explore.',
+                context.tr('Choose the places you would love to explore.', 'اختر الأماكن التي تودّ استكشافها.'),
                 style: TextStyle(color: muted, fontSize: 12),
               ),
 
               const SizedBox(height: 22),
 
               Text(
-                'Choose governorates',
+                context.tr('Choose governorates', 'اختر المحافظات'),
                 style: TextStyle(
                   color: dark,
                   fontSize: 16,
@@ -393,7 +531,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
                 const SizedBox(height: 26),
 
                 Text(
-                  'Choose areas',
+                  context.tr('Choose areas', 'اختر المناطق'),
                   style: TextStyle(
                     color: dark,
                     fontSize: 16,
@@ -404,7 +542,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
                 const SizedBox(height: 7),
 
                 Text(
-                  'Select your favorite areas in each governorate.',
+                  context.tr('Select your favorite areas in each governorate.', 'حدّد مناطقك المفضلة في كل محافظة.'),
                   style: TextStyle(color: muted, fontSize: 12),
                 ),
 
@@ -419,7 +557,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              entry.key,
+                              context.tr(entry.key, placeNameAr[entry.key]),
                               style: TextStyle(
                                 color: accent,
                                 fontSize: 13,
@@ -450,7 +588,7 @@ class _WhereToScreenState extends State<WhereToScreen> {
               const SizedBox(height: 12),
 
               Text(
-                'What is your activity level?',
+                context.tr('What is your activity level?', 'ما مستوى نشاطك؟'),
                 style: TextStyle(
                   color: dark,
                   fontSize: 16,
@@ -481,8 +619,8 @@ class _WhereToScreenState extends State<WhereToScreen> {
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: const Text(
-                    'Finish',
+                  child: Text(
+                    context.tr('Finish', 'إنهاء'),
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                 ),

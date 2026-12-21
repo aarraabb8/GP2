@@ -74,3 +74,28 @@ const demoExperiences = <ExperienceData>[
     rating: '4.7',
   ),
 ];
+
+/// Arabic for the demo text above, for display only.
+const Map<String, String> experienceAr = {
+  'All': 'الكل',
+  'Food': 'طعام',
+  'Heritage': 'تراث',
+  'Outdoors': 'في الطبيعة',
+  'Crafts': 'حِرف',
+  'Cook maqluba with Um Khaled': 'اطبخ المقلوبة مع أم خالد',
+  'Dana village walk & sage tea': 'جولة في قرية ضانا وشاي بالمرمية',
+  'Desert night & stargazing': 'ليلة في الصحراء ومراقبة النجوم',
+  'Ajloun forest & honey farm': 'غابات عجلون ومزرعة العسل',
+  'As-Salt': 'السلط',
+  'Dana': 'ضانا',
+  'Wadi Rum': 'وادي رم',
+  'Ajloun': 'عجلون',
+  '3 h · up to 6': '3 ساعات · حتى 6 أشخاص',
+  '4 h · easy': '4 ساعات · سهل',
+  'overnight': 'مبيت ليلة',
+  '5 h · moderate': '5 ساعات · متوسط',
+  'Family-run': 'مشروع عائلي',
+  'Guide included': 'يشمل مرشدًا',
+  'Free cancel 48 h': 'إلغاء مجاني قبل 48 ساعة',
+  'Family-friendly': 'مناسب للعائلات',
+};

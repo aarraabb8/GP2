@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/js_components.dart';
 import '../widgets/guides_widgets.dart';
 import '../../../core/theme/js_palette.dart';
 
@@ -9,10 +10,27 @@ class ReviewsScreen extends StatefulWidget {
   State<ReviewsScreen> createState() => _ReviewsScreenState();
 }
 
+const _reviewAr = {
+  'Quiet, kind and full of stories.': 'هادئ ولطيف ومليء بالحكايات.',
+  'Knew every hidden corner.': 'يعرف كل زاوية مخفية.',
+  'Best sunrise of my trip.': 'أجمل شروق شمس في رحلتي.',
+  'Lovely experience and great views.': 'تجربة جميلة ومناظر رائعة.',
+  'Lina M.': 'لينا م.',
+  'Marco R.': 'ماركو ر.',
+  'Sara K.': 'سارة ك.',
+  'Rami A.': 'رامي أ.',
+  'LM': 'ل م',
+  'MR': 'م ر',
+  'SK': 'س ك',
+  'RA': 'ر أ',
+  'Oct 2026': 'أكتوبر 2026',
+  'Sep 2026': 'سبتمبر 2026',
+};
+
 class _ReviewsScreenState extends State<ReviewsScreen> {
   String selectedFilter = 'All';
 
-  final List<_Review> reviews = const [
+  final List<_Review> reviews = [
     _Review(
       name: 'Lina M.',
       initials: 'LM',
@@ -63,7 +81,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
     }).toList();
 
     return GpPage(
-      title: 'Reviews',
+      title: context.tr('Reviews', 'المراجعات'),
       children: [
         const SizedBox(height: 8),
 
@@ -79,7 +97,8 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
 
         const SizedBox(height: 5),
 
-        gpText('Based on 212 reviews', color: gpSoft, size: 12),
+        // Sample screen: it must not claim a real review count.
+        gpText(context.tr('Sample reviews · not real', 'مراجعات تجريبية · ليست حقيقية'), color: gpSoft, size: 12),
 
         const SizedBox(height: 22),
 
@@ -98,7 +117,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
           runSpacing: 8,
           children: ['All', '5 ★', '4 ★', 'With photos'].map((filter) {
             return gpChip(
-              filter,
+              filter == 'All' ? context.tr('All', 'الكل') : filter == 'With photos' ? context.tr('With photos', 'بالصور') : filter,
               selected: selectedFilter == filter,
               onTap: () {
                 setState(() {
@@ -125,7 +144,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
               children: [
                 Icon(Icons.rate_review_outlined, size: 35, color: gpSoft),
                 const SizedBox(height: 10),
-                gpText('No reviews found for this filter', color: gpSoft),
+                gpText(context.tr('No reviews found for this filter', 'لا توجد مراجعات لهذا التصنيف'), color: gpSoft),
               ],
             ),
           ),
@@ -191,7 +210,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
                 radius: 19,
                 backgroundColor: gpLine,
                 child: Text(
-                  review.initials,
+                  context.tr(review.initials, _reviewAr[review.initials]),
                   style: TextStyle(
                     color: gpClay,
                     fontSize: 11,
@@ -204,9 +223,9 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    gpText(review.name, size: 12, weight: FontWeight.bold),
+                    gpText(context.tr(review.name, _reviewAr[review.name]), size: 12, weight: FontWeight.bold),
                     const SizedBox(height: 4),
-                    gpText(review.date, size: 10, color: gpSoft),
+                    gpText(context.tr(review.date, _reviewAr[review.date]), size: 10, color: gpSoft),
                   ],
                 ),
               ),
@@ -225,7 +244,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
             ],
           ),
           const SizedBox(height: 13),
-          gpText(review.comment, size: 12),
+          gpText(context.tr(review.comment, _reviewAr[review.comment]), size: 12),
         ],
       ),
     );

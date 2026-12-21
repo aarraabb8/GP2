@@ -4,6 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_image.dart';
+import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/v5_kit.dart';
 
 import '../models/discover_item.dart';
 import '../models/place_data.dart';
@@ -166,7 +168,7 @@ class PlaceTile extends StatelessWidget {
                           const SizedBox(width: 3),
                           JsLabel(place.rating, role: JsText.labelM),
                           const SizedBox(width: 12),
-                          JsLabel('JOD ${place.price}', role: JsText.labelL),
+                          JsLabel(jodText(context, place.price), role: JsText.labelL),
                         ],
                       ),
                     ],
@@ -177,7 +179,7 @@ class PlaceTile extends StatelessWidget {
                   builder: (context, _) {
                     final saved = DiscoverStore.instance.isSaved(place.id);
                     return IconButton(
-                      tooltip: saved ? 'Remove from saved' : 'Save',
+                      tooltip: saved ? context.tr('Remove from saved', 'إزالة من المحفوظات') : context.tr('Save', 'حفظ'),
                       onPressed: () => DiscoverStore.instance.toggle(place.id),
                       icon: Icon(
                         saved ? Icons.favorite : Icons.favorite_border,

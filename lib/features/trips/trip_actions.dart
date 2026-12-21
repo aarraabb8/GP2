@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/js_colors.dart';
+import '../../core/widgets/js_components.dart';
+import '../../core/widgets/v5_kit.dart';
+
 import '../discover/models/place_data.dart';
 import 'data/trip_plan_store.dart';
 import 'models/trip_plan.dart';
@@ -16,6 +20,16 @@ Future<void> addToTripWithFeedback(
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final navigator = Navigator.of(context);
+  // Text for later use, read while the context is still mounted.
+  final newPlanTitle = context.tr('My Jordan trip', 'رحلتي في الأردن');
+  final rtl = context.isRtl;
+  String added(String planTitle) {
+    final shown = planTitle == 'My Jordan trip' ? newPlanTitle : planTitle;
+    return rtl
+        ? 'أُضيف $title إلى «$shown» · محفوظ على هذا الجهاز'
+        : '$title added to "$shown" · saved on this device';
+  }
+  final viewTrip = context.tr('View trip', 'عرض الرحلة');
   final store = TripPlanStore.instance;
   await store.ensureLoaded();
   // Several plans and none opened yet: ask which trip this belongs to
@@ -29,18 +43,19 @@ Future<void> addToTripWithFeedback(
         child: ListView(shrinkWrap: true, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Text('Add "$title" to which trip?', style: Theme.of(ctx).textTheme.titleMedium),
+            child: Text(ctx.tr('Add "$title" to which trip?', 'إلى أي رحلة تريد إضافة «$title»؟'), style: Theme.of(ctx).textTheme.titleMedium),
           ),
           for (final p in store.plans)
             ListTile(
               leading: const Icon(Icons.map_outlined),
-              title: Text(p.title),
-              subtitle: Text('${p.items.length} ${p.items.length == 1 ? 'service' : 'services'} · saved on this device'),
+              title: Text(planTitle(ctx, p.title)),
+              subtitle: Text(ctx.tr('${p.items.length} ${p.items.length == 1 ? 'service' : 'services'} · saved on this device',
+                  '${arCount(p.items.length, one: 'خدمة واحدة', two: 'خدمتان', few: 'خدمات', many: 'خدمة')} · محفوظة على هذا الجهاز')),
               onTap: () => Navigator.pop(ctx, p.id),
             ),
           ListTile(
             leading: const Icon(Icons.add),
-            title: const Text('New trip plan'),
+            title: Text(ctx.tr('New trip plan', 'خطة رحلة جديدة')),
             onTap: () => Navigator.pop(ctx, '__new__'),
           ),
         ]),
@@ -48,7 +63,7 @@ Future<void> addToTripWithFeedback(
     );
     if (choice == null) return; // dismissed: nothing added
     if (choice == '__new__') {
-      await store.createPlan(title: 'My Jordan trip');
+      await store.createPlan(title: newPlanTitle);
     } else {
       store.setActive(choice);
     }
@@ -63,9 +78,9 @@ Future<void> addToTripWithFeedback(
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        content: Text('$title added to "${plan.title}" · saved on this device'),
+        content: Text(added(plan.title)),
         action: SnackBarAction(
-          label: 'View trip',
+          label: viewTrip,
           onPressed: () => navigator.push(
             MaterialPageRoute<void>(
               builder: (_) => TripDetailsScreen(planId: plan.id),
@@ -88,3 +103,9 @@ Future<void> planTripForPlace(BuildContext context, PlaceData place) async {
     MaterialPageRoute<void>(builder: (_) => TripDetailsScreen(planId: plan.id)),
   );
 }
+
+/// A trip plan's title in the app language. The default title the app
+/// gives a new plan is translated; titles the traveller typed are shown as
+/// they are.
+String planTitle(BuildContext context, String title) =>
+    title == 'My Jordan trip' ? context.tr(title, 'رحلتي في الأردن') : title;

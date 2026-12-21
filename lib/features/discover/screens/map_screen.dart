@@ -91,7 +91,7 @@ class _MapScreenState extends State<MapScreen> {
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Search the map',
+                              context.tr('Search the map', 'ابحث في الخريطة'),
                               style: TextStyle(color: soft, fontSize: 12),
                             ),
                           ),
@@ -107,9 +107,9 @@ class _MapScreenState extends State<MapScreen> {
                     children: [
                       Expanded(
                         child: SegmentedButton<bool>(
-                          segments: const [
-                            ButtonSegment(value: false, label: Text('Map')),
-                            ButtonSegment(value: true, label: Text('List')),
+                          segments: [
+                            ButtonSegment(value: false, label: Text(context.tr('Map', 'الخريطة'))),
+                            ButtonSegment(value: true, label: Text(context.tr('List', 'القائمة'))),
                           ],
                           selected: {listMode},
                           onSelectionChanged: (selection) {
@@ -169,7 +169,7 @@ class _MapScreenState extends State<MapScreen> {
                         padding: EdgeInsets.all(30),
                         child: Center(
                           child: Text(
-                            'No matching places yet',
+                            context.tr('No matching places yet', 'لا توجد أماكن مطابقة بعد'),
                             style: TextStyle(color: soft),
                           ),
                         ),

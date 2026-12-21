@@ -13,6 +13,9 @@ import '../../guides_providers/models/provider_data.dart';
 import '../../guides_providers/screens/guide_details_screen.dart';
 import '../../../core/widgets/js_back_button.dart';
 import '../../../core/theme/js_palette.dart';
+import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/v5_kit.dart';
+import '../../authentication/screens/where_to_screen.dart' show placeNameAr;
 
 class PlaceDetailsScreen extends StatelessWidget {
   final PlaceData place;
@@ -56,11 +59,11 @@ class PlaceDetailsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'From',
+                    context.tr('From', 'يبدأ من'),
                     style: TextStyle(color: soft, fontSize: 10),
                   ),
                   Text(
-                    'JOD ${place.price}',
+                    jodText(context, place.price),
                     style: TextStyle(
                       color: ink,
                       fontWeight: FontWeight.bold,
@@ -78,7 +81,7 @@ class PlaceDetailsScreen extends StatelessWidget {
                     foregroundColor: JsPalette.onPrimary,
                     minimumSize: const Size(0, 48),
                   ),
-                  child: const Text('Plan your trip'),
+                  child: Text(context.tr('Plan your trip', 'خطّط لرحلتك')),
                 ),
               ),
             ],
@@ -138,7 +141,7 @@ class PlaceDetailsScreen extends StatelessWidget {
                         );
                       },
                       icon: const Icon(Icons.photo_library_outlined, size: 14),
-                      label: const Text('8 photos'),
+                      label: Text(context.tr('8 photos', '8 صور')),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: JsPalette.surface,
                         foregroundColor: ink,
@@ -170,7 +173,8 @@ class PlaceDetailsScreen extends StatelessWidget {
                   const SizedBox(height: 7),
 
                   Text(
-                    '⌖ ${place.region}     ★ ${place.rating} (128)   Hidden gem',
+                    context.tr('⌖ ${place.region}     ★ ${place.rating} (128)   Hidden gem',
+                        '⌖ ${placeNameAr[place.region] ?? place.region}     ★ ${place.rating} (128)   كنز مخفي'),
                     style: TextStyle(color: soft, fontSize: 11),
                   ),
 
@@ -179,11 +183,11 @@ class PlaceDetailsScreen extends StatelessWidget {
                   // Trip information
                   Row(
                     children: [
-                      _info(Icons.access_time, '6 hrs', 'Duration'),
+                      _info(Icons.access_time, context.tr('6 hrs', '6 ساعات'), context.tr('Duration', 'المدة')),
                       const SizedBox(width: 9),
-                      _info(Icons.terrain, 'Moderate', 'Difficulty'),
+                      _info(Icons.terrain, context.tr('Moderate', 'متوسط'), context.tr('Difficulty', 'الصعوبة')),
                       const SizedBox(width: 9),
-                      _info(Icons.groups_outlined, 'Up to 8', 'Group'),
+                      _info(Icons.groups_outlined, context.tr('Up to 8', 'حتى 8'), context.tr('Group', 'المجموعة')),
                     ],
                   ),
 
@@ -202,7 +206,7 @@ class PlaceDetailsScreen extends StatelessWidget {
 
                   // Local Guide section
                   Text(
-                    'Local guide',
+                    context.tr('Local guide', 'مرشد محلي'),
                     style: TextStyle(
                       color: ink,
                       fontSize: 16,

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import '../trip_actions.dart' show planTitle;
 
 import '../../../core/widgets/js_back_button.dart';
 import '../../../core/widgets/v5_kit.dart';
+import '../../../core/widgets/js_components.dart';
 import '../../guides_providers/screens/guides_screen.dart';
 import '../../guides_providers/screens/local_food_screen.dart';
 import '../../guides_providers/screens/packages_screen.dart';
@@ -13,6 +15,9 @@ import '../data/trip_plan_store.dart';
 import '../models/trip_plan.dart';
 import 'my_trips_screen.dart';
 import '../../../core/theme/js_palette.dart';
+import '../../../core/theme/js_colors.dart';
+import '../../experiences/models/experience_data.dart' show experienceAr;
+import '../../guides_providers/models/provider_data.dart' show demoProviderAr;
 
 /// Details of one locally saved trip plan: date, group size, services,
 /// estimated total. Everything here is editable and stays on this device.
@@ -59,27 +64,29 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
     final delete = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete this trip plan?'),
+        title: Text(context.tr('Delete this trip plan?', 'حذف خطة الرحلة هذه؟')),
         content: Text(
-          '"${plan.title}" and its ${plan.items.length} services will be '
-          'removed from this device.',
+          context.tr('"${planTitle(context, plan.title)}" and its ${plan.items.length} services will be removed from this device.',
+              'ستُحذف «${planTitle(context, plan.title)}» وخدماتها (${plan.items.length}) من هذا الجهاز.'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep'),
+            child: Text(context.tr('Keep', 'إبقاء')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: gpClay),
-            child: const Text('Delete'),
+            child: Text(context.tr('Delete', 'حذف')),
           ),
         ],
       ),
     );
     if (delete != true) return; // Keep, or dismissed
+    if (!mounted) return;
+    final deleted = context.tr('Trip plan deleted', 'حُذفت خطة الرحلة');
     await store.delete(plan.id);
-    messenger.showSnackBar(const SnackBar(content: Text('Trip plan deleted')));
+    messenger.showSnackBar(SnackBar(content: Text(deleted)));
     navigator.pop();
   }
 
@@ -106,7 +113,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                 child: JsBackButton(),
               ),
             ),
-            body: Center(child: gpText('This trip plan no longer exists.')),
+            body: Center(child: gpText(context.tr('This trip plan no longer exists.', 'لم تعد خطة الرحلة هذه موجودة.'))),
           );
         }
         return Scaffold(
@@ -122,9 +129,9 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                     const SizedBox(height: 22),
                     Row(
                       children: [
-                        gpTitle('Services', size: 19),
+                        gpTitle(context.tr('Services', 'الخدمات'), size: 19),
                         const Spacer(),
-                        gpText('Per person', color: gpSoft),
+                        gpText(context.tr('Per person', 'للشخص'), color: gpSoft),
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -133,8 +140,8 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                         padding: const EdgeInsets.all(18),
                         decoration: _card,
                         child: gpText(
-                          'No services yet. Add a guide, transport, food or a '
-                          'package below.',
+                          context.tr('No services yet. Add a guide, transport, food or a package below.',
+                              'لا توجد خدمات بعد. أضف مرشدًا أو نقلًا أو طعامًا أو باقة من الأسفل.'),
                           color: gpSoft,
                         ),
                       )
@@ -145,34 +152,34 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        _addChip(Icons.person_outline, 'Guide',
+                        _addChip(Icons.person_outline, context.tr('Add Guide', 'أضف مرشدًا'),
                             () => _addMore(const GuidesScreen())),
-                        _addChip(Icons.directions_car_outlined, 'Transport',
+                        _addChip(Icons.directions_car_outlined, context.tr('Add Transport', 'أضف نقلًا'),
                             () => _addMore(const TransportScreen())),
-                        _addChip(Icons.restaurant_outlined, 'Food',
+                        _addChip(Icons.restaurant_outlined, context.tr('Add Food', 'أضف طعامًا'),
                             () => _addMore(const LocalFoodScreen())),
-                        _addChip(Icons.backpack_outlined, 'Package',
+                        _addChip(Icons.backpack_outlined, context.tr('Add Package', 'أضف باقة'),
                             () => _addMore(const PackagesScreen())),
                       ],
                     ),
                     const SizedBox(height: 22),
-                    gpTitle('Getting around & offline', size: 19),
+                    gpTitle(context.tr('Getting around & offline', 'التنقل والاستخدام دون اتصال'), size: 19),
                     const SizedBox(height: 8),
                     Container(
                       decoration: _card,
                       child: Column(children: [
                         ListTile(
                           leading: const Icon(Icons.download_for_offline_outlined),
-                          title: gpText('Maps & offline access', weight: FontWeight.bold),
-                          subtitle: gpText('Download regions before remote areas. Directions need a connection.', size: 11, color: gpSoft),
+                          title: gpText(context.tr('Maps & offline access', 'الخرائط والوصول دون اتصال'), weight: FontWeight.bold),
+                          subtitle: gpText(context.tr('Download regions before remote areas. Directions need a connection.', 'نزّل المناطق قبل التوجه إلى الأماكن النائية. الاتجاهات تحتاج إلى اتصال.'), size: 11, color: gpSoft),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const OfflineMapsScreen())),
                         ),
                         const Divider(height: 1),
                         ListTile(
                           leading: const Icon(Icons.directions_bus_outlined),
-                          title: gpText('Fare estimates between towns', weight: FontWeight.bold),
-                          subtitle: gpText('Taxi tariff, JETT fares where published', size: 11, color: gpSoft),
+                          title: gpText(context.tr('Fare estimates between towns', 'تقدير الأجرة بين المدن'), weight: FontWeight.bold),
+                          subtitle: gpText(context.tr('Taxi tariff, JETT fares where published', 'تعرفة التاكسي وأجور جت حيث تكون منشورة'), size: 11, color: gpSoft),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TransportEstimatorScreen())),
                         ),
@@ -181,7 +188,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                     const SizedBox(height: 22),
                     _total(plan),
                     const SizedBox(height: 18),
-                    gpButton('Delete trip plan', () => _confirmDelete(plan),
+                    gpButton(context.tr('Delete trip plan', 'حذف خطة الرحلة'), () => _confirmDelete(plan),
                         outline: true),
                   ],
                 ),
@@ -229,7 +236,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                 const LocalPlanBadge(),
                 const SizedBox(height: 10),
                 Text(
-                  plan.title,
+                  planTitle(context, plan.title),
                   maxLines: 2,
                   style: const TextStyle(
                     color: Colors.white,
@@ -263,10 +270,10 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
         children: [
           ListTile(
             leading: Icon(Icons.calendar_today_outlined, color: gpClay),
-            title: gpText('Date', color: gpSoft),
+            title: gpText(context.tr('Date', 'التاريخ'), color: gpSoft),
             subtitle: gpText(
               date == null
-                  ? 'Choose a date'
+                  ? context.tr('Choose a date', 'اختر تاريخًا')
                   // Same unambiguous form as My Trips ("Mon 4 Jan 2027").
                   : jsDate(context, date),
               size: 14,
@@ -278,9 +285,9 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
           Divider(height: 1, color: gpLine),
           ListTile(
             leading: Icon(Icons.group_outlined, color: gpClay),
-            title: gpText('Travellers', color: gpSoft),
+            title: gpText(context.tr('Travellers', 'المسافرون'), color: gpSoft),
             subtitle: gpText(
-              '${plan.people} ${plan.people == 1 ? 'person' : 'people'}',
+              context.tr('${plan.people} ${plan.people == 1 ? 'person' : 'people'}', arCount(plan.people, one: 'شخص واحد', two: 'شخصان', few: 'أشخاص', many: 'شخصًا')),
               size: 14,
               weight: FontWeight.w600,
             ),
@@ -288,7 +295,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  tooltip: 'Fewer travellers',
+                  tooltip: context.tr('Fewer travellers', 'تقليل المسافرين'),
                   onPressed: plan.people <= 1
                       ? null
                       : () => store.update(
@@ -297,7 +304,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                   icon: const Icon(Icons.remove_circle_outline),
                 ),
                 IconButton(
-                  tooltip: 'More travellers',
+                  tooltip: context.tr('More travellers', 'زيادة المسافرين'),
                   onPressed: plan.people >= 20
                       ? null
                       : () => store.update(
@@ -342,21 +349,20 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                gpText(item.title, size: 13, weight: FontWeight.w600),
+                gpText(_shownText(context, item.title), size: 13, weight: FontWeight.w600),
                 if (item.detail != null)
-                  gpText(item.detail!, size: 11, color: gpSoft),
+                  gpText(_shownText(context, item.detail!), size: 11, color: gpSoft),
               ],
             ),
           ),
-          gpText(item.pricePerPerson == 0 ? (Directionality.of(context) == TextDirection.rtl ? 'السعر غير محدد' : 'No price set') : jodText(context, '${item.pricePerPerson}'), weight: FontWeight.bold),
+          gpText(item.pricePerPerson == 0 ? context.tr('No price set', 'السعر غير محدد') : jodText(context, '${item.pricePerPerson}'), weight: FontWeight.bold),
           IconButton(
-            tooltip: 'Remove ${item.title}',
+            tooltip: context.tr('Remove ${item.title}', 'إزالة ${item.title}'),
             onPressed: () async {
               final messenger = ScaffoldMessenger.of(context);
+              final removed = context.tr('${item.title} removed', 'أُزيلت ${item.title}');
               await store.removeItem(plan.id, item.id);
-              messenger.showSnackBar(
-                SnackBar(content: Text('${item.title} removed')),
-              );
+              messenger.showSnackBar(SnackBar(content: Text(removed)));
             },
             icon: Icon(Icons.close, size: 18, color: gpSoft),
           ),
@@ -368,7 +374,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
   Widget _addChip(IconData icon, String label, VoidCallback onTap) {
     return ActionChip(
       avatar: Icon(icon, size: 16, color: gpClay),
-      label: Text('Add $label'),
+      label: Text(label),
       onPressed: onTap,
       backgroundColor: JsPalette.surface,
       side: BorderSide(color: gpLine),
@@ -395,7 +401,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Estimated total',
+                  context.tr('Estimated total', 'الإجمالي التقديري'),
                   style: TextStyle(color: JsPalette.onPrimary.withValues(alpha: 0.7), fontSize: 12),
                 ),
                 const SizedBox(height: 4),
@@ -424,4 +430,31 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
     borderRadius: BorderRadius.circular(16),
     border: Border.all(color: gpLine),
   );
+}
+
+/// Sample service text saved in English (for example before the app was
+/// switched to Arabic) shown in the app language. Text the traveller or a
+/// provider wrote is shown as it is.
+String _shownText(BuildContext context, String text) {
+  if (!context.isRtl) return text;
+  final known = {...demoProviderAr, ...experienceAr};
+  final whole = known[text];
+  if (whole != null) return whole;
+  // Replace whole known phrases between the " · " separators, longest first.
+  final parts = text.split(' · ');
+  final out = <String>[];
+  for (var i = 0; i < parts.length;) {
+    var matched = false;
+    for (var j = parts.length; j > i; j--) {
+      final ar = known[parts.sublist(i, j).join(' · ')];
+      if (ar != null) {
+        out.add(ar);
+        i = j;
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) out.add(parts[i++]);
+  }
+  return out.join(' · ');
 }

@@ -8,6 +8,8 @@ import 'otp_verification_screen.dart';
 import '../../../core/demo/demo_bar.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../../../core/widgets/js_back_button.dart';
+import '../../../core/widgets/js_components.dart';
+import '../auth_messages.dart';
 import '../../../core/theme/js_palette.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -69,7 +71,7 @@ class _LoginScreenState extends State<LoginScreen> {
           (route) => false,
         );
       } else {
-        showMessage('Unable to log in. Please try again.');
+        showMessage(context.tr('Unable to log in. Please try again.', 'تعذّر تسجيل الدخول. حاول مرة أخرى.'));
       }
     } on AuthException catch (error) {
       if (!mounted) return;
@@ -77,19 +79,19 @@ class _LoginScreenState extends State<LoginScreen> {
       final message = error.message.toLowerCase();
 
       if (message.contains('invalid login credentials')) {
-        showMessage('Incorrect email or password.');
+        showMessage(context.tr('Incorrect email or password.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'));
       } else if (message.contains('email not confirmed')) {
         showMessage(
-          'Please verify your email before logging in.',
-          action: SnackBarAction(label: 'Enter code', onPressed: openVerification),
+          context.tr('Please verify your email before logging in.', 'يُرجى تأكيد بريدك الإلكتروني قبل تسجيل الدخول.'),
+          action: SnackBarAction(label: context.tr('Enter code', 'أدخل الرمز'), onPressed: openVerification),
         );
       } else {
-        showMessage(error.message);
+        showMessage(authErrorText(context, error));
       }
     } catch (_) {
       if (!mounted) return;
 
-      showMessage('Something went wrong. Check your connection and try again.');
+      showMessage(context.tr('Something went wrong. Check your connection and try again.', 'حدث خطأ. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.'));
     } finally {
       if (mounted) {
         setState(() => isLoading = false);
@@ -182,7 +184,7 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             icon,
             const SizedBox(width: 10),
-            // Flexible so long labels (e.g. "Demo login (no account)") fit
+            // Flexible so long labels (e.g. context.tr("Demo login (no account)", 'دخول تجريبي (دون حساب)')) fit
             // narrow phones and large text sizes instead of overflowing.
             Flexible(
               child: Text(
@@ -198,8 +200,8 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  void showNotConnected(String feature) {
-    showMessage('$feature is not connected yet.');
+  void showNotConnected(String message) {
+    showMessage(message);
   }
 
   @override
@@ -224,7 +226,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       border: Border.all(color: border),
                     ),
                     child: IconButton(
-                      tooltip: 'Back',
+                      tooltip: context.tr('Back', 'رجوع'),
                       padding: EdgeInsets.zero,
                       icon: JsBackIcon(color: dark, size: 25),
                       onPressed: isLoading
@@ -234,7 +236,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   Expanded(
                     child: Text(
-                      'Log in',
+                      context.tr('Log in', 'تسجيل الدخول'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: dark,
@@ -250,7 +252,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 28),
 
               Text(
-                'Welcome back',
+                context.tr('Welcome back', 'مرحبًا بعودتك'),
                 style: TextStyle(
                   fontFamily: 'CormorantGaramond',
                   color: dark,
@@ -261,7 +263,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 24),
 
-              fieldLabel('Email'),
+              fieldLabel(context.tr('Email', 'البريد الإلكتروني')),
               SizedBox(
                 height: 49,
                 child: TextField(
@@ -282,14 +284,14 @@ class _LoginScreenState extends State<LoginScreen> {
               if (submitted && !validEmail) ...[
                 const SizedBox(height: 5),
                 Text(
-                  'Enter a valid email address',
+                  context.tr('Enter a valid email address', 'أدخل بريدًا إلكترونيًا صحيحًا'),
                   style: TextStyle(color: accent, fontSize: 11),
                 ),
               ],
 
               const SizedBox(height: 18),
 
-              fieldLabel('Password'),
+              fieldLabel(context.tr('Password', 'كلمة المرور')),
               SizedBox(
                 height: 49,
                 child: TextField(
@@ -302,10 +304,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (submitted) setState(() {});
                   },
                   decoration: inputDecoration(
-                    hint: 'Enter password',
+                    hint: context.tr('Enter password', 'أدخل كلمة المرور'),
                     hasError: submitted && passwordController.text.isEmpty,
                     suffix: IconButton(
-                      tooltip: showPassword ? 'Hide password' : 'Show password',
+                      tooltip: showPassword ? context.tr('Hide password', 'إخفاء كلمة المرور') : context.tr('Show password', 'إظهار كلمة المرور'),
                       icon: Icon(
                         showPassword
                             ? Icons.visibility_outlined
@@ -326,7 +328,7 @@ class _LoginScreenState extends State<LoginScreen> {
               if (submitted && passwordController.text.isEmpty) ...[
                 const SizedBox(height: 5),
                 Text(
-                  'Password is required',
+                  context.tr('Password is required', 'كلمة المرور مطلوبة'),
                   style: TextStyle(color: accent, fontSize: 11),
                 ),
               ],
@@ -338,7 +340,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: GestureDetector(
                   onTap: isLoading ? null : openAccountRecovery,
                   child: Text(
-                    'Forgot password?',
+                    context.tr('Forgot password?', 'نسيت كلمة المرور؟'),
                     style: TextStyle(
                       color: accent,
                       fontSize: 12,
@@ -373,8 +375,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             color: JsPalette.surface,
                           ),
                         )
-                      : const Text(
-                          'Log in',
+                      : Text(
+                          context.tr('Log in', 'تسجيل الدخول'),
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -391,7 +393,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
-                      'or',
+                      context.tr('or', 'أو'),
                       style: TextStyle(color: muted, fontSize: 11),
                     ),
                   ),
@@ -402,7 +404,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 19),
 
               socialButton(
-                label: 'Continue with Google',
+                label: context.tr('Continue with Google', 'المتابعة باستخدام Google'),
                 icon: const Text(
                   'G',
                   style: TextStyle(
@@ -412,17 +414,17 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 onPressed: () {
-                  showNotConnected('Google Sign-In');
+                  showNotConnected(context.tr('Google Sign-In is not connected yet.', 'تسجيل الدخول عبر Google غير متاح بعد.'));
                 },
               ),
 
               const SizedBox(height: 12),
 
               socialButton(
-                label: 'Continue with Apple',
+                label: context.tr('Continue with Apple', 'المتابعة باستخدام Apple'),
                 icon: Icon(Icons.apple, color: dark, size: 22),
                 onPressed: () {
-                  showNotConnected('Apple Sign-In');
+                  showNotConnected(context.tr('Apple Sign-In is not connected yet.', 'تسجيل الدخول عبر Apple غير متاح بعد.'));
                 },
               ),
 
@@ -431,17 +433,18 @@ class _LoginScreenState extends State<LoginScreen> {
               if (DemoMode.isEnabled) ...[
                 const SizedBox(height: 12),
                 socialButton(
-                  label: 'Demo login (no account)',
+                  label: context.tr('Demo login (no account)', 'دخول تجريبي (دون حساب)'),
                   icon: Icon(Icons.science_outlined, color: accent, size: 20),
                   onPressed: () async {
                     final navigator = Navigator.of(context);
                     final messenger = ScaffoldMessenger.of(context);
+                    final unavailable = context.tr('Demo is unavailable while signed in to a real account.', 'الوضع التجريبي غير متاح أثناء تسجيل الدخول بحساب حقيقي.');
                     final started = await startDemo(navigator);
                     if (!started) {
                       messenger.showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text(
-                            'Demo is unavailable while signed in to a real account.',
+                            unavailable,
                           ),
                         ),
                       );
@@ -457,7 +460,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'New here? ',
+                      context.tr('New here? ', 'جديد هنا؟ '),
                       style: TextStyle(color: muted, fontSize: 12),
                     ),
                     GestureDetector(
@@ -472,7 +475,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               );
                             },
                       child: Text(
-                        'Sign up',
+                        context.tr('Sign up', 'إنشاء حساب'),
                         style: TextStyle(
                           color: accent,
                           fontSize: 12,

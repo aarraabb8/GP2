@@ -6,10 +6,10 @@ import 'heritage.dart';
 import 'js_back_button.dart';
 
 extension JsTranslate on BuildContext {
-  /// Returns [ar] in Arabic layouts when an approved Arabic string exists,
-  /// otherwise [en]. Only strings that appear in the Figma Arabic screens
-  /// are passed as [ar]; everything else stays in English rather than
-  /// using an unapproved translation.
+  /// Returns [ar] in Arabic (RTL) layouts and [en] otherwise. Every
+  /// user-facing string passes both; [ar] is null only for text that is
+  /// the same in both languages (brand and proper names) or for data that
+  /// has no Arabic yet, which then shows in English.
   String tr(String en, [String? ar]) => (isRtl && ar != null) ? ar : en;
 }
 

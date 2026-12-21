@@ -1,3 +1,4 @@
+import '../../planner/demo_listing_text.dart' show demoListingAr;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -110,9 +111,9 @@ abstract final class MapPoints {
             category: MapCategory.experience,
             position: _ring(LatLng(l.town.lat, l.town.lng), i),
             titleEn: l.titleEn,
-            titleAr: l.titleEn,
+            titleAr: demoListingAr(l.titleEn) ?? l.titleEn,
             subtitleEn: 'DEMO · ${l.providerName} · ${l.town.nameEn}',
-            subtitleAr: 'تجريبي · ${l.providerName} · ${l.town.nameAr}',
+            subtitleAr: 'تجريبي · ${demoListingAr(l.providerName) ?? l.providerName} · ${l.town.nameAr}',
             approximate: true,
             isDemo: true,
             town: l.town,

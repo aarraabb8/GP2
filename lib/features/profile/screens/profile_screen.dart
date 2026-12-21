@@ -45,7 +45,7 @@ class ProfileScreen extends StatelessWidget {
     final last = (meta['last_name'] ?? '').toString().trim();
     final full = '$first $last'.trim();
     return (
-      name: full.isEmpty ? 'Traveller' : full,
+      name: full.isEmpty ? context.tr('Traveller', 'مسافر') : full,
       subtitle: user?.email ?? '',
       demo: false,
     );

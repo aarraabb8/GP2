@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/v5_kit.dart';
+import '../../../core/widgets/js_components.dart';
 
 import '../models/provider_data.dart';
 import '../widgets/guides_widgets.dart';
@@ -19,7 +21,7 @@ class ProviderDetailsScreen extends StatelessWidget {
     );
 
     return GpPage(
-      title: service.title,
+      title: context.tr(service.title, demoProviderAr[service.title]),
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(14),
@@ -42,46 +44,46 @@ class ProviderDetailsScreen extends StatelessWidget {
                 color: gpGreen,
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: gpText('DEMO listing', size: 11, color: gpInk),
+              child: gpText(context.tr('DEMO listing', 'عرض تجريبي'), size: 11, color: gpInk),
             ),
           ],
         ),
 
         const SizedBox(height: 12),
 
-        gpTitle(service.title, size: 24),
+        gpTitle(context.tr(service.title, demoProviderAr[service.title]), size: 24),
 
         const SizedBox(height: 7),
 
-        gpText(service.subtitle, color: gpSoft),
+        gpText(context.tr(service.subtitle, demoProviderAr[service.subtitle]), color: gpSoft),
 
         const SizedBox(height: 18),
 
         Row(
           children: [
-            _infoCard('4.8', 'Rating'),
+            _infoCard('4.8', context.tr('Rating', 'التقييم')),
             const SizedBox(width: 9),
             _infoCard(
-              isTransport ? '6' : 'Local',
-              isTransport ? 'Seats' : 'Food',
+              isTransport ? '6' : context.tr('Local', 'محلي'),
+              isTransport ? context.tr('Seats', 'المقاعد') : context.tr('Food', 'الطعام'),
             ),
             const SizedBox(width: 9),
-            _infoCard('JOD ${service.price}', 'Price'),
+            _infoCard(jodText(context, '${service.price}'), context.tr('Price', 'السعر')),
           ],
         ),
 
         const SizedBox(height: 22),
 
-        gpText('About this provider', size: 17, weight: FontWeight.bold),
+        gpText(context.tr('About this provider', 'عن مقدّم الخدمة'), size: 17, weight: FontWeight.bold),
 
         const SizedBox(height: 10),
 
         gpText(
           isTransport
-              ? 'Explore Jordan with a local transport provider. '
-                    'Choose a comfortable ride for your trip.'
-              : 'Enjoy authentic local food near Wadi Musa. '
-                    'Discover traditional flavors during your trip.',
+              ? context.tr('Explore Jordan with a local transport provider. Choose a comfortable ride for your trip.',
+                  'استكشف الأردن مع مزوّد نقل محلي، واختر رحلة مريحة لمشوارك.')
+              : context.tr('Enjoy authentic local food near Wadi Musa. Discover traditional flavors during your trip.',
+                  'استمتع بطعام محلي أصيل قرب وادي موسى، واكتشف النكهات التقليدية خلال رحلتك.'),
           size: 12,
           color: gpSoft,
         ),
@@ -90,22 +92,22 @@ class ProviderDetailsScreen extends StatelessWidget {
 
         Row(
           children: [
-            gpText('Reviews', size: 17, weight: FontWeight.bold),
+            gpText(context.tr('Reviews', 'المراجعات'), size: 17, weight: FontWeight.bold),
             const Spacer(),
             TextButton(
               onPressed: () {
                 gpOpen(context, const ReviewsScreen());
               },
-              child: Text('See all', style: TextStyle(color: gpClay)),
+              child: Text(context.tr('See all', 'عرض الكل'), style: TextStyle(color: gpClay)),
             ),
           ],
         ),
 
         GpReviewCard(
-          name: 'Jan P.',
+          name: context.tr('Jan P.', 'جان ب.'),
           comment: isTransport
-              ? 'On time, great driver.'
-              : 'Delicious local food and lovely service.',
+              ? context.tr('On time, great driver.', 'ملتزم بالمواعيد وسائق ممتاز.')
+              : context.tr('Delicious local food and lovely service.', 'طعام محلي لذيذ وخدمة رائعة.'),
         ),
 
         const SizedBox(height: 15),
@@ -117,10 +119,10 @@ class ProviderDetailsScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                gpText('Price', size: 10, color: gpSoft),
+                gpText(context.tr('Price', 'السعر'), size: 10, color: gpSoft),
                 const SizedBox(height: 4),
                 gpText(
-                  'JOD ${service.price}',
+                  jodText(context, '${service.price}'),
                   size: 18,
                   weight: FontWeight.bold,
                 ),
@@ -129,15 +131,15 @@ class ProviderDetailsScreen extends StatelessWidget {
           ),
           Expanded(
             flex: 2,
-            child: gpButton('Add to trip', () {
+            child: gpButton(context.tr('Add to trip', 'أضف إلى الرحلة'), () {
               addToTripWithFeedback(
                 context,
                 kind: foodServices.contains(service)
                     ? TripItemKind.food
                     : TripItemKind.transport,
-                title: service.title,
+                title: context.tr(service.title, demoProviderAr[service.title]),
                 pricePerPerson: service.price,
-                detail: service.subtitle,
+                detail: context.tr(service.subtitle, demoProviderAr[service.subtitle]),
               );
             }),
           ),

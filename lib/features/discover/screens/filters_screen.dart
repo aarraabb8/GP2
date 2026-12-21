@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/discover_item.dart';
 import '../widgets/discover_widgets.dart';
 import '../../../core/theme/js_palette.dart';
+import '../../../core/widgets/js_components.dart';
 
 class FiltersScreen extends StatefulWidget {
   final String initialActivity;
@@ -44,7 +45,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
       runSpacing: 8,
       children: values.map((value) {
         return ChoiceChip(
-          label: Text(value),
+          label: Text(_label(context, value)),
           selected: selected == value,
           onSelected: (_) => change(value),
           showCheckmark: false,
@@ -113,9 +114,9 @@ class _FiltersScreenState extends State<FiltersScreen> {
               // Header
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Filters',
+                      context.tr('Filters', 'الفلاتر'),
                       style: TextStyle(
                         fontFamily: 'CormorantGaramond',
                         fontWeight: FontWeight.bold,
@@ -132,7 +133,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
 
               // Activity
               Text(
-                'ACTIVITY',
+                context.tr('ACTIVITY', 'النشاط'),
                 style: TextStyle(color: soft, fontSize: 10, letterSpacing: 1),
               ),
 
@@ -152,7 +153,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
 
               // Region
               Text(
-                'REGION',
+                context.tr('REGION', 'المنطقة'),
                 style: TextStyle(color: soft, fontSize: 10, letterSpacing: 1),
               ),
 
@@ -180,7 +181,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
 
               // Price
               Text(
-                'PRICE',
+                context.tr('PRICE', 'السعر'),
                 style: TextStyle(color: soft, fontSize: 10, letterSpacing: 1),
               ),
 
@@ -197,7 +198,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
               ),
 
               Text(
-                'JOD ${price.start.round()} – ${price.end.round()}',
+                context.tr('JOD ${price.start.round()} – ${price.end.round()}', '${price.start.round()} – ${price.end.round()} د.أ'),
                 style: TextStyle(fontSize: 11, color: soft),
               ),
 
@@ -208,7 +209,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
                 children: [
                   TextButton(
                     onPressed: resetFilters,
-                    child: Text('Reset', style: TextStyle(color: clay)),
+                    child: Text(context.tr('Reset', 'إعادة ضبط'), style: TextStyle(color: clay)),
                   ),
 
                   const SizedBox(width: 12),
@@ -220,7 +221,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
                         foregroundColor: JsPalette.onPrimary,
                       ),
                       onPressed: applyFilters,
-                      child: const Text('Show places'),
+                      child: Text(context.tr('Show places', 'عرض الأماكن')),
                     ),
                   ),
                 ],
@@ -231,4 +232,26 @@ class _FiltersScreenState extends State<FiltersScreen> {
       ),
     );
   }
+}
+
+/// Display name for a filter value; the value itself stays English.
+String _label(BuildContext context, String value) {
+  for (final c in DiscoverCategory.values) {
+    if (c.nameEn == value) return c.label(context);
+  }
+  const ar = {
+    'All': 'الكل',
+    'Hiking': 'المشي',
+    'Camping': 'التخييم',
+    'Culture': 'الثقافة',
+    'Safari': 'سفاري',
+    'Food': 'الطعام',
+    'Amman': 'عمّان',
+    'Ajloun': 'عجلون',
+    'Wadi Musa': 'وادي موسى',
+    'Wadi Rum': 'وادي رم',
+    'Tafilah': 'الطفيلة',
+    'Madaba': 'مادبا',
+  };
+  return context.tr(value, ar[value]);
 }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/widgets/js_back_button.dart';
+import '../../../core/widgets/js_components.dart';
+import '../auth_messages.dart';
 import '../../../core/theme/js_palette.dart';
 
 // JordanSide A2 — Account Recovery (8 Figma states).
@@ -88,7 +90,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
       case _RecoveryStep.wrongCode:
         _go(_RecoveryStep.email);
       case _RecoveryStep.newPassword:
-        _message('Finish updating your password to continue.');
+        _message(context.tr('Finish updating your password to continue.', 'أكمل تحديث كلمة المرور للمتابعة.'));
       default:
         _go(_RecoveryStep.email);
     }
@@ -105,12 +107,12 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
     if (_busy) return;
     final value = _email.text.trim();
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) {
-      _message('Please enter a valid email address');
+      _message(context.tr('Please enter a valid email address', 'يُرجى إدخال بريد إلكتروني صحيح'));
       return;
     }
     if (_resendAvailableAt != null &&
         DateTime.now().isBefore(_resendAvailableAt!)) {
-      _message('Please wait before requesting another code.');
+      _message(context.tr('Please wait before requesting another code.', 'يُرجى الانتظار قبل طلب رمز آخر.'));
       return;
     }
     setState(() => _busy = true);
@@ -126,13 +128,13 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
       _go(_RecoveryStep.code);
       _message(
         resend
-            ? 'If the address is registered, a new code has been sent.'
-            : 'If the address is registered, check your email for the code.',
+            ? context.tr('If the address is registered, a new code has been sent.', 'إذا كان هذا البريد مسجّلًا، فقد أرسلنا رمزًا جديدًا.')
+            : context.tr('If the address is registered, check your email for the code.', 'إذا كان هذا البريد مسجّلًا، فستجد الرمز في بريدك الإلكتروني.'),
       );
     } on AuthException catch (error) {
-      _message(error.message);
+      _message(authErrorText(context, error));
     } catch (_) {
-      _message('Could not request a code. Check your connection.');
+      _message(context.tr('Could not request a code. Check your connection.', 'تعذّر طلب الرمز. تحقّق من اتصالك بالإنترنت.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -142,7 +144,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
     if (_busy || _attempts >= 3) return;
     final value = _code.map((e) => e.text).join();
     if (value.length != 6) {
-      _message('Enter the 6-digit code');
+      _message(context.tr('Enter the 6-digit code', 'أدخل الرمز المكوّن من 6 أرقام'));
       return;
     }
     setState(() => _busy = true);
@@ -155,7 +157,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
       if (!mounted) return;
       if (response.user == null ||
           Supabase.instance.client.auth.currentSession == null) {
-        _message('Verification did not complete. Please try again.');
+        _message(context.tr('Verification did not complete. Please try again.', 'لم يكتمل التحقق. حاول مرة أخرى.'));
         return;
       }
       _verified = true;
@@ -164,9 +166,9 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
       if (!mounted) return;
       _attempts++;
       _go(_attempts >= 3 ? _RecoveryStep.locked : _RecoveryStep.wrongCode);
-      _message(error.message);
+      _message(authErrorText(context, error));
     } catch (_) {
-      _message('Could not verify the code. Check your connection.');
+      _message(context.tr('Could not verify the code. Check your connection.', 'تعذّر التحقق من الرمز. تحقّق من اتصالك بالإنترنت.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -184,7 +186,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
     if (_busy ||
         !_verified ||
         Supabase.instance.client.auth.currentSession == null) {
-      _message('Please verify your email code first.');
+      _message(context.tr('Please verify your email code first.', 'يُرجى تأكيد الرمز المرسل إلى بريدك أولًا.'));
       return;
     }
     final password = _password.text;
@@ -198,8 +200,8 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
     if (!valid || password != _confirm.text) {
       setState(
         () => _passwordError = !valid
-            ? 'Please meet all password requirements'
-            : 'Both passwords must match.',
+            ? context.tr('Please meet all password requirements', 'يُرجى استيفاء جميع شروط كلمة المرور')
+            : context.tr('Both passwords must match.', 'يجب أن تتطابق كلمتا المرور.'),
       );
       return;
     }
@@ -219,9 +221,11 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
       // Leave the recovery session before returning to the login screen.
       await _endRecoverySession();
     } on AuthException catch (error) {
-      _message(error.message);
+      if (!mounted) return;
+      _message(authErrorText(context, error));
     } catch (_) {
-      _message('Could not update password. Please try again.');
+      if (!mounted) return;
+      _message(context.tr('Could not update password. Please try again.', 'تعذّر تحديث كلمة المرور. حاول مرة أخرى.'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -257,7 +261,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
                 child: _primary(
-                  _busy ? 'Please wait...' : _bottomLabel(),
+                  _busy ? context.tr('Please wait...', 'يُرجى الانتظار...') : _bottomLabel(),
                   _bottomAction,
                 ),
               ),
@@ -270,12 +274,12 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
 
   Widget _header() {
     final title = switch (_step) {
-      _RecoveryStep.email => 'Forgot password',
-      _RecoveryStep.code || _RecoveryStep.wrongCode => 'Check your email',
-      _RecoveryStep.locked => 'Verification',
-      _RecoveryStep.newPassword => 'New password',
+      _RecoveryStep.email => context.tr('Forgot password', 'نسيت كلمة المرور'),
+      _RecoveryStep.code || _RecoveryStep.wrongCode => context.tr('Check your email', 'تحقّق من بريدك الإلكتروني'),
+      _RecoveryStep.locked => context.tr('Verification', 'التحقق'),
+      _RecoveryStep.newPassword => context.tr('New password', 'كلمة المرور الجديدة'),
       _RecoveryStep.success => '',
-      _RecoveryStep.notFound || _RecoveryStep.deactivated => 'Log in',
+      _RecoveryStep.notFound || _RecoveryStep.deactivated => context.tr('Log in', 'تسجيل الدخول'),
     };
     return SizedBox(
       width: double.infinity,
@@ -321,13 +325,13 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 3),
-            _heading('Reset your password'),
+            _heading(context.tr('Reset your password', 'إعادة تعيين كلمة المرور')),
             const SizedBox(height: 13),
-            _hint("We'll email you a code"),
+            _hint(context.tr("We'll email you a code", 'سنرسل لك رمزًا عبر البريد الإلكتروني')),
             const SizedBox(height: 12),
-            _fieldLabel('Email'),
+            _fieldLabel(context.tr('Email', 'البريد الإلكتروني')),
             const SizedBox(height: 6),
-            _input(_email, hint: 'Email', keyboard: TextInputType.emailAddress),
+            _input(_email, hint: context.tr('Email', 'البريد الإلكتروني'), keyboard: TextInputType.emailAddress),
           ],
         );
       case _RecoveryStep.code:
@@ -337,12 +341,12 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 3),
-            _heading('Enter the code'),
+            _heading(context.tr('Enter the code', 'أدخل الرمز')),
             const SizedBox(height: 13),
-            if (!wrong) _hint('Sent to ${_email.text.trim()}'),
+            if (!wrong) _hint(context.tr('Sent to ${_email.text.trim()}', 'أُرسل إلى ${_email.text.trim()}')),
             if (wrong) ...[
               const SizedBox(height: 5),
-              _alert('Wrong code - ${3 - _attempts} tries left'),
+              _alert(context.tr('Wrong code - ${3 - _attempts} tries left', 'رمز غير صحيح - تبقّت ${3 - _attempts} محاولات')),
             ],
             const SizedBox(height: 14),
             _otp(wrong),
@@ -350,7 +354,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
             GestureDetector(
               onTap: _busy ? null : () => _sendCode(resend: true),
               child: Text(
-                'Resend code',
+                context.tr('Resend code', 'إعادة إرسال الرمز'),
                 style: TextStyle(color: _red, fontSize: 13),
               ),
             ),
@@ -360,19 +364,19 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
         return Column(
           children: [
             const SizedBox(height: 0),
-            _alert('Too many tries - session locked'),
+            _alert(context.tr('Too many tries - session locked', 'محاولات كثيرة - تم قفل الجلسة')),
             const SizedBox(height: 40),
             _roundIcon(Icons.lock_outline),
             const SizedBox(height: 15),
-            _centerTitle('Try again later'),
+            _centerTitle(context.tr('Try again later', 'حاول لاحقًا')),
             const SizedBox(height: 13),
             _hint(
-              'Too many attempts in this session. Try requesting a new code later.',
+              context.tr('Too many attempts in this session. Try requesting a new code later.', 'محاولات كثيرة في هذه الجلسة. اطلب رمزًا جديدًا لاحقًا.'),
               centered: true,
             ),
             const SizedBox(height: 37),
             _secondary(
-              'Back to log in',
+              context.tr('Back to log in', 'العودة إلى تسجيل الدخول'),
               () => Navigator.of(context).maybePop(),
             ),
           ],
@@ -382,25 +386,25 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 10),
-            _fieldLabel('New password'),
+            _fieldLabel(context.tr('New password', 'كلمة المرور الجديدة')),
             const SizedBox(height: 6),
             _input(
               _password,
-              hint: 'New password',
+              hint: context.tr('New password', 'كلمة المرور الجديدة'),
               obscure: true,
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 15),
-            _fieldLabel('Confirm new password'),
+            _fieldLabel(context.tr('Confirm new password', 'تأكيد كلمة المرور الجديدة')),
             const SizedBox(height: 6),
             _input(
               _confirm,
-              hint: 'Confirm new password',
+              hint: context.tr('Confirm new password', 'تأكيد كلمة المرور الجديدة'),
               obscure: true,
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 11),
-            _hint('Both passwords must match.'),
+            _hint(context.tr('Both passwords must match.', 'يجب أن تتطابق كلمتا المرور.')),
             if (_passwordError != null) ...[
               const SizedBox(height: 8),
               Text(
@@ -410,7 +414,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
             ],
             const SizedBox(height: 12),
             Text(
-              'Suggest a strong password',
+              context.tr('Suggest a strong password', 'اقترح كلمة مرور قوية'),
               style: TextStyle(
                 color: _red,
                 fontSize: 13,
@@ -427,23 +431,23 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
               child: Column(
                 children: [
                   _requirement(
-                    '8–16 characters',
+                    context.tr('8–16 characters', 'من 8 إلى 16 حرفًا'),
                     _password.text.length >= 8 && _password.text.length <= 16,
                   ),
                   _requirement(
-                    'Uppercase letter',
+                    context.tr('Uppercase letter', 'حرف كبير'),
                     RegExp(r'[A-Z]').hasMatch(_password.text),
                   ),
                   _requirement(
-                    'Lowercase letter',
+                    context.tr('Lowercase letter', 'حرف صغير'),
                     RegExp(r'[a-z]').hasMatch(_password.text),
                   ),
                   _requirement(
-                    'Number',
+                    context.tr('Number', 'رقم'),
                     RegExp(r'\d').hasMatch(_password.text),
                   ),
                   _requirement(
-                    'Special character',
+                    context.tr('Special character', 'رمز خاص'),
                     RegExp(r'[^A-Za-z0-9]').hasMatch(_password.text),
                   ),
                 ],
@@ -457,11 +461,11 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
             const SizedBox(height: 23),
             _roundIcon(Icons.check, success: true),
             const SizedBox(height: 16),
-            _centerTitle('Password updated'),
+            _centerTitle(context.tr('Password updated', 'تم تحديث كلمة المرور')),
             const SizedBox(height: 13),
-            _hint('Log in with your new password', centered: true),
+            _hint(context.tr('Log in with your new password', 'سجّل الدخول بكلمة المرور الجديدة'), centered: true),
             const SizedBox(height: 30),
-            _primary('Log in', () => Navigator.of(context).maybePop()),
+            _primary(context.tr('Log in', 'تسجيل الدخول'), () => Navigator.of(context).maybePop()),
           ],
         );
       case _RecoveryStep.notFound:
@@ -469,42 +473,42 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 10),
-            _fieldLabel('Email'),
+            _fieldLabel(context.tr('Email', 'البريد الإلكتروني')),
             const SizedBox(height: 6),
             _input(
               _email,
-              hint: 'Email',
+              hint: context.tr('Email', 'البريد الإلكتروني'),
               keyboard: TextInputType.emailAddress,
               error: true,
             ),
             const SizedBox(height: 7),
             Text(
-              'No account found',
+              context.tr('No account found', 'لا يوجد حساب بهذا البريد'),
               style: TextStyle(color: _red, fontSize: 12),
             ),
             const SizedBox(height: 18),
             _primary(
-              'Create account',
-              () => _demoMessage('Connect to your sign-up screen'),
+              context.tr('Create account', 'إنشاء حساب'),
+              () => _demoMessage(context.tr('Connect to your sign-up screen', 'انتقل إلى صفحة إنشاء الحساب')),
             ),
             const SizedBox(height: 12),
-            _secondary('Try another email', () => _go(_RecoveryStep.email)),
+            _secondary(context.tr('Try another email', 'جرّب بريدًا آخر'), () => _go(_RecoveryStep.email)),
           ],
         );
       case _RecoveryStep.deactivated:
         return Column(
           children: [
-            _alert('Account deactivated'),
+            _alert(context.tr('Account deactivated', 'الحساب معطّل')),
             const SizedBox(height: 40),
             _roundIcon(Icons.person_outline),
             const SizedBox(height: 16),
-            _centerTitle('Contact support'),
+            _centerTitle(context.tr('Contact support', 'تواصل مع الدعم')),
             const SizedBox(height: 12),
-            _hint('Your account is deactivated', centered: true),
+            _hint(context.tr('Your account is deactivated', 'حسابك معطّل'), centered: true),
             const SizedBox(height: 35),
             _primary(
-              'Contact support',
-              () => _demoMessage('Connect to your support channel'),
+              context.tr('Contact support', 'تواصل مع الدعم'),
+              () => _demoMessage(context.tr('Connect to your support channel', 'تواصل مع فريق الدعم')),
             ),
           ],
         );
@@ -703,9 +707,9 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
   );
 
   String _bottomLabel() => switch (_step) {
-    _RecoveryStep.email => 'Send code',
-    _RecoveryStep.code || _RecoveryStep.wrongCode => 'Verify',
-    _RecoveryStep.newPassword => 'Update password',
+    _RecoveryStep.email => context.tr('Send code', 'إرسال الرمز'),
+    _RecoveryStep.code || _RecoveryStep.wrongCode => context.tr('Verify', 'تحقّق'),
+    _RecoveryStep.newPassword => context.tr('Update password', 'تحديث كلمة المرور'),
     _ => '',
   };
 

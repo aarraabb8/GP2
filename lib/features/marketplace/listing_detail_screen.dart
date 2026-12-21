@@ -8,6 +8,7 @@ import '../../core/widgets/js_components.dart';
 import '../../core/widgets/v5_kit.dart';
 import '../map/data/map_points.dart';
 import '../map/widgets/js_map.dart';
+import '../planner/demo_listing_text.dart';
 import '../planner/engine/planner_models.dart';
 
 /// Listing detail (Figma V5 · M2 / M5 / M12).
@@ -92,7 +93,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                       if (l.isDemo) JsBadge(context.tr('Sample content', 'محتوى تجريبي'), tone: JsTone.warning),
                     ]),
                     const SizedBox(height: 10),
-                    JsLabel(bidi(l.titleEn), role: JsText.h1),
+                    JsLabel(listingText(context, l.titleEn), role: JsText.h1),
                     const SizedBox(height: 8),
                     JsIconLine(Icons.place_outlined, context.tr(l.town.nameEn, l.town.nameAr)),
                     const SizedBox(height: 16),
@@ -112,7 +113,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            JsLabel(l.providerName, role: JsText.labelL),
+                            JsLabel(listingText(context, l.providerName), role: JsText.labelL),
                             const SizedBox(height: 4),
                             // A sample organizer was never checked by anyone.
                             if (l.isDemo)

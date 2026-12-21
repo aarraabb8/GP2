@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/js_components.dart';
 import '../data/guide_directory.dart';
 import '../models/provider_data.dart';
 import '../widgets/guides_widgets.dart';
@@ -28,7 +29,7 @@ class _GuidesScreenState extends State<GuidesScreen> {
         .toList();
     if (ranked) guides.sort((a, b) => b.rating.compareTo(a.rating));
     return GpPage(
-      title: 'Guides - Petra',
+      title: context.tr('Guides - Petra', 'المرشدون - البترا'),
       children: [
         const DemoGuidesNotice(),
         const SizedBox(height: 12),
@@ -37,13 +38,13 @@ class _GuidesScreenState extends State<GuidesScreen> {
           runSpacing: 7,
           children: [
             gpChip(
-              'Top ranked',
+              context.tr('Top ranked', 'الأعلى تقييمًا'),
               selected: ranked,
               onTap: () => setState(() => ranked = !ranked),
             ),
             ...['All', 'English', 'French', 'Arabic'].map(
               (l) => gpChip(
-                l,
+                context.tr(l, const {'All': 'الكل', 'English': 'الإنجليزية', 'French': 'الفرنسية', 'Arabic': 'العربية'}[l]),
                 selected: language == l,
                 onTap: () => setState(() => language = l),
               ),
@@ -52,9 +53,9 @@ class _GuidesScreenState extends State<GuidesScreen> {
         ),
         const SizedBox(height: 14),
         if (guides.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(24),
-            child: Center(child: Text('No guides found for this language')),
+            child: Center(child: Text(context.tr('No guides found for this language', 'لا يوجد مرشدون بهذه اللغة'))),
           ),
         ...guides.map(
           (g) => InkWell(
@@ -75,12 +76,12 @@ class _GuidesScreenState extends State<GuidesScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        gpText(g.name, weight: FontWeight.bold),
+                        gpText(context.tr(g.name, demoProviderAr[g.name]), weight: FontWeight.bold),
                         const SizedBox(height: 4),
-                        gpText(g.location, color: gpSoft, size: 10),
+                        gpText(context.tr(g.location, demoProviderAr[g.location]), color: gpSoft, size: 10),
                         const SizedBox(height: 4),
                         gpText(
-                          'DEMO profile · sample rating ${g.rating}',
+                          context.tr('DEMO profile · sample rating ${g.rating}', 'ملف تجريبي · تقييم تجريبي ${g.rating}'),
                           color: gpClay,
                           size: 11,
                         ),

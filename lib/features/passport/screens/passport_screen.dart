@@ -22,7 +22,7 @@ String passportHolderName([BuildContext? context]) {
   final full = '${meta['first_name'] ?? ''} ${meta['last_name'] ?? ''}'.trim();
   if (full.isNotEmpty) return full;
   final email = user?.email ?? '';
-  return email.isNotEmpty ? email.split('@').first : 'Traveller';
+  return email.isNotEmpty ? email.split('@').first : (context == null ? 'Traveller' : context.tr('Traveller', 'مسافر'));
 }
 
 /// Passport tab (Figma P1 returning / P7 empty).

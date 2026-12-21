@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/v5_kit.dart';
+import '../../../core/widgets/js_components.dart';
 
 import '../models/provider_data.dart';
 import '../widgets/guides_widgets.dart';
@@ -20,9 +22,9 @@ class _LocalFoodScreenState extends State<LocalFoodScreen> {
   @override
   Widget build(BuildContext context) {
     return GpPage(
-      title: 'Home kitchens (demo)',
+      title: context.tr('Home kitchens (demo)', 'مطابخ منزلية (تجريبي)'),
       children: [
-        gpText('Near Wadi Musa', color: gpSoft),
+        gpText(context.tr('Near Wadi Musa', 'قرب وادي موسى'), color: gpSoft),
         const SizedBox(height: 12),
 
         ...foodServices.asMap().entries.map((entry) {
@@ -63,14 +65,14 @@ class _LocalFoodScreenState extends State<LocalFoodScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         gpText(
-                          service.title,
+                          context.tr(service.title, demoProviderAr[service.title]),
                           size: 13,
                           weight: FontWeight.bold,
                         ),
                         const SizedBox(height: 5),
-                        gpText(service.subtitle, size: 10, color: gpSoft),
+                        gpText(context.tr(service.subtitle, demoProviderAr[service.subtitle]), size: 10, color: gpSoft),
                         const SizedBox(height: 5),
-                        gpText('DEMO · no real reviews', size: 10, color: gpClay),
+                        gpText(context.tr('DEMO · no real reviews', 'تجريبي · لا توجد مراجعات حقيقية'), size: 10, color: gpClay),
                       ],
                     ),
                   ),
@@ -78,7 +80,7 @@ class _LocalFoodScreenState extends State<LocalFoodScreen> {
                   Column(
                     children: [
                       gpText(
-                        'JOD ${service.price}',
+                        jodText(context, '${service.price}'),
                         size: 12,
                         weight: FontWeight.bold,
                       ),
@@ -98,9 +100,9 @@ class _LocalFoodScreenState extends State<LocalFoodScreen> {
 
         const SizedBox(height: 12),
 
-        gpButton('View selected provider', () {
+        gpButton(context.tr('View selected provider', 'عرض مقدّم الخدمة المختار'), () {
           if (selected == null) {
-            gpNotice(context, 'Select a food provider first');
+            gpNotice(context, context.tr('Select a food provider first', 'اختر مزوّد طعام أولًا'));
             return;
           }
 
@@ -112,21 +114,21 @@ class _LocalFoodScreenState extends State<LocalFoodScreen> {
 
         const SizedBox(height: 10),
 
-        gpButton('Skip food', () {
-          gpNotice(context, 'Food skipped');
+        gpButton(context.tr('Skip food', 'تخطي الطعام'), () {
+          gpNotice(context, context.tr('Food skipped', 'تم تخطي الطعام'));
           Navigator.of(context).maybePop();
         }, outline: true),
       ],
       bottom: selected == null
           ? null
-          : gpButton('Add food to trip', () {
+          : gpButton(context.tr('Add food to trip', 'أضف الطعام إلى الرحلة'), () {
               final service = foodServices[selected!];
               addToTripWithFeedback(
                 context,
                 kind: TripItemKind.food,
-                title: service.title,
+                title: context.tr(service.title, demoProviderAr[service.title]),
                 pricePerPerson: service.price,
-                detail: service.subtitle,
+                detail: context.tr(service.subtitle, demoProviderAr[service.subtitle]),
               );
             }),
     );

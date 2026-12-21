@@ -14,6 +14,7 @@ import 'screens/trip_details_screen.dart';
 /// ways to plan. Extends the V3 "choose booking model" step (GROUP G0).
 Future<void> showPlanTripSheet(BuildContext context) async {
   final navigator = Navigator.of(context);
+  final newPlanTitle = context.tr('My Jordan trip', 'رحلتي في الأردن');
   final shell = RootShellScope.maybeOf(context);
   final choice = await showModalBottomSheet<int>(
     context: context,
@@ -76,7 +77,7 @@ Future<void> showPlanTripSheet(BuildContext context) async {
   if (choice == null) return;
   switch (choice) {
     case 0:
-      final plan = await TripPlanStore.instance.createPlan(title: 'My Jordan trip');
+      final plan = await TripPlanStore.instance.createPlan(title: newPlanTitle);
       navigator.push(MaterialPageRoute<void>(builder: (_) => TripDetailsScreen(planId: plan.id)));
     case 1:
       if (shell != null) {

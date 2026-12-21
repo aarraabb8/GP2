@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/v5_kit.dart';
+import '../../../core/widgets/js_components.dart';
 
 import '../models/provider_data.dart';
 import '../widgets/guides_widgets.dart';
@@ -15,14 +17,14 @@ class PackageDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final includedServices = [
-      {'name': 'Local guide', 'price': 20},
-      {'name': 'Transport', 'price': 12},
-      {'name': 'Village lunch', 'price': 8},
-      {'name': 'Entry fees', 'price': 3},
+      {'name': context.tr('Local guide', 'مرشد محلي'), 'price': 20},
+      {'name': context.tr('Transport', 'النقل'), 'price': 12},
+      {'name': context.tr('Village lunch', 'غداء في القرية'), 'price': 8},
+      {'name': context.tr('Entry fees', 'رسوم الدخول'), 'price': 3},
     ];
 
     return GpPage(
-      title: package.title,
+      title: context.tr(package.title, demoProviderAr[package.title]),
       children: [
         // Package image
         ClipRRect(
@@ -41,23 +43,23 @@ class PackageDetailsScreen extends StatelessWidget {
               color: JsPalette.surfaceAlt,
               borderRadius: BorderRadius.circular(22),
             ),
-            child: gpText('Package', size: 11, color: gpInk),
+            child: gpText(context.tr('Package', 'الباقة'), size: 11, color: gpInk),
           ),
         ),
 
         const SizedBox(height: 12),
 
         // Package title
-        gpTitle(package.title, size: 23),
+        gpTitle(context.tr(package.title, demoProviderAr[package.title]), size: 23),
 
         const SizedBox(height: 6),
 
-        gpText('Tafila · ${package.duration}', color: gpSoft, size: 12),
+        gpText(context.tr('Tafila · ${package.duration}', 'الطفيلة · ${demoProviderAr[package.duration] ?? package.duration}'), color: gpSoft, size: 12),
 
         const SizedBox(height: 22),
 
         // Included section
-        gpText('Included', size: 17, weight: FontWeight.bold),
+        gpText(context.tr('Included', 'يشمل'), size: 17, weight: FontWeight.bold),
 
         const SizedBox(height: 14),
 
@@ -73,7 +75,7 @@ class PackageDetailsScreen extends StatelessWidget {
                 Expanded(child: gpText(service['name'].toString(), size: 13)),
 
                 gpText(
-                  'JOD ${service['price']}',
+                  jodText(context, '${service['price']}'),
                   size: 12,
                   weight: FontWeight.bold,
                 ),
@@ -91,11 +93,11 @@ class PackageDetailsScreen extends StatelessWidget {
         // Package total
         Row(
           children: [
-            gpText('Package total', size: 14, weight: FontWeight.bold),
+            gpText(context.tr('Package total', 'إجمالي الباقة'), size: 14, weight: FontWeight.bold),
 
             const Spacer(),
 
-            gpText('JOD ${package.price}', size: 16, weight: FontWeight.bold),
+            gpText(jodText(context, '${package.price}'), size: 16, weight: FontWeight.bold),
           ],
         ),
 
@@ -121,7 +123,7 @@ class PackageDetailsScreen extends StatelessWidget {
 
               Expanded(
                 child: gpText(
-                  'Free cancellation 48h before',
+                  context.tr('Free cancellation 48h before', 'إلغاء مجاني قبل 48 ساعة'),
                   size: 12,
                   color: gpInk,
                 ),
@@ -141,12 +143,12 @@ class PackageDetailsScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                gpText('Total', size: 11, color: gpSoft),
+                gpText(context.tr('Total', 'الإجمالي'), size: 11, color: gpSoft),
 
                 const SizedBox(height: 4),
 
                 gpText(
-                  'JOD ${package.price}',
+                  jodText(context, '${package.price}'),
                   size: 18,
                   weight: FontWeight.bold,
                 ),
@@ -158,13 +160,13 @@ class PackageDetailsScreen extends StatelessWidget {
 
           Expanded(
             flex: 2,
-            child: gpButton('Add package to trip', () {
+            child: gpButton(context.tr('Add package to trip', 'أضف الباقة إلى الرحلة'), () {
               addToTripWithFeedback(
                 context,
                 kind: TripItemKind.package,
-                title: package.title,
+                title: context.tr(package.title, demoProviderAr[package.title]),
                 pricePerPerson: package.price,
-                detail: package.duration,
+                detail: context.tr(package.duration, demoProviderAr[package.duration]),
               );
             }),
           ),

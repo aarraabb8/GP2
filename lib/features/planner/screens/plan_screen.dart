@@ -14,6 +14,7 @@ import '../engine/planner_catalog.dart';
 import '../engine/planner_models.dart';
 import '../engine/trip_planner_engine.dart';
 import '../../map/widgets/plan_route_map.dart';
+import '../demo_listing_text.dart';
 
 String interestLabel(BuildContext c, Interest i) => switch (i) {
       Interest.history => c.tr('History', 'التاريخ'),
@@ -419,7 +420,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
             JsLabel(ctx.tr('Compare', 'قارن'), role: JsText.h2),
             const SizedBox(height: 12),
             JsLabel(ctx.tr('A · Join the local trip', 'أ · انضم للرحلة المحلية'), role: JsText.labelL),
-            JsLabel('${bidi(l.titleEn)} · ${bidi(l.providerName)}', role: JsText.bodyS),
+            JsLabel('${listingText(ctx, l.titleEn)} · ${listingText(ctx, l.providerName)}', role: JsText.bodyS),
             JsLabel('${jodText(ctx, (l.pricePerPersonJod * r.people).toStringAsFixed(0))} ${ctx.tr('total · organizer price', 'المجموع · سعر المنظّم')}', role: JsText.bodyS),
             JsLabel('${ctx.tr('Fits because', 'مناسبة لأن')}: ${m.reasons.map((x) => planText(ctx, x)).join(' · ')}', role: JsText.bodyS),
             JsLabel(ctx.tr('Trade-off: fixed start time; book with the organizer.', 'المقابل: موعد ثابت؛ الحجز مع المنظّم.'), role: JsText.bodyS),
@@ -457,10 +458,10 @@ class _MatchCard extends StatelessWidget {
       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(JsRadius.xl), border: Border.all(color: c.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: JsLabel(bidi(listing.titleEn), role: JsText.labelL)),
-          if (listing.isDemo) JsLabel('DEMO', role: JsText.caps, color: c.textAccent),
+          Expanded(child: JsLabel(listingText(context, listing.titleEn), role: JsText.labelL)),
+          if (listing.isDemo) JsLabel(context.tr('DEMO', 'تجريبي'), role: JsText.caps, color: c.textAccent),
         ]),
-        JsLabel('${bidi(listing.providerName)} · ${context.tr(listing.town.nameEn, listing.town.nameAr)}', role: JsText.bodyS, color: c.textSecondary),
+        JsLabel('${listingText(context, listing.providerName)} · ${context.tr(listing.town.nameEn, listing.town.nameAr)}', role: JsText.bodyS, color: c.textSecondary),
         JsLabel('${jodText(context, (listing.pricePerPersonJod * people).toStringAsFixed(0))} · ${match.includedInPlan ? context.tr('in your plan', 'ضمن خطتك') : context.tr('option', 'خيار')}',
             role: JsText.bodyS),
         JsLabel(match.reasons.map((x) => planText(context, x)).join(' · '), role: JsText.bodyS, color: c.textTertiary),

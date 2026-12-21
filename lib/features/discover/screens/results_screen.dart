@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/v5_kit.dart';
 
 import '../data/discover_store.dart';
 import '../models/discover_item.dart';
@@ -145,7 +146,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
 
                       Expanded(
                         child: Text(
-                          widget.query.isEmpty ? 'Search places' : widget.query,
+                          widget.query.isEmpty ? context.tr('Search places', 'ابحث عن الأماكن') : widget.query,
                           style: TextStyle(fontSize: 12, color: soft),
                         ),
                       ),
@@ -154,7 +155,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
                       // goes back to the search.
                       Semantics(
                         button: true,
-                        label: 'Filters',
+                        label: context.tr('Filters', 'الفلاتر'),
                         child: InkWell(
                           onTap: openFilters,
                           borderRadius: BorderRadius.circular(18),
@@ -203,7 +204,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
 
                   // Open advanced filters
                   ActionChip(
-                    label: const Text('Filters'),
+                    label: Text(context.tr('Filters', 'الفلاتر')),
                     onPressed: openFilters,
                   ),
                 ],
@@ -218,7 +219,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
               child: Row(
                 children: [
                   Text(
-                    '${matches.length} places',
+                    jsPlaces(context, matches.length),
                     style: TextStyle(color: soft, fontSize: 11),
                   ),
 
@@ -227,13 +228,13 @@ class _ResultsScreenState extends State<ResultsScreen> {
                   TextButton(
                     onPressed: () => openMap(matches),
                     child: Text(
-                      'Map',
+                      context.tr('Map', 'الخريطة'),
                       style: TextStyle(color: clay, fontSize: 12),
                     ),
                   ),
 
                   Text(
-                    '  •  List',
+                    context.tr('  •  List', '  •  القائمة'),
                     style: TextStyle(color: ink, fontSize: 12),
                   ),
                 ],

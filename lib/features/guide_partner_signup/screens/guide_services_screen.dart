@@ -10,9 +10,9 @@ extension _GuideservicesView on _GuidePartnerSignupScreenState {
       }),child:Container(padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:JsPalette.surface,
         border:Border.all(color:_line),borderRadius:BorderRadius.circular(12)),child:Row(children:[
         Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(service,style:TextStyle(fontSize:12,fontWeight:FontWeight.w600,color:_ink)),
-          Text(service == 'Guided experiences' ? 'Personalized trips & local guiding' :
-            service == 'Local food experiences' ? 'Cultural and traditional cuisine' : 'Optional additional service',
+          Text(_t(service),style:TextStyle(fontSize:12,fontWeight:FontWeight.w600,color:_ink)),
+          Text(_t(service == 'Guided experiences' ? 'Personalized trips & local guiding' :
+            service == 'Local food experiences' ? 'Cultural and traditional cuisine' : 'Optional additional service'),
             style:TextStyle(fontSize:10,color:_muted)),
         ])),Icon(draft.services.contains(service) ? Icons.check_circle : Icons.circle,
           color:draft.services.contains(service) ? _ink : _line,size:19),

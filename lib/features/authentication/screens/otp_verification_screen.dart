@@ -6,6 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'interests_screen.dart';
 import '../../../core/widgets/js_back_button.dart';
+import '../../../core/widgets/js_components.dart';
+import '../auth_messages.dart';
 import '../../../core/theme/js_palette.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
@@ -38,7 +40,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   bool isVerifying = false;
   bool isResending = false;
 
-  String errorMessage = 'Please enter the complete 6-digit code.';
+  /// Null shows the default "complete code" message in the current language.
+  String? errorMessage;
 
   String get otpCode => controllers.map((controller) => controller.text).join();
 
@@ -100,20 +103,20 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       focusNodes.first.requestFocus();
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('A new verification code has been sent.')),
+        SnackBar(content: Text(context.tr('A new verification code has been sent.', 'أرسلنا رمز تحقق جديدًا.'))),
       );
     } on AuthException catch (error) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(error.message)));
+      ).showSnackBar(SnackBar(content: Text(authErrorText(context, error))));
     } catch (error) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not resend the code. Please try again.'),
+        SnackBar(
+          content: Text(context.tr('Could not resend the code. Please try again.', 'تعذّرت إعادة إرسال الرمز. حاول مرة أخرى.')),
         ),
       );
     } finally {
@@ -132,7 +135,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     if (!isComplete) {
       setState(() {
         showError = true;
-        errorMessage = 'Please enter the complete 6-digit code.';
+        errorMessage = context.tr('Please enter the complete 6-digit code.', 'يُرجى إدخال الرمز كاملًا (6 أرقام).');
       });
       return;
     }
@@ -162,9 +165,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       } else {
         setState(() {
           showError = true;
-          errorMessage =
-              'Verification did not create a session. '
-              'Please try again.';
+          errorMessage = context.tr('Verification did not create a session. Please try again.',
+              'لم يكتمل التحقق. حاول مرة أخرى.');
         });
       }
     } on AuthException catch (error) {
@@ -172,14 +174,14 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
       setState(() {
         showError = true;
-        errorMessage = error.message;
+        errorMessage = authErrorText(context, error);
       });
     } catch (error) {
       if (!mounted) return;
 
       setState(() {
         showError = true;
-        errorMessage = 'Verification failed. Please try again.';
+        errorMessage = context.tr('Verification failed. Please try again.', 'فشل التحقق. حاول مرة أخرى.');
       });
     } finally {
       if (mounted) {
@@ -291,7 +293,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
                   Expanded(
                     child: Text(
-                      'Verification',
+                      context.tr('Verification', 'التحقق'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: dark,
@@ -304,7 +306,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                   SizedBox(
                     width: 42,
                     child: Text(
-                      '2 of 3',
+                      context.tr('2 of 3', '2 من 3'),
                       textAlign: TextAlign.right,
                       style: TextStyle(color: accent, fontSize: 11),
                     ),
@@ -335,7 +337,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
               Center(
                 child: Text(
-                  'Check your email',
+                  context.tr('Check your email', 'تحقّق من بريدك الإلكتروني'),
                   style: TextStyle(
                     fontFamily: 'CormorantGaramond',
                     color: dark,
@@ -349,7 +351,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
               Center(
                 child: Text(
-                  'We sent a 6-digit verification code to',
+                  context.tr('We sent a 6-digit verification code to', 'أرسلنا رمز تحقق مكوّنًا من 6 أرقام إلى'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: muted, fontSize: 13),
                 ),
@@ -372,7 +374,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               const SizedBox(height: 45),
 
               Text(
-                'Verification code',
+                context.tr('Verification code', 'رمز التحقق'),
                 style: TextStyle(
                   color: dark,
                   fontSize: 13,
@@ -391,7 +393,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               if (showError) ...[
                 const SizedBox(height: 12),
                 Text(
-                  errorMessage,
+                  errorMessage ?? context.tr('Please enter the complete 6-digit code.', 'يُرجى إدخال الرمز كاملًا (6 أرقام).'),
                   style: TextStyle(color: accent, fontSize: 12),
                 ),
               ],
@@ -403,7 +405,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 child: Column(
                   children: [
                     Text(
-                      "Didn't receive the code?",
+                      context.tr("Didn't receive the code?", 'لم يصلك الرمز؟'),
                       style: TextStyle(color: muted, fontSize: 12),
                     ),
 
@@ -416,10 +418,11 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                           : null,
                       child: Text(
                         isResending
-                            ? 'Sending...'
+                            ? context.tr('Sending...', 'جارٍ الإرسال...')
                             : secondsRemaining > 0
-                            ? 'Resend code in 00:${secondsRemaining.toString().padLeft(2, '0')}'
-                            : 'Resend code',
+                            ? context.tr('Resend code in 00:${secondsRemaining.toString().padLeft(2, '0')}',
+                                'إعادة الإرسال بعد 00:${secondsRemaining.toString().padLeft(2, '0')}')
+                            : context.tr('Resend code', 'إعادة إرسال الرمز'),
                         style: TextStyle(
                           color: secondsRemaining == 0 ? accent : muted,
                           fontSize: 13,
@@ -460,8 +463,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                             color: dark,
                           ),
                         )
-                      : const Text(
-                          'Verify & Continue',
+                      : Text(
+                          context.tr('Verify & Continue', 'تحقّق وتابع'),
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -478,7 +481,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                       ? null
                       : () => Navigator.maybePop(context),
                   child: Text(
-                    'Change email address',
+                    context.tr('Change email address', 'تغيير البريد الإلكتروني'),
                     style: TextStyle(
                       color: accent,
                       fontSize: 12,

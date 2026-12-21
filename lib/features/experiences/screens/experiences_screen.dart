@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/v5_kit.dart';
 import '../../discover/screens/search_screen.dart';
 import '../../discover/widgets/discover_widgets.dart';
 import '../models/experience_data.dart';
@@ -39,9 +40,9 @@ class _ExperiencesScreenState extends State<ExperiencesScreen> {
   }
 
   String _sortLabel(_Sort s) => switch (s) {
-        _Sort.recommended => 'Recommended',
-        _Sort.priceLow => 'Price: low to high',
-        _Sort.rating => 'Top rated',
+        _Sort.recommended => context.tr('Recommended', 'المقترح'),
+        _Sort.priceLow => context.tr('Price: low to high', 'السعر: من الأقل إلى الأعلى'),
+        _Sort.rating => context.tr('Top rated', 'الأعلى تقييمًا'),
       };
 
   @override
@@ -56,7 +57,7 @@ class _ExperiencesScreenState extends State<ExperiencesScreen> {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
           JsSearchBar(
-            hint: 'Cooking, hiking, crafts…',
+            hint: context.tr('Cooking, hiking, crafts…', 'طبخ، مشي، حِرف…'),
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute<void>(builder: (_) => const SearchScreen()),
@@ -72,7 +73,7 @@ class _ExperiencesScreenState extends State<ExperiencesScreen> {
               itemBuilder: (_, i) {
                 final cat = experienceCategories[i];
                 return JsChip(
-                  label: cat,
+                  label: context.tr(cat, experienceAr[cat]),
                   selected: cat == category,
                   onTap: () => setState(() => category = cat),
                 );
@@ -84,7 +85,7 @@ class _ExperiencesScreenState extends State<ExperiencesScreen> {
             children: [
               Expanded(
                 child: JsLabel(
-                  '${items.length} experiences',
+                  context.tr('${items.length} experiences', arCount(items.length, one: 'تجربة واحدة', two: 'تجربتان', few: 'تجارب', many: 'تجربة')),
                   role: JsText.labelL,
                   color: c.textSecondary,
                 ),
@@ -115,7 +116,7 @@ class _ExperiencesScreenState extends State<ExperiencesScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: JsLabel(
-                'No experiences in this category yet.',
+                context.tr('No experiences in this category yet.', 'لا توجد تجارب في هذا التصنيف بعد.'),
                 role: JsText.bodyM,
                 color: c.textSecondary,
                 align: TextAlign.center,

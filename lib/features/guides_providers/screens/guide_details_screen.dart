@@ -8,6 +8,9 @@ import '../../trips/models/trip_plan.dart';
 import '../../trips/trip_actions.dart';
 import '../../../core/widgets/js_back_button.dart';
 import '../../../core/theme/js_palette.dart';
+import '../../../core/widgets/js_components.dart';
+import '../../../core/theme/js_colors.dart';
+import '../../../core/widgets/v5_kit.dart';
 
 class GuideDetailsScreen extends StatefulWidget {
   const GuideDetailsScreen({
@@ -42,7 +45,9 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
   bool available(DateTime day) =>
       day.year == 2026 && day.month == 11 && demoAvailable.contains(day.day);
 
-  String monthName(int m) => const [
+  String monthName(int m) => context.isRtl
+      ? const ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'][m - 1]
+      : const [
     'January',
     'February',
     'March',
@@ -73,7 +78,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
         builder: (_) => Scaffold(
           backgroundColor: bg,
           appBar: AppBar(
-            title: const Text('Guide Availability'),
+            title: Text(context.tr('Guide Availability', 'مواعيد المرشد')),
             backgroundColor: bg,
           ),
           body: StatefulBuilder(
@@ -83,7 +88,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                 child: Column(
                   children: [
                     Text(
-                      'Choose an available date with ${guide.name}',
+                      context.tr('Choose an available date with ${guide.name}', 'اختر موعدًا متاحًا مع ${guide.name}'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -92,11 +97,11 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                     const SizedBox(height: 18),
                     _calendar(onChanged: refresh),
                     const Spacer(),
-                    _primaryButton('Confirm date', () {
+                    _primaryButton(context.tr('Confirm date', 'تأكيد الموعد'), () {
                       if (selected == null) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Choose an available date first'),
+                          SnackBar(
+                            content: Text(context.tr('Choose an available date first', 'اختر موعدًا متاحًا أولًا')),
                           ),
                         );
                         return;
@@ -240,9 +245,9 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
           const SizedBox(height: 18),
           Row(
             children: [
-              _legend(sage, 'Available'),
+              _legend(sage, context.tr('Available', 'متاح')),
               const SizedBox(width: 28),
-              _legend(JsPalette.surfaceAlt, 'Unavailable'),
+              _legend(JsPalette.surfaceAlt, context.tr('Unavailable', 'غير متاح')),
             ],
           ),
         ],
@@ -374,13 +379,13 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                                 Row(
                                   children: [
                                     _pill(
-                                      'DEMO profile',
+                                      context.tr('DEMO profile', 'ملف تجريبي'),
                                       color: JsPalette.oliveTint,
                                       textColor: const Color(0xFF55724A),
                                     ),
                                     const SizedBox(width: 7),
                                     _pill(
-                                      'Top Guide',
+                                      context.tr('Top Guide', 'مرشد مميز'),
                                       color: JsPalette.warningBg,
                                       textColor: clay,
                                     ),
@@ -388,7 +393,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                                 ),
                                 const SizedBox(height: 9),
                                 Text(
-                                  guide.name,
+                                  context.tr(guide.name, demoProviderAr[guide.name]),
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 28,
@@ -399,8 +404,8 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                                 const SizedBox(height: 6),
                                 Text(
                                   guide == demoGuides.first
-                                      ? 'Wadi Musa · Petra'
-                                      : guide.location,
+                                      ? context.tr('Wadi Musa · Petra', 'وادي موسى · البترا')
+                                      : context.tr(guide.location, demoProviderAr[guide.location]),
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 13,
@@ -423,16 +428,16 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                                 guide == demoGuides.first
                                     ? '4.9'
                                     : guide.rating.toStringAsFixed(1),
-                                'Rating',
+                                context.tr('Rating', 'التقييم'),
                               ),
                               const SizedBox(width: 10),
-                              _stat('212', 'Trips'),
+                              _stat('212', context.tr('Trips', 'الرحلات')),
                               const SizedBox(width: 10),
-                              _stat('5', 'Languages'),
+                              _stat('5', context.tr('Languages', 'اللغات')),
                             ],
                           ),
                           const SizedBox(height: 18),
-                          _sectionTitle('Speaks'),
+                          _sectionTitle(context.tr('Speaks', 'يتحدث')),
                           Wrap(
                             spacing: 8,
                             runSpacing: 8,
@@ -443,16 +448,16 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                                           : guide.languages)
                                       .split(' · '))
                                 _pill(
-                                  l,
+                                  context.tr(l, demoProviderAr[l]),
                                   color: l == 'Arabic' ? ink : sand,
                                   textColor: l == 'Arabic' ? JsPalette.onPrimary : ink,
                                 ),
                             ],
                           ),
                           const SizedBox(height: 22),
-                          _sectionTitle('Availability'),
+                          _sectionTitle(context.tr('Availability', 'المواعيد المتاحة')),
                           Text(
-                            'Choose an available date',
+                            context.tr('Choose an available date', 'اختر موعدًا متاحًا'),
                             style: TextStyle(color: muted, fontSize: 12),
                           ),
                           const SizedBox(height: 12),
@@ -461,7 +466,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                           TextButton(
                             onPressed: showFullCalendar,
                             child: Text(
-                              'View full availability calendar',
+                              context.tr('View full availability calendar', 'عرض تقويم المواعيد كاملًا'),
                               style: TextStyle(color: clay),
                             ),
                           ),
@@ -469,7 +474,8 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                             Padding(
                               padding: const EdgeInsets.only(bottom: 12),
                               child: Text(
-                                'Selected: ${selected!.day} ${monthName(selected!.month)} ${selected!.year}',
+                                context.tr('Selected: ${selected!.day} ${monthName(selected!.month)} ${selected!.year}',
+                                    'الموعد المختار: ${selected!.day} ${monthName(selected!.month)} ${selected!.year}'),
                                 style: TextStyle(
                                   color: JsPalette.primary,
                                   fontWeight: FontWeight.w600,
@@ -477,7 +483,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                               ),
                             ),
                           const SizedBox(height: 12),
-                          _sectionTitle('Also offers'),
+                          _sectionTitle(context.tr('Also offers', 'يقدّم أيضًا')),
                           Row(
                             children: [
                               Expanded(
@@ -486,7 +492,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                                       gpOpen(context, const TransportScreen()),
                                   child: _offer(
                                     Icons.directions_car,
-                                    'Transport',
+                                    context.tr('Transport', 'النقل'),
                                   ),
                                 ),
                               ),
@@ -495,7 +501,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                                 child: InkWell(
                                   onTap: () =>
                                       gpOpen(context, const LocalFoodScreen()),
-                                  child: _offer(Icons.restaurant, 'Local food'),
+                                  child: _offer(Icons.restaurant, context.tr('Local food', 'الطعام المحلي')),
                                 ),
                               ),
                             ],
@@ -504,8 +510,8 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
-                                'Reviews',
+                              Text(
+                                context.tr('Reviews', 'المراجعات'),
                                 style: TextStyle(
                                   fontSize: 19,
                                   fontWeight: FontWeight.bold,
@@ -517,7 +523,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                                     () =>
                                         gpOpen(context, const ReviewsScreen()),
                                 child: Text(
-                                  'See all',
+                                  context.tr('See all', 'عرض الكل'),
                                   style: TextStyle(color: clay),
                                 ),
                               ),
@@ -541,7 +547,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                                     CircleAvatar(
                                       backgroundColor: sand,
                                       child: Text(
-                                        'LM',
+                                        context.tr('LM', 'ل م'),
                                         style: TextStyle(color: clay),
                                       ),
                                     ),
@@ -551,13 +557,13 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          'Lina M.',
+                                          context.tr('Lina M.', 'لينا م.'),
                                           style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
                                         Text(
-                                          'Oct 2026',
+                                          context.tr('Oct 2026', 'أكتوبر 2026'),
                                           style: TextStyle(
                                             color: muted,
                                             fontSize: 11,
@@ -577,7 +583,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                                 ),
                                 SizedBox(height: 8),
                                 Text(
-                                  'A wonderful experience exploring Petra!',
+                                  context.tr('A wonderful experience exploring Petra!', 'تجربة رائعة في استكشاف البترا!'),
                                   style: TextStyle(fontSize: 12),
                                 ),
                                 SizedBox(height: 14),
@@ -610,12 +616,12 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'From',
+                        context.tr('From', 'يبدأ من'),
                         style: TextStyle(color: muted, fontSize: 12),
                       ),
                       SizedBox(height: 4),
                       Text(
-                        'JOD ${guide.price}',
+                        jodText(context, '${guide.price}'),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 21,
@@ -628,7 +634,7 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                     child: _primaryButton(
                       // No booking backend yet: this adds the guide to a
                       // local trip plan, so the label says exactly that.
-                      'Add ${guide.name.split(' ').first} to my trip',
+                      context.tr('Add ${guide.name.split(' ').first} to my trip', 'أضف ${(demoProviderAr[guide.name] ?? guide.name).split(' ').first} إلى رحلتي'),
                       () {
                         if (selected == null) {
                           showFullCalendar();
@@ -642,10 +648,10 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
                         addToTripWithFeedback(
                           context,
                           kind: TripItemKind.guide,
-                          title: guide.name,
+                          title: context.tr(guide.name, demoProviderAr[guide.name]),
                           pricePerPerson: guide.price,
                           detail:
-                              'Requested date ${day.day}/${day.month}/${day.year}',
+                              context.tr('Requested date ${day.day}/${day.month}/${day.year}', 'الموعد المطلوب ${day.day}/${day.month}/${day.year}'),
                         );
                       },
                     ),

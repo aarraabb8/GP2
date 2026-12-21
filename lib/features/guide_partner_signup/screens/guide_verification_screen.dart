@@ -6,6 +6,6 @@ extension _GuidedocumentsView on _GuidePartnerSignupScreenState {
     _section('IDENTITY AND PORTFOLIO'),
     _document('National ID'),_document('Portfolio photos or videos'),
     _document('Certifications',required:false),
-    _note('Your application is reviewed by an admin. You can publish trips after approval.'),
+    _note('Once guide sign-up is connected, an admin will review your application. You can publish trips after approval.'),
   ]);
 }

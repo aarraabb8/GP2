@@ -22,8 +22,8 @@ extension _PartnertypeView on _GuidePartnerSignupScreenState {
         child:Container(padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:JsPalette.surface,
           border:Border.all(color:_line),borderRadius:BorderRadius.circular(12)),child:Row(children:[
           Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text(title,style:TextStyle(fontSize:12,color:_ink,fontWeight:FontWeight.w600)),
-            Text(sub,style:TextStyle(fontSize:10,color:_muted)),
+            Text(_t(title),style:TextStyle(fontSize:12,color:_ink,fontWeight:FontWeight.w600)),
+            Text(_t(sub),style:TextStyle(fontSize:10,color:_muted)),
           ])),Icon(draft.partnerKind == kind ? Icons.check_circle : Icons.circle,
             size:19,color:draft.partnerKind == kind ? _ink : _line),
         ]))));

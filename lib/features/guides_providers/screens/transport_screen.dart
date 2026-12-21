@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/v5_kit.dart';
+import '../../../core/widgets/js_components.dart';
 
 import '../models/provider_data.dart';
 import '../widgets/guides_widgets.dart';
@@ -21,9 +23,9 @@ class _TransportScreenState extends State<TransportScreen> {
   @override
   Widget build(BuildContext context) {
     return GpPage(
-      title: 'Transport',
+      title: context.tr('Transport', 'النقل'),
       children: [
-        gpText('Near Wadi Musa', color: gpSoft),
+        gpText(context.tr('Near Wadi Musa', 'قرب وادي موسى'), color: gpSoft),
         const SizedBox(height: 12),
 
         ...transportServices.asMap().entries.map((entry) {
@@ -64,14 +66,14 @@ class _TransportScreenState extends State<TransportScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         gpText(
-                          service.title,
+                          context.tr(service.title, demoProviderAr[service.title]),
                           size: 13,
                           weight: FontWeight.bold,
                         ),
                         const SizedBox(height: 5),
-                        gpText(service.subtitle, size: 10, color: gpSoft),
+                        gpText(context.tr(service.subtitle, demoProviderAr[service.subtitle]), size: 10, color: gpSoft),
                         const SizedBox(height: 5),
-                        gpText('DEMO · no real reviews', size: 10, color: gpClay),
+                        gpText(context.tr('DEMO · no real reviews', 'تجريبي · لا توجد مراجعات حقيقية'), size: 10, color: gpClay),
                       ],
                     ),
                   ),
@@ -79,7 +81,7 @@ class _TransportScreenState extends State<TransportScreen> {
                   Column(
                     children: [
                       gpText(
-                        'JOD ${service.price}',
+                        jodText(context, '${service.price}'),
                         size: 12,
                         weight: FontWeight.bold,
                       ),
@@ -99,9 +101,9 @@ class _TransportScreenState extends State<TransportScreen> {
 
         const SizedBox(height: 12),
 
-        gpButton('View selected provider', () {
+        gpButton(context.tr('View selected provider', 'عرض مقدّم الخدمة المختار'), () {
           if (selected == null) {
-            gpNotice(context, 'Select transport first');
+            gpNotice(context, context.tr('Select transport first', 'اختر وسيلة النقل أولًا'));
             return;
           }
 
@@ -113,21 +115,21 @@ class _TransportScreenState extends State<TransportScreen> {
 
         const SizedBox(height: 10),
 
-        gpButton('Skip transport', () {
+        gpButton(context.tr('Skip transport', 'تخطي النقل'), () {
           gpOpen(context, const LocalFoodScreen());
         }, outline: true),
       ],
       bottom: selected == null
           ? null
-          : gpButton('Add transport & continue', () async {
+          : gpButton(context.tr('Add transport & continue', 'أضف النقل وتابع'), () async {
               final service = transportServices[selected!];
               final navigator = Navigator.of(context);
               await addToTripWithFeedback(
                 context,
                 kind: TripItemKind.transport,
-                title: service.title,
+                title: context.tr(service.title, demoProviderAr[service.title]),
                 pricePerPerson: service.price,
-                detail: service.subtitle,
+                detail: context.tr(service.subtitle, demoProviderAr[service.subtitle]),
               );
               navigator.push(
                 MaterialPageRoute<void>(builder: (_) => const LocalFoodScreen()),

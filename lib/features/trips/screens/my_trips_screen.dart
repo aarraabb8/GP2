@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../trip_actions.dart' show planTitle;
 import '../../bookings/data/booking_store.dart';
 import '../../bookings/screens/my_bookings_screen.dart';
 import '../../bookings/widgets/booking_widgets.dart';
@@ -207,10 +208,10 @@ class _TripCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  JsLabel(context.tr('Your plan: ${plan.title}', 'خطتك: ${bidi(plan.title)}'), role: JsText.labelL, maxLines: 2),
+                  JsLabel(context.tr('Your plan: ${plan.title}', 'خطتك: ${bidi(planTitle(context, plan.title))}'), role: JsText.labelL, maxLines: 2),
                   const SizedBox(height: 2),
                   JsLabel(
-                    '$when · ${context.tr('${plan.people} people', '${plan.people} أشخاص')} · ${context.tr('${plan.items.length} stops', '${plan.items.length} محطات')}',
+                    '$when · ${context.tr(plan.people == 1 ? '1 person' : '${plan.people} people', arCount(plan.people, one: 'شخص واحد', two: 'شخصان', few: 'أشخاص', many: 'شخصًا'))} · ${context.tr(plan.items.length == 1 ? '1 stop' : '${plan.items.length} stops', arCount(plan.items.length, one: 'محطة واحدة', two: 'محطتان', few: 'محطات', many: 'محطة'))}',
                     role: JsText.bodyS,
                     color: c.textSecondary,
                   ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'where_to_screen.dart';
+import '../../../core/widgets/js_components.dart';
 import '../../../core/theme/js_palette.dart';
 
 class InterestsScreen extends StatefulWidget {
@@ -23,41 +24,49 @@ class _InterestsScreenState extends State<InterestsScreen> {
   final List<Map<String, String>> interests = [
     {
       'name': 'Hidden Gems',
+      'ar': 'كنوز مخفية',
       'image':
           'assets/images/redesign/salt_courtyard.jpg',
     },
     {
       'name': 'Hiking & Nature',
+      'ar': 'المشي والطبيعة',
       'image':
           'assets/images/discover/dana_village.png',
     },
     {
       'name': 'Camping & Stargazing',
+      'ar': 'التخييم ومراقبة النجوم',
       'image':
           'assets/images/discover/wadi_rum_camp.png',
     },
     {
       'name': 'History & Heritage',
+      'ar': 'التاريخ والتراث',
       'image':
           'assets/images/discover/petra_siq.png',
     },
     {
       'name': 'Local Food',
+      'ar': 'المأكولات المحلية',
       'image':
           'assets/images/discover/jordan_food.png',
     },
     {
       'name': 'Adventure',
+      'ar': 'المغامرة',
       'image':
           'assets/images/discover/desert_safari.png',
     },
     {
       'name': 'Culture & Traditions',
+      'ar': 'الثقافة والعادات',
       'image':
           'assets/images/redesign/amman_limestone.jpg',
     },
     {
       'name': 'Desert Experiences',
+      'ar': 'تجارب الصحراء',
       'image':
           'assets/images/discover/wadi_rum_dunes.png',
     },
@@ -140,7 +149,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
                 bottom: 10,
                 right: 8,
                 child: Text(
-                  name,
+                  context.tr(name, interest['ar']),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -199,7 +208,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
 
               // Title
               Text(
-                'What do you love?',
+                context.tr('What do you love?', 'ماذا تحب؟'),
                 style: TextStyle(
                   fontFamily: 'CormorantGaramond',
                   color: dark,
@@ -211,7 +220,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
               const SizedBox(height: 8),
 
               Text(
-                'Choose the experiences you love in Jordan.',
+                context.tr('Choose the experiences you love in Jordan.', 'اختر التجارب التي تحبها في الأردن.'),
                 style: TextStyle(fontSize: 12, color: muted),
               ),
 
@@ -251,8 +260,8 @@ class _InterestsScreenState extends State<InterestsScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
-                    'Next',
+                  child: Text(
+                    context.tr('Next', 'التالي'),
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -265,7 +274,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
                 child: TextButton(
                   onPressed: skip,
                   child: Text(
-                    'Skip',
+                    context.tr('Skip', 'تخطي'),
                     style: TextStyle(
                       color: accent,
                       fontSize: 12,

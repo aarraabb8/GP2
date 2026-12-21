@@ -142,7 +142,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 TextButton(
                   onPressed: () => Navigator.pop(context),
                   child: Text(
-                    'Cancel',
+                    context.tr('Cancel', 'إلغاء'),
                     style: TextStyle(color: clay, fontSize: 12),
                   ),
                 ),
@@ -153,7 +153,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
             // Suggestions title
             Text(
-              'SUGGESTIONS',
+              context.tr('SUGGESTIONS', 'اقتراحات'),
               style: TextStyle(color: soft, fontSize: 10, letterSpacing: 1),
             ),
 
@@ -164,7 +164,7 @@ class _SearchScreenState extends State<SearchScreen> {
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 14),
                 child: Text(
-                  'No suggestions found',
+                  context.tr('No suggestions found', 'لا توجد اقتراحات'),
                   style: TextStyle(color: soft, fontSize: 12),
                 ),
               ),
@@ -205,7 +205,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
             // Recent searches title
             Text(
-              'RECENT',
+              context.tr('RECENT', 'عمليات البحث الأخيرة'),
               style: TextStyle(color: soft, fontSize: 10, letterSpacing: 1),
             ),
 
@@ -215,7 +215,7 @@ class _SearchScreenState extends State<SearchScreen> {
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
                 child: Text(
-                  'No recent searches yet',
+                  context.tr('No recent searches yet', 'لا توجد عمليات بحث حديثة'),
                   style: TextStyle(color: soft, fontSize: 12),
                 ),
               ),

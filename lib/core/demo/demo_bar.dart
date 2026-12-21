@@ -75,7 +75,8 @@ class _DemoBarState extends State<DemoBar> {
     final started = await startDemo(navigator);
     if (!started && mounted) {
       setState(
-        () => _notice = 'Signed in with a real account — demo unavailable',
+        () => _notice = context.tr('Signed in with a real account — demo unavailable',
+            'أنت مسجّل بحساب حقيقي — الوضع التجريبي غير متاح'),
       );
     }
   }
