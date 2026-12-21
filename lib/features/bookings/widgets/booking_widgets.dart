@@ -59,6 +59,12 @@ class StatusPill extends StatelessWidget {
 /// Pill for a booking's state (cancellation first, then booking status).
 StatusPill bookingPill(BuildContext context, Booking b) {
   final cancel = b.cancellation;
+  // A request kept on this device never reached the guide or JordanSide, so
+  // it must not read as waiting for anyone or as approved by anyone.
+  if (b.source == BookingSource.device) {
+    if (cancel != null) return StatusPill(context.tr('Cancelled on this device', 'أُلغي على هذا الجهاز'), tone: PillTone.neutral);
+    if (b.status == BookingStatus.awaitingGuide) return StatusPill(context.tr('Not sent to the guide', 'لم يُرسَل إلى المرشد'), tone: PillTone.warning);
+  }
   if (cancel != null) {
     return switch (cancel.status) {
       CancellationStatus.requested => StatusPill(context.tr('Cancellation pending', 'الإلغاء قيد المراجعة'), tone: PillTone.warning),

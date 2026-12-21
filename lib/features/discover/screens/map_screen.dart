@@ -10,6 +10,7 @@ import 'explore_screen.dart';
 import 'saved_screen.dart';
 import 'search_screen.dart';
 import '../../../core/theme/js_palette.dart';
+import '../../../core/widgets/js_components.dart';
 
 class MapScreen extends StatefulWidget {
   final List<PlaceData>? places;
@@ -127,9 +128,35 @@ class _MapScreenState extends State<MapScreen> {
             if (!listMode)
               // Real map (flutter_map). Pins = researched restaurant towns;
               // demo places have no verified coordinates so they stay in List.
-              const Positioned.fill(
+              Positioned.fill(
                 top: 125,
-                child: JordanMapView(),
+                child: Stack(
+                  children: [
+                    const Positioned.fill(child: JordanMapView()),
+                    // The result list is not plotted (demo places have no verified
+                    // coordinates), so say what the pins are.
+                    if (widget.places != null)
+                      PositionedDirectional(
+                        start: 12,
+                        end: 12,
+                        top: 10,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                          decoration: BoxDecoration(
+                            color: JsPalette.surface,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            context.tr(
+                              'Your ${places.length} results are not pinned on this map yet. The pins show towns with researched restaurants. Use List to see your results.',
+                              'نتائجك (${places.length}) لا تظهر على هذه الخريطة بعد. الدبابيس تُظهر مدنًا فيها مطاعم موثّقة المصدر. اختر القائمة لرؤية النتائج.',
+                            ),
+                            style: TextStyle(color: JsPalette.text, fontSize: 12, height: 1.35),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               )
             else
               Positioned.fill(

@@ -15,7 +15,11 @@ import '../../suggest_place/suggest_place_screen.dart';
 class ResultsScreen extends StatefulWidget {
   final String query;
 
-  const ResultsScreen({super.key, this.query = ''});
+  /// Opens the filters sheet as soon as the results show (the Filters
+  /// button on Home).
+  final bool openFiltersOnStart;
+
+  const ResultsScreen({super.key, this.query = '', this.openFiltersOnStart = false});
 
   @override
   State<ResultsScreen> createState() => _ResultsScreenState();
@@ -34,6 +38,11 @@ class _ResultsScreenState extends State<ResultsScreen> {
     DiscoverCatalogStore.instance.ensureLoaded().then((_) {
       if (mounted) setState(() {});
     });
+    if (widget.openFiltersOnStart) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) openFilters();
+      });
+    }
   }
 
   List<PlaceData> get filteredPlaces {
@@ -141,7 +150,20 @@ class _ResultsScreenState extends State<ResultsScreen> {
                         ),
                       ),
 
-                      Icon(Icons.tune, size: 18, color: soft),
+                      // The tune icon opens the filters; the rest of the bar
+                      // goes back to the search.
+                      Semantics(
+                        button: true,
+                        label: 'Filters',
+                        child: InkWell(
+                          onTap: openFilters,
+                          borderRadius: BorderRadius.circular(18),
+                          child: Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Icon(Icons.tune, size: 18, color: soft),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),

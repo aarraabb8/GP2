@@ -224,6 +224,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       border: Border.all(color: border),
                     ),
                     child: IconButton(
+                      tooltip: 'Back',
                       padding: EdgeInsets.zero,
                       icon: JsBackIcon(color: dark, size: 25),
                       onPressed: isLoading
@@ -304,6 +305,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     hint: 'Enter password',
                     hasError: submitted && passwordController.text.isEmpty,
                     suffix: IconButton(
+                      tooltip: showPassword ? 'Hide password' : 'Show password',
                       icon: Icon(
                         showPassword
                             ? Icons.visibility_outlined

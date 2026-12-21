@@ -565,7 +565,8 @@ class _CheckInScreenState extends State<CheckInScreen> {
             Column(children: [
               method(Icons.qr_code_scanner, context.tr('Scan the venue QR', 'امسح رمز المكان'),
                   context.tr('At the ticket office or partner kiosk.', 'عند شباك التذاكر أو كشك الشريك.'), _qr,
-                  tag: context.tr('Best', 'الأفضل')),
+                  // There is no scanner in the app yet (_qr explains that).
+                  tag: context.tr('Not available yet', 'غير متاح بعد')),
               Divider(height: 1, color: c.border),
               method(Icons.near_me_outlined, context.tr('Check in with location', 'سجّل الوصول بموقعك'),
                   context.tr('Once, within 300 m. Never in the background.', 'مرة واحدة ضمن 300 م. ولا يعمل في الخلفية أبداً.'),
@@ -597,7 +598,7 @@ class LocationCheckInScreen extends StatelessWidget {
     final points = [
       context.tr('Used only for this check-in', 'يُستخدم لهذا التسجيل فقط'),
       context.tr('You can still browse and plan without it', 'يمكنك التصفح والتخطيط دونه'),
-      context.tr('Prefer not to? Scan the venue QR instead', 'لا تفضّل ذلك؟ امسح رمز المكان بدلاً منه'),
+      context.tr('Prefer not to? Ask the site staff for a code instead', 'لا تفضّل ذلك؟ اطلب رمزًا من موظفي الموقع بدلاً منه'),
     ];
     return Scaffold(
       backgroundColor: c.canvas,

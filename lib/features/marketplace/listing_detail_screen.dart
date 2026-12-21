@@ -114,10 +114,14 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             JsLabel(l.providerName, role: JsText.labelL),
                             const SizedBox(height: 4),
-                            JsBadge(
-                              l.providerApproved ? context.tr('Documents checked', 'تم التحقق من الوثائق') : context.tr('Not yet approved', 'لم يُعتمد بعد'),
-                              tone: l.providerApproved ? JsTone.success : JsTone.warning,
-                            ),
+                            // A sample organizer was never checked by anyone.
+                            if (l.isDemo)
+                              JsBadge(context.tr('Sample · documents not checked', 'عيّنة · لم يُتحقَّق من الوثائق'), tone: JsTone.neutral)
+                            else
+                              JsBadge(
+                                l.providerApproved ? context.tr('Documents checked', 'تم التحقق من الوثائق') : context.tr('Not yet approved', 'لم يُعتمد بعد'),
+                                tone: l.providerApproved ? JsTone.success : JsTone.warning,
+                              ),
                           ]),
                         ),
                       ]),

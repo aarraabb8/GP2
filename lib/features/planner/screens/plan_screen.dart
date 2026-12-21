@@ -225,9 +225,9 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
 
   Widget _counter(String label, int value, int min, int max, ValueChanged<int> on) => Row(children: [
         Expanded(child: JsLabel(label, role: JsText.labelL)),
-        IconButton(onPressed: value > min ? () => on(value - 1) : null, icon: const Icon(Icons.remove_circle_outline), tooltip: '−'),
+        IconButton(onPressed: value > min ? () => on(value - 1) : null, icon: const Icon(Icons.remove_circle_outline), tooltip: context.tr('Fewer: $label', 'أقل: $label')),
         JsLabel('$value', role: JsText.labelL),
-        IconButton(onPressed: value < max ? () => on(value + 1) : null, icon: const Icon(Icons.add_circle_outline), tooltip: '+'),
+        IconButton(onPressed: value < max ? () => on(value + 1) : null, icon: const Icon(Icons.add_circle_outline), tooltip: context.tr('More: $label', 'أكثر: $label')),
       ]);
 
   Widget _bottom(String label, VoidCallback onTap) => SafeArea(

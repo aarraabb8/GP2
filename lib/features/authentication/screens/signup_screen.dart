@@ -356,6 +356,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       border: Border.all(color: borderColor),
                     ),
                     child: IconButton(
+                      tooltip: 'Back',
                       padding: EdgeInsets.zero,
                       icon: JsBackIcon(color: dark, size: 25),
                       onPressed: isLoading
@@ -507,6 +508,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 passwordVisible: showPassword,
                 error: submitted && !validPassword,
                 suffix: IconButton(
+                  tooltip: showPassword ? 'Hide password' : 'Show password',
                   onPressed: () {
                     setState(() {
                       showPassword = !showPassword;
@@ -534,6 +536,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 passwordVisible: showConfirmPassword,
                 error: confirmError,
                 suffix: IconButton(
+                  tooltip: showConfirmPassword ? 'Hide password' : 'Show password',
                   onPressed: () {
                     setState(() {
                       showConfirmPassword = !showConfirmPassword;
@@ -552,7 +555,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
               if (confirmError) ...[
                 const SizedBox(height: 5),
                 Text(
-                  'Passwords do not match',
+                  confirmPassword.text.isEmpty
+                      ? 'Confirm your password'
+                      : 'Passwords do not match',
                   style: TextStyle(color: accent, fontSize: 11),
                 ),
               ],

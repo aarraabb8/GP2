@@ -49,6 +49,9 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
   int step = 0;
   bool resubmitting = false;
 
+  /// After the first Continue, errors update as the user types.
+  bool triedContinue = false;
+
   void _refresh(VoidCallback update) => setState(update);
 
   @override
@@ -99,6 +102,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
   }
 
   void next() {
+    if (!triedContinue) setState(() => triedContinue = true);
     if (!(formKey.currentState?.validate() ?? true)) return;
 
     if (guide && step == 1 && draft.services.isEmpty) {
@@ -167,7 +171,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
     final changes = draft.status == ApplicationStatus.changesRequested;
 
     final title = pending
-        ? 'Under review'
+        ? 'Not sent yet'
         : changes
         ? (guide ? 'Not approved' : 'Action required')
         : guide
@@ -180,9 +184,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
           ][step];
 
     final subtitle = pending
-        ? (guide
-              ? 'Your guide profile is being checked'
-              : 'Your partner profile is being checked')
+        ? 'Saved on this device only'
         : changes
         ? 'Please review the admin feedback'
         : guide
@@ -211,13 +213,19 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
               child: Row(
                 children: [
-                  InkWell(
-                    onTap: back,
-                    borderRadius: BorderRadius.circular(25),
-                    child: CircleAvatar(
-                      radius: 19,
-                      backgroundColor: _ink,
-                      child: JsBackIcon(color: Colors.white, size: 20),
+                  Semantics(
+                    button: true,
+                    label: 'Back',
+                    child: InkWell(
+                      onTap: back,
+                      borderRadius: BorderRadius.circular(25),
+                      child: CircleAvatar(
+                        radius: 19,
+                        backgroundColor: _ink,
+                        // The circle uses the text colour, so the arrow takes
+                        // the surface colour to stay visible in light and dark.
+                        child: JsBackIcon(color: JsPalette.surface, size: 20),
+                      ),
                     ),
                   ),
                   Expanded(
@@ -238,6 +246,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
             Expanded(
               child: Form(
                 key: formKey,
+                autovalidateMode: triedContinue ? AutovalidateMode.onUserInteraction : AutovalidateMode.disabled,
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
                   children: [
@@ -522,7 +531,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
         Text(
           rejected
               ? (guide ? 'Application needs changes' : 'Documents need changes')
-              : 'Pending admin approval',
+              : 'Application not sent',
           textAlign: TextAlign.center,
           style: TextStyle(
             color: _ink,
@@ -534,9 +543,8 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
         Text(
           rejected
               ? 'Please review the feedback and resubmit.'
-              : (guide
-                    ? 'We will notify you when your guide application is reviewed.'
-                    : 'Your documents are being reviewed. We will notify you of the result.'),
+              // Sign-up has no backend yet: say so instead of promising a review.
+              : 'Guide and partner sign-up is not connected to JordanSide yet, so nothing was sent to an admin and no one will review it. Your answers stay on this device.',
           textAlign: TextAlign.center,
           style: TextStyle(color: _muted, fontSize: 12, height: 1.5),
         ),

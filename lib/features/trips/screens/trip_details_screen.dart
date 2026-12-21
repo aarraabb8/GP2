@@ -267,7 +267,8 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
             subtitle: gpText(
               date == null
                   ? 'Choose a date'
-                  : '${date.day}/${date.month}/${date.year}',
+                  // Same unambiguous form as My Trips ("Mon 4 Jan 2027").
+                  : jsDate(context, date),
               size: 14,
               weight: FontWeight.w600,
             ),

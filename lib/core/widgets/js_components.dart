@@ -58,7 +58,7 @@ class JsSearchBar extends StatelessWidget {
                 ),
                 Semantics(
                   button: true,
-                  label: 'Filters',
+                  label: context.tr('Filters', 'الفلاتر'),
                   child: InkWell(
                     onTap: onFilter ?? onTap,
                     borderRadius: BorderRadius.circular(JsRadius.md),

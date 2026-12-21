@@ -361,9 +361,14 @@ class RefundTimeline extends StatelessWidget {
           ),
         Divider(color: c.border, height: 20),
         KeyValueRow(context.tr('Cancellation fee', 'رسوم الإلغاء'),
-            r.fee == null ? context.tr('To be confirmed', 'قيد التأكيد') : jod(context, r.fee!)),
+            r.decisionNote == 'device_only'
+                // Never sent, so nothing was charged whatever the policy says.
+                ? context.tr('None, never sent', 'لا شيء، لم يُرسَل')
+                : r.fee == null ? context.tr('To be confirmed', 'قيد التأكيد') : jod(context, r.fee!)),
         KeyValueRow(context.tr('Refund amount', 'مبلغ الاسترداد'),
-            r.refund == null ? context.tr('To be confirmed', 'قيد التأكيد') : jod(context, r.refund!),
+            r.decisionNote == 'device_only'
+                ? context.tr('None, nothing was paid', 'لا شيء، لم يُدفع أي مبلغ')
+                : r.refund == null ? context.tr('To be confirmed', 'قيد التأكيد') : jod(context, r.refund!),
             bold: true),
         if (!paid)
           Padding(
@@ -402,7 +407,11 @@ class _CancelBookingScreenState extends State<CancelBookingScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(ctx.tr('Cancel this booking?', 'إلغاء هذا الحجز؟')),
-        content: Text(est.isKnown
+        content: Text(widget.booking.source == BookingSource.device
+            // Never sent to anyone and nothing paid: nothing is charged.
+            ? ctx.tr('This request was never sent and nothing was paid, so nothing is charged. It is marked as cancelled on this device. This cannot be undone.',
+                'لم يُرسَل هذا الطلب ولم يُدفع شيء، لذا لا تُفرض أي رسوم. سيُعلَّم كملغى على هذا الجهاز. لا يمكن التراجع.')
+            : est.isKnown
             ? ctx.tr('Fee ${jod(ctx, est.fee!)} · refund ${jod(ctx, est.refund!)}. This cannot be undone.',
                 'الرسوم ${jod(ctx, est.fee!)} · الاسترداد ${jod(ctx, est.refund!)}. لا يمكن التراجع.')
             : ctx.tr('JordanSide will confirm the fee and refund before anything is final.',
@@ -500,7 +509,16 @@ class _CancelBookingScreenState extends State<CancelBookingScreen> {
           KeyValueRow(context.tr('Estimated refund', 'الاسترداد التقديري'),
               est.refund == null ? context.tr('To be confirmed', 'قيد التأكيد') : jod(context, est.refund!),
               bold: true),
-          if (b.payment != PaymentStatus.paid)
+          if (b.source == BookingSource.device)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                context.tr('This request was never sent to JordanSide or the guide, so nothing is charged. The fee above only shows what the policy would apply to a sent booking.',
+                    'لم يُرسَل هذا الطلب إلى JordanSide أو المرشد، لذا لا تُفرض أي رسوم. الرسوم أعلاه توضّح فقط ما تطبّقه السياسة على حجز مُرسَل.'),
+                style: JsType.of(context, JsText.bodyS, color: c.textSecondary),
+              ),
+            )
+          else if (b.payment != PaymentStatus.paid)
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(

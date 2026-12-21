@@ -278,6 +278,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
       _RecoveryStep.notFound || _RecoveryStep.deactivated => 'Log in',
     };
     return SizedBox(
+      width: double.infinity,
       height: 60,
       child: Stack(
         alignment: Alignment.center,
@@ -291,8 +292,8 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
             ),
           ),
           if (_step != _RecoveryStep.success)
-            Positioned(
-              left: 20,
+            PositionedDirectional(
+              start: 20,
               child: InkWell(
                 onTap: _back,
                 borderRadius: BorderRadius.circular(50),

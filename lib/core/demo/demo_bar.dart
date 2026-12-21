@@ -4,6 +4,7 @@ import '../../features/authentication/screens/interests_screen.dart';
 import '../../features/authentication/screens/onboarding_storage.dart';
 import '../../features/authentication/screens/welcome_screen.dart';
 import 'demo_mode.dart';
+import '../widgets/js_components.dart';
 import '../navigation/root_shell.dart';
 
 /// Starts a local demo session and opens onboarding, or Home if the demo user
@@ -93,8 +94,8 @@ class _DemoBarState extends State<DemoBar> {
       valueListenable: DemoMode.session,
       builder: (context, active, _) {
         final label = active
-            ? 'DEMO — local only, not signed in to Supabase'
-            : (_notice ?? 'Demo build — explore without an account');
+            ? context.tr('DEMO — local only, not signed in to Supabase', 'تجريبي — على هذا الجهاز فقط، دون تسجيل دخول إلى Supabase')
+            : (_notice ?? context.tr('Demo build — explore without an account', 'نسخة تجريبية — استكشف دون حساب'));
 
         return Column(
           children: [
@@ -131,7 +132,7 @@ class _DemoBarState extends State<DemoBar> {
                           style: TextButton.styleFrom(
                             foregroundColor: Colors.white,
                           ),
-                          child: Text(active ? 'Exit demo' : 'Start demo'),
+                          child: Text(active ? context.tr('Exit demo', 'إنهاء التجربة') : context.tr('Start demo', 'ابدأ التجربة')),
                         ),
                       ],
                     ),

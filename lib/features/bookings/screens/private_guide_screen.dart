@@ -346,6 +346,12 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
               tone: PillTone.success, icon: Icons.check),
           GuideAvailability.unavailable => StatusPill(context.tr('Not available — choose another time', 'غير متاح — اختر وقتًا آخر'),
               tone: PillTone.danger, icon: Icons.close),
+          // Signed out, nothing reaches the guide: say so before they fill
+          // in the rest of the request.
+          GuideAvailability.unknown when store.backendUnavailableReason == 'signed_out' => const DeviceOnlyBanner(
+              en: "Sign in to check the guide's calendar and send this request. Without an account it is only saved on this device and the guide never sees it.",
+              ar: 'سجّل الدخول للتحقق من تقويم المرشد وإرسال هذا الطلب. من دون حساب يُحفَظ على هذا الجهاز فقط ولن يراه المرشد.',
+            ),
           GuideAvailability.unknown => const DeviceOnlyBanner(
               en: "The guide's calendar can't be checked yet. You can still send the request; the guide confirms the time.",
               ar: 'لا يمكن التحقق من تقويم المرشد بعد. يمكنك إرسال الطلب، ويؤكد المرشد الموعد.',

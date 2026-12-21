@@ -229,8 +229,10 @@ class BookingStore extends ChangeNotifier {
   Future<GuideAvailability> guideAvailability(String guideKey, DateTime start, int hours) async {
     try {
       return await _remote.guideAvailability(guideKey: guideKey, start: start, hours: hours);
-    } on BookingBackendUnavailable {
-      // Without the backend nobody can know the guide's calendar.
+    } on BookingBackendUnavailable catch (e) {
+      // Without the backend nobody can know the guide's calendar. The
+      // reason lets the screen tell a signed-out user to sign in.
+      backendUnavailableReason = e.reason;
       return GuideAvailability.unknown;
     }
   }

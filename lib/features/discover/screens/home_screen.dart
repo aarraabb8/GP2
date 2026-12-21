@@ -39,6 +39,7 @@ import '../data/discover_store.dart';
 import '../models/discover_item.dart';
 import '../widgets/category_widgets.dart';
 import '../widgets/discover_widgets.dart';
+import 'results_screen.dart';
 import 'search_screen.dart';
 
 /// Home V5 (Figma page 11 · H1 signed in, H2 guest).
@@ -182,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> {
               JsSearchBar(
                 hint: context.tr('Search experiences, places, people', 'ابحث عن تجارب وأماكن وأشخاص'),
                 onTap: () => _open(const SearchScreen()),
-                onFilter: () => _open(const SearchScreen()),
+                onFilter: () => _open(const ResultsScreen(openFiltersOnStart: true)),
               ),
               const SizedBox(height: 10),
               DiscoverCategoryBar(selected: _category, onSelected: _selectCategory),
@@ -532,7 +533,11 @@ class _FeaturedListing extends StatelessWidget {
               JsAvatar(listing.providerName, size: 28),
               const SizedBox(width: 8),
               Expanded(child: JsLabel(listing.providerName, role: JsText.labelM, maxLines: 1)),
-              if (listing.providerApproved) JsBadge(context.tr('Approved', 'معتمد'), tone: JsTone.success),
+              // A sample organizer was never checked: no approval badge.
+              if (listing.isDemo)
+                JsBadge(context.tr('Sample · not checked', 'عيّنة · غير مُتحقَّق منها'), tone: JsTone.neutral)
+              else if (listing.providerApproved)
+                JsBadge(context.tr('Approved', 'معتمد'), tone: JsTone.success),
             ]),
             if (next != null) ...[
               const SizedBox(height: 10),
