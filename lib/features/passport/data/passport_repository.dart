@@ -3,19 +3,20 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/data/backend.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../../missions/models/mission_visit.dart';
 import '../../missions/services/mission_visit_store.dart';
 import '../models/passport_models.dart';
 import '../progress/passport_progress.dart';
 import 'passport_catalog.dart';
+import 'supabase_passport_repository.dart';
 
 /// Where passport data comes from.
 ///
-/// The production implementation will call the Supabase function
-/// `verify_check_in` from `supabase/migrations/20261119000000_digital_passport.sql`.
-/// That migration has NOT been applied, so real accounts use
-/// [PendingBackendPassportRepository], which never awards a stamp.
+/// Signed-in users get [SupabasePassportRepository], where the server function
+/// `verify_check_in` decides. Guests get [PendingBackendPassportRepository],
+/// which never awards a stamp.
 abstract interface class PassportRepository {
   /// Whether visits can be verified right now.
   bool get canVerify;
@@ -28,8 +29,8 @@ abstract interface class PassportRepository {
   Future<void> saveMemory(String stampId, String? memory);
 }
 
-/// Real accounts until the passport backend exists: the passport is shown
-/// with every stamp locked, and check-in explains that it is not live yet.
+/// Guests, and builds without a server: the passport is shown with every
+/// stamp locked, and check-in asks the traveller to sign in.
 /// Nothing is faked and nothing is stored.
 class PendingBackendPassportRepository implements PassportRepository {
   const PendingBackendPassportRepository();
@@ -177,13 +178,21 @@ class PassportStore extends ChangeNotifier {
 
   PassportRepository get repository =>
       debugRepository ??
-      (DemoMode.isActive ? DemoPassportRepository() : const PendingBackendPassportRepository());
+      (DemoMode.isActive
+          ? DemoPassportRepository()
+          : Backend.isSignedIn
+              ? SupabasePassportRepository()
+              : const PendingBackendPassportRepository());
 
   String? _loadedFor;
   Map<String, CollectedStamp> _collected = {};
-  bool _loading = false;
+  bool _loading = false, _loadFailed = false;
 
   bool get isLoading => _loading;
+
+  /// The stamps could not be read from the server. They are tried again the
+  /// next time a page asks for them.
+  bool get loadFailed => _loadFailed;
   bool get canVerify => repository.canVerify;
 
   static String get _owner => DemoMode.isActive ? 'demo' : (DemoMode.currentUserId() ?? 'guest');
@@ -195,9 +204,17 @@ class PassportStore extends ChangeNotifier {
     final owner = _owner;
     if (!force && _loadedFor == owner) return;
     _loading = true;
-    final list = await repository.load();
-    _collected = {for (final s in list) s.stampId: s};
-    _loadedFor = owner;
+    try {
+      final list = await repository.load();
+      _collected = {for (final s in list) s.stampId: s};
+      _loadedFor = owner;
+      _loadFailed = false;
+    } on BackendFailure {
+      // Never show one account's stamps to another.
+      if (_loadedFor != owner) _collected = {};
+      _loadedFor = null;
+      _loadFailed = true;
+    }
     _loading = false;
     notifyListeners();
   }
@@ -330,8 +347,7 @@ class PassportStore extends ChangeNotifier {
   bool get canUseDemoTools => DemoMode.isActive && repository is DemoPassportRepository;
 
   /// Whether points, levels and challenges are shown. Demo accounts always;
-  /// real accounts only once they have a verified stamp (they cannot earn
-  /// points until the verification backend is live).
+  /// real accounts only once they have a verified stamp.
   bool get showsProgress => DemoMode.isActive || count > 0;
 
   /// DEMO ONLY: fills the demo passport with sample visits.

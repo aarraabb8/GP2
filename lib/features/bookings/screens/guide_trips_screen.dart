@@ -6,11 +6,13 @@ import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
 import '../data/booking_remote.dart';
 import '../data/booking_store.dart';
+import '../data/booking_support.dart';
 import '../models/family_suitability.dart';
 import '../models/group_trip.dart';
 import '../models/money.dart';
 import '../models/price_quote.dart';
 import '../widgets/booking_widgets.dart';
+import 'booking_support_screens.dart';
 
 /// Guide side (Figma page 20): the guide's published trips and an entry to
 /// publish a new one.
@@ -33,7 +35,26 @@ class _GuideTripsScreenState extends State<GuideTripsScreen> {
     final c = context.js;
     return Scaffold(
       backgroundColor: c.canvas,
-      appBar: JsTopBar(title: context.tr('My group trips', 'رحلاتي الجماعية')),
+      appBar: JsTopBar(
+        title: context.tr('My group trips', 'رحلاتي الجماعية'),
+        trailing: switch (BookingHelpDesk.support) {
+          null => null,
+          final support => IconButton(
+              tooltip: context.tr('Private requests', 'الطلبات الخاصة'),
+              icon: Icon(Icons.inbox_outlined, color: c.textPrimary),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (ctx) => Scaffold(
+                    backgroundColor: ctx.js.canvas,
+                    appBar: JsTopBar(title: ctx.tr('Private requests', 'الطلبات الخاصة')),
+                    body: GuideRequestList(support: support),
+                  ),
+                ),
+              ),
+            ),
+        },
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
           await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => CreateGroupTripScreen(store: widget.store)));
@@ -84,9 +105,11 @@ class _GuideTripsScreenState extends State<GuideTripsScreen> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         Expanded(child: Text(context.tr(t.titleEn, t.titleAr), style: JsType.of(context, JsText.title))),
-                        StatusPill(t.published ? context.tr('Published', 'منشورة') : context.tr('Hidden', 'مخفية'),
-                            tone: t.published ? PillTone.success : PillTone.neutral),
+                        tripStatePill(context, t),
                       ]),
+                      if (t.reviewStatus == TripReview.rejected && t.reviewNote != null)
+                        Text(context.tr('JordanSide: ${t.reviewNote}', 'JordanSide: ${t.reviewNote}'),
+                            style: JsType.of(context, JsText.bodyS, color: c.danger)),
                       Text(tripDate(context, t.start), style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
                       const SizedBox(height: 10),
                       CapacityMeter(t),
@@ -102,6 +125,15 @@ class _GuideTripsScreenState extends State<GuideTripsScreen> {
     );
   }
 }
+
+/// Whether travellers can see [t]: it needs JordanSide's approval and must
+/// not be hidden by the guide.
+StatusPill tripStatePill(BuildContext context, GroupTrip t) => switch (t.reviewStatus) {
+      TripReview.pending => StatusPill(context.tr('Waiting for approval', 'بانتظار الموافقة'), tone: PillTone.warning),
+      TripReview.rejected => StatusPill(context.tr('Not approved', 'لم تتم الموافقة'), tone: PillTone.danger),
+      _ when t.published => StatusPill(context.tr('Published', 'منشورة'), tone: PillTone.success),
+      _ => StatusPill(context.tr('Hidden', 'مخفية')),
+    };
 
 /// Participants and visibility for one trip (Figma GD8).
 class ManageTripScreen extends StatefulWidget {
@@ -291,7 +323,8 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
     setState(() => busy = true);
     final nav = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final onServer = context.tr('Trip published', 'تم نشر الرحلة');
+    final onServer = context.tr('Sent to JordanSide. Travellers see the trip after approval.', 'أُرسلت إلى JordanSide. يراها المسافرون بعد الموافقة.');
+    final notGuide = context.tr('Only approved guides can publish trips.', 'النشر متاح للمرشدين المعتمدين فقط.');
     final onDevice = context.tr('Saved on this device only — not visible to other travellers yet.',
         'حُفظت على هذا الجهاز فقط — غير ظاهرة للمسافرين الآخرين بعد.');
     try {
@@ -299,7 +332,7 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
       messenger.showSnackBar(SnackBar(content: Text(server ? onServer : onDevice)));
       nav.pop();
     } on BookingRejected catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message ?? e.code)));
+      messenger.showSnackBar(SnackBar(content: Text(e.code == 'not_allowed' ? notGuide : e.message ?? e.code)));
     } on Object catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('$e')));
     } finally {

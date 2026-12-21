@@ -104,6 +104,7 @@ class Booking {
     this.payment = PaymentStatus.notCollected,
     this.cancellation,
     this.image,
+    this.guideNotLinked = false,
   });
 
   final String id;
@@ -130,6 +131,10 @@ class Booking {
   final PaymentStatus payment;
   final CancellationRequest? cancellation;
   final String? image;
+
+  /// The server stored a private request but could not match it to a guide
+  /// account, so the guide has not been told yet.
+  final bool guideNotLinked;
 
   /// A booking that was never confirmed and whose date has passed. It must
   /// never be shown as a completed trip.
@@ -170,6 +175,7 @@ class Booking {
         payment: payment,
         cancellation: cancellation ?? this.cancellation,
         image: image,
+        guideNotLinked: guideNotLinked,
       );
 
   factory Booking.fromJson(Map<String, Object?> j) => Booking(
@@ -202,6 +208,10 @@ class Booking {
             ? CancellationRequest.fromJson(Map<String, Object?>.from(j['cancellation'] as Map))
             : null,
         image: j['image'] as String?,
+        guideNotLinked: j['model'] == 'private_guide' &&
+            j['source'] == 'server' &&
+            j.containsKey('guide_id') &&
+            j['guide_id'] == null,
       );
 
   Map<String, Object?> toJson() => {

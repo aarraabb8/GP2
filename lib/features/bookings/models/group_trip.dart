@@ -6,6 +6,9 @@ import 'price_quote.dart';
 
 enum SeatAvailability { available, fewLeft, full }
 
+/// An admin must approve a guide's trip before travellers see it.
+enum TripReview { pending, approved, rejected }
+
 /// A scheduled trip a guide publishes with a fixed number of seats.
 @immutable
 class GroupTrip {
@@ -32,6 +35,9 @@ class GroupTrip {
     this.services = const [],
     this.isSample = false,
     this.published = true,
+    this.seatsKnown = true,
+    this.reviewStatus,
+    this.reviewNote,
   });
 
   final String id;
@@ -56,6 +62,14 @@ class GroupTrip {
   /// Clearly labelled example content — not a real scheduled trip.
   final bool isSample;
   final bool published;
+
+  /// False when the server gave no booked-seat count (it does so only for
+  /// signed-in users). [bookedSeats] is then 0 and must not be shown.
+  final bool seatsKnown;
+
+  /// JordanSide's decision on the guide's trip; null for local trips.
+  final TripReview? reviewStatus;
+  final String? reviewNote;
 
   int get seatsLeft => (capacity - bookedSeats).clamp(0, capacity);
 
@@ -91,6 +105,9 @@ class GroupTrip {
         services: services,
         isSample: isSample,
         published: published ?? this.published,
+        seatsKnown: seatsKnown,
+        reviewStatus: reviewStatus,
+        reviewNote: reviewNote,
       );
 
   factory GroupTrip.fromJson(Map<String, Object?> j) => GroupTrip(
@@ -122,6 +139,9 @@ class GroupTrip {
         ],
         isSample: j['is_sample'] as bool? ?? false,
         published: j['published'] as bool? ?? true,
+        seatsKnown: j['booked_seats'] != null,
+        reviewStatus: TripReview.values.where((r) => r.name == j['review_status']).firstOrNull,
+        reviewNote: j['review_note'] as String?,
       );
 
   Map<String, Object?> toJson() => {

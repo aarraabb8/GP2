@@ -96,8 +96,18 @@ class _PassportScreenState extends State<PassportScreen> {
                   _Notice(
                     icon: Icons.info_outline,
                     text: context.tr(
-                      'Verified check-ins are not live yet, so stamps can’t be collected on this account. You can explore every region and see how each stamp is earned.',
-                      'تسجيل الوصول المؤكَّد غير متاح بعد، لذا لا يمكن جمع الأختام على هذا الحساب. يمكنك استكشاف كل المناطق ومعرفة طريقة جمع كل ختم.',
+                      'Sign in to collect stamps. You can explore every region and see how each stamp is earned without an account.',
+                      'سجّل الدخول لجمع الأختام. يمكنك دون حساب استكشاف كل المناطق ومعرفة طريقة جمع كل ختم.',
+                    ),
+                  ),
+                ],
+                if (store.loadFailed) ...[
+                  const SizedBox(height: 12),
+                  _Notice(
+                    icon: Icons.cloud_off_outlined,
+                    text: context.tr(
+                      'Your stamps could not be loaded. Check your connection and open this page again.',
+                      'تعذّر تحميل أختامك. تحقق من الاتصال وافتح هذه الصفحة مجددًا.',
                     ),
                   ),
                 ],

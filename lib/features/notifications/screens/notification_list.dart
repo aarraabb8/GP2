@@ -1,0 +1,110 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/js_colors.dart';
+import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/backend_state.dart';
+import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/v5_kit.dart';
+import '../../bookings/widgets/booking_widgets.dart';
+import '../data/notification_store.dart';
+
+/// The signed-in user's notifications from the server, newest first.
+class NotificationList extends StatefulWidget {
+  const NotificationList({super.key, required this.source});
+  final NotificationSource source;
+
+  @override
+  State<NotificationList> createState() => _NotificationListState();
+}
+
+class _NotificationListState extends State<NotificationList> {
+  List<AppNotification>? _items;
+  Object? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final items = await widget.source.load();
+      if (!mounted) return;
+      setState(() {
+        _items = items;
+        _error = null;
+      });
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = e);
+    }
+  }
+
+  Future<void> _open(AppNotification n) async {
+    if (n.isRead) return;
+    final message = ScaffoldMessenger.of(context);
+    try {
+      await widget.source.markRead(n.id);
+      if (!mounted) return;
+      setState(() => _items = [for (final i in _items!) i.id == n.id ? i.asRead() : i]);
+    } on Object catch (e) {
+      if (mounted) message.showSnackBar(SnackBar(content: Text(backendMessage(context, e))));
+    }
+  }
+
+  static IconData _icon(String type) => switch (type) {
+        'booking_confirmed' => Icons.event_available_outlined,
+        'booking_declined' || 'booking_cancelled' => Icons.event_busy_outlined,
+        'booking_requested' || 'booking_new' => Icons.inbox_outlined,
+        'review_prompt' => Icons.star_outline,
+        'trip_review' => Icons.fact_check_outlined,
+        'new_complaint' || 'complaint_resolved' => Icons.report_outlined,
+        'account_suspended' || 'provider_suspended' => Icons.block_outlined,
+        _ => Icons.notifications_none,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final items = _items;
+    if (items == null && _error == null) return const Center(child: CircularProgressIndicator());
+    return JsReadableWidth(
+      child: RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
+          if (_error != null) ...[BackendErrorNotice(error: _error!, onRetry: _load), const SizedBox(height: 12)],
+          if (items != null && items.isEmpty)
+            StateMessage(
+              icon: Icons.notifications_none,
+              title: context.tr('You’re all caught up', 'لا جديد لديك'),
+              body: context.tr('Booking updates and complaint results will appear here.', 'ستظهر هنا تحديثات الحجوزات ونتائج الشكاوى.'),
+            ),
+          for (final n in items ?? const <AppNotification>[]) _tile(context, n),
+        ]),
+      ),
+    );
+  }
+
+  Widget _tile(BuildContext context, AppNotification n) {
+    final c = context.js;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: JsCard(
+        onTap: () => _open(n),
+        color: n.isRead ? c.surface : c.oliveTint,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(_icon(n.type), size: 22, color: c.textBrand),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              JsLabel(bidi(n.title), role: JsText.labelL),
+              if (n.body.isNotEmpty) JsLabel(bidi(n.body), role: JsText.bodyM, color: c.textSecondary),
+              const SizedBox(height: 4),
+              JsLabel(jsDate(context, n.createdAt, time: true), role: JsText.bodyS, color: c.textTertiary),
+            ]),
+          ),
+          if (!n.isRead) JsBadge(context.tr('New', 'جديد'), tone: JsTone.brand),
+        ]),
+      ),
+    );
+  }
+}

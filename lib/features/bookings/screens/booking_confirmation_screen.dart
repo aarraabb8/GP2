@@ -20,6 +20,15 @@ class BookingConfirmationScreen extends StatelessWidget {
     final device = b.source == BookingSource.device;
     final private = b.model == BookingModel.privateGuide;
     final (title, body) = switch ((private, device, b.status)) {
+      (true, false, _) when b.guideNotLinked => (
+          context.tr('Request received', 'استلمنا طلبك'),
+          context.tr('JordanSide has your request, but this guide’s account is not connected to requests yet, so the guide has not been told. Nothing is confirmed.',
+              'وصل طلبك إلى JordanSide، لكن حساب هذا المرشد غير مربوط بالطلبات بعد، لذا لم يُبلَّغ المرشد. لا شيء مؤكَّد.'),
+        ),
+      (true, true, _) => (
+          context.tr('Request saved', 'حُفظ الطلب'),
+          context.tr('It has not been sent to the guide.', 'لم يُرسل إلى المرشد.'),
+        ),
       (true, _, _) => (
           context.tr('Request sent to ${b.guideName}', 'أُرسل الطلب إلى ${b.guideName}'),
           context.tr('The guide checks the date and accepts or declines. Nothing is confirmed until then.',
@@ -67,8 +76,8 @@ class BookingConfirmationScreen extends StatelessWidget {
         const SizedBox(height: 16),
         if (device) ...[
           const DeviceOnlyBanner(
-            en: 'Saved on this device only — the booking service is not connected yet, so JordanSide and the guide have not received this. It is not a confirmed booking.',
-            ar: 'محفوظ على هذا الجهاز فقط — خدمة الحجز غير مربوطة بعد، لذا لم تستلمه JordanSide ولا المرشد. هذا ليس حجزًا مؤكَّدًا.',
+            en: 'Saved on this device only. Sign in and book again to send it to JordanSide and the guide. This is not a confirmed booking.',
+            ar: 'محفوظ على هذا الجهاز فقط. سجّل الدخول واحجز مجددًا لإرساله إلى JordanSide والمرشد. هذا ليس حجزًا مؤكَّدًا.',
           ),
           const SizedBox(height: 12),
         ],

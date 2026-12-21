@@ -132,6 +132,13 @@ class CapacityMeter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.js;
+    if (!trip.seatsKnown) {
+      return JsLabel(
+        context.tr('Up to ${trip.capacity} seats. Sign in to see how many are left.', 'حتى ${trip.capacity} مقعدًا. سجّل الدخول لمعرفة المتبقي.'),
+        role: JsText.bodyM,
+        color: c.textSecondary,
+      );
+    }
     final a = trip.availability;
     final color = switch (a) {
       SeatAvailability.available => c.success,

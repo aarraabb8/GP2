@@ -64,7 +64,8 @@ enum BestSeason {
   String label(BuildContext context) => context.tr(nameEn, nameAr);
 }
 
-/// One place or activity on the Explore page.
+/// One place or activity on the Explore page. Real places from the server are
+/// a `LiveDestination`.
 ///
 /// Extends [PlaceData], so saving, trip planning, search results and the
 /// details route accept it unchanged. The places are real; [demoRating],
@@ -107,7 +108,10 @@ class DiscoverItem extends PlaceData {
   /// True for things to do, false for places.
   final bool isActivity;
 
-  /// Whether a bundled photo of this place exists. Never another town's photo.
+  /// True when the figures of this record are samples and must be labelled.
+  bool get isDemo => true;
+
+  /// Whether a photo of this place exists. Never another town's photo.
   bool get hasPhoto => image.isNotEmpty;
 
   // The older list screens read these as text.

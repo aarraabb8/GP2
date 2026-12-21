@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/js_colors.dart';
 import '../theme/js_typography.dart';
+import 'js_image.dart';
 
 /// Figma V5 component kit: badges, cards, photo tiles, notices, phase
 /// banners and rows shared by the V5 screens. Colours always come from the
@@ -116,7 +117,7 @@ class JsCard extends StatelessWidget {
   }
 }
 
-/// Rounded photo. [overlay] is drawn over a bottom scrim in light text
+/// Rounded photo from a bundled asset or a web address. [overlay] is drawn over a bottom scrim in light text
 /// (Figma text/on-image).
 class JsPhoto extends StatelessWidget {
   const JsPhoto(this.asset, {super.key, this.height, this.width, this.radius = JsRadius.xl, this.overlay, this.semanticLabel});
@@ -128,8 +129,8 @@ class JsPhoto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final img = Image.asset(
-      asset,
+    final img = Image(
+      image: jsImageProvider(asset),
       fit: BoxFit.cover,
       width: width,
       height: height,
@@ -272,7 +273,7 @@ class JsAvatar extends StatelessWidget {
     final parts = name.trim().split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
     final initials = parts.isEmpty ? '?' : parts.take(2).map((s) => s.characters.first.toUpperCase()).join();
     if (asset != null) {
-      return ClipOval(child: Image.asset(asset!, width: size, height: size, fit: BoxFit.cover));
+      return ClipOval(child: Image(image: jsImageProvider(asset!), errorBuilder: (_, __, ___) => ColoredBox(color: c.oliveTint), width: size, height: size, fit: BoxFit.cover));
     }
     return Container(
       width: size,

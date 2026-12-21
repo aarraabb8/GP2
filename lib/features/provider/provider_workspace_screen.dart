@@ -6,8 +6,10 @@ import '../../core/theme/js_typography.dart';
 import '../../core/widgets/js_components.dart';
 import '../../core/widgets/v5_kit.dart';
 import '../bookings/data/booking_store.dart';
+import '../bookings/data/booking_support.dart';
 import '../bookings/models/group_trip.dart';
 import '../bookings/models/money.dart';
+import '../bookings/screens/booking_support_screens.dart';
 import '../bookings/screens/guide_trips_screen.dart';
 import '../map/data/map_points.dart';
 import '../map/widgets/meeting_point_picker.dart';
@@ -17,8 +19,8 @@ import '../map/widgets/meeting_point_picker.dart';
 /// Tabs: Today · Requests · Listings · Calendar · Earnings. Data comes from
 /// [BookingStore]: the guide's trips from the server when the bookings
 /// backend is available, otherwise trips saved on this device (clearly
-/// marked). Private-request inboxes, payouts and reviews need backend tables
-/// that are not deployed yet, so those parts say so instead of faking data.
+/// marked). Requests come from the server for a signed-in guide. Payouts are
+/// not built, so that part says so instead of faking data.
 class ProviderWorkspaceScreen extends StatefulWidget {
   const ProviderWorkspaceScreen({super.key, this.store});
   final BookingStore? store;
@@ -99,7 +101,7 @@ class _ProviderWorkspaceScreenState extends State<ProviderWorkspaceScreen> {
       appBar: JsTopBar(title: titles[_tab]),
       body: Column(children: [
         if (_trips != null && !_trips!.fromServer)
-          JsPhaseBanner(context.tr('Bookings backend not connected · listings are saved on this device only and travellers can’t see them',
+          JsPhaseBanner(context.tr('Not connected to JordanSide · listings are saved on this device only and travellers can’t see them',
               'نظام الحجوزات غير متصل · العروض محفوظة على هذا الجهاز فقط ولا يراها المسافرون')),
         Expanded(child: JsReadableWidth(child: body)),
       ]),
@@ -211,20 +213,24 @@ class _TripCard extends StatelessWidget {
 class _Requests extends StatelessWidget {
   const _Requests();
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(20), children: [
+  Widget build(BuildContext context) {
+    final support = BookingHelpDesk.support;
+    if (support != null) return GuideRequestList(support: support);
+    return ListView(padding: const EdgeInsets.all(20), children: [
         JsNotice(
           tone: JsTone.info,
           icon: Icons.inbox_outlined,
           title: context.tr('Private requests inbox', 'صندوق الطلبات الخاصة'),
           text: context.tr(
-            'Requests for private guiding and home experiences arrive here sorted by expiry, with accept, decline (reason required) or propose another time. This needs the bookings backend (provider request tables), which is not deployed yet.',
-            'تصل هنا طلبات الإرشاد الخاص والتجارب المنزلية مرتبة حسب انتهاء المهلة، مع قبول أو رفض (بسبب) أو اقتراح وقت آخر. يحتاج هذا إلى نظام الحجوزات (جداول طلبات المزوّد) غير المنشور بعد.',
+            'Private guide requests arrive here with accept and decline. Sign in with a guide account to see yours.',
+            'تصل هنا طلبات الإرشاد الخاص مع القبول والرفض. سجّل الدخول بحساب مرشد لرؤية طلباتك.',
           ),
         ),
         const SizedBox(height: 16),
         JsLabel(context.tr('Group-trip bookings are confirmed automatically and appear under Listings → participants.', 'حجوزات الرحلات الجماعية تُؤكد تلقائيًا وتظهر في العروض ← المشاركون.'),
             role: JsText.bodyS, color: context.js.textSecondary),
       ]);
+  }
 }
 
 class _Listings extends StatelessWidget {

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../models/discover_item.dart';
+import '../models/live_destination.dart';
 import '../models/place_data.dart';
 import '../widgets/discover_detail_view.dart';
 import '../widgets/discover_widgets.dart';
+import '../widgets/live_destination_view.dart';
 import '../../trips/trip_actions.dart';
 import 'gallery_screen.dart';
 
@@ -33,6 +35,7 @@ class PlaceDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final item = place;
+    if (item is LiveDestination) return LiveDestinationView(item: item);
     if (item is DiscoverItem) return DiscoverDetailView(item: item);
 
     final guide = localGuide;

@@ -23,8 +23,7 @@ class TripList {
 
 /// Bookings, group trips and the guide's own trips.
 ///
-/// Server first: when the booking backend is deployed and the user is
-/// signed in, everything goes through [BookingRemote] and only the server
+/// Server first: when the server can be reached and the user is signed in, everything goes through [BookingRemote] and only the server
 /// confirms bookings. Otherwise bookings are saved on this device with
 /// [BookingSource.device] and the UI says so — they are never presented
 /// as confirmed by JordanSide.
@@ -186,6 +185,10 @@ class BookingStore extends ChangeNotifier {
         return b;
       } on BookingBackendUnavailable catch (e) {
         backendUnavailableReason = e.reason;
+        // A real trip can only be booked on the server.
+        if (_freshLocalTrip(trip.id) == null) {
+          throw BookingRejected(e.reason == 'signed_out' ? 'sign_in_required' : 'server_unavailable');
+        }
       }
     }
     // Re-check seats against the latest local count, not the (possibly

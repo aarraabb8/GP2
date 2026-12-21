@@ -6,6 +6,7 @@ import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../plan_trip_sheet.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/js_image.dart';
 import '../../../core/widgets/v5_kit.dart';
 
 import '../../discover/widgets/discover_widgets.dart';
@@ -251,8 +252,8 @@ Widget tripImage(String? path) {
       ),
     );
   }
-  return Image.asset(
-    path,
+  return Image(
+    image: jsImageProvider(path),
     fit: BoxFit.cover,
     errorBuilder: (_, __, ___) => tripImage(null),
   );

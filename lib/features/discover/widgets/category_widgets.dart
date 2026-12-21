@@ -249,12 +249,13 @@ class DiscoverCard extends StatelessWidget {
               JsLabel(item.locationOf(context), role: JsText.bodyS, color: c.textSecondary, maxLines: 1),
               const SizedBox(height: 6),
               Wrap(spacing: 10, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.star, size: 14, color: c.accent),
-                  const SizedBox(width: 3),
-                  Flexible(child: JsLabel('${item.rating} ${context.tr('demo', 'تجريبي')}', role: JsText.labelM)),
-                ]),
-                JsLabel(item.durationOf(context), role: JsText.bodyS, color: c.textSecondary),
+                if (item.isDemo)
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.star, size: 14, color: c.accent),
+                    const SizedBox(width: 3),
+                    Flexible(child: JsLabel('${item.rating} ${context.tr('demo', 'تجريبي')}', role: JsText.labelM)),
+                  ]),
+                if (item.durationOf(context).isNotEmpty) JsLabel(item.durationOf(context), role: JsText.bodyS, color: c.textSecondary),
                 if (item.difficulty != null && item.isActivity)
                   JsLabel(item.difficulty!.label(context), role: JsText.bodyS, color: c.textSecondary),
                 if (cost != null && cost > 0) JsLabel(jodText(context, '$cost'), role: JsText.labelM),
@@ -285,8 +286,8 @@ class DiscoverResultsHeader extends StatelessWidget {
         Semantics(liveRegion: true, child: JsLabel(discoverCount(context, count), role: JsText.labelM, color: c.textSecondary)),
         const SizedBox(height: 4),
         JsLabel(
-          context.tr('Demo data: ratings, costs and times are samples, not reviews or official prices.',
-              'بيانات تجريبية: التقييمات والتكاليف والأوقات أمثلة وليست مراجعات أو أسعارًا رسمية.'),
+          context.tr('Cards with a demo rating are demo data: their ratings, costs and times are samples, not reviews or official prices.',
+              'البطاقات ذات التقييم التجريبي بيانات تجريبية: تقييماتها وتكاليفها وأوقاتها أمثلة وليست مراجعات أو أسعارًا رسمية.'),
           role: JsText.bodyS,
           color: c.textTertiary,
         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/widgets/js_back_button.dart';
+import '../../../core/widgets/js_image.dart';
 import '../../../core/theme/js_palette.dart';
 Color get gpCream => JsPalette.canvas;
 Color get gpInk => JsPalette.text;
@@ -14,7 +15,7 @@ void gpNotice(BuildContext context, String message) => ScaffoldMessenger.of(cont
 Widget gpPhoto(String? path,{double height=140,IconData icon=Icons.landscape_outlined}) {
   final placeholder=Container(height:height,width:double.infinity,decoration:BoxDecoration(gradient:LinearGradient(colors:[JsPalette.surfaceAlt,JsPalette.borderStrong],begin:Alignment.topLeft,end:Alignment.bottomRight)),alignment:Alignment.center,child:Icon(icon,color:Colors.white,size:height>100?52:30));
   if(path==null) return placeholder;
-  return Image.asset(path,height:height,width:double.infinity,fit:BoxFit.cover,errorBuilder:(_,__,___)=>placeholder);
+  return Image(image:jsImageProvider(path),height:height,width:double.infinity,fit:BoxFit.cover,errorBuilder:(_,__,___)=>placeholder);
 }
 Widget gpTitle(String text,{double size=23}) => Text(text,style:TextStyle(fontFamily:'CormorantGaramond',fontWeight:FontWeight.bold,fontSize:size,color:gpInk));
 Widget gpText(String text,{double size=12,Color? color,FontWeight weight=FontWeight.normal})=>Text(text,style:TextStyle(fontSize:size,color:color??gpInk,fontWeight:weight));

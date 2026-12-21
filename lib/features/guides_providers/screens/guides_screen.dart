@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import '../data/guide_directory.dart';
 import '../models/provider_data.dart';
 import '../widgets/guides_widgets.dart';
 import 'guide_details_screen.dart';
+import 'live_guides_view.dart';
 import '../../../core/theme/js_palette.dart';
 
 class GuidesScreen extends StatefulWidget {
@@ -16,6 +18,8 @@ class _GuidesScreenState extends State<GuidesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final live = GuideDirectory.source;
+    if (live != null) return LiveGuidesView(source: live);
     final guides = demoGuides
         .where(
           (g) =>

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/data/backend.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_back_button.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
@@ -16,6 +18,7 @@ import '../../missions/screens/sync_status_screen.dart';
 import '../../missions/services/mission_visit_store.dart';
 import '../data/passport_catalog.dart';
 import '../data/passport_repository.dart';
+import '../data/supabase_passport_repository.dart';
 import '../models/passport_models.dart';
 import 'progress_screens.dart';
 import '../widgets/passport_widgets.dart';
@@ -328,7 +331,12 @@ Future<void> _editMemory(BuildContext context, String stampId) async {
     isScrollControlled: true,
     builder: (_) => _MemorySheet(initial: initial),
   );
-  if (saved != null) await store.saveMemory(stampId, saved);
+  if (saved == null) return;
+  try {
+    await store.saveMemory(stampId, saved);
+  } on BackendFailure catch (e) {
+    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(backendMessage(context, e))));
+  }
 }
 
 class _MemorySheet extends StatefulWidget {
@@ -401,6 +409,22 @@ class _MemorySheetState extends State<_MemorySheet> {
   }
 }
 
+/// Why a check-in was refused, in words. Codes come from `verify_check_in`
+/// and [CheckInReason].
+String _rejectionText(BuildContext context, String code) => switch (code) {
+      'not_signed_in' => context.tr('Sign in to check in.', 'سجّل الدخول لتسجيل وصولك.'),
+      'too_many_attempts' => context.tr('Too many attempts. Try again in an hour.', 'محاولات كثيرة. حاول مجددًا بعد ساعة.'),
+      'too_far' => context.tr('You are too far from this place. No stamp was added.', 'أنت بعيد عن هذا المكان. لم يُضَف أي ختم.'),
+      'location_too_inaccurate' => context.tr('Your location is not precise enough. Move to an open area and try again.', 'موقعك غير دقيق بما يكفي. انتقل إلى مكان مفتوح وحاول مجددًا.'),
+      'location_not_available' => context.tr('Location check-in is not set up for this place yet.', 'تسجيل الوصول بالموقع غير مُعدّ لهذا المكان بعد.'),
+      'invalid_code' => context.tr('This code is not valid for this place.', 'هذا الرمز غير صالح لهذا المكان.'),
+      CheckInReason.offline => context.tr('Can’t reach JordanSide. Check your connection and try again.', 'تعذّر الوصول إلى JordanSide. تحقق من الاتصال وحاول مجددًا.'),
+      CheckInReason.noLocationAccess => context.tr('Allow location access to check in this way.', 'اسمح بالوصول إلى الموقع لتسجيل وصولك بهذه الطريقة.'),
+      CheckInReason.noFix => context.tr('Your location could not be read. Try again.', 'تعذّرت قراءة موقعك. حاول مجددًا.'),
+      CheckInReason.mockedLocation => context.tr('A simulated location can’t be used to check in.', 'لا يمكن استخدام موقع وهمي لتسجيل الوصول.'),
+      _ => context.tr('This visit could not be verified. No stamp was added.', 'تعذّر التحقق من هذه الزيارة. لم يُضَف أي ختم.'),
+    };
+
 // ─────────────────────────────────────────────────────────────── Check-in
 /// Ways to verify a visit (Figma P4 methods + P5 location explainer).
 class CheckInScreen extends StatefulWidget {
@@ -428,16 +452,19 @@ class _CheckInScreenState extends State<CheckInScreen> {
       case CheckInAlreadyCollected():
         messenger.showSnackBar(SnackBar(content: Text(context.tr('This stamp is already in your passport.', 'هذا الختم موجود في جوازك.'))));
       case CheckInRejected(:final reason):
-        messenger.showSnackBar(SnackBar(content: Text(reason)));
+        messenger.showSnackBar(SnackBar(content: Text(_rejectionText(context, reason))));
       case CheckInUnavailable():
         await showDialog<void>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: Text(ctx.tr('Check-in isn’t live yet', 'تسجيل الوصول غير متاح بعد')),
-            content: Text(ctx.tr(
-              'Verified visits need the JordanSide passport service, which is still being set up. No stamp was added — we never award one without a verified visit.',
-              'تحتاج الزيارات المؤكَّدة إلى خدمة جواز JordanSide التي ما زالت قيد الإعداد. لم يُضَف أي ختم — لا نمنح ختماً دون زيارة مؤكَّدة.',
-            )),
+            title: Text(PassportStore.instance.canVerify
+                ? ctx.tr('Check-in didn’t work', 'لم ينجح تسجيل الوصول')
+                : ctx.tr('Sign in to check in', 'سجّل الدخول لتسجيل وصولك')),
+            content: Text(PassportStore.instance.canVerify
+                ? ctx.tr('Something went wrong on our side. No stamp was added. Please try again later.',
+                    'حدث خطأ من جهتنا. لم يُضَف أي ختم. حاول لاحقًا.')
+                : ctx.tr('Stamps are saved to your account, and each visit is verified first. No stamp was added.',
+                    'تُحفظ الأختام في حسابك، ونتحقق من كل زيارة أولًا. لم يُضَف أي ختم.')),
             actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.tr('OK', 'حسناً')))],
           ),
         );
@@ -468,15 +495,14 @@ class _CheckInScreenState extends State<CheckInScreen> {
 
   Future<void> _qr() async {
     if (DemoMode.isActive) return _run(CheckInMethod.venueQr);
-    // No camera scanner is bundled yet (it ships with the backend), so say
-    // so instead of pretending to scan.
+    // No camera scanner is built yet, so say so instead of pretending to scan.
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(ctx.tr('QR scanning comes with check-in', 'مسح الرمز يأتي مع تسجيل الوصول')),
+        title: Text(ctx.tr('QR scanning isn’t ready yet', 'مسح الرمز غير جاهز بعد')),
         content: Text(ctx.tr(
-          'Scanning venue codes will be switched on together with verified check-ins. Nothing was added.',
-          'سيُفعَّل مسح رموز الأماكن مع تسجيل الوصول المؤكَّد. لم يُضَف شيء.',
+          'The app can’t scan venue codes yet. Use your location or a staff code instead. Nothing was added.',
+          'لا يستطيع التطبيق مسح رموز الأماكن بعد. استخدم موقعك أو رمز الموظف بدلًا من ذلك. لم يُضَف شيء.',
         )),
         actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.tr('OK', 'حسناً')))],
       ),

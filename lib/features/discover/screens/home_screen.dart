@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/brand/js_logo.dart';
+import '../../../core/data/backend.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../../../core/navigation/root_shell.dart';
 import '../../../core/theme/js_colors.dart';
@@ -9,10 +10,15 @@ import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../authentication/screens/login_screen.dart';
+import '../../bookings/data/booking_store.dart';
+import '../../bookings/models/group_trip.dart';
 import '../../bookings/screens/group_trips_screen.dart';
 import '../../experiences/screens/experiences_screen.dart';
 import '../../food/screens/restaurants_screen.dart';
+import '../../guides_providers/data/guide_directory.dart';
+import '../../guides_providers/models/guide_profile.dart';
 import '../../guides_providers/screens/guides_screen.dart';
+import '../../guides_providers/screens/live_guides_view.dart';
 import '../../hidden_gems/screens/hidden_gems_screen.dart';
 import '../../marketplace/listing_detail_screen.dart';
 import '../../map/screens/explore_map_screen.dart';
@@ -58,6 +64,9 @@ class _HomeScreenState extends State<HomeScreen> {
   final _scroll = ScrollController();
   DiscoverCategory? _category;
 
+  List<GroupTrip> _liveTrips = const [];
+  List<GuideProfile> _liveGuides = const [];
+
   void _selectCategory(DiscoverCategory? c) {
     setState(() => _category = c);
     // The experience tiles sit further down: bring the chips into view.
@@ -76,6 +85,28 @@ class _HomeScreenState extends State<HomeScreen> {
     DiscoverCatalogStore.instance.ensureLoaded();
     TripPlanStore.instance.ensureLoaded();
     PassportStore.instance.ensureLoaded();
+    _loadLiveTrips();
+    _loadLiveGuides();
+  }
+
+  Future<void> _loadLiveGuides() async {
+    try {
+      final guides = await GuideDirectory.source?.guides();
+      if (mounted && guides != null) setState(() => _liveGuides = guides);
+    } on BackendFailure {
+      // The section keeps its "profiles appear once" line.
+    }
+  }
+
+  /// Approved trips from the server. Sample trips are never shown here.
+  Future<void> _loadLiveTrips() async {
+    if (DemoMode.isActive) return;
+    try {
+      final list = await BookingStore.instance.groupTrips();
+      if (mounted && list.fromServer) setState(() => _liveTrips = list.trips);
+    } on Object {
+      // The section keeps its "will appear here" notice.
+    }
   }
 
   bool get _signedIn {
@@ -183,8 +214,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               gap,
               JsSectionHeader(
-                title: context.tr('Local experiences this week', 'تجارب محلية هذا الأسبوع'),
-                action: listings.isEmpty ? null : context.tr('See all', 'عرض الكل'),
+                title: _liveTrips.isEmpty
+                    ? context.tr('Local experiences this week', 'تجارب محلية هذا الأسبوع')
+                    : context.tr('Upcoming local trips', 'رحلات محلية قادمة'),
+                action: listings.isEmpty && _liveTrips.isEmpty ? null : context.tr('See all', 'عرض الكل'),
                 onAction: () => _open(const GroupTripsScreen()),
               ),
               JsLabel(
@@ -193,7 +226,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: c.textTertiary,
               ),
               const SizedBox(height: 12),
-              if (listings.isEmpty)
+              if (_liveTrips.isNotEmpty)
+                for (final t in _liveTrips.take(3))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: GroupTripCard(trip: t, onTap: () => _open(GroupTripDetailScreen(trip: t, store: BookingStore.instance))),
+                  )
+              else if (listings.isEmpty)
                 JsNotice(
                   tone: JsTone.brand,
                   icon: Icons.verified_outlined,
@@ -237,11 +276,19 @@ class _HomeScreenState extends State<HomeScreen> {
               }),
               gap,
               JsSectionHeader(
-                title: context.tr('Verified local people', 'أشخاص محليون موثّقون'),
+                title: _liveGuides.isEmpty
+                    ? context.tr('Verified local people', 'أشخاص محليون موثّقون')
+                    : context.tr('Local guides', 'المرشدون المحليون'),
                 action: context.tr('See all', 'عرض الكل'),
                 onAction: () => _open(const GuidesScreen()),
               ),
-              if (listings.isEmpty)
+              if (_liveGuides.isNotEmpty)
+                for (final g in _liveGuides.take(3))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: LiveGuideCard(g, source: GuideDirectory.source ?? const SupabaseGuideSource()),
+                  )
+              else if (listings.isEmpty)
                 JsLabel(context.tr('Profiles appear once guides and hosts are approved.', 'تظهر الملفات بعد اعتماد المرشدين والمضيفين.'), role: JsText.bodyS, color: c.textTertiary)
               else
                 for (final p in {for (final l in listings) l.providerName: l}.values.take(3))

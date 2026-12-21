@@ -2,20 +2,50 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/v5_kit.dart';
 import '../../discover/models/place_data.dart';
+import '../../guides_providers/data/guide_directory.dart';
+import '../../guides_providers/models/guide_profile.dart';
 import '../../guides_providers/models/provider_data.dart';
+import '../../guides_providers/screens/live_guides_view.dart';
 import '../data/booking_remote.dart';
 import '../data/booking_store.dart';
 import '../models/price_quote.dart';
 import '../widgets/booking_widgets.dart';
 import 'booking_confirmation_screen.dart';
 
+/// A guide that can be picked: a real profile, keyed by account id, or a
+/// sample guide, keyed by name.
+@immutable
+class _Choice {
+  const _Choice({required this.key, required this.name, required this.detail, this.image});
+
+  factory _Choice.sample(GuideInfo g) =>
+      _Choice(key: g.name, name: g.name, detail: '${g.location} · ${g.languages} · ★ ${g.rating}', image: g.image);
+
+  factory _Choice.profile(GuideProfile g) => _Choice(
+        key: g.id,
+        name: g.name,
+        detail: [g.regions.join(', '), g.languages.join(', '), if (g.hasRating) '★ ${g.averageRating.toStringAsFixed(1)}']
+            .where((s) => s.isNotEmpty)
+            .join(' · '),
+        image: g.photo,
+      );
+
+  final String key, name, detail;
+  final String? image;
+}
+
 /// Private guide booking (Figma page 18): guide & destination → date, time
 /// and people with an availability check → optional services → review.
 class PrivateGuideScreen extends StatefulWidget {
-  const PrivateGuideScreen({super.key, this.initialGuide, this.store});
+  const PrivateGuideScreen({super.key, this.initialGuide, this.initialProfile, this.store});
+
+  /// A sample guide (demo) or a real profile to start with.
   final GuideInfo? initialGuide;
+  final GuideProfile? initialProfile;
   final BookingStore? store;
 
   @override
@@ -25,7 +55,12 @@ class PrivateGuideScreen extends StatefulWidget {
 class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
   late final store = widget.store ?? BookingStore.instance;
   int step = 1;
-  late GuideInfo? guide = widget.initialGuide;
+  late _Choice? guide = switch ((widget.initialProfile, widget.initialGuide)) {
+    (final p?, _) => _Choice.profile(p),
+    (_, final g?) => _Choice.sample(g),
+    _ => null,
+  };
+  late Future<List<_Choice>> _guides = _loadGuides();
   PlaceData? destination;
   DateTime? date;
   TimeOfDay time = const TimeOfDay(hour: 9, minute: 0);
@@ -57,6 +92,12 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
     ),
   ];
 
+  Future<List<_Choice>> _loadGuides() async {
+    final source = GuideDirectory.source;
+    if (source == null) return [for (final g in demoGuides) _Choice.sample(g)];
+    return [for (final g in await source.guides()) _Choice.profile(g)];
+  }
+
   @override
   void dispose() {
     notes.dispose();
@@ -83,7 +124,7 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
     final start = _start;
     if (start == null || guide == null) return;
     setState(() => checking = true);
-    final a = await store.guideAvailability(guide!.name, start, hours);
+    final a = await store.guideAvailability(guide!.key, start, hours);
     if (mounted) {
       setState(() {
         availability = a;
@@ -98,7 +139,7 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
     final messenger = ScaffoldMessenger.of(context);
     try {
       final b = await store.requestPrivateGuide(
-        guideKey: guide!.name,
+        guideKey: guide!.key,
         guideName: guide!.name,
         destinationEn: destination!.name,
         destinationAr: destination!.name,
@@ -174,32 +215,27 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
   }
 
   List<Widget> _stepGuide(BuildContext context) {
-    final c = context.js;
     return [
       JsSectionHeader(title: context.tr('Choose a guide', 'اختر مرشدًا')),
       const SizedBox(height: 8),
-      for (final g in demoGuides) ...[
-        Material(
-          color: guide == g ? c.oliveTint : c.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(JsRadius.xl),
-            side: BorderSide(color: guide == g ? c.primary : c.border, width: guide == g ? 1.5 : 1),
-          ),
-          child: ListTile(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(JsRadius.xl)),
-            leading: CircleAvatar(backgroundImage: AssetImage(g.image)),
-            title: Text(g.name, style: JsType.of(context, JsText.labelL)),
-            subtitle: Text('${g.location} · ${g.languages} · ★ ${g.rating}',
-                style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
-            trailing: Icon(guide == g ? Icons.radio_button_checked : Icons.radio_button_unchecked, color: c.primary),
-            onTap: () => setState(() {
-              guide = g;
-              availability = null;
-            }),
-          ),
-        ),
-        const SizedBox(height: 8),
-      ],
+      FutureBuilder<List<_Choice>>(
+        future: _guides,
+        builder: (context, snap) {
+          if (snap.connectionState != ConnectionState.done) {
+            return const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()));
+          }
+          if (snap.hasError) {
+            return BackendErrorNotice(
+              error: snap.error!,
+              onRetry: () => setState(() {
+                _guides = _loadGuides();
+              }),
+            );
+          }
+          if (snap.data!.isEmpty) return const NoGuidesYet();
+          return Column(children: [for (final g in snap.data!) _guideTile(context, g)]);
+        },
+      ),
       const SizedBox(height: 12),
       JsSectionHeader(title: context.tr('Destination', 'الوجهة')),
       const SizedBox(height: 8),
@@ -212,6 +248,33 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
           ),
       ]),
     ];
+  }
+
+  Widget _guideTile(BuildContext context, _Choice g) {
+    final c = context.js;
+    final selected = guide?.key == g.key;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: selected ? c.oliveTint : c.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(JsRadius.xl),
+          side: BorderSide(color: selected ? c.primary : c.border, width: selected ? 1.5 : 1),
+        ),
+        child: ListTile(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(JsRadius.xl)),
+          leading: JsAvatar(g.name, asset: g.image),
+          title: Text(g.name, style: JsType.of(context, JsText.labelL)),
+          subtitle: Text(g.detail,
+              style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
+          trailing: Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked, color: c.primary),
+          onTap: () => setState(() {
+            guide = g;
+            availability = null;
+          }),
+        ),
+      ),
+    );
   }
 
   List<Widget> _stepDate(BuildContext context) {

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/js_image.dart';
 import '../data/booking_remote.dart';
 import '../data/booking_store.dart';
 import '../models/family_suitability.dart';
@@ -96,8 +97,8 @@ class _GroupTripsScreenState extends State<GroupTripsScreen> {
                 const SizedBox(height: 12),
                 if (!list.fromServer) ...[
                   const DeviceOnlyBanner(
-                    en: 'Sample trips. Live trips appear here once the booking service is connected; bookings made now are saved on this device only.',
-                    ar: 'رحلات تجريبية. ستظهر الرحلات الفعلية هنا بعد ربط خدمة الحجز؛ الحجوزات الآن تُحفظ على هذا الجهاز فقط.',
+                    en: 'Sample trips. JordanSide can’t be reached or you are in demo mode; bookings made now are saved on this device only.',
+                    ar: 'رحلات تجريبية. تعذّر الوصول إلى JordanSide أو أنك في الوضع التجريبي؛ الحجوزات الآن تُحفظ على هذا الجهاز فقط.',
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -292,7 +293,7 @@ class GroupTripCard extends StatelessWidget {
 
 Widget _photo(String? path, JsColors c) => path == null
     ? ColoredBox(color: c.oliveTint, child: Icon(Icons.landscape_outlined, color: c.textBrand, size: 40))
-    : Image.asset(path, fit: BoxFit.cover, errorBuilder: (_, __, ___) => ColoredBox(color: c.oliveTint));
+    : Image(image: jsImageProvider(path), fit: BoxFit.cover, errorBuilder: (_, __, ___) => ColoredBox(color: c.oliveTint));
 
 /// Trip details (Figma G3): what, when, who it suits, itinerary, seats.
 class GroupTripDetailScreen extends StatelessWidget {
@@ -481,6 +482,9 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final seatsGone = context.tr('Not enough seats left. Nothing was booked.', 'لا توجد مقاعد كافية. لم يتم أي حجز.');
     final tooLate = context.tr('Booking for this trip has closed.', 'أُغلق الحجز لهذه الرحلة.');
+    final signIn = context.tr('Sign in to reserve a seat. Nothing was booked.', 'سجّل الدخول لحجز مقعد. لم يتم أي حجز.');
+    final offline = context.tr('Can’t reach JordanSide. Nothing was booked.', 'تعذّر الوصول إلى JordanSide. لم يتم أي حجز.');
+    final notAllowed = context.tr('You can’t book this trip with this account.', 'لا يمكنك حجز هذه الرحلة بهذا الحساب.');
     try {
       final booking = await widget.store.bookGroupTrip(
         trip: widget.trip,
@@ -490,7 +494,15 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
       );
       nav.pushReplacement(MaterialPageRoute<void>(builder: (_) => BookingConfirmationScreen(booking: booking)));
     } on BookingRejected catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.code == 'cutoff_passed' ? tooLate : seatsGone)));
+      messenger.showSnackBar(SnackBar(
+        content: Text(switch (e.code) {
+          'cutoff_passed' || 'trip_unavailable' => tooLate,
+          'sign_in_required' => signIn,
+          'server_unavailable' => offline,
+          'not_allowed' => notAllowed,
+          _ => seatsGone,
+        }),
+      ));
     } on Object catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('$e')));
     } finally {
@@ -522,7 +534,10 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
         SectionCard(title: context.tr('Seats', 'المقاعد'), children: [
           Row(children: [
             Expanded(
-              child: Text(context.tr('${t.seatsLeft} seats left', '${t.seatsLeft} مقاعد متاحة'),
+              child: Text(
+                  t.seatsKnown
+                      ? context.tr('${t.seatsLeft} seats left', '${t.seatsLeft} مقاعد متاحة')
+                      : context.tr('Sign in to reserve', 'سجّل الدخول للحجز'),
                   style: JsType.of(context, JsText.bodyM, color: c.textSecondary)),
             ),
             CountStepper(value: seats, min: 1, max: t.seatsLeft.clamp(1, 10), onChanged: (v) => setState(() => seats = v)),

@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/widgets/js_back_button.dart';
+import '../../../core/widgets/js_components.dart';
 import '../../guides_providers/widgets/guides_widgets.dart';
 import '../../../core/theme/js_palette.dart';
+import '../data/notification_store.dart';
+import 'notification_list.dart';
 
-/// Notifications (Figma F1/F2). There is no notification service yet, so this
-/// shows the designed empty state (F2) rather than invented messages.
+/// Notifications (Figma F1/F2): the signed-in user's inbox from the server.
+/// Guests and demo mode see the empty state, never invented messages.
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final source = NotificationInbox.source;
     return Scaffold(
       backgroundColor: gpCream,
       appBar: AppBar(
@@ -24,7 +28,7 @@ class NotificationsScreen extends StatelessWidget {
           child: JsBackButton(),
         ),
         title: Text(
-          'Notifications',
+          context.tr('Notifications', 'الإشعارات'),
           style: TextStyle(
             fontSize: 15,
             color: gpInk,
@@ -32,7 +36,7 @@ class NotificationsScreen extends StatelessWidget {
           ),
         ),
       ),
-      body: Center(
+      body: source != null ? NotificationList(source: source) : Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Column(
@@ -52,10 +56,10 @@ class NotificationsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
-              gpTitle("You're all caught up", size: 21),
+              gpTitle(context.tr("You're all caught up", 'لا جديد لديك'), size: 21),
               const SizedBox(height: 8),
               Text(
-                'Booking updates, trip reminders and messages will appear here.',
+                context.tr('Booking updates appear here once you sign in.', 'تظهر هنا تحديثات الحجوزات بعد تسجيل الدخول.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13, color: gpSoft, height: 1.4),
               ),

@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/js_image.dart';
 
 import '../models/discover_item.dart';
 import '../models/place_data.dart';
@@ -50,8 +51,8 @@ Color get edge => JsPalette.border;
 Color get sand => JsPalette.surfaceAlt;
 
 Widget placePhoto(String path, {double? width, double? height}) {
-  return Image.asset(
-    path,
+  return Image(
+    image: jsImageProvider(path),
     width: width,
     height: height,
     fit: BoxFit.cover,

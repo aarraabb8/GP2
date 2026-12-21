@@ -5,9 +5,11 @@ import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
 import '../data/booking_remote.dart';
 import '../data/booking_store.dart';
+import '../data/booking_support.dart';
 import '../models/booking.dart';
 import '../models/cancellation_policy.dart';
 import '../widgets/booking_widgets.dart';
+import 'booking_support_screens.dart';
 import 'group_trips_screen.dart';
 import 'private_guide_screen.dart';
 
@@ -262,6 +264,8 @@ class BookingDetailScreen extends StatelessWidget {
               RefundTimeline(booking: b),
             ],
             const SizedBox(height: 16),
+            if (BookingHelpDesk.support case final support? when b.source == BookingSource.server)
+              BookingAftercare(key: ValueKey('${b.id}-${b.status.name}'), booking: b, support: support, now: store.now()),
             if (canCancel)
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(foregroundColor: c.danger, side: BorderSide(color: c.danger)),

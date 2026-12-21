@@ -8,8 +8,7 @@ import '../models/group_trip.dart';
 import '../models/money.dart';
 
 /// The booking backend is not reachable for this user: not signed in, demo
-/// mode, or the bookings tables / functions are not deployed yet (the GP1
-/// integration migration is still awaiting review — see supabase/README.md).
+/// mode, offline, or a table / function is missing on the server.
 /// Callers fall back to on-device storage.
 class BookingBackendUnavailable implements Exception {
   const BookingBackendUnavailable(this.reason);
@@ -63,9 +62,9 @@ class Participant {
 class SupabaseBookingRemote implements BookingRemote {
   const SupabaseBookingRemote();
 
-  SupabaseClient get _db {
+  SupabaseClient _client({required bool public}) {
     if (DemoMode.isActive) throw const BookingBackendUnavailable('demo');
-    if (DemoMode.currentUserId() == null) throw const BookingBackendUnavailable('signed_out');
+    if (!public && DemoMode.currentUserId() == null) throw const BookingBackendUnavailable('signed_out');
     try {
       return Supabase.instance.client;
     } catch (_) {
@@ -75,13 +74,14 @@ class SupabaseBookingRemote implements BookingRemote {
 
   /// Runs [op] and turns "table/function missing" and network errors into
   /// [BookingBackendUnavailable].
-  Future<T> _guard<T>(Future<T> Function(SupabaseClient db) op) async {
-    final db = _db;
+  Future<T> _guard<T>(Future<T> Function(SupabaseClient db) op, {bool public = false}) async {
+    final db = _client(public: public);
     try {
       return await op(db);
     } on PostgrestException catch (e) {
       const missing = {'PGRST205', 'PGRST202', '42P01', '42883', 'PGRST106'};
       if (missing.contains(e.code)) throw BookingBackendUnavailable('not_deployed:${e.code}');
+      if (e.code == '42501') throw BookingRejected('not_allowed', e.message);
       final msg = e.message;
       for (final code in const ['not_enough_seats', 'trip_unavailable', 'cutoff_passed', 'not_allowed', 'too_late']) {
         if (msg.contains(code)) throw BookingRejected(code, msg);
@@ -100,7 +100,7 @@ class SupabaseBookingRemote implements BookingRemote {
   }
 
   @override
-  Future<BookingConfig> loadConfig() => _guard((db) async {
+  Future<BookingConfig> loadConfig() => _guard(public: !DemoMode.hasRealUser, (db) async {
         final row = await db.from('booking_settings').select().eq('id', 1).maybeSingle();
         if (row == null) return const BookingConfig();
         final unit = row['guide_fee_unit'] as String?;
@@ -119,14 +119,22 @@ class SupabaseBookingRemote implements BookingRemote {
       });
 
   @override
-  Future<List<GroupTrip>> publishedTrips() => _guard((db) async {
+  Future<List<GroupTrip>> publishedTrips() {
+    final guest = !DemoMode.isActive && !DemoMode.hasRealUser;
+    return _guard(public: guest, (db) async {
+        // Seat counts are in the view, which only signed-in users may read.
+        // Guides may also read their own unapproved trips; those are not
+        // offered to travellers.
         final rows = await db
-            .from('group_trips_public')
+            .from(guest ? 'group_trips' : 'group_trips_public')
             .select()
+            .eq('published', true)
+            .eq('review_status', 'approved')
             .gte('starts_at', DateTime.now().toUtc().toIso8601String())
             .order('starts_at');
         return [for (final r in rows) GroupTrip.fromJson(r)];
       });
+  }
 
   @override
   Future<Booking> bookGroupTrip({required GroupTrip trip, required int seats, required List<String> serviceIds, String? notes}) =>
