@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/discover_item.dart';
 import '../widgets/discover_widgets.dart';
 import '../../../core/theme/js_palette.dart';
 
@@ -138,7 +139,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
               const SizedBox(height: 9),
 
               chips(
-                ['All', 'Hiking', 'Culture', 'Camping', 'Nature'],
+                ['All', for (final c in DiscoverCategory.values) c.nameEn],
                 activity,
                 (value) {
                   setState(() {

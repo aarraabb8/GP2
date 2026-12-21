@@ -4,7 +4,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 
+import '../models/discover_item.dart';
 import '../models/place_data.dart';
+import 'category_widgets.dart';
 import '../../../core/navigation/root_shell.dart';
 import '../../profile/screens/profile_screen.dart';
 import '../../../core/theme/js_palette.dart';
@@ -114,6 +116,8 @@ class PlaceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final item = place;
+    if (item is DiscoverItem) return DiscoverCard(item: item, onTap: onOpen);
     final c = context.js;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),

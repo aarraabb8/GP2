@@ -82,7 +82,7 @@ Future<void> planTripForPlace(BuildContext context, PlaceData place) async {
   final plan = await TripPlanStore.instance.createPlan(
     title: place.name,
     region: place.region,
-    image: place.image,
+    image: place.image.isEmpty ? null : place.image,
   );
   navigator.push(
     MaterialPageRoute<void>(builder: (_) => TripDetailsScreen(planId: plan.id)),

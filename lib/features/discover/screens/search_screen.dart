@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../models/place_data.dart';
+import '../data/discover_store.dart';
+import '../../../core/widgets/js_components.dart';
 import '../widgets/discover_widgets.dart';
 import 'results_screen.dart';
 import '../../../core/theme/js_palette.dart';
@@ -24,6 +25,9 @@ class _SearchScreenState extends State<SearchScreen> {
   void initState() {
     super.initState();
     loadRecentSearches();
+    DiscoverCatalogStore.instance.ensureLoaded().then((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   Future<void> loadRecentSearches() async {
@@ -83,15 +87,8 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final term = controller.text.trim().toLowerCase();
-
-    final suggestions = demoPlaces
-        .where((place) {
-          return term.isEmpty ||
-              place.name.toLowerCase().contains(term) ||
-              place.region.toLowerCase().contains(term) ||
-              place.category.toLowerCase().contains(term);
-        })
+    final suggestions = DiscoverCatalogStore.instance.items
+        .where((place) => place.matches(controller.text))
         .take(4)
         .toList();
 
@@ -128,11 +125,11 @@ class _SearchScreenState extends State<SearchScreen> {
                               setState(() {});
                             },
                             onSubmitted: search,
-                            decoration: const InputDecoration(
-                              hintText: 'Search places',
+                            decoration: InputDecoration(
+                              hintText: context.tr('Search places', 'ابحث عن أماكن'),
                               border: InputBorder.none,
                               isDense: true,
-                              hintStyle: TextStyle(fontSize: 12),
+                              hintStyle: const TextStyle(fontSize: 12),
                             ),
                             style: const TextStyle(fontSize: 13),
                           ),
@@ -185,14 +182,14 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
                 ),
                 title: Text(
-                  place.name,
+                  place.nameOf(context),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 subtitle: Text(
-                  place.region,
+                  place.locationOf(context),
                   style: TextStyle(fontSize: 11, color: soft),
                 ),
                 trailing: Icon(
@@ -200,7 +197,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   color: soft,
                   size: 17,
                 ),
-                onTap: () => search(place.name),
+                onTap: () => search(place.nameOf(context)),
               ),
             ),
 

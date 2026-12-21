@@ -14,7 +14,6 @@ import '../../experiences/screens/experiences_screen.dart';
 import '../../food/screens/restaurants_screen.dart';
 import '../../guides_providers/screens/guides_screen.dart';
 import '../../hidden_gems/screens/hidden_gems_screen.dart';
-import '../../map/data/map_points.dart';
 import '../../marketplace/listing_detail_screen.dart';
 import '../../map/screens/explore_map_screen.dart';
 import '../../notifications/screens/notifications_screen.dart';
@@ -30,14 +29,20 @@ import '../../trips/data/trip_plan_store.dart';
 import '../../trips/models/trip_plan.dart';
 import '../../trips/screens/my_trips_screen.dart';
 import '../../trips/screens/trip_details_screen.dart';
+import '../data/discover_store.dart';
+import '../models/discover_item.dart';
+import '../widgets/category_widgets.dart';
 import '../widgets/discover_widgets.dart';
 import 'search_screen.dart';
 
 /// Home V5 (Figma page 11 · H1 signed in, H2 guest).
 ///
-/// Header · search · quick filters · your next trip · local experiences this
+/// Header · search · category filter · shortcuts · your next trip · local experiences this
 /// week · find by experience · verified local people · passport progress ·
 /// plan CTA · explore by region.
+///
+/// Choosing a category replaces the sections below the chips with matching
+/// places and activities, on this page. "All" brings the sections back.
 ///
 /// Local experiences come from approved providers via the backend, which is
 /// not connected yet: in a demo session they are DEMO listings marked
@@ -50,9 +55,25 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final _scroll = ScrollController();
+  DiscoverCategory? _category;
+
+  void _selectCategory(DiscoverCategory? c) {
+    setState(() => _category = c);
+    // The experience tiles sit further down: bring the chips into view.
+    if (_scroll.hasClients && _scroll.offset > 0) _scroll.jumpTo(0);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
+    DiscoverCatalogStore.instance.ensureLoaded();
     TripPlanStore.instance.ensureLoaded();
     PassportStore.instance.ensureLoaded();
   }
@@ -112,6 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
         bottom: false,
         child: JsReadableWidth(
           child: ListView(
+            controller: _scroll,
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
               signedIn
@@ -132,21 +154,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 onFilter: () => _open(const SearchScreen()),
               ),
               const SizedBox(height: 10),
-              SizedBox(
-                height: 40,
-                child: ListView(scrollDirection: Axis.horizontal, children: [
-                  for (final (label, page) in <(String, Widget)>[
-                    (context.tr('This weekend', 'هذا الأسبوع'), const GroupTripsScreen()),
-                    (context.tr('Food', 'أكل'), const RestaurantsScreen()),
-                    (context.tr('Hiking', 'مشي'), const ExploreMapScreen(initialCategory: MapCategory.place)),
-                    (context.tr('Experiences', 'التجارب'), const ExperiencesScreen()),
-                    (context.tr('Hidden gems', 'جواهر خفية'), const HiddenGemsScreen()),
-                  ]) ...[
-                    JsChip(label: label, selected: false, onTap: () => _open(page)),
-                    const SizedBox(width: 8),
-                  ],
-                ]),
-              ),
+              DiscoverCategoryBar(selected: _category, onSelected: _selectCategory),
+              if (_category != null) _CategoryResults(category: _category!, onShowAll: () => _selectCategory(null)) else ...[
+              const SizedBox(height: 2),
+              DiscoverShortcuts(compact: true, items: [
+                (Icons.event_outlined, context.tr('This weekend', 'هذا الأسبوع'), () => _open(const GroupTripsScreen())),
+                (Icons.restaurant_outlined, context.tr('Food', 'أكل'), () => _open(const RestaurantsScreen())),
+                (Icons.local_activity_outlined, context.tr('Experiences', 'التجارب'), () => _open(const ExperiencesScreen())),
+                (Icons.diamond_outlined, context.tr('Hidden gems', 'جواهر خفية'), () => _open(const HiddenGemsScreen())),
+              ]),
               ListenableBuilder(
                 listenable: TripPlanStore.instance,
                 builder: (context, _) {
@@ -198,19 +214,19 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 8),
               LayoutBuilder(builder: (context, box) {
                 final w = (box.maxWidth - 12) / 2;
-                final tiles = <(String, String, String, Widget)>[
-                  (JsImages.food, context.tr('Food & home cooking', 'أكل وطبخ منزلي'), context.tr('Cook and eat with families', 'اطبخ وكُل مع العائلات'), const ExperiencesScreen()),
-                  (JsImages.dana, context.tr('Hiking & trails', 'مشي ومسارات'), context.tr('Guided day hikes', 'مشي نهاري مع مرشد'), const GroupTripsScreen()),
-                  (JsImages.camp, context.tr('Desert & camping', 'صحراء وتخييم'), context.tr('With licensed operators', 'مع مشغّلين مرخّصين'), const GroupTripsScreen()),
-                  (JsImages.salt, context.tr('Crafts & culture', 'حرف وثقافة'), context.tr('Workshops, music, markets', 'ورش وموسيقى وأسواق'), const HiddenGemsScreen()),
+                final tiles = <(String, String, String, VoidCallback)>[
+                  (JsImages.food, context.tr('Food & home cooking', 'أكل وطبخ منزلي'), context.tr('Cook and eat with families', 'اطبخ وكُل مع العائلات'), () => _open(const ExperiencesScreen())),
+                  (JsImages.dana, context.tr('Hiking & trails', 'مشي ومسارات'), context.tr('Forests, canyons, peaks', 'غابات وأودية وقمم'), () => _selectCategory(DiscoverCategory.hiking)),
+                  (JsImages.camp, context.tr('Desert & camping', 'صحراء وتخييم'), context.tr('Nights under the stars', 'ليالٍ تحت النجوم'), () => _selectCategory(DiscoverCategory.camping)),
+                  (JsImages.salt, context.tr('Crafts & culture', 'حرف وثقافة'), context.tr('Museums, music, old towns', 'متاحف وموسيقى وبلدات قديمة'), () => _selectCategory(DiscoverCategory.cultural)),
                 ];
                 return Wrap(spacing: 12, runSpacing: 12, children: [
-                  for (final (img, t, s, page) in tiles)
+                  for (final (img, t, s, onTap) in tiles)
                     SizedBox(
                       width: w,
                       child: InkWell(
                         borderRadius: BorderRadius.circular(JsRadius.xl),
-                        onTap: () => _open(page),
+                        onTap: onTap,
                         child: JsPhoto(img, height: 112, overlay: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                           JsLabel(t, role: JsText.labelL, color: jsOnImage, maxLines: 2),
                           JsLabel(s, role: JsText.bodyS, color: jsOnImage, maxLines: 1),
@@ -287,6 +303,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
               ]),
+              ],
             ],
           ),
         ),
@@ -298,6 +315,37 @@ class _HomeScreenState extends State<HomeScreen> {
         listing: l,
         onSeeInPlan: () => _tab(RootTab.plan, const TripPlannerScreen()),
       ));
+}
+
+/// Places and activities of one category, shown inside Home.
+class _CategoryResults extends StatelessWidget {
+  const _CategoryResults({required this.category, required this.onShowAll});
+  final DiscoverCategory category;
+  final VoidCallback onShowAll;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: DiscoverCatalogStore.instance,
+        builder: (context, _) {
+          final store = DiscoverCatalogStore.instance;
+          if (!store.isLoaded) return DiscoverLoading(failed: store.hasFailed);
+          final items = filterDiscover(store.items, category: category);
+          return Padding(
+            padding: const EdgeInsets.only(top: 20),
+            child: FadeOnChange(
+              value: category,
+              builder: (context, opacity) => FadeTransition(
+                opacity: opacity,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  DiscoverResultsHeader(count: items.length, category: category),
+                  if (items.isEmpty) DiscoverEmpty(category: category, onShowAll: onShowAll),
+                  for (final i in items) DiscoverCard(key: ValueKey(i.id), item: i),
+                ]),
+              ),
+            ),
+          );
+        },
+      );
 }
 
 class _SignedInHeader extends StatelessWidget {

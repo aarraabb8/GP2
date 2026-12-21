@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../data/discover_store.dart';
+import '../models/discover_item.dart';
 import '../models/place_data.dart';
 import '../widgets/discover_widgets.dart';
 
@@ -23,18 +25,21 @@ class _ResultsScreenState extends State<ResultsScreen> {
   String activity = 'All';
   String region = 'All';
 
-  RangeValues price = const RangeValues(0, 100);
+  static const fullPriceRange = RangeValues(0, 100);
+  RangeValues price = fullPriceRange;
+
+  @override
+  void initState() {
+    super.initState();
+    DiscoverCatalogStore.instance.ensureLoaded().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
 
   List<PlaceData> get filteredPlaces {
-    final query = widget.query.toLowerCase().trim();
-
-    return demoPlaces.where((place) {
-      // Search by name, region, or category
-      final textMatch =
-          query.isEmpty ||
-          place.name.toLowerCase().contains(query) ||
-          place.region.toLowerCase().contains(query) ||
-          place.category.toLowerCase().contains(query);
+    return DiscoverCatalogStore.instance.items.where((place) {
+      // Search by name, region, category or description, in both languages
+      final textMatch = place.matches(widget.query);
 
       // Activity filter
       final activityMatch =
@@ -49,10 +54,12 @@ class _ResultsScreenState extends State<ResultsScreen> {
       // Price filter
       final placePrice = double.tryParse(place.price);
 
+      // The untouched slider means "any price", also above its maximum.
       final priceMatch =
+          price == fullPriceRange ||
           placePrice != null &&
-          placePrice >= price.start &&
-          placePrice <= price.end;
+              placePrice >= price.start &&
+              placePrice <= price.end;
 
       return textMatch && activityMatch && regionMatch && priceMatch;
     }).toList();
@@ -148,11 +155,13 @@ class _ResultsScreenState extends State<ResultsScreen> {
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 children: [
-                  ...['Hiking', 'Camping', 'Culture'].map(
-                    (category) => Padding(
-                      padding: const EdgeInsets.only(right: 7),
+                  ...DiscoverCategory.values.map((c) => (c.nameEn, c.label(context))).map(
+                    ((String, String) option) {
+                    final (category, label) = option;
+                    return Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 7),
                       child: ActionChip(
-                        label: Text(category),
+                        label: Text(label),
                         onPressed: () {
                           setState(() {
                             activity = activity == category ? 'All' : category;
@@ -166,7 +175,8 @@ class _ResultsScreenState extends State<ResultsScreen> {
                           fontSize: 11,
                         ),
                       ),
-                    ),
+                    );
+                    },
                   ),
 
                   // Open advanced filters
