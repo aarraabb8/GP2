@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/demo/demo_mode.dart';
 import '../../../core/widgets/js_back_button.dart';
 
+import 'auth_gate.dart';
 import 'onboarding_storage.dart';
 import '../../../core/navigation/root_shell.dart';
 import '../../../core/theme/js_palette.dart';
@@ -464,11 +467,16 @@ class _AllSetScreenState extends State<AllSetScreen> {
 
       await OnboardingStorage.markCompleted(userId);
 
+      final realUser = DemoMode.hasRealUser;
+      if (realUser) unawaited(OnboardingStorage.markAccountCompleted());
+
       if (!mounted) return;
 
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const RootShell()),
+        MaterialPageRoute(
+          builder: (_) => realUser ? const AuthGate() : const RootShell(),
+        ),
         (route) => false,
       );
     } catch (_) {

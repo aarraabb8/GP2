@@ -85,8 +85,12 @@ class ProfileScreen extends StatelessWidget {
     try {
       await Supabase.instance.client.auth.signOut();
     } on AuthException catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(error.message)));
-      return;
+      // Offline, the device is already signed out; only telling the server
+      // failed. Staying here would show an account that is gone.
+      if (Supabase.instance.client.auth.currentSession != null) {
+        messenger.showSnackBar(SnackBar(content: Text(error.message)));
+        return;
+      }
     }
     navigator.pushAndRemoveUntil(
       MaterialPageRoute<void>(builder: (_) => const WelcomeScreen()),

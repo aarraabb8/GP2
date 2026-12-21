@@ -3,11 +3,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'account_recovery_screen.dart';
 import 'signup_screen.dart';
-import 'interests_screen.dart';
-import 'onboarding_storage.dart';
+import 'auth_gate.dart';
+import 'otp_verification_screen.dart';
 import '../../../core/demo/demo_bar.dart';
 import '../../../core/demo/demo_mode.dart';
-import '../../../core/navigation/root_shell.dart';
 import '../../../core/widgets/js_back_button.dart';
 import '../../../core/theme/js_palette.dart';
 
@@ -63,18 +62,10 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       if (response.session != null && response.user != null) {
-        final completed = await OnboardingStorage.isCompleted(
-          response.user!.id,
-        );
-
-        if (!mounted) return;
-
+        // AuthGate opens Home, or onboarding if it was never finished.
         Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(
-            builder: (_) =>
-                completed ? const RootShell() : const InterestsScreen(),
-          ),
+          MaterialPageRoute(builder: (_) => const AuthGate()),
           (route) => false,
         );
       } else {
@@ -88,7 +79,10 @@ class _LoginScreenState extends State<LoginScreen> {
       if (message.contains('invalid login credentials')) {
         showMessage('Incorrect email or password.');
       } else if (message.contains('email not confirmed')) {
-        showMessage('Please verify your email before logging in.');
+        showMessage(
+          'Please verify your email before logging in.',
+          action: SnackBarAction(label: 'Enter code', onPressed: openVerification),
+        );
       } else {
         showMessage(error.message);
       }
@@ -103,10 +97,23 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  void showMessage(String message) {
+  void showMessage(String message, {SnackBarAction? action}) {
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ).showSnackBar(SnackBar(content: Text(message), action: action));
+  }
+
+  // For someone who closed the app before entering the sign-up code.
+  void openVerification() {
+    if (!mounted) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            OtpVerificationScreen(email: emailController.text.trim()),
+      ),
+    );
   }
 
   void openAccountRecovery() {

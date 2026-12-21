@@ -258,7 +258,8 @@ class DiscoverCard extends StatelessWidget {
                 if (item.durationOf(context).isNotEmpty) JsLabel(item.durationOf(context), role: JsText.bodyS, color: c.textSecondary),
                 if (item.difficulty != null && item.isActivity)
                   JsLabel(item.difficulty!.label(context), role: JsText.bodyS, color: c.textSecondary),
-                if (cost != null && cost > 0) JsLabel(jodText(context, '$cost'), role: JsText.labelM),
+                if (cost != null && cost > 0)
+                  JsLabel('${jodText(context, '$cost')} ${context.tr('demo', 'تجريبي')}', role: JsText.labelM),
               ]),
             ]),
           ),

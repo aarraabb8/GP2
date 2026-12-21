@@ -171,6 +171,12 @@ void main() {
       expect(demoDiscoverItems, before);
     });
 
+    test('both Arabic spellings of Petra find the same places', () {
+      List<String> ids(String q) => [for (final i in filterDiscover(demoDiscoverItems, query: q)) i.id];
+      expect(ids('البتراء'), isNotEmpty);
+      expect(ids('البتراء'), ids('البترا'));
+    });
+
     test('Arabic search ignores hamza and diacritics', () {
       expect(filterDiscover(demoDiscoverItems, query: 'ام قيس').map((i) => i.id), contains('umm-qais'));
       expect(filterDiscover(demoDiscoverItems, query: 'عمان').map((i) => i.id), contains('jordan-museum'));

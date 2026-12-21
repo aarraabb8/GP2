@@ -155,7 +155,8 @@ class DiscoverItem extends PlaceData {
     return words.every(text.contains);
   }
 
-  static final _marks = RegExp('[\u064B-\u0652\u0640’‘\']');
+  // \u0621 is the bare hamza, so البتراء and البترا match.
+  static final _marks = RegExp('[\u0621\u064B-\u0652\u0640’‘\']');
   static final _alef = RegExp('[أإآ]');
   static final _gaps = RegExp(r'[\s\-،,]+');
 

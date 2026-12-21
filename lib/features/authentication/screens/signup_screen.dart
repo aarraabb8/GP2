@@ -176,6 +176,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
           context,
           MaterialPageRoute(builder: (_) => const InterestsScreen()),
         );
+      } else if (response.user?.identities?.isEmpty ?? false) {
+        // Supabase answers like this for an address that already has an
+        // account. It sends no code, so the code screen would be a dead end.
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('This email already has an account. Please log in.'),
+          ),
+        );
       } else {
         Navigator.push(
           context,

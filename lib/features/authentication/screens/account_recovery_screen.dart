@@ -60,6 +60,9 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
 
   @override
   void dispose() {
+    // Leaving before the new password is saved must not keep the user signed
+    // in through the emailed code.
+    if (_verified) _endRecoverySession();
     _email.dispose();
     _password.dispose();
     _confirm.dispose();
@@ -169,6 +172,14 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
     }
   }
 
+  Future<void> _endRecoverySession() async {
+    try {
+      await Supabase.instance.client.auth.signOut();
+    } catch (_) {
+      // The device is signed out first; only telling the server failed.
+    }
+  }
+
   Future<void> _updatePassword() async {
     if (_busy ||
         !_verified ||
@@ -206,7 +217,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
       _confirm.clear();
       _go(_RecoveryStep.success);
       // Leave the recovery session before returning to the login screen.
-      await Supabase.instance.client.auth.signOut();
+      await _endRecoverySession();
     } on AuthException catch (error) {
       _message(error.message);
     } catch (_) {
@@ -224,7 +235,13 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
       _RecoveryStep.wrongCode,
       _RecoveryStep.newPassword,
     }.contains(_step);
-    return Scaffold(
+    return PopScope(
+      // System Back does what the header button does.
+      canPop: _step == _RecoveryStep.email || _step == _RecoveryStep.success,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: Scaffold(
       backgroundColor: _bg,
       body: SafeArea(
         child: Column(
@@ -246,6 +263,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
               ),
           ],
         ),
+      ),
       ),
     );
   }
