@@ -304,10 +304,10 @@ void main() {
     testWidgets('Hiking filters Home itself; All brings the sections back', (tester) async {
       await pump(tester, const HomeScreen());
       final start = routes.pushes;
-      expect(find.text('Local experiences this week'), findsOneWidget);
+      expect(find.text('Trips with locals'), findsOneWidget);
       await tapChip(tester, 'Hiking');
       expect(routes.pushes, start);
-      expect(find.text('Local experiences this week'), findsNothing);
+      expect(find.text('Trips with locals'), findsNothing);
       expect(find.text('13 results'), findsOneWidget);
       expect(shown(tester).map((i) => i.id).toSet(), idsOf(DiscoverCategory.hiking));
 
@@ -319,7 +319,7 @@ void main() {
       expect(selected(tester), DiscoverCategory.hiking);
 
       await tapChip(tester, 'All');
-      expect(find.text('Local experiences this week'), findsOneWidget);
+      expect(find.text('Trips with locals'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

@@ -16,9 +16,9 @@
       "problemMatcher": []
     },
     {
-      "label": "JS: demo web server :8787",
+      "label": "JS: web server :8787",
       "type": "shell",
-      "command": "flutter run -d web-server --web-port 8787 --web-hostname localhost --dart-define=JORDANSIDE_DEMO=true --print-dtd",
+      "command": "flutter run -d web-server --web-port 8787 --web-hostname localhost --print-dtd",
       "isBackground": true,
       "problemMatcher": []
     }

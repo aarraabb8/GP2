@@ -7,7 +7,7 @@ import '../../../core/widgets/js_back_button.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../bookings/models/money.dart';
-import '../../trips/trip_actions.dart';
+import '../../bookings/widgets/place_trips.dart';
 import '../models/live_destination.dart';
 import 'category_widgets.dart';
 
@@ -27,7 +27,7 @@ class LiveDestinationView extends StatelessWidget {
     final best = context.tr(item.bestTimeEn ?? '', item.bestTimeAr ?? item.bestTimeEn ?? '');
     final tips = context.isRtl && item.tipsAr.isNotEmpty ? item.tipsAr : item.tipsEn;
     const gap = SizedBox(height: 24);
-    return Scaffold(
+    return PlaceTripsScope(place: item, child: Scaffold(
       backgroundColor: c.canvas,
       body: Column(children: [
         Expanded(
@@ -57,6 +57,8 @@ class LiveDestinationView extends StatelessWidget {
                     JsLabel(item.nameOf(context), role: JsText.h1),
                     const SizedBox(height: 8),
                     JsIconLine(Icons.place_outlined, item.locationOf(context)),
+                    const SizedBox(height: 16),
+                    const PlaceTripsSection(),
                     if (summary.isNotEmpty) ...[const SizedBox(height: 16), JsLabel(summary, role: JsText.title)],
                     const SizedBox(height: 10),
                     JsLabel(item.descriptionOf(context), role: JsText.bodyL, color: c.textSecondary),
@@ -133,17 +135,11 @@ class LiveDestinationView extends StatelessWidget {
           decoration: BoxDecoration(color: c.surface, border: Border(top: BorderSide(color: c.border))),
           padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.paddingOf(context).bottom),
           child: JsReadableWidth(
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => planTripForPlace(context, item),
-                child: Text(context.tr('Plan your trip', 'خطّط رحلتك')),
-              ),
-            ),
+            child: const SizedBox(width: double.infinity, child: PlaceTripsButton()),
           ),
         ),
       ]),
-    );
+    ));
   }
 
   String _checkedOn(BuildContext context) {
@@ -302,13 +298,13 @@ class _PhotoPagerState extends State<_PhotoPager> {
           IconButton(
             tooltip: context.tr('Previous photo', 'الصورة السابقة'),
             onPressed: () => _go(-1),
-            icon: Icon(context.isRtl ? Icons.chevron_right : Icons.chevron_left),
+            icon: Icon(Icons.chevron_left),
           ),
           JsLabel(bidi('${_index + 1}/${widget.photos.length}'), role: JsText.labelM),
           IconButton(
             tooltip: context.tr('Next photo', 'الصورة التالية'),
             onPressed: () => _go(1),
-            icon: Icon(context.isRtl ? Icons.chevron_left : Icons.chevron_right),
+            icon: Icon(Icons.chevron_right),
           ),
         ],
       ]),

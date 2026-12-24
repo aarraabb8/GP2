@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../trip_actions.dart' show planTitle;
 import '../../bookings/data/booking_store.dart';
+import '../../cooks/data/cook_store.dart';
+import '../../cooks/models/cook.dart';
+import '../../cooks/screens/cook_screens.dart' show FoodOrderTile;
 import '../../bookings/screens/my_bookings_screen.dart';
 import '../../bookings/screens/trip_day_screens.dart';
 import '../../transport/data/ride_store.dart';
@@ -49,7 +52,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
   }
 
   Future<void> _load() async {
-    await Future.wait([store.ensureLoaded(), bookings.ensureLoaded(), rides.ensureLoaded()]);
+    await Future.wait([store.ensureLoaded(), bookings.ensureLoaded(), rides.ensureLoaded(), CookStore.instance.ensureLoaded()]);
     if (mounted) setState(() => loading = false);
   }
 
@@ -66,7 +69,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
       bottomNavigationBar: DiscoverNav(selected: 3, onTap: (_) {}),
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: Listenable.merge([store, bookings, rides]),
+          listenable: Listenable.merge([store, bookings, rides, CookStore.instance]),
           builder: (context, _) {
             final now = bookings.now();
             final all = bookings.bookings;
@@ -88,10 +91,13 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
               for (final r in rides.visitorRides.reversed)
                 if (!r.isWaiting(now) && !r.isActive) r,
             ];
+            bool foodOpen(FoodOrder o) => o.isWaiting(now) || o.isActive;
+            final foodSoon = [for (final o in CookStore.instance.visitorOrders) if (foodOpen(o)) o];
+            final foodPast = [for (final o in CookStore.instance.visitorOrders) if (!foodOpen(o)) o];
             final labels = [
-              '${context.tr('Upcoming', 'القادمة')} · ${upcoming.length + rideSoon.length}',
+              '${context.tr('Upcoming', 'القادمة')} · ${upcoming.length + rideSoon.length + foodSoon.length}',
               '${context.tr('Plans', 'الخطط')} · ${store.plans.length}',
-              '${context.tr('Past', 'السابقة')} · ${past.length + ridePast.length}',
+              '${context.tr('Past', 'السابقة')} · ${past.length + ridePast.length + foodPast.length}',
             ];
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
@@ -115,7 +121,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                 if (loading)
                   const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: CircularProgressIndicator()))
                 else if (tab == 0) ...[
-                  if (upcoming.isEmpty && rideSoon.isEmpty)
+                  if (upcoming.isEmpty && rideSoon.isEmpty && foodSoon.isEmpty)
                     StateMessage(
                       icon: Icons.luggage_outlined,
                       title: context.tr('No upcoming trips', 'لا رحلات قادمة'),
@@ -130,6 +136,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                       child: BookingTile(booking: b, onTap: () => _openBooking(b.id)),
                     ),
                   for (final r in rideSoon) Padding(padding: const EdgeInsets.only(bottom: 12), child: RideTile(ride: r)),
+                  for (final o in foodSoon) Padding(padding: const EdgeInsets.only(bottom: 12), child: FoodOrderTile(order: o)),
                 ] else if (tab == 1) ...[
                   if (store.plans.isEmpty)
                     StateMessage(
@@ -150,7 +157,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                     onTap: () => gpOpen(context, const TripHistoryScreen()),
                   ),
                   const SizedBox(height: 12),
-                  if (past.isEmpty && ridePast.isEmpty)
+                  if (past.isEmpty && ridePast.isEmpty && foodPast.isEmpty)
                     StateMessage(
                       icon: Icons.verified_outlined,
                       title: context.tr('No past trips yet', 'لا رحلات سابقة بعد'),
@@ -162,6 +169,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                       child: BookingTile(booking: b, onTap: () => _openBooking(b.id)),
                     ),
                   for (final r in ridePast) Padding(padding: const EdgeInsets.only(bottom: 12), child: RideTile(ride: r)),
+                  for (final o in foodPast) Padding(padding: const EdgeInsets.only(bottom: 12), child: FoodOrderTile(order: o)),
                 ],
                 const SizedBox(height: 8),
                 Center(

@@ -214,8 +214,8 @@ class RideStore extends ChangeNotifier {
       ..._offers,
       RideOffer(
         id: 'o${now().microsecondsSinceEpoch}-${_counter++}',
-        providerEn: 'Petra Rides',
-        providerAr: 'بترا رايدز',
+        providerEn: 'Rose Road Rides',
+        providerAr: 'روز رود',
         from: from,
         to: to,
         vehicle: vehicle,
@@ -273,7 +273,7 @@ class RideStore extends ChangeNotifier {
 const List<RideOffer> sampleRideOffers = [
   RideOffer(
     id: 'pr-amman-petra', mine: true,
-    providerEn: 'Petra Rides', providerAr: 'بترا رايدز',
+    providerEn: 'Rose Road Rides', providerAr: 'روز رود',
     from: JordanTown.amman, to: JordanTown.wadiMusa,
     vehicle: VehicleKind.saloon, seats: 4, price: Jod.dinars(60), hour: 7,
     pickupEn: 'pickup at your address', pickupAr: 'بياخذك من عنوانك',
@@ -289,14 +289,14 @@ const List<RideOffer> sampleRideOffers = [
   ),
   RideOffer(
     id: 'pr-amman-petra-early', mine: true,
-    providerEn: 'Petra Rides', providerAr: 'بترا رايدز',
+    providerEn: 'Rose Road Rides', providerAr: 'روز رود',
     from: JordanTown.amman, to: JordanTown.wadiMusa,
     vehicle: VehicleKind.saloon, seats: 4, takenSeats: 4, price: Jod.dinars(55), hour: 6,
     pickupEn: 'pickup at your address', pickupAr: 'بياخذك من عنوانك',
   ),
   RideOffer(
     id: 'pr-petra-rum', mine: true,
-    providerEn: 'Petra Rides', providerAr: 'بترا رايدز',
+    providerEn: 'Rose Road Rides', providerAr: 'روز رود',
     from: JordanTown.wadiMusa, to: JordanTown.wadiRum,
     vehicle: VehicleKind.saloon, seats: 4, price: Jod.dinars(45), hour: 13,
     pickupEn: 'pickup at your address', pickupAr: 'بياخذك من عنوانك',
@@ -311,7 +311,7 @@ const List<RideOffer> sampleRideOffers = [
   ),
   RideOffer(
     id: 'pr-amman-deadsea', mine: true, state: OfferState.paused,
-    providerEn: 'Petra Rides', providerAr: 'بترا رايدز',
+    providerEn: 'Rose Road Rides', providerAr: 'روز رود',
     from: JordanTown.amman, to: JordanTown.deadSea,
     vehicle: VehicleKind.saloon, seats: 4, price: Jod.dinars(25), hour: 9,
     pickupEn: 'pickup at your address', pickupAr: 'بياخذك من عنوانك',

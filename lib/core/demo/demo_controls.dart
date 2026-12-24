@@ -50,8 +50,8 @@ class _DemoControls extends StatelessWidget {
             const SizedBox(height: 8),
             JsLabel(
               ctx.tr(
-                'Bookings, points, stamps and messages made in this demo are removed for all three roles. The starting sample data comes back.',
-                'بننشال كل الحجوزات والنقاط والأختام والرسائل اللي صارت بهالتجربة للأدوار الثلاثة، وبترجع البيانات الأولى.',
+                'Bookings, points, stamps and messages made in this demo are removed for all roles. The starting sample data comes back.',
+                'بننشال كل الحجوزات والنقاط والأختام والرسائل اللي صارت بهالتجربة لكل الأدوار، وبترجع البيانات الأولى.',
               ),
               color: ctx.js.textSecondary,
             ),
@@ -78,7 +78,7 @@ class _DemoControls extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         icon: Icon(Icons.restart_alt, color: ctx.js.success),
         title: Text(ctx.tr('The demo is back to the start', 'رجعت التجربة للبداية')),
-        content: Text(ctx.tr('You can begin any of the three roles again.', 'بتقدر تبدأ من جديد بأي دور من الثلاثة.')),
+        content: Text(ctx.tr('You can begin any of the roles again.', 'بتقدر تبدأ من جديد بأي دور.')),
         actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.tr('OK', 'حسناً')))],
       ),
     );

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../payments/test_payment_screen.dart' show cardLabel;
 import '../booking_config.dart';
 import '../models/booking.dart';
 import '../models/family_suitability.dart';
@@ -83,6 +84,7 @@ StatusPill bookingPill(BuildContext context, Booking b) {
       case null:
     }
   }
+  if (b.awaitsPayment) return StatusPill(context.tr('Accepted, pay to confirm', 'انقبل، ادفع ليتأكد'), tone: PillTone.warning);
   return switch (b.status) {
     BookingStatus.awaitingGuide => StatusPill(context.tr('Awaiting guide', 'بانتظار المرشد'), tone: PillTone.warning),
     BookingStatus.pending => StatusPill(context.tr('Pending', 'قيد الانتظار'), tone: PillTone.warning),
@@ -462,3 +464,10 @@ class StateMessage extends StatelessWidget {
     );
   }
 }
+
+/// How a booking is paid.
+String paymentText(BuildContext context, Booking b) => b.payment == PaymentStatus.paid
+    ? (b.testCard == null ? context.tr('Paid', 'مدفوع') : '${context.tr('Paid, test', 'مدفوع، تجريبي')} · ${cardLabel(context, b.testCard!)}')
+    : b.source == BookingSource.demo && (b.awaitsPayment || b.status == BookingStatus.awaitingGuide)
+        ? context.tr('Not paid yet', 'لسا ما اندفع')
+        : context.tr('Not taken in the app', 'لا يتم داخل التطبيق');

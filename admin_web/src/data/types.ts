@@ -2,7 +2,7 @@
 // model in docs/backend_integration_audit.md §4 so the demo API can later be
 // swapped for the real backend without touching the pages.
 
-export type ProviderType = 'licensed_guide' | 'business' | 'host';
+export type ProviderType = 'licensed_guide' | 'business' | 'host' | 'transport' | 'food';
 export type ProviderStatus = 'draft' | 'pending' | 'changes_requested' | 'approved' | 'rejected' | 'suspended';
 
 export type DocumentKind = 'identity' | 'mota_guide_licence' | 'commercial_registration' | 'tourism_approval' | 'venue_licence';
@@ -47,6 +47,10 @@ export interface Listing {
   maxGroup: number;
   status: ListingStatus;
   suspendedReason?: string;
+  /** Live only: why the listing is not public yet. */
+  reviewNote?: string;
+  /** Live only: when the trip starts (ISO). */
+  startsAt?: string;
   isDemo: boolean;
 }
 
@@ -75,6 +79,10 @@ export interface Booking {
   policyVersion: number;
   events: BookingEvent[];
   isDemo: boolean;
+  /** Live only: the booking's own title (private guide requests have no listing). */
+  title?: string;
+  /** Live only: not_collected or paid, as the server records it. */
+  paymentStatus?: string;
 }
 
 export interface CommissionRule {

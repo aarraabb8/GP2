@@ -15,7 +15,7 @@ import 'getting_there_screen.dart' show peopleText, routeName, townName;
 import 'ride_screens.dart' show hoursText, rideBadge, vehicleText;
 
 // Transport provider workspace (Figma V2 · page 53, V1–V8). DEMO ONLY: the
-// visitor plays the sample provider "Petra Rides".
+// visitor plays the sample provider "Rose Road Rides".
 
 void _push(BuildContext context, Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
@@ -106,7 +106,7 @@ class _Today extends StatelessWidget {
     final hours = waiting.isEmpty ? 0 : waiting.map((r) => r.hoursLeft(now)).reduce((a, b) => a < b ? a : b);
     return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
       JsLabel(jsDate(context, now), role: JsText.h2),
-      JsLabel(context.tr('Provider mode · Petra Rides, sample', 'وضع المزوّد · بترا رايدز، تجريبي'), role: JsText.bodyS, color: c.textTertiary),
+      JsLabel(context.tr('Provider mode · Rose Road Rides, sample', 'وضع المزوّد · روز رود، تجريبي'), role: JsText.bodyS, color: c.textTertiary),
       const SizedBox(height: 16),
       if (waiting.isNotEmpty) ...[
         JsNotice(

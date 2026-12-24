@@ -7,6 +7,9 @@ import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../food/data/restaurant_catalog.dart' show JordanTown, RestaurantCatalog;
+import '../../bookings/widgets/booking_widgets.dart' show jod;
+import '../../marketplace/listing_detail_screen.dart';
+import '../../payments/test_payment_screen.dart';
 import '../../trips/data/trip_plan_store.dart';
 import '../../trips/models/trip_plan.dart';
 import '../../trips/screens/trip_details_screen.dart';
@@ -16,6 +19,8 @@ import '../engine/planner_models.dart';
 import '../engine/trip_planner_engine.dart';
 import '../../map/widgets/plan_route_map.dart';
 import '../demo_listing_text.dart';
+import '../plan_change.dart';
+import 'change_plan_screen.dart';
 
 String interestLabel(BuildContext c, Interest i) => switch (i) {
       Interest.history => c.tr('History', 'التاريخ'),
@@ -52,6 +57,8 @@ String _townAr(String en) {
 String planText(BuildContext c, String s) {
   if (!c.isRtl) return s;
   const fixed = {
+    'Accommodation is not planned or priced': 'الإقامة غير مخططة وغير مسعّرة',
+    'Meal prices': 'أسعار الوجبات',
     'on your dates': 'في تواريخك',
     'Visit time is an estimate': 'وقت الزيارة تقديري',
     'DEMO listing': 'عرض تجريبي',
@@ -72,6 +79,10 @@ String planText(BuildContext c, String s) {
   final hit = fixed[s];
   if (hit != null) return hit;
   RegExpMatch? m;
+  if ((m = RegExp(r'^Entry fee for (.+)$').firstMatch(s)) != null) {
+    final place = PlannerCatalog.places.where((p) => p.nameEn == m!.group(1)).firstOrNull;
+    return 'رسوم الدخول: ${place?.nameAr ?? bidi(m!.group(1)!)}';
+  }
   if ((m = RegExp(r'^matches (.+)$').firstMatch(s)) != null) {
     final names = m!.group(1)!.split(', ').map((n) {
       final i = Interest.values.where((v) => v.name == n);
@@ -144,7 +155,13 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
   Plan? plan;
   TripRequest? request;
   List<Listing> listings = const [];
-  bool saving = false;
+  bool saving = false, changed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    PlanAllowance.instance.load();
+  }
 
   @override
   void dispose() {
@@ -152,7 +169,32 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
     super.dispose();
   }
 
-  void _build() {
+  Plan _planFor(TripRequest r) => TripPlannerEngine(listings: listings).plan(r);
+
+  /// AI1: changes the finished plan.
+  Future<void> _change() async {
+    final result = await Navigator.of(context).push(MaterialPageRoute<(TripRequest, Plan)>(
+      builder: (_) => ChangePlanScreen(request: request!, plan: plan!, build: _planFor),
+    ));
+    if (result == null || !mounted) return;
+    setState(() {
+      request = result.$1;
+      plan = result.$2;
+      changed = true;
+    });
+  }
+
+  Future<void> _build() async {
+    if (!PlanAllowance.instance.planIsFree) {
+      final card = await openTestPayment(
+        context,
+        title: context.tr('Another plan today', 'خطة ثانية اليوم'),
+        lines: [(context.tr('1 request', 'طلب واحد'), PlanAllowance.price)],
+      );
+      if (card == null || !mounted) return;
+    }
+    await PlanAllowance.instance.usePlan();
+    if (!mounted) return;
     final r = TripRequest(
       startDate: start,
       days: days,
@@ -173,7 +215,8 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
     listings = DemoMode.isActive ? DemoMarketplace.listings(from: DemoClock.now()) : const [];
     setState(() {
       request = r;
-      plan = TripPlannerEngine(listings: listings).plan(r);
+      plan = _planFor(r);
+      changed = false;
       step = 2;
     });
   }
@@ -336,7 +379,15 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
           ),
         ]),
       ),
-      _bottom(context.tr('Build my plan', 'ابنِ خطتي'), _build),
+      ListenableBuilder(
+        listenable: PlanAllowance.instance,
+        builder: (context, _) => _bottom(
+          PlanAllowance.instance.planIsFree
+              ? context.tr('Build my plan', 'ابنِ خطتي')
+              : context.tr('Build another plan · ${jod(context, PlanAllowance.price)}', 'ابنِ خطة ثانية · ${jod(context, PlanAllowance.price)}'),
+          _build,
+        ),
+      ),
     ]);
   }
 
@@ -348,6 +399,15 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
     return Column(children: [
       Expanded(
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+          if (changed) ...[
+            JsNotice(
+              tone: JsTone.success,
+              icon: Icons.check_circle_outline,
+              title: context.tr('Your plan is changed', 'تغيّرت خطتك'),
+              text: PlanAllowance.instance.limited ? context.tr('The next change today is ${jod(context, PlanAllowance.price)}.', 'التغيير الجاي اليوم بـ ${jod(context, PlanAllowance.price)}.') : null,
+            ),
+            const SizedBox(height: 12),
+          ],
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: c.oliveTint, borderRadius: BorderRadius.circular(JsRadius.lg)),
@@ -392,21 +452,28 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
               role: JsText.h3,
             ),
             for (final m in top.take(3))
-              _MatchCard(listing: byId[m.listingId]!, match: m, people: r.people, onCompare: () => _compare(context, byId[m.listingId]!, m)),
+              _MatchCard(listing: byId[m.listingId]!, match: m, people: r.people, onOpen: () => _openListing(byId[m.listingId]!), onCompare: () => _compare(context, byId[m.listingId]!, m)),
           ],
           PlanRouteMap(days: p.days, listings: listings),
-          for (var i = 0; i < p.days.length; i++) _DayCard(index: i, day: p.days[i]),
+          for (var i = 0; i < p.days.length; i++) _DayCard(index: i, day: p.days[i], onRemove: (it) => setState(() => plan = withoutItem(p, i, it))),
           if (p.unverified.isNotEmpty) ...[
             const SizedBox(height: 12),
             JsLabel(context.tr('Not verified / not included', 'غير متحقق منه / غير مشمول'), role: JsText.h3),
-            for (final u in p.unverified) JsLabel('• $u', role: JsText.bodyS, color: c.textSecondary),
+            for (final u in p.unverified) JsLabel('• ${planText(context, u)}', role: JsText.bodyS, color: c.textSecondary),
           ],
           const SizedBox(height: 12),
+          FilledButton.tonalIcon(onPressed: _change, icon: const Icon(Icons.edit_outlined), label: Text(context.tr('Change something', 'غيّر إشي بالخطة'))),
+          const SizedBox(height: 8),
           OutlinedButton.icon(onPressed: () => setState(() => step = 0), icon: const Icon(Icons.tune), label: Text(context.tr('Change answers', 'غيّر الإجابات'))),
         ]),
       ),
       _bottom(saving ? context.tr('Saving…', 'جارٍ الحفظ…') : context.tr('Save to My Trips', 'احفظ في رحلاتي'), saving ? () {} : _save),
     ]);
+  }
+
+  void _openListing(Listing l) {
+    final navigator = Navigator.of(context);
+    navigator.push(MaterialPageRoute<void>(builder: (_) => ListingDetailScreen(listing: l, onSeeInPlan: navigator.pop)));
   }
 
   void _compare(BuildContext context, Listing l, ListingMatch m) {
@@ -444,11 +511,11 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
 }
 
 class _MatchCard extends StatelessWidget {
-  const _MatchCard({required this.listing, required this.match, required this.people, required this.onCompare});
+  const _MatchCard({required this.listing, required this.match, required this.people, required this.onCompare, required this.onOpen});
   final Listing listing;
   final ListingMatch match;
   final int people;
-  final VoidCallback onCompare;
+  final VoidCallback onCompare, onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -466,14 +533,18 @@ class _MatchCard extends StatelessWidget {
         JsLabel('${jodText(context, (listing.pricePerPersonJod * people).toStringAsFixed(0))} · ${match.includedInPlan ? context.tr('in your plan', 'ضمن خطتك') : context.tr('option', 'خيار')}',
             role: JsText.bodyS),
         JsLabel(match.reasons.map((x) => planText(context, x)).join(' · '), role: JsText.bodyS, color: c.textTertiary),
-        Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: onCompare, child: Text(context.tr('Compare', 'قارن')))),
+        Wrap(alignment: WrapAlignment.end, children: [
+          TextButton(onPressed: onCompare, child: Text(context.tr('Compare', 'قارن'))),
+          TextButton(onPressed: onOpen, child: Text(context.tr('Details', 'التفاصيل'))),
+        ]),
       ]),
     );
   }
 }
 
 class _DayCard extends StatelessWidget {
-  const _DayCard({required this.index, required this.day});
+  const _DayCard({required this.index, required this.day, required this.onRemove});
+  final ValueChanged<PlanItem> onRemove;
   final int index;
   final PlanDay day;
 
@@ -510,6 +581,13 @@ class _DayCard extends StatelessWidget {
                   if (it.note != null) JsLabel(planText(context, it.note!), role: JsText.bodyS, color: c.textTertiary),
                 ]),
               ),
+              // Travel between towns holds the day together, so it stays.
+              if (it.kind != ItemKind.leg)
+                IconButton(
+                  tooltip: context.tr('Remove ${_title(context, it)}', 'شيل ${_title(context, it)}'),
+                  onPressed: () => onRemove(it),
+                  icon: Icon(Icons.close, size: 18, color: c.textTertiary),
+                ),
             ]),
           ),
       ]),

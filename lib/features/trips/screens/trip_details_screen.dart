@@ -412,12 +412,17 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  context.tr('Estimated total', 'الإجمالي التقديري'),
+                  context.tr('Services total', 'إجمالي الخدمات'),
                   style: TextStyle(color: JsPalette.onPrimary.withValues(alpha: 0.7), fontSize: 12),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '${jodText(context, '$perPerson')} × ${plan.people}',
+                  style: TextStyle(color: JsPalette.onPrimary.withValues(alpha: 0.7), fontSize: 11),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  context.tr('Entry tickets not included. See the place page.', 'لا يشمل تذاكر الدخول. راجع صفحة المكان.'),
                   style: TextStyle(color: JsPalette.onPrimary.withValues(alpha: 0.7), fontSize: 11),
                 ),
               ],

@@ -20,6 +20,8 @@ import 'package:jordan_side/features/marketplace/listing_detail_screen.dart';
 import 'package:jordan_side/features/planner/engine/demo_marketplace.dart';
 import 'package:jordan_side/features/bookings/screens/my_bookings_screen.dart';
 import 'package:jordan_side/features/bookings/screens/trip_day_screens.dart';
+import 'package:jordan_side/features/cooks/data/cook_store.dart';
+import 'package:jordan_side/features/planner/plan_change.dart';
 import 'package:jordan_side/features/food/data/restaurant_catalog.dart' show JordanTown;
 import 'package:jordan_side/features/passport/data/experience_store.dart';
 import 'package:jordan_side/features/passport/data/passport_repository.dart';
@@ -53,6 +55,8 @@ Future<void> freshDemo() async {
   BookingStore.instance.debugReset();
   PassportStore.instance.debugReset();
   RideStore.instance.clear();
+  CookStore.instance.clear();
+  PlanAllowance.instance.clear();
   ExperienceStore.instance.clear();
   RewardsStore.instance.clear();
   DemoMode.start();
@@ -414,7 +418,7 @@ void main() {
       'guide workspace': () => const ProviderWorkspaceScreen(),
     };
     // Source names and sample people keep their own spelling.
-    bool known(String s) => RegExp(r'JETT|Petra Development|Wego|Land Transport|Omar S\.|Lina H\.|Marc D\.|Hamza|Yazan|Salma|^x$').hasMatch(s);
+    bool known(String s) => RegExp(r'Uber|Careem|JETT|Petra Development|Wego|Land Transport|Omar S\.|Lina H\.|Marc D\.|Hamza|Yazan|Salma|^x$').hasMatch(s);
 
     for (final MapEntry(key: name, value: build) in screens.entries) {
       testWidgets('$name: no overflow, no English in Arabic, light and dark', (tester) async {
@@ -492,7 +496,7 @@ void main() {
       final listing = DemoMarketplace.listings(from: DemoClock.now()).first;
       await pump(tester, ListingDetailScreen(listing: listing), height: 1800);
       expect(find.text('3 left'), findsWidgets);
-      await tester.tap(find.text('Request to book'));
+      await tester.tap(find.text('Book'));
       await tester.pumpAndSettle();
       expect(find.text('Reserve seats'), findsOneWidget);
       final trip = bookings.demoOpenListing(GroupTrip(

@@ -553,7 +553,7 @@ class RideTile extends StatelessWidget {
             rideBadge(context, ride, RideStore.instance.now()),
           ]),
         ),
-        Icon(context.isRtl ? Icons.chevron_left : Icons.chevron_right, color: c.textSecondary),
+        Icon(Icons.chevron_right, color: c.textSecondary),
       ]),
     );
   }

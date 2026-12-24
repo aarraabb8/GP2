@@ -214,7 +214,7 @@ class SaveButton extends StatelessWidget {
           final saved = DiscoverStore.instance.isSaved(id);
           return IconButton(
             tooltip: saved ? context.tr('Remove from saved', 'إزالة من المحفوظات') : context.tr('Save', 'حفظ'),
-            onPressed: () => DiscoverStore.instance.toggle(id),
+            onPressed: () => toggleSaved(context, id),
             style: onPhoto ? IconButton.styleFrom(backgroundColor: c.surface) : null,
             icon: Icon(saved ? Icons.favorite : Icons.favorite_border, size: 20, color: saved ? c.textBrand : c.textSecondary),
           );
@@ -272,8 +272,8 @@ class DiscoverCard extends StatelessWidget {
 
 /// Count of results plus the reminder that figures are samples.
 class DiscoverResultsHeader extends StatelessWidget {
-  const DiscoverResultsHeader({super.key, required this.count, required this.category});
-  final int count;
+  const DiscoverResultsHeader({super.key, required this.items, required this.category});
+  final List<DiscoverItem> items;
   final DiscoverCategory? category;
 
   @override
@@ -284,14 +284,16 @@ class DiscoverResultsHeader extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         JsLabel(category?.label(context) ?? context.tr('All places & activities', 'كل الأماكن والأنشطة'), role: JsText.h3),
         const SizedBox(height: 2),
-        Semantics(liveRegion: true, child: JsLabel(discoverCount(context, count), role: JsText.labelM, color: c.textSecondary)),
-        const SizedBox(height: 4),
-        JsLabel(
-          context.tr('Cards with a demo rating are demo data: their ratings, costs and times are samples, not reviews or official prices.',
-              'البطاقات ذات التقييم التجريبي بيانات تجريبية: تقييماتها وتكاليفها وأوقاتها أمثلة وليست مراجعات أو أسعارًا رسمية.'),
-          role: JsText.bodyS,
-          color: c.textTertiary,
-        ),
+        Semantics(liveRegion: true, child: JsLabel(discoverCount(context, items.length), role: JsText.labelM, color: c.textSecondary)),
+        if (items.any((i) => i.isDemo)) ...[
+          const SizedBox(height: 4),
+          JsLabel(
+            context.tr('Cards with a demo rating are demo data: their ratings, costs and times are samples, not reviews or official prices.',
+                'البطاقات ذات التقييم التجريبي بيانات تجريبية: تقييماتها وتكاليفها وأوقاتها أمثلة وليست مراجعات أو أسعارًا رسمية.'),
+            role: JsText.bodyS,
+            color: c.textTertiary,
+          ),
+        ],
       ]),
     );
   }

@@ -7,10 +7,12 @@ import { t } from '../i18n';
 const OUTCOMES: DisputeOutcome[] = ['full_refund', 'partial_refund', 'no_refund', 'no_action'];
 
 export function Disputes() {
-  const { disputes, bookings } = useAdminState();
+  const { disputes, bookings, mode } = useAdminState();
   const allowed = useCan('resolve_disputes');
   const { run } = useFeedback();
-  const [draft, setDraft] = useState<Record<string, { outcome: DisputeOutcome; note: string }>>({});
+  const [draft, setDraft] = useState<Record<string, { outcome: DisputeOutcome; note: string; percent?: number }>>({});
+  // The server's resolve_complaint has no "no action" outcome.
+  const outcomes = mode === 'live' ? OUTCOMES.filter((o) => o !== 'no_action') : OUTCOMES;
   const open = disputes.filter((d) => d.status === 'open');
   const closed = disputes.filter((d) => d.status === 'resolved');
   return (
@@ -20,19 +22,24 @@ export function Disputes() {
       {open.length === 0 && <Card><Empty text={t('No open disputes.')} /></Card>}
       {open.map((d) => {
         const b = bookings.find((x) => x.id === d.bookingId);
-        const v = draft[d.id] ?? { outcome: 'no_action' as DisputeOutcome, note: '' };
+        const v = draft[d.id] ?? { outcome: (mode === 'live' ? 'no_refund' : 'no_action') as DisputeOutcome, note: '' };
         return (
           <Card key={d.id} title={t('Dispute on {ref}', { ref: b?.ref ?? d.bookingId })} right={<><StatusPill status={d.status} />{d.isDemo && <DemoTag />}</>}>
             <p>{d.summary}</p>
             <p className="muted small">{t('Opened by the {who} on {date}', { who: t(d.openedBy), date: fmtDate(d.openedAt) })} · <a href={`#booking-${d.bookingId}`}>{t('Open booking')} {b?.ref}</a> · {b?.seats} {t('seats')} · JOD {b?.grossJod}</p>
             <div className="row" role="radiogroup" aria-label={t('Outcome')}>
-              {OUTCOMES.map((k) => (
+              {outcomes.map((k) => (
                 <button key={k} role="radio" aria-checked={v.outcome === k} disabled={!allowed} className={`chip ${v.outcome === k ? 'chip-on' : ''}`} onClick={() => setDraft((x) => ({ ...x, [d.id]: { ...v, outcome: k } }))}>{statusLabel(k)}</button>
               ))}
             </div>
+            {v.outcome === 'partial_refund' && mode === 'live' && (
+              <label className="row small">{t('Refund percent')}
+                <input type="number" min={1} max={99} style={{ width: 90 }} disabled={!allowed} value={v.percent ?? ''} onChange={(e) => setDraft((x) => ({ ...x, [d.id]: { ...v, percent: e.target.value ? Number(e.target.value) : undefined } }))} />
+              </label>
+            )}
             <textarea aria-label={t('Resolution note')} disabled={!allowed} placeholder={t('Resolution note (sent to both sides)')} value={v.note} onChange={(e) => setDraft((x) => ({ ...x, [d.id]: { ...v, note: e.target.value } }))} />
             <div className="row end">
-              <button className="btn btn-primary" disabled={!allowed || !v.note.trim()} onClick={() => run(() => api.resolveDispute(d.id, v.outcome, v.note), t('Dispute resolved — both sides have a message queued'))}>{t('Resolve dispute')}</button>
+              <button className="btn btn-primary" disabled={!allowed || !v.note.trim()} onClick={() => run(() => api.resolveDispute(d.id, v.outcome, v.note, v.percent), t('Dispute resolved — both sides have a message queued'))}>{t('Resolve dispute')}</button>
             </div>
           </Card>
         );

@@ -23,38 +23,6 @@ class WelcomeScreen extends StatelessWidget {
   void _push(BuildContext context, Widget page) =>
       Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
 
-  Future<void> _provider(BuildContext context) async {
-    final role = await showModalBottomSheet<SignupRole>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            JsLabel(ctx.tr('Become a provider', 'انضم كمزوّد'), role: JsText.h2),
-            const SizedBox(height: 4),
-            JsLabel(ctx.tr('Every provider is checked by JordanSide before going live.', 'تتحقق جوردن سايد من كل مزوّد قبل النشر.'),
-                role: JsText.bodyS, color: ctx.js.textSecondary),
-            const SizedBox(height: 12),
-            ListTile(
-              leading: const Icon(Icons.badge_outlined),
-              title: Text(ctx.tr('Licensed guide', 'مرشد مرخّص')),
-              subtitle: Text(ctx.tr('Tours, hikes and private guiding', 'جولات ومشي وإرشاد خاص')),
-              onTap: () => Navigator.pop(ctx, SignupRole.guide),
-            ),
-            ListTile(
-              leading: const Icon(Icons.storefront_outlined),
-              title: Text(ctx.tr('Host, operator or service partner', 'مضيف أو مشغّل أو شريك خدمات')),
-              subtitle: Text(ctx.tr('Home cooking, camps, transport, food', 'طبخ منزلي، مخيمات، نقل، طعام')),
-              onTap: () => Navigator.pop(ctx, SignupRole.partner),
-            ),
-          ]),
-        ),
-      ),
-    );
-    if (role != null && context.mounted) _push(context, GuidePartnerSignupScreen(role: role));
-  }
-
   @override
   Widget build(BuildContext context) {
     final settings = AppSettings.instance;
@@ -137,7 +105,7 @@ class WelcomeScreen extends StatelessWidget {
                         Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
                           JsLabel(context.tr('Guide, host or operator?', 'مرشد أو مضيف أو مشغّل؟'), role: JsText.bodyM, color: jsOnImage),
                           TextButton(
-                            onPressed: () => _provider(context),
+                            onPressed: () => openProviderSignup(context),
                             child: Text(context.tr('Join as a provider', 'انضم كمزوّد'), style: const TextStyle(color: JsColors.brass)),
                           ),
                         ]),
@@ -207,5 +175,40 @@ class _LanguageSwitch extends StatelessWidget {
         seg('العربية', arabic, true),
       ]),
     );
+  }
+}
+
+/// Asks which kind of provider, then opens the sign-up.
+Future<void> openProviderSignup(BuildContext context) async {
+  final role = await showModalBottomSheet<SignupRole>(
+    context: context,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          JsLabel(ctx.tr('Become a provider', 'انضم كمزوّد'), role: JsText.h2),
+          const SizedBox(height: 4),
+          JsLabel(ctx.tr('Every provider is checked by JordanSide before going live.', 'تتحقق جوردن سايد من كل مزوّد قبل النشر.'),
+              role: JsText.bodyS, color: ctx.js.textSecondary),
+          const SizedBox(height: 12),
+          ListTile(
+            leading: const Icon(Icons.badge_outlined),
+            title: Text(ctx.tr('Licensed guide', 'مرشد مرخّص')),
+            subtitle: Text(ctx.tr('Tours, hikes and private guiding', 'جولات ومشي وإرشاد خاص')),
+            onTap: () => Navigator.pop(ctx, SignupRole.guide),
+          ),
+          ListTile(
+            leading: const Icon(Icons.storefront_outlined),
+            title: Text(ctx.tr('Host, operator or service partner', 'مضيف أو مشغّل أو شريك خدمات')),
+            subtitle: Text(ctx.tr('Home cooking, camps, transport, food', 'طبخ منزلي، مخيمات، نقل، طعام')),
+            onTap: () => Navigator.pop(ctx, SignupRole.partner),
+          ),
+        ]),
+      ),
+    ),
+  );
+  if (role != null && context.mounted) {
+    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => GuidePartnerSignupScreen(role: role)));
   }
 }

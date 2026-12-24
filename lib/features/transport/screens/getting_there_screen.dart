@@ -168,7 +168,13 @@ class _GettingThereScreenState extends State<GettingThereScreen> {
   }
 }
 
-enum _WayKind { ride, shared, bus, taxi }
+enum _WayKind { ride, shared, bus, app, taxi }
+
+String _n(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+
+/// Ride apps reported as licensed in Jordan, with their own sites. Checked by
+/// web search on 24 Dec 2026; the regulator's list itself was not opened.
+const _rideApps = [('Uber', 'https://www.uber.com'), ('Careem', 'https://www.careem.com')];
 
 /// One way to travel. [total] is for the whole group, in JOD.
 class _Way {
@@ -183,13 +189,26 @@ class _Way {
 }
 
 /// X2 / X4: the ways side by side.
-class CompareWaysScreen extends StatelessWidget {
+class CompareWaysScreen extends StatefulWidget {
   const CompareWaysScreen({super.key, required this.from, required this.to, required this.date, required this.people});
   final JordanTown from, to;
   final DateTime date;
   final int people;
 
-  static String _n(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+  @override
+  State<CompareWaysScreen> createState() => _CompareWaysScreenState();
+}
+
+class _CompareWaysScreenState extends State<CompareWaysScreen> {
+  JordanTown get from => widget.from;
+  JordanTown get to => widget.to;
+  DateTime get date => widget.date;
+  int get people => widget.people;
+
+  /// Cheapest first, or the easiest (door to door in one booking) first.
+  /// There is no "fastest": nobody checked travel times.
+  bool _byPrice = true;
+
 
   List<_Way> _ways(RideStore store) {
     final estimates = TransportEstimator.estimate(from, to);
@@ -201,9 +220,11 @@ class CompareWaysScreen extends StatelessWidget {
     final shared = offers.where((o) => o.perPerson).firstOrNull;
     final bus = estimates.firstWhere((e) => e.mode == TransportMode.jettBus);
     final taxi = estimates.firstWhere((e) => e.mode == TransportMode.taxiMeter);
+    final app = estimates.firstWhere((e) => e.mode == TransportMode.rideHailing);
     return [
       if (private != null) _Way(_WayKind.ride, low: private.price.fils / 1000, high: private.price.fils / 1000, offer: private),
       if (shared != null) _Way(_WayKind.shared, low: shared.price.fils / 1000, high: shared.price.fils / 1000, perPerson: true, offer: shared),
+      _Way(_WayKind.app, low: app.minJod, high: app.maxJod, estimate: app),
       _Way(_WayKind.bus, low: bus.minJod, high: bus.maxJod, perPerson: true, estimate: bus),
       _Way(_WayKind.taxi, low: taxi.minJod, high: taxi.maxJod, estimate: taxi),
     ];
@@ -223,9 +244,16 @@ class CompareWaysScreen extends StatelessWidget {
             final ways = _ways(store);
             final priced = [for (final w in ways) if (w.low != null) w]..sort((a, b) => a.total(people)!.compareTo(b.total(people)!));
             final cheapest = priced.length > 1 ? priced.first : null;
-            final checked = ways.any((w) => w.kind != _WayKind.taxi && w.low != null);
+            final checked = ways.any((w) => w.kind != _WayKind.taxi && w.kind != _WayKind.app && w.low != null);
+            // Ways with no price go last.
+            final shown = _byPrice ? [...priced, for (final w in ways) if (w.low == null) w] : ways;
             return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
               JsLabel('${jsDate(context, date)} · ${peopleText(context, people)}', color: c.textSecondary),
+              const SizedBox(height: 10),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                JsChip(label: context.tr('Cheapest', 'الأرخص'), selected: _byPrice, onTap: () => setState(() => _byPrice = true)),
+                JsChip(label: context.tr('Easiest', 'الأسهل'), selected: !_byPrice, onTap: () => setState(() => _byPrice = false)),
+              ]),
               const SizedBox(height: 14),
               if (!checked) ...[
                 JsNotice(
@@ -236,7 +264,7 @@ class CompareWaysScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
               ],
-              for (final w in ways)
+              for (final w in shown)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: _WayCard(way: w, people: people, cheapest: identical(w, cheapest), onTap: () => _open(context, w)),
@@ -288,11 +316,12 @@ class _WayCard extends StatelessWidget {
       _WayKind.ride => (Icons.directions_car_outlined, context.tr('Private ride', 'مشوار خاص'), context.tr('Door to door, booked in the app', 'من الباب للباب، بتحجزه من التطبيق')),
       _WayKind.shared => (Icons.airport_shuttle_outlined, context.tr('Shared minibus', 'ميني باص مشترك'), context.tr('Fixed time, booked in the app', 'موعد ثابت، بتحجزه من التطبيق')),
       _WayKind.bus => (Icons.directions_bus_outlined, context.tr('Bus', 'باص'), way.low == null ? context.tr('Ask before you go', 'اسأل قبل ما تروح') : context.tr('JETT tourist bus', 'باص جت السياحي')),
+      _WayKind.app => (Icons.phone_android_outlined, context.tr('Ride app', 'تطبيق توصيل'), context.tr('Uber or Careem. The real price is the one in their app.', 'أوبر أو كريم. السعر الحقيقي هو اللي بتطبيقهم.')),
       _WayKind.taxi => (Icons.local_taxi_outlined, context.tr('Taxi', 'تاكسي'), context.tr('Estimate from the meter tariff', 'تقدير من تعرفة العداد')),
     };
     final price = way.low == null
         ? context.tr('Not verified', 'غير مؤكد')
-        : jodText(context, '${way.offer == null ? '≈ ' : ''}${CompareWaysScreen._n(way.low!)}${way.high == way.low ? '' : '–${CompareWaysScreen._n(way.high!)}'}');
+        : jodText(context, '${way.offer == null ? '≈ ' : ''}${_n(way.low!)}${way.high == way.low ? '' : '–${_n(way.high!)}'}');
     return JsCard(
       onTap: onTap,
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -334,7 +363,8 @@ class RouteStepsScreen extends StatelessWidget {
     final c = context.js;
     final e = estimate;
     final bus = e.mode == TransportMode.jettBus;
-    final name = bus ? context.tr('Bus', 'باص') : context.tr('Taxi', 'تاكسي');
+    final app = e.mode == TransportMode.rideHailing;
+    final name = bus ? context.tr('Bus', 'باص') : app ? context.tr('Ride app', 'تطبيق توصيل') : context.tr('Taxi', 'تاكسي');
     final steps = <(String, String)>[
       if (!e.hasPrice)
         (context.tr('Ask before you go', 'اسأل قبل ما تروح'), context.tr(e.noteEn, e.noteAr))
@@ -342,6 +372,10 @@ class RouteStepsScreen extends StatelessWidget {
         (context.tr('Book the day before', 'احجز قبل بيوم'), context.tr('Seats can run out', 'المقاعد ممكن تخلص')),
         (context.tr('Bring your ID or passport', 'خذ معك هويتك أو جوازك'), context.tr('You may be asked for it when you board', 'ممكن يطلبوها وأنت طالع')),
         (context.tr('Times and price', 'المواعيد والسعر'), context.tr(e.noteEn, e.noteAr)),
+      ] else if (app) ...[
+        (context.tr('Usual price ≈ ${jodText(context, '${_n(e.minJod!)}–${_n(e.maxJod!)}')}', 'السعر المعتاد ≈ ${jodText(context, '${_n(e.minJod!)}–${_n(e.maxJod!)}')}'), context.tr(e.noteEn, e.noteAr)),
+        (context.tr('Compare both apps', 'قارن بين التطبيقين'), context.tr('Write the same trip in each one and look at the price before you confirm', 'اكتب نفس المشوار بكل واحد وشوف السعر قبل ما تأكد')),
+        (context.tr('Book and pay in the app itself', 'احجز وادفع من التطبيق نفسه'), context.tr('Long trips may have no driver. Have a second way ready.', 'المشاوير الطويلة ممكن ما يكون إلها سائق. خلّي عندك طريقة ثانية.')),
       ] else ...[
         (context.tr('Agree on the price first', 'اتفق على السعر أولًا'), context.tr(e.noteEn, e.noteAr)),
         (context.tr('Share your trip', 'شارك رحلتك'), context.tr('Send the car number to someone you know', 'ابعث رقم السيارة لحدا بتعرفه')),
@@ -374,6 +408,18 @@ class RouteStepsScreen extends StatelessWidget {
                 ),
             ]),
           ),
+          if (app) ...[
+            const SizedBox(height: 12),
+            for (final (title, url) in _rideApps)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: OutlinedButton.icon(
+                  onPressed: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                  label: Text(context.tr('Open $title', 'افتح $title')),
+                ),
+              ),
+          ],
           const SizedBox(height: 14),
           JsLabel(context.tr('Sources, checked ${TransportEstimator.checkedOn}', 'المصادر، تم الفحص ${bidi(TransportEstimator.checkedOn)}'), role: JsText.bodyS, color: c.textSecondary),
           for (final s in e.sources)
@@ -392,9 +438,9 @@ class RouteStepsScreen extends StatelessWidget {
               final done = context.tr('Added to your plan', 'انضافت لخطتك');
               await TripPlanStore.instance.addItem(
                 kind: TripItemKind.transport,
-                title: '${bus ? 'Bus' : 'Taxi'}, ${from.nameEn} to ${to.nameEn}',
+                title: '${bus ? 'Bus' : app ? 'Ride app' : 'Taxi'}, ${from.nameEn} to ${to.nameEn}',
                 pricePerPerson: bus ? (e.minJod ?? 0).round() : 0,
-                detail: bus || !e.hasPrice ? null : 'About JOD ${CompareWaysScreen._n(e.minJod!)}–${CompareWaysScreen._n(e.maxJod!)} for the car',
+                detail: bus || !e.hasPrice ? null : 'About JOD ${_n(e.minJod!)}–${_n(e.maxJod!)} for the car',
               );
               messenger.showSnackBar(SnackBar(content: Text(done)));
             },
@@ -403,7 +449,7 @@ class RouteStepsScreen extends StatelessWidget {
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => _push(context, const SendFeedbackScreen()),
-            child: Text(context.tr('Report a change', 'بلّغ عن تغيير')),
+            child: Text(context.tr('Price is different? Tell us', 'السعر مختلف؟ خبّرنا')),
           ),
         ]),
       ),

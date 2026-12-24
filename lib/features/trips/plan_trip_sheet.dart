@@ -46,7 +46,7 @@ Future<void> showPlanTripSheet(BuildContext context) async {
                         JsLabel(body, role: JsText.bodyS, color: c.textSecondary),
                       ]),
                     ),
-                    Icon(ctx.isRtl ? Icons.chevron_left : Icons.chevron_right, color: c.textSecondary),
+                    Icon(Icons.chevron_right, color: c.textSecondary),
                   ]),
                 ),
               ),

@@ -7,6 +7,7 @@ import '../../core/widgets/v5_kit.dart';
 import '../discover/data/discover_store.dart';
 import '../discover/models/discover_item.dart';
 import '../discover/widgets/category_widgets.dart';
+import '../experiences/screens/experiences_screen.dart';
 import '../food/screens/restaurants_screen.dart';
 import '../hidden_gems/screens/hidden_gems_screen.dart';
 import '../map/screens/explore_map_screen.dart';
@@ -113,7 +114,7 @@ class _PlacesExploreScreenState extends State<PlacesExploreScreen> {
                   if (!_store.isLoaded)
                     _pad(DiscoverLoading(failed: _store.hasFailed))
                   else ...[
-                    _pad(DiscoverResultsHeader(count: items.length, category: _category), top: browsing ? 24 : 12),
+                    _pad(DiscoverResultsHeader(items: items, category: _category), top: browsing ? 24 : 12),
                     if (items.isEmpty)
                       _pad(DiscoverEmpty(
                         category: _category,
@@ -187,6 +188,7 @@ class _PlacesExploreScreenState extends State<PlacesExploreScreen> {
           (Icons.diamond_outlined, context.tr('Hidden gems', 'جواهر خفية'), () => _push(const HiddenGemsScreen())),
           (Icons.map_outlined, context.tr('Map', 'الخريطة'), () => _push(const ExploreMapScreen())),
           (Icons.restaurant_outlined, context.tr('Food', 'الأكل'), () => _push(const RestaurantsScreen())),
+          (Icons.local_activity_outlined, context.tr('Experiences', 'التجارب'), () => _push(const ExperiencesScreen())),
           (Icons.directions_bus_outlined, context.tr('Getting around', 'التنقّل'), () => _push(const GettingThereScreen())),
         ]),
       ]);

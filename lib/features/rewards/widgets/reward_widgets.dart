@@ -86,9 +86,10 @@ class BalanceLine extends StatelessWidget {
 
 /// Bordered row with icon, title, subtitle and chevron.
 class MenuRow extends StatelessWidget {
-  const MenuRow({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap, this.trailing});
+  const MenuRow({super.key, required this.icon, required this.title, this.subtitle, required this.onTap, this.trailing});
   final IconData icon;
-  final String title, subtitle;
+  final String title;
+  final String? subtitle;
   final VoidCallback? onTap;
   final Widget? trailing;
 
@@ -108,11 +109,11 @@ class MenuRow extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             JsLabel(title, role: JsText.labelL),
-            JsLabel(subtitle, role: JsText.bodyS, color: c.textSecondary),
+            if (subtitle != null) JsLabel(subtitle!, role: JsText.bodyS, color: c.textSecondary),
           ]),
         ),
         const SizedBox(width: 8),
-        trailing ?? Icon(context.isRtl ? Icons.chevron_left : Icons.chevron_right, color: c.textTertiary),
+        trailing ?? Icon(Icons.chevron_right, color: c.textTertiary),
       ]),
     );
   }

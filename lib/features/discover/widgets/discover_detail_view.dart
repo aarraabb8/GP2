@@ -7,7 +7,7 @@ import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../passport/data/passport_catalog.dart';
 import '../../passport/screens/passport_detail_screens.dart';
-import '../../trips/trip_actions.dart';
+import '../../bookings/widgets/place_trips.dart';
 import '../models/discover_item.dart';
 import 'category_widgets.dart';
 
@@ -24,7 +24,7 @@ class DiscoverDetailView extends StatelessWidget {
     final c = context.js;
     final cost = item.demoCostJod;
     final stamp = PassportCatalog.stamps.where((s) => s.placeId == item.id).firstOrNull;
-    return Scaffold(
+    return PlaceTripsScope(place: item, child: Scaffold(
       backgroundColor: c.canvas,
       body: Column(children: [
         Expanded(
@@ -52,6 +52,8 @@ class DiscoverDetailView extends StatelessWidget {
                     JsLabel(item.nameOf(context), role: JsText.h1),
                     const SizedBox(height: 8),
                     JsIconLine(Icons.place_outlined, item.locationOf(context)),
+                    const SizedBox(height: 16),
+                    const PlaceTripsSection(),
                     const SizedBox(height: 16),
                     JsLabel(item.descriptionOf(context), role: JsText.bodyL, color: c.textSecondary),
                     const SizedBox(height: 20),
@@ -101,16 +103,10 @@ class DiscoverDetailView extends StatelessWidget {
           decoration: BoxDecoration(color: c.surface, border: Border(top: BorderSide(color: c.border))),
           padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.paddingOf(context).bottom),
           child: JsReadableWidth(
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => planTripForPlace(context, item),
-                child: Text(context.tr('Plan your trip', 'خطّط رحلتك')),
-              ),
-            ),
+            child: const SizedBox(width: double.infinity, child: PlaceTripsButton()),
           ),
         ),
       ]),
-    );
+    ));
   }
 }

@@ -64,7 +64,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       if (response.session != null && response.user != null) {
-        // AuthGate opens Home, or onboarding if it was never finished.
+        // AuthGate opens Home.
         Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(builder: (_) => const AuthGate()),

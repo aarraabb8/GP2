@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../features/authentication/screens/welcome_screen.dart';
+import '../../features/cooks/screens/cook_workspace_screen.dart';
 import '../../features/provider/provider_workspace_screen.dart';
 import '../../features/transport/screens/transport_workspace_screen.dart';
 import '../navigation/root_shell.dart';
@@ -15,12 +16,14 @@ import 'demo_mode.dart';
 String demoRoleName(BuildContext context, DemoRole r) => switch (r) {
       DemoRole.tourist => context.tr('Tourist', 'سائح'),
       DemoRole.guide => context.tr('Guide', 'مرشد'),
+      DemoRole.cook => context.tr('Home cook', 'طبخ بيتي'),
       DemoRole.driver => context.tr('Transport provider', 'مزوّد نقل'),
     };
 
 IconData demoRoleIcon(DemoRole r) => switch (r) {
       DemoRole.tourist => Icons.luggage_outlined,
       DemoRole.guide => Icons.hiking,
+      DemoRole.cook => Icons.soup_kitchen_outlined,
       DemoRole.driver => Icons.directions_car_outlined,
     };
 
@@ -28,6 +31,7 @@ IconData demoRoleIcon(DemoRole r) => switch (r) {
 Widget _homeOf(DemoRole role) => switch (role) {
       DemoRole.tourist => const RootShell(),
       DemoRole.guide => const ProviderWorkspaceScreen(),
+      DemoRole.cook => const CookWorkspaceScreen(),
       DemoRole.driver => const TransportWorkspaceScreen(),
     };
 
@@ -89,6 +93,7 @@ class _DemoRoleScreenState extends State<DemoRoleScreen> {
     final roles = [
       (DemoRole.tourist, context.tr('Book a trip, travel, fill your passport', 'احجز رحلة، سافر، وعبّي جوازك')),
       (DemoRole.guide, context.tr('Answer requests, run the trip, mark attendance', 'ردّ على الطلبات، قود الرحلة، وسجّل الحضور')),
+      (DemoRole.cook, context.tr('Add dishes, answer requests, cook for trips', 'أضف أطباق، ردّ على الطلبات، واطبخ للرحلات')),
       (DemoRole.driver, context.tr('Offer rides, accept requests, complete the ride', 'اعرض مشاوير، اقبل طلبات، وكمّل المشوار')),
     ];
     return Scaffold(
@@ -105,7 +110,7 @@ class _DemoRoleScreenState extends State<DemoRoleScreen> {
             JsLabel(context.tr('Who do you want to be?', 'مين بدك تكون؟'), role: JsText.h1),
             const SizedBox(height: 6),
             JsLabel(
-              context.tr('Try the app from three sides. You can switch at any time.', 'جرّب التطبيق من ثلاث جهات. بتقدر تبدّل بأي وقت.'),
+              context.tr('Try the app from four sides. You can switch at any time.', 'جرّب التطبيق من أربع جهات. بتقدر تبدّل بأي وقت.'),
               color: c.textSecondary,
             ),
             const SizedBox(height: 20),
@@ -130,7 +135,7 @@ class _DemoRoleScreenState extends State<DemoRoleScreen> {
                         JsLabel(text, role: JsText.bodyS, color: c.textSecondary),
                       ]),
                     ),
-                    Icon(context.isRtl ? Icons.chevron_left : Icons.chevron_right, color: c.textTertiary),
+                    Icon(Icons.chevron_right, color: c.textTertiary),
                   ]),
                 ),
               ),
@@ -138,8 +143,8 @@ class _DemoRoleScreenState extends State<DemoRoleScreen> {
             JsNotice(
               tone: JsTone.info,
               title: context.tr('Everything here is sample data', 'كل البيانات هون تجريبية'),
-              text: context.tr('No account, no payment, nothing is sent to anyone. It stays on this device.',
-                  'بدون حساب وبدون دفع، وما بنرسل إشي لحدا. كله على هذا الجهاز.'),
+              text: context.tr('No account, no real money, nothing is sent to anyone. It stays on this device.',
+                  'بدون حساب وبدون مصاري حقيقية، وما بنرسل إشي لحدا. كله على هذا الجهاز.'),
             ),
             const SizedBox(height: 12),
             Center(

@@ -11,7 +11,7 @@ import '../bookings/data/booking_store.dart';
 import '../bookings/models/family_suitability.dart';
 import '../bookings/models/group_trip.dart';
 import '../bookings/models/money.dart';
-import '../bookings/screens/group_trips_screen.dart' show GroupBookingScreen;
+import '../bookings/screens/group_trips_screen.dart' show GroupBookingScreen, demoRefundText;
 import '../map/data/map_points.dart';
 import '../map/widgets/js_map.dart';
 import '../planner/demo_listing_text.dart';
@@ -226,7 +226,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                     JsNotice(
                       tone: JsTone.neutral,
                       title: context.tr('Cancellation', 'الإلغاء'),
-                      text: context.tr('Free cancellation up to 24 h before. If the organizer cancels, you are told at once.', 'إلغاء مجاني حتى 24 ساعة قبل الموعد. إذا ألغى المنظّم تُبلَّغ فورًا.'),
+                      text: demoRefundText(context),
                     ),
                     const SizedBox(height: 24),
                     JsLabel(context.tr('Where you’ll meet', 'مكان اللقاء'), role: JsText.h3),
@@ -244,7 +244,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    JsLabel(context.tr('Approximate area. The exact meeting point is shared after the organizer accepts your request.', 'منطقة تقريبية. يُشارك مكان اللقاء الدقيق بعد قبول المنظّم لطلبك.'),
+                    JsLabel(context.tr('Approximate area. The exact meeting point is shared after you book.', 'منطقة تقريبية. يُشارك مكان اللقاء الدقيق بعد الحجز.'),
                         role: JsText.bodyS, color: c.textTertiary),
                   ]),
                 ),
@@ -264,7 +264,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                   JsLabel(jodText(context, l.pricePerPersonJod.toStringAsFixed(0)), role: JsText.h3),
                 ]),
               ),
-              FilledButton(onPressed: _request, child: Text(context.tr('Request to book', 'اطلب الحجز'))),
+              FilledButton(onPressed: _request, child: Text(context.tr('Book', 'احجز'))),
             ]),
           ),
         ),

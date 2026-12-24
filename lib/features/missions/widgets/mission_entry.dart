@@ -66,7 +66,7 @@ class _MissionsEntryCardState extends State<MissionsEntryCard> {
                   JsLabel(missionsSummary(context), role: JsText.bodyS, color: c.textOnBrand.withValues(alpha: 0.8)),
                 ]),
               ),
-              Icon(context.isRtl ? Icons.chevron_left : Icons.chevron_right, color: c.textOnBrand),
+              Icon(Icons.chevron_right, color: c.textOnBrand),
             ]),
           ),
         ),

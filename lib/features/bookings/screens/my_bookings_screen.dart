@@ -5,6 +5,7 @@ import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
+import '../../payments/test_payment_screen.dart';
 import '../../planner/demo_listing_text.dart';
 import '../data/booking_remote.dart';
 import '../data/booking_store.dart';
@@ -194,7 +195,7 @@ class BookingTile extends StatelessWidget {
 /// Chevron that follows the reading direction.
 abstract final class JsForwardIconHelper {
   static Widget icon(BuildContext context) =>
-      Icon(context.isRtl ? Icons.chevron_left : Icons.chevron_right, color: context.js.textSecondary);
+      Icon(Icons.chevron_right, color: context.js.textSecondary);
 }
 
 /// Booking details (Figma B2/B3) with status timeline and cancel entry.
@@ -202,6 +203,16 @@ class BookingDetailScreen extends StatelessWidget {
   const BookingDetailScreen({super.key, required this.bookingId, required this.store});
   final String bookingId;
   final BookingStore store;
+
+  Future<void> _pay(BuildContext context, Booking b) async {
+    final card = await openTestPayment(
+      context,
+      title: context.tr(b.titleEn, b.titleAr),
+      lines: [(context.tr('Guide and services', 'المرشد والخدمات'), b.amount)],
+      note: demoRefundText(context),
+    );
+    if (card != null) await store.demoPay(b.id, card);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -268,11 +279,28 @@ class BookingDetailScreen extends StatelessWidget {
                 b.amountComplete ? jod(context, b.amount) : context.tr('from ${jod(context, b.amount)}', 'من ${jod(context, b.amount)}'),
                 bold: true,
               ),
-              KeyValueRow(
-                context.tr('Payment', 'الدفع'),
-                b.payment == PaymentStatus.paid ? context.tr('Paid', 'مدفوع') : context.tr('Not taken in the app', 'لا يتم داخل التطبيق'),
-              ),
+              KeyValueRow(context.tr('Payment', 'الدفع'), paymentText(context, b)),
             ]),
+            if (b.awaitsPayment && !b.isExpiredUnconfirmed(store.now())) ...[
+              const SizedBox(height: 12),
+              JsNotice(
+                tone: JsTone.success,
+                icon: Icons.check_circle_outline,
+                title: context.tr('${listingText(context, b.guideName)} accepted your request', '${listingText(context, b.guideName)} قبل طلبك'),
+                text: context.tr('Pay to confirm it.', 'ادفع ليتأكد الحجز.'),
+              ),
+              const SizedBox(height: 10),
+              FilledButton(onPressed: () => _pay(context, b), child: Text(context.tr('Pay ${jod(context, b.amount)}', 'ادفع ${jod(context, b.amount)}'))),
+            ],
+            if (b.cancellation == null && store.demoFoodChanged(b)) ...[
+              const SizedBox(height: 12),
+              JsNotice(
+                tone: JsTone.warning,
+                icon: Icons.no_food_outlined,
+                title: context.tr('The food on this trip changed', 'الأكل بهالرحلة تغيّر'),
+                text: context.tr('The cook cannot make it. You can cancel now and get all of it back.', 'الطبّاخة ما بتقدر تعمله. بتقدر تلغي هلأ وبترجعلك كل المصاري.'),
+              ),
+            ],
             if (b.cancellation != null) ...[
               const SizedBox(height: 12),
               RefundTimeline(booking: b),
@@ -324,7 +352,7 @@ class RefundTimeline extends StatelessWidget {
           null,
           s == CancellationStatus.requested ? _StepState.current : _StepState.done,
         ),
-        if (paid) ...[
+        if (paid && (r.refund?.fils ?? 1) > 0) ...[
           (
             context.tr('Refund processing', 'الاسترداد قيد المعالجة'),
             null,
@@ -464,7 +492,8 @@ class _CancelBookingScreenState extends State<CancelBookingScreen> {
     final c = context.js;
     final b = widget.booking;
     final policy = widget.store.config.cancellationPolicy;
-    final est = policy.estimate(bookingAmount: b.amount, tripStart: b.start, now: widget.store.now());
+    final est = widget.store.refundFor(b);
+    final free = b.source == BookingSource.demo && b.payment != PaymentStatus.paid;
     final hours = b.start.difference(widget.store.now()).inHours;
     return Scaffold(
       backgroundColor: c.canvas,
@@ -503,6 +532,10 @@ class _CancelBookingScreenState extends State<CancelBookingScreen> {
                   context.tr('${t.minHoursBefore}+ hours before', 'قبل ${t.minHoursBefore} ساعة أو أكثر'),
                   '${t.feePercent}%${t.fixedFee.isZero ? '' : ' + ${jod(context, t.fixedFee)}'}',
                 ),
+            if (free)
+              Text(context.tr('You have not paid, so cancelling is free.', 'لسا ما دفعت، فالإلغاء مجاني.'), style: JsType.of(context, JsText.bodyS, color: c.textSecondary))
+            else if (widget.store.demoFoodChanged(b))
+              Text(context.tr('The food on this trip changed, so you get all of it back.', 'الأكل بهالرحلة تغيّر، فبترجعلك كل المصاري.'), style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
           ],
         ),
         const SizedBox(height: 12),

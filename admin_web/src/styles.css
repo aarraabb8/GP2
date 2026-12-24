@@ -225,3 +225,10 @@ a.tile:focus-visible { outline: none; box-shadow: var(--focus); }
   .tl li time { grid-column: 2; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Live sign-in */
+.signin { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.signin-card { width: min(420px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 24px; }
+.signin-card h1 { margin: 4px 0 0; font-size: 22px; }
+.signin-card input { width: 100%; }
+.signin-card .brand { color: var(--text); padding: 0; }

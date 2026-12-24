@@ -14,6 +14,7 @@ import type {
   Notice, Permission, PlaceRecord, PolicyVersion, Provider, Review, Role,
 } from './types';
 import { ROLE_PERMISSIONS, VERIFICATION_CHECKLIST } from './types';
+import { LiveAdminApi } from './liveApi';
 
 export interface AdminState {
   providers: Provider[];
@@ -30,30 +31,46 @@ export interface AdminState {
   admins: Admin[];
   currentAdmin: Admin;
   mode: 'demo' | 'live';
+  /** Live mode only: where sign-in stands. */
+  auth?: 'signed_out' | 'checking' | 'not_admin' | 'admin';
+  authError?: string;
+  /** Live mode only: lists the server refused to send, by name and reason. */
+  loadErrors?: string[];
+  loading?: boolean;
+  loadedAt?: string;
 }
 
 export type Decision = 'approve' | 'request_changes' | 'reject';
+
+/** Actions may finish later (live server) or at once (demo). */
+type Act = void | Promise<void>;
 
 export interface AdminApi {
   getState(): AdminState;
   subscribe(listener: () => void): () => void;
   /** Demo only: act as another sample admin to see what each role can do. */
   switchAdmin(adminId: string): void;
-  viewDocument(providerId: string, kind: string): void;
-  decide(providerId: string, decision: Decision, opts: { reason?: string; checklist: boolean[] }): void;
-  setListingSuspended(listingId: string, suspended: boolean, reason?: string): void;
-  suspendProvider(providerId: string, reason: string): void;
-  restoreProvider(providerId: string): void;
-  setReviewHidden(reviewId: string, hidden: boolean, reason?: string): void;
-  resolveDispute(disputeId: string, outcome: DisputeOutcome, note: string): void;
-  addBookingNote(bookingId: string, note: string): void;
-  setFeedbackDone(id: string, done: boolean): void;
-  markPlaceChecked(id: string): void;
-  flagPlaceRecheck(id: string): void;
-  setCommissionRate(scope: CommissionRule['scope'], key: string | undefined, rateBps: number): void;
-  publishPolicy(tiers: CancellationTier[], note: string): void;
-  sendExpiryReminder(providerId: string): void;
-  sendMessage(to: Pick<Notice, 'toKind' | 'toLabel' | 'related'>, subject: string, body: string): void;
+  viewDocument(providerId: string, kind: string): Act;
+  decide(providerId: string, decision: Decision, opts: { reason?: string; checklist: boolean[] }): Act;
+  setListingSuspended(listingId: string, suspended: boolean, reason?: string): Act;
+  suspendProvider(providerId: string, reason: string): Act;
+  restoreProvider(providerId: string): Act;
+  setReviewHidden(reviewId: string, hidden: boolean, reason?: string): Act;
+  resolveDispute(disputeId: string, outcome: DisputeOutcome, note: string, refundPercent?: number): Act;
+  /** Approve or reject a trip a guide submitted for review. */
+  reviewListing(listingId: string, approve: boolean, note?: string): Act;
+  /** Live mode: reload everything from the server. */
+  refresh?(): Promise<void>;
+  signIn?(email: string, password: string): Promise<void>;
+  signOut?(): Promise<void>;
+  addBookingNote(bookingId: string, note: string): Act;
+  setFeedbackDone(id: string, done: boolean): Act;
+  markPlaceChecked(id: string): Act;
+  flagPlaceRecheck(id: string): Act;
+  setCommissionRate(scope: CommissionRule['scope'], key: string | undefined, rateBps: number): Act;
+  publishPolicy(tiers: CancellationTier[], note: string): Act;
+  sendExpiryReminder(providerId: string): Act;
+  sendMessage(to: Pick<Notice, 'toKind' | 'toLabel' | 'related'>, subject: string, body: string): Act;
   logExport(kind: string, rows: number): void;
 }
 
@@ -328,13 +345,21 @@ class DemoAdminApi implements AdminApi {
     this.commit({}, { action: 'notice.message', target: to.related, details: s }, [this.notice({ ...to, subject: s, body: b })]);
   }
 
+  reviewListing(listingId: string, approve: boolean, note?: string) {
+    this.setListingSuspended(listingId, !approve, note);
+  }
+
   logExport(kind: string, rows: number) {
     this.guard('export');
     this.commit({}, { action: 'export.csv', target: kind, details: `${rows} rows` });
   }
 }
 
-export const api: AdminApi = new DemoAdminApi();
+/**
+ * The real server by default. The old in-browser sample data comes back only
+ * with VITE_ADMIN_DEMO=true (owner, 24 Dec 2026: the admin is not a demo any more).
+ */
+export const api: AdminApi = import.meta.env.VITE_ADMIN_DEMO === 'true' ? new DemoAdminApi() : new LiveAdminApi();
 
 export function useAdminState(): AdminState {
   return useSyncExternalStore(api.subscribe, api.getState);

@@ -9,7 +9,7 @@ import '../../core/widgets/v5_kit.dart';
 /// Titles written by real providers are shown as they wrote them.
 const Map<String, String> _demoListingAr = {
   'Sunrise walk: the Siq & Little Petra (DEMO)': 'جولة الشروق: السيق والبترا الصغيرة (تجريبي)',
-  'Cook with a family in Madaba (DEMO)': 'اطبخ مع عائلة في مادبا (تجريبي)',
+  'Madaba old town walk with home-cooked food (DEMO)': 'جولة مادبا القديمة مع أكل بيتي (تجريبي)',
   'Wadi Rum jeep & sunset (DEMO)': 'جولة جيب وغروب في وادي رم (تجريبي)',
   'Sample organizer A': 'منظّم تجريبي أ',
   'Sample host B': 'مضيف تجريبي ب',

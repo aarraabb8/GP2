@@ -6,7 +6,7 @@ import '../models/place_data.dart';
 import '../widgets/discover_detail_view.dart';
 import '../widgets/discover_widgets.dart';
 import '../widgets/live_destination_view.dart';
-import '../../trips/trip_actions.dart';
+import '../../bookings/widgets/place_trips.dart';
 import 'gallery_screen.dart';
 
 import '../../guides_providers/models/provider_data.dart';
@@ -43,7 +43,7 @@ class PlaceDetailsScreen extends StatelessWidget {
 
     final guide = localGuide;
 
-    return Scaffold(
+    return PlaceTripsScope(place: place, child: Scaffold(
       backgroundColor: cream,
 
       // Bottom booking section
@@ -74,15 +74,7 @@ class PlaceDetailsScreen extends StatelessWidget {
               ),
               const SizedBox(width: 18),
               Expanded(
-                child: ElevatedButton(
-                  onPressed: () => planTripForPlace(context, place),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: ink,
-                    foregroundColor: JsPalette.onPrimary,
-                    minimumSize: const Size(0, 48),
-                  ),
-                  child: Text(context.tr('Plan your trip', 'خطّط لرحلتك')),
-                ),
+                child: const PlaceTripsButton(),
               ),
             ],
           ),
@@ -107,7 +99,7 @@ class PlaceDetailsScreen extends StatelessWidget {
                 builder: (_, __) {
                   return IconButton(
                     onPressed: () {
-                      DiscoverStore.instance.toggle(place.id);
+                      toggleSaved(context, place.id);
                     },
                     icon: CircleAvatar(
                       backgroundColor: const Color(0x66000000),
@@ -178,6 +170,8 @@ class PlaceDetailsScreen extends StatelessWidget {
                     style: TextStyle(color: soft, fontSize: 11),
                   ),
 
+                  const SizedBox(height: 16),
+                  const PlaceTripsSection(),
                   const SizedBox(height: 18),
 
                   // Trip information
@@ -272,7 +266,7 @@ class PlaceDetailsScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 
   // Trip information card

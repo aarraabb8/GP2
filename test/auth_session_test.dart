@@ -153,10 +153,18 @@ void main() {
     await _close(tester);
   });
 
-  testWidgets('a user who never finished onboarding continues it', (tester) async {
-    _device.session = jsonEncode(_session());
-    await _start(tester);
-    expect(find.byType(InterestsScreen), findsOneWidget);
+  testWidgets('logging in never asks for interests, even if they were never finished', (tester) async {
+    _server = (_) => _json(_session());
+    for (var login = 0; login < 2; login++) {
+      await _start(tester, home: const LoginScreen());
+      await _logIn(tester);
+      expect(find.byType(RootShell), findsOneWidget);
+      expect(find.byType(InterestsScreen), findsNothing);
+      if (login == 0) {
+        await _close(tester);
+        _device.session = null;
+      }
+    }
     await _close(tester);
   });
 

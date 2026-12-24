@@ -31,7 +31,7 @@ const experienceCategories = ['All', 'Food', 'Heritage', 'Outdoors', 'Crafts'];
 const demoExperiences = <ExperienceData>[
   ExperienceData(
     id: 'maqluba',
-    title: 'Cook maqluba with Um Khaled',
+    title: 'Old Salt walk with maqluba by Um Khaled',
     region: 'As-Salt',
     meta: '3 h · up to 6',
     category: 'Food',
@@ -82,7 +82,7 @@ const Map<String, String> experienceAr = {
   'Heritage': 'تراث',
   'Outdoors': 'في الطبيعة',
   'Crafts': 'حِرف',
-  'Cook maqluba with Um Khaled': 'اطبخ المقلوبة مع أم خالد',
+  'Old Salt walk with maqluba by Um Khaled': 'جولة السلط القديمة مع مقلوبة أم خالد',
   'Dana village walk & sage tea': 'جولة في قرية ضانا وشاي بالمرمية',
   'Desert night & stargazing': 'ليلة في الصحراء ومراقبة النجوم',
   'Ajloun forest & honey farm': 'غابات عجلون ومزرعة العسل',

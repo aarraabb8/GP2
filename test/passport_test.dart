@@ -242,12 +242,12 @@ void main() {
       // Push a detail screen inside the Home tab.
       // Home kept its scroll position; scroll back up to the search bar.
       await tester.scrollUntilVisible(
-        find.text('Search experiences, places, people'),
+        find.text('Search trips, places, people'),
         -300,
         scrollable: find.descendant(of: find.byType(HomeScreen), matching: find.byType(Scrollable)).first,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Search experiences, places, people'));
+      await tester.tap(find.text('Search trips, places, people'));
       await tester.pumpAndSettle();
       expect(find.byType(SearchScreen), findsOneWidget);
 

@@ -81,7 +81,11 @@ class LiveDestination extends DiscoverItem {
     this.latitude,
     this.longitude,
     this.isSample = false,
+    this.serverId,
   }) : super(demoRating: 0, hours: 0);
+
+  /// `destinations.id`. The app's own [id] is the slug.
+  final String? serverId;
 
   final String summaryEn, summaryAr;
   final String? durationEn, durationAr, bestTimeEn, bestTimeAr;
@@ -189,6 +193,7 @@ class LiveDestination extends DiscoverItem {
       latitude: (row['latitude'] as num?)?.toDouble(),
       longitude: (row['longitude'] as num?)?.toDouble(),
       isSample: row['is_sample'] == true,
+      serverId: _text(row['id']),
     );
   }
 
@@ -226,7 +231,8 @@ class LiveDestination extends DiscoverItem {
 }
 
 /// Puts [rows] from the server in front of the [bundled] records. A place that
-/// exists in both appears once, with the server's version.
+/// exists in both appears once, with the server's version. Bundled demo
+/// records are dropped: next to real places their sample figures mislead.
 List<DiscoverItem> mergeDestinations(List<DiscoverItem> bundled, List<Map<String, Object?>> rows) {
   final byId = {for (final i in bundled) i.id: i};
   final live = [
@@ -234,5 +240,5 @@ List<DiscoverItem> mergeDestinations(List<DiscoverItem> bundled, List<Map<String
       if (LiveDestination.fromRow(r, replaces: byId[r['slug']]) case final d?) d,
   ];
   final ids = {for (final d in live) d.id};
-  return [...live, for (final i in bundled) if (!ids.contains(i.id)) i];
+  return [...live, for (final i in bundled) if (!ids.contains(i.id) && !i.isDemo) i];
 }

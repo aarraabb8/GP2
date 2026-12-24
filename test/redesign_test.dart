@@ -74,17 +74,17 @@ void main() {
       // Guest header: sign-in, no personal greeting.
       expect(find.text('Sign in'), findsOneWidget);
       final fold = size.height - 64;
-      final search = tester.getRect(find.text('Search experiences, places, people'));
+      final search = tester.getRect(find.text('Search trips, places, people'));
       expect(search.bottom, lessThan(fold), reason: 'search must stay in the first viewport');
-      expect(tester.getRect(find.text('Local experiences this week')).top, lessThan(fold + 200));
+      expect(tester.getRect(find.text('Trips with locals')).top, lessThan(fold));
       // No backend listings and no demo session: honest empty state.
       expect(find.text('Local trips from approved guides and hosts will appear here'), findsOneWidget);
       expect(find.text('Sample content'), findsNothing);
       final list = find.byType(Scrollable).first;
-      await tester.scrollUntilVisible(find.text('Your Jordan Passport'), 300, scrollable: list);
-      expect(find.text('Your Jordan Passport'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Plan a trip around your dates'), 300, scrollable: list);
-      await tester.scrollUntilVisible(find.text('Explore Jordan by region'), 300, scrollable: list);
+      for (final text in ['Plan a trip', 'Getting there', 'Offline maps', 'Locals', 'Places to start with', 'Collect a Jordan Passport']) {
+        await tester.scrollUntilVisible(find.text(text), 200, scrollable: list);
+        expect(find.text(text), findsOneWidget);
+      }
       expect(tester.takeException(), isNull);
     });
   }
@@ -92,9 +92,8 @@ void main() {
   testWidgets('Home renders Arabic copy in RTL', (tester) async {
     await pumpAt(tester, const HomeScreen(), direction: TextDirection.rtl);
     expect(tester.takeException(), isNull);
-    expect(find.text('ابحث عن تجارب وأماكن وأشخاص'), findsOneWidget);
-    expect(find.text('تجارب محلية هذا الأسبوع'), findsOneWidget);
-    expect(find.text('التجارب'), findsWidgets);
+    expect(find.text('ابحث عن رحلات وأماكن وأشخاص'), findsOneWidget);
+    expect(find.text('رحلات مع أهل البلد'), findsOneWidget);
     expect(find.text('الرئيسية'), findsOneWidget);
   });
 

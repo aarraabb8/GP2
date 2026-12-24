@@ -29,7 +29,8 @@ enum BookingStatus {
   declined,
 }
 
-/// No payment provider is connected yet, so the app never takes money.
+/// No payment provider is connected yet, so the app never takes money. [paid]
+/// is only reached in the demo, with a test card.
 enum PaymentStatus { notCollected, paid }
 
 /// Lifecycle of a cancellation:
@@ -112,6 +113,7 @@ class Booking {
     this.guideNotLinked = false,
     this.guideMark,
     this.declineReason,
+    this.testCard,
   });
 
   final String id;
@@ -150,6 +152,18 @@ class Booking {
   /// Why the guide declined, when they said so.
   final String? declineReason;
 
+  /// Last four digits of the test card it was "paid" with. Demo only.
+  final String? testCard;
+
+  /// Demo: the guide accepted a private request and it now waits for the
+  /// traveller to pay. (The server never uses this combination.)
+  bool get awaitsPayment =>
+      source == BookingSource.demo &&
+      model == BookingModel.privateGuide &&
+      status == BookingStatus.pending &&
+      payment == PaymentStatus.notCollected &&
+      cancellation == null;
+
   /// A booking that was never confirmed and whose date has passed. It must
   /// never be shown as a completed trip.
   bool isExpiredUnconfirmed(DateTime now) =>
@@ -173,6 +187,8 @@ class Booking {
     BookingSource? source,
     GuideMark? guideMark,
     String? declineReason,
+    PaymentStatus? payment,
+    String? testCard,
   }) =>
       Booking(
         id: id,
@@ -193,7 +209,8 @@ class Booking {
         destinationAr: destinationAr,
         services: services,
         notes: notes,
-        payment: payment,
+        payment: payment ?? this.payment,
+        testCard: testCard ?? this.testCard,
         cancellation: cancellation ?? this.cancellation,
         image: image,
         guideNotLinked: guideNotLinked,
@@ -241,6 +258,7 @@ class Booking {
             j['guide_id'] == null,
         guideMark: GuideMark.values.where((m) => m.name == j['guide_mark']).firstOrNull,
         declineReason: j['decline_reason'] as String?,
+        testCard: j['test_card'] as String?,
       );
 
   Map<String, Object?> toJson() => {
@@ -267,5 +285,6 @@ class Booking {
         'image': image,
         if (guideMark != null) 'guide_mark': guideMark!.name,
         if (declineReason != null) 'decline_reason': declineReason,
+        if (testCard != null) 'test_card': testCard,
       };
 }

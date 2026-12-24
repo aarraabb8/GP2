@@ -22,8 +22,8 @@ abstract final class DemoMarketplace {
         pricePerPersonJod: 35, durationMinutes: 360, minAge: 10, cannotAccommodate: const {}, commissionBps: 1500, isDemo: true,
       ),
       Listing(
-        id: 'demo-madaba-cooking', titleEn: 'Cook with a family in Madaba (DEMO)', providerName: 'Sample host B',
-        providerApproved: true, type: ListingType.experience, town: JordanTown.madaba,
+        id: 'demo-madaba-food', titleEn: 'Madaba old town walk with home-cooked food (DEMO)', providerName: 'Sample host B',
+        providerApproved: true, type: ListingType.groupTrip, town: JordanTown.madaba,
         interests: const {Interest.food, Interest.culture},
         sessions: every(1, 40, 17 * 60, 6),
         pricePerPersonJod: 30, durationMinutes: 180, cannotAccommodate: const {Allergen.nuts}, commissionBps: 1000, isDemo: true,

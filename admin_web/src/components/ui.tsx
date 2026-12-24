@@ -125,7 +125,7 @@ export const fmtDate = (iso?: string) =>
 export const fmtDateTime = (iso: string) =>
   new Date(iso).toLocaleString(locale(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-export const providerTypeLabel = (ty: string) => t(ty === 'licensed_guide' ? 'Licensed guide' : ty === 'business' ? 'Tourism business' : 'Local host');
+export const providerTypeLabel = (ty: string) => t(ty === 'licensed_guide' ? 'Licensed guide' : ty === 'business' ? 'Tourism business' : ty === 'transport' ? 'Transport provider' : ty === 'food' ? 'Food provider' : 'Local host');
 
 export const docLabel = (k: string) =>
   t(({ identity: 'National ID', mota_guide_licence: 'MoTA guide licence', commercial_registration: 'Commercial registration', tourism_approval: 'Tourism approval', venue_licence: 'Venue licence' } as Record<string, string>)[k] ?? k);
@@ -205,7 +205,7 @@ interface FeedbackCtx {
   /** Resolves with the typed reason ("" when no reason field), or null when cancelled. */
   confirm: (o: Omit<ConfirmReq, 'resolve'>) => Promise<string | null>;
   /** Runs an action, shows success or the rule that blocked it. */
-  run: (fn: () => void, success: string) => boolean;
+  run: (fn: () => void | Promise<unknown>, success: string) => boolean;
 }
 
 const Ctx = createContext<FeedbackCtx | null>(null);
@@ -230,9 +230,16 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
 
   const confirm = useCallback((o: Omit<ConfirmReq, 'resolve'>) => new Promise<string | null>((resolve) => { setReason(''); setReq({ ...o, resolve }); }), []);
 
-  const run = useCallback((fn: () => void, success: string) => {
-    try { fn(); toast(success); return true; } catch (e) { toast(e instanceof DecisionError ? t(e.message) : t('Something went wrong'), 'bad'); return false; }
-  }, [toast]);
+  const fail = useCallback((e: unknown) => toast(e instanceof DecisionError ? t(e.message) : t('Something went wrong'), 'bad'), [toast]);
+  const run = useCallback((fn: () => void | Promise<unknown>, success: string) => {
+    try {
+      const r = fn();
+      // Live server: the toast waits for the server's answer.
+      if (r instanceof Promise) { r.then(() => toast(success), fail); return true; }
+      toast(success);
+      return true;
+    } catch (e) { fail(e); return false; }
+  }, [toast, fail]);
 
   const close = (value: string | null) => { req?.resolve(value); setReq(null); };
 

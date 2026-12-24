@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Compile-time switch: `--dart-define=JORDANSIDE_DEMO=true`.
-const bool _demoFlag = bool.fromEnvironment('JORDANSIDE_DEMO');
+// The normal app has no demo any more (owner's decision, 24 Dec 2026): it
+// works with Supabase only, and `JORDANSIDE_DEMO` does nothing. The demo code
+// stays for the tests and for [kDemoOnlyBuild], because points, rides, home
+// cooks and test payments have no server side yet.
 
 /// Compile-time switch for the separate demo app:
 /// `--dart-define=JORDANSIDE_DEMO_ONLY=true`.
@@ -12,9 +14,9 @@ const bool _demoFlag = bool.fromEnvironment('JORDANSIDE_DEMO');
 /// works in release mode: there is nothing real behind it to bypass.
 const bool kDemoOnlyBuild = bool.fromEnvironment('JORDANSIDE_DEMO_ONLY');
 
-/// The three sides of the app a demo visitor can play. All three share the
+/// The four sides of the app a demo visitor can play. All of them share the
 /// same data on the device.
-enum DemoRole { tourist, guide, driver }
+enum DemoRole { tourist, guide, cook, driver }
 
 /// Whether demo mode may be offered for a build.
 ///
@@ -40,7 +42,7 @@ class DemoMode {
   /// Local id used for on-device demo data. Not a Supabase user.
   static const String demoUserId = 'demo-local-user';
 
-  /// Test-only override of the compile-time flag. Ignored in release builds.
+  /// Turns demo mode on in tests. Ignored in release builds.
   @visibleForTesting
   static bool? debugEnabledOverride;
 
@@ -53,8 +55,7 @@ class DemoMode {
   static bool get isEnabled {
     if (kDemoOnlyBuild) return true;
     if (kReleaseMode) return false;
-    return debugEnabledOverride ??
-        isDemoModeAllowed(flag: _demoFlag, isRelease: kReleaseMode);
+    return debugEnabledOverride ?? false;
   }
 
   /// Notifies listeners when the demo session starts or ends.

@@ -45,12 +45,12 @@ export function Overview() {
         ))}
       </div>
       <div className="cols">
-        <Card title={t('Bookings by status')} className="grow" right={<DemoTag />}>
+        <Card title={t('Bookings by status')} className="grow" right={s.mode === 'demo' ? <DemoTag /> : undefined}>
           <BarChart rows={byStatus.map((st) => ({ label: statusLabel(st), value: s.bookings.filter((b) => b.status === st).length, href: '#bookings' }))} />
-          <p className="muted small">{t('Count of bookings in the current data. Sample data only — not a real trend.')}</p>
+          <p className="muted small">{s.mode === 'demo' ? t('Count of bookings in the current data. Sample data only — not a real trend.') : t('Count of bookings on the server.')}</p>
         </Card>
-        <Card title={t('Commission owed by provider (JOD, not collected)')} className="side" right={<DemoTag />}>
-          {commissionByProvider.length === 0 ? <Empty text={t('No confirmed or completed bookings yet.')} /> : <BarChart rows={commissionByProvider} unit="JOD " />}
+        <Card title={t('Commission owed by provider (JOD, not collected)')} className="side" right={s.mode === 'demo' ? <DemoTag /> : undefined}>
+          {s.rules.length === 0 ? <Empty text={t('No commission rate is stored on the server yet.')} /> : commissionByProvider.length === 0 ? <Empty text={t('No confirmed or completed bookings yet.')} /> : <BarChart rows={commissionByProvider} unit="JOD " />}
           <p className="muted small">{t('Confirmed and completed bookings under the current rates.')}</p>
         </Card>
       </div>
@@ -218,6 +218,10 @@ export function Listings() {
   const allowed = useCan('moderate_listings');
   const { run, confirm } = useFeedback();
   const name = (id: string) => providers.find((p) => p.id === id)?.displayName ?? id;
+  const reject = async (id: string, title: string) => {
+    const reason = await confirm({ title: t('Reject “{title}”?', { title }), body: t('Tourists will not see it. The guide is told the reason.'), confirmLabel: t('Reject'), danger: true, needReason: true });
+    if (reason !== null) run(() => api.reviewListing(id, false, reason), t('Trip rejected'));
+  };
   const suspend = async (id: string, title: string) => {
     const reason = await confirm({ title: t('Suspend “{title}”?', { title }), body: t('Tourists can no longer see or book it. The provider is told the reason.'), confirmLabel: t('Suspend listing'), danger: true, needReason: true });
     if (reason !== null) run(() => api.setListingSuspended(id, true, reason), t('Listing suspended'));
@@ -234,7 +238,7 @@ export function Listings() {
           <tbody>
             {listings.map((l) => (
               <tr key={l.id}>
-                <td><strong>{l.title}</strong> {l.isDemo && <DemoTag />}{l.suspendedReason && <div className="muted small">{l.suspendedReason}</div>}</td>
+                <td><strong>{l.title}</strong> {l.isDemo && <DemoTag />}{l.startsAt && <div className="muted small">{fmtDate(l.startsAt.slice(0, 10))}</div>}{l.suspendedReason && <div className="muted small">{l.suspendedReason}</div>}{l.reviewNote && <div className="muted small">{t(l.reviewNote)}</div>}</td>
                 <td>{t(l.type.replace('_', ' '))}</td>
                 <td><a href={`#provider-${l.providerId}`}>{name(l.providerId)}</a></td>
                 <td>{l.region}</td>
@@ -242,6 +246,10 @@ export function Listings() {
                 <td className="nowrap">{l.minGroup}–{l.maxGroup}</td>
                 <td><StatusPill status={l.status} /></td>
                 <td className="right">
+                  {l.status === 'draft' && <>
+                    <button className="btn btn-primary btn-sm" disabled={!allowed} onClick={() => run(() => api.reviewListing(l.id, true), t('Trip approved — tourists can see it'))}>{t('Approve')}</button>{' '}
+                    <button className="btn btn-danger btn-sm" disabled={!allowed} onClick={() => reject(l.id, l.title)}>{t('Reject')}</button>
+                  </>}
                   {l.status === 'published' && <button className="btn btn-danger btn-sm" disabled={!allowed} onClick={() => suspend(l.id, l.title)}>{t('Suspend')}</button>}
                   {l.status === 'suspended' && <button className="btn btn-secondary btn-sm" disabled={!allowed} onClick={() => run(() => api.setListingSuspended(l.id, false), t('Listing restored'))}>{t('Restore')}</button>}
                 </td>
@@ -284,7 +292,7 @@ export function Bookings() {
                 return (
                   <tr key={b.id} className="clickable" onClick={() => (location.hash = `booking-${b.id}`)}>
                     <td className="nowrap"><a href={`#booking-${b.id}`} onClick={(e) => e.stopPropagation()}><strong>{b.ref}</strong></a> {b.isDemo && <DemoTag />}</td>
-                    <td>{l?.title ?? b.listingId}</td>
+                    <td>{l?.title ?? b.title ?? b.listingId}</td>
                     <td>{pname(b.providerId)}</td>
                     <td className="nowrap">{fmtDate(b.date)}</td>
                     <td className="right">{b.seats}</td>
@@ -407,7 +415,7 @@ const PERM_LABEL: Record<Permission, string> = {
 const ROLES: Role[] = ['owner', 'reviewer', 'support'];
 
 export function Admins() {
-  const { admins, currentAdmin } = useAdminState();
+  const { admins, currentAdmin, mode } = useAdminState();
   return (
     <>
       <PageHeader title={t('Admins & roles')} sub={t('What each role can do. The backend must enforce the same table; the admin only mirrors it.')} />
@@ -416,13 +424,13 @@ export function Admins() {
           <thead><tr><th>{t('Name')}</th><th>{t('Role')}</th><th /></tr></thead>
           <tbody>{admins.map((a) => (
             <tr key={a.id}>
-              <td>{a.name} <DemoTag />{a.id === currentAdmin.id && <span className="pill pill-ok gap-l">{t('you')}</span>}</td>
+              <td>{a.name} {mode === 'demo' && <DemoTag />}{a.id === currentAdmin.id && <span className="pill pill-ok gap-l">{t('you')}</span>}</td>
               <td>{t(a.role)}</td>
-              <td className="right">{a.id !== currentAdmin.id && <button className="btn btn-secondary btn-sm" onClick={() => api.switchAdmin(a.id)}>{t('View as this role')}</button>}</td>
+              <td className="right">{mode === 'demo' && a.id !== currentAdmin.id && <button className="btn btn-secondary btn-sm" onClick={() => api.switchAdmin(a.id)}>{t('View as this role')}</button>}</td>
             </tr>
           ))}</tbody>
         </table>
-        <p className="muted small">{t('Demo only: switching role here shows which buttons each role gets. A real admin signs in and cannot change their own role.')}</p>
+        <p className="muted small">{mode === 'demo' ? t('Demo only: switching role here shows which buttons each role gets. A real admin signs in and cannot change their own role.') : t('Admins are accounts with role admin on the server. Every admin can do everything the server allows.')}</p>
       </Card>
       <Card title={t('Permissions')}>
         <table>

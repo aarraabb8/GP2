@@ -20,6 +20,8 @@ class _SavedScreenState extends State<SavedScreen> {
     DiscoverCatalogStore.instance.ensureLoaded().then((_) {
       if (mounted) setState(() {});
     });
+    // Hearts added on another device since the app started.
+    DiscoverStore.instance.loadFavorites();
   }
 
   @override Widget build(BuildContext context) => Scaffold(
@@ -30,7 +32,7 @@ class _SavedScreenState extends State<SavedScreen> {
     body: SafeArea(child: ListView(padding: const EdgeInsets.fromLTRB(20, 20, 20, 25), children: [
       DiscoverCategoryBar(selected: category, onSelected: (c) => setState(() => category = c)),
       const SizedBox(height: 17),
-      AnimatedBuilder(animation: DiscoverStore.instance, builder: (_, __) {
+      AnimatedBuilder(animation: Listenable.merge([DiscoverStore.instance, DiscoverCatalogStore.instance]), builder: (_, __) {
         final items = filterDiscover(DiscoverCatalogStore.instance.items, category: category)
           .where((p) => DiscoverStore.instance.isSaved(p.id)).toList();
         return Column(children: [

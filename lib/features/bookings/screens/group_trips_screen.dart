@@ -4,11 +4,20 @@ import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/js_image.dart';
+import '../../../core/demo/demo_mode.dart';
+import '../../../core/widgets/v5_kit.dart';
+import '../../cooks/data/cook_store.dart';
+import '../../cooks/screens/cook_screens.dart';
+import '../../payments/test_payment_screen.dart';
 import '../../planner/demo_listing_text.dart';
+import '../../rewards/widgets/reward_widgets.dart' show MenuRow;
 import '../data/booking_remote.dart';
+import '../../discover/models/place_data.dart';
 import '../data/booking_store.dart';
+import '../data/place_match.dart';
 import '../models/family_suitability.dart';
 import '../models/group_trip.dart';
+import '../models/money.dart';
 import '../models/price_quote.dart';
 import '../widgets/booking_widgets.dart';
 import 'booking_confirmation_screen.dart';
@@ -17,8 +26,11 @@ import 'guide_trips_screen.dart';
 /// Organized group trips (Figma page 17, G0–G1): published trips with seats
 /// left, family filters and an entry for guides.
 class GroupTripsScreen extends StatefulWidget {
-  const GroupTripsScreen({super.key, this.store});
+  const GroupTripsScreen({super.key, this.store, this.place});
   final BookingStore? store;
+
+  /// Shows only the trips that go to this place.
+  final PlaceData? place;
 
   @override
   State<GroupTripsScreen> createState() => _GroupTripsScreenState();
@@ -56,7 +68,9 @@ class _GroupTripsScreenState extends State<GroupTripsScreen> {
     return Scaffold(
       backgroundColor: c.canvas,
       appBar: JsTopBar(
-        title: context.tr('Group trips', 'الرحلات الجماعية'),
+        title: widget.place == null
+            ? context.tr('Group trips', 'الرحلات الجماعية')
+            : context.tr('Trips here with a guide', 'رحلات لهون مع مرشد'),
         trailing: IconButton(
           tooltip: context.tr('For guides', 'للمرشدين'),
           icon: Icon(Icons.add_business_outlined, color: c.textPrimary),
@@ -82,7 +96,11 @@ class _GroupTripsScreenState extends State<GroupTripsScreen> {
                 ),
               ]);
             }
-            final list = snap.data!;
+            final place = widget.place;
+            final all = snap.data!;
+            final list = place == null
+                ? all
+                : TripList([for (final t in all.trips) if (tripVisits(t, place)) t], fromServer: all.fromServer);
             final trips = list.trips
                 .where((t) => _filter.matches(t.family))
                 .where((t) => !_hideFull || t.availability != SeatAvailability.full)
@@ -266,6 +284,10 @@ class GroupTripCard extends StatelessWidget {
                   style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
               Text(context.tr('with ${trip.guideName}', 'مع ${listingText(context, trip.guideName)}'),
                   style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
+              if (trip.foodEn != null) ...[
+                const SizedBox(height: 4),
+                JsIconLine(Icons.restaurant_outlined, context.tr(trip.foodEn!, trip.foodAr)),
+              ],
               const SizedBox(height: 10),
               FamilyTags(trip.family, compact: true),
               const SizedBox(height: 12),
@@ -295,6 +317,35 @@ class GroupTripCard extends StatelessWidget {
 Widget _photo(String? path, JsColors c) => path == null
     ? ColoredBox(color: c.oliveTint, child: Icon(Icons.landscape_outlined, color: c.textBrand, size: 40))
     : Image(image: jsImageProvider(path), fit: BoxFit.cover, errorBuilder: (_, __, ___) => ColoredBox(color: c.oliveTint));
+
+/// The refund rule of the demo in one sentence.
+String demoRefundText(BuildContext context) => context.tr(
+      'Cancel 48 hours or more before and you get all of it back. Between 48 and 24 hours, half. After that, nothing.',
+      'إذا لغيت قبل 48 ساعة أو أكثر بترجعلك كل المصاري. بين 48 و24 ساعة النص. وبعدها ما بيرجع إشي.',
+    );
+
+/// The food of a trip and, when it is known, the home cook it helps.
+class TripFoodCard extends StatelessWidget {
+  const TripFoodCard({super.key, required this.trip});
+  final GroupTrip trip;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<void>(
+        future: CookStore.instance.ensureLoaded(),
+        builder: (context, _) {
+          final cook = CookStore.instance.cook(trip.cookId);
+          return MenuRow(
+            icon: Icons.restaurant_outlined,
+            title: context.tr(trip.foodEn!, trip.foodAr),
+            subtitle: cook == null
+                ? context.tr('Included in the price', 'مشمول بالسعر')
+                : context.tr('Included. It is brought to the trip, and ${cook.nameEn} is paid for it.', 'مشمول. بيوصل للرحلة، و${cook.nameAr} بتاخذ حقه.'),
+            trailing: cook == null ? const SizedBox.shrink() : null,
+            onTap: cook == null ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CookScreen(cookId: cook.id))),
+          );
+        },
+      );
+}
 
 /// Trip details (Figma G3): what, when, who it suits, itinerary, seats.
 class GroupTripDetailScreen extends StatelessWidget {
@@ -344,6 +395,10 @@ class GroupTripDetailScreen extends StatelessWidget {
         if (trip.descriptionEn.isNotEmpty) ...[
           const SizedBox(height: 10),
           Text(context.tr(trip.descriptionEn, trip.descriptionAr), style: JsType.of(context, JsText.bodyM)),
+        ],
+        if (trip.foodEn != null) ...[
+          const SizedBox(height: 14),
+          TripFoodCard(trip: trip),
         ],
         const SizedBox(height: 16),
         SectionCard(children: [
@@ -420,7 +475,9 @@ class GroupTripDetailScreen extends StatelessWidget {
           trailing: policy.isConfigured ? null : ConfigTag(context.tr('Policy to be configured', 'السياسة قيد الإعداد')),
           children: [
             Text(
-              policy.isConfigured
+              DemoMode.isActive
+                  ? demoRefundText(context)
+                  : policy.isConfigured
                   ? context.tr('Cancellation fees depend on how early you cancel. You will see the exact refund before you confirm.',
                       'تعتمد رسوم الإلغاء على وقت الإلغاء. سترى مبلغ الاسترداد الدقيق قبل التأكيد.')
                   : context.tr('Cancellation fees apply. The exact fee is confirmed by JordanSide when you request a cancellation.',
@@ -461,8 +518,21 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
 
   List<OptionalService> get _services => [for (final s in widget.trip.services) if (selected.contains(s.id)) s];
 
+  /// Demo: pay with a test card, then the seats are booked at once.
+  Future<void> _payAndBook(PriceQuote quote) async {
+    final card = await openTestPayment(
+      context,
+      title: context.tr(widget.trip.titleEn, widget.trip.titleAr),
+      lines: [for (final l in quote.lines) (context.tr(l.labelEn, l.labelAr), l.amount ?? Jod.zero)],
+      note: demoRefundText(context),
+    );
+    if (card == null || !mounted) return;
+    await _save(card);
+  }
+
   Future<void> _book() async {
     final quote = PriceQuote.groupTrip(pricePerSeat: widget.trip.pricePerSeat, seats: seats, selected: _services);
+    if (DemoMode.isActive && quote.isComplete) return _payAndBook(quote);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -478,6 +548,10 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
       ),
     );
     if (ok != true || !mounted) return;
+    await _save(null);
+  }
+
+  Future<void> _save(String? testCard) async {
     setState(() => busy = true);
     final nav = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -492,6 +566,7 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
         seats: seats,
         services: _services,
         notes: notes.text.trim().isEmpty ? null : notes.text.trim(),
+        testCard: testCard,
       );
       nav.pushReplacement(MaterialPageRoute<void>(builder: (_) => BookingConfirmationScreen(booking: booking)));
     } on BookingRejected catch (e) {
@@ -524,7 +599,9 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
           onPressed: busy || !t.canBook(seats) || (_needsAgeConfirm && !ageConfirmed) ? null : _book,
           child: busy
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-              : Text(context.tr('Reserve · ${quote.isComplete ? '' : 'from '}${jod(context, quote.total)}',
+              : Text(DemoMode.isActive && quote.isComplete
+                  ? context.tr('Continue to payment · ${jod(context, quote.total)}', 'كمّل للدفع · ${jod(context, quote.total)}')
+                  : context.tr('Reserve · ${quote.isComplete ? '' : 'from '}${jod(context, quote.total)}',
                   'احجز · ${quote.isComplete ? '' : 'من '}${jod(context, quote.total)}')),
         ),
       ]),
@@ -590,6 +667,15 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
         ),
         const SizedBox(height: 8),
         PriceBreakdown(quote),
+        if (DemoMode.isActive) ...[
+          const SizedBox(height: 12),
+          JsNotice(
+            tone: JsTone.brand,
+            icon: Icons.event_available_outlined,
+            title: context.tr('Booked as soon as you pay', 'بتنحجز أول ما تدفع'),
+            text: demoRefundText(context),
+          ),
+        ],
       ]),
     );
   }

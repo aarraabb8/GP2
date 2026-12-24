@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/demo/demo_mode.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
+import '../../discover/data/discover_store.dart';
+import '../../discover/models/discover_item.dart';
 import '../../discover/models/place_data.dart';
 import '../../guides_providers/data/guide_directory.dart';
 import '../../guides_providers/models/guide_profile.dart';
@@ -12,6 +15,8 @@ import '../../guides_providers/models/provider_data.dart';
 import '../../guides_providers/screens/live_guides_view.dart';
 import '../data/booking_remote.dart';
 import '../data/booking_store.dart';
+import '../data/place_match.dart';
+import '../models/money.dart';
 import '../models/price_quote.dart';
 import '../widgets/booking_widgets.dart';
 import 'booking_confirmation_screen.dart';
@@ -20,10 +25,10 @@ import 'booking_confirmation_screen.dart';
 /// sample guide, keyed by name.
 @immutable
 class _Choice {
-  const _Choice({required this.key, required this.name, required this.detail, this.image});
+  const _Choice({required this.key, required this.name, required this.detail, this.image, this.regions = const []});
 
   factory _Choice.sample(GuideInfo g) =>
-      _Choice(key: g.name, name: g.name, detail: '${g.location} · ${g.languages} · ★ ${g.rating}', image: g.image);
+      _Choice(key: g.name, name: g.name, detail: '${g.location} · ${g.languages} · ★ ${g.rating}', image: g.image, regions: [g.location]);
 
   factory _Choice.profile(GuideProfile g) => _Choice(
         key: g.id,
@@ -32,20 +37,32 @@ class _Choice {
             .where((s) => s.isNotEmpty)
             .join(' · '),
         image: g.photo,
+        regions: g.regions,
       );
 
   final String key, name, detail;
   final String? image;
+  final List<String> regions;
+
+  bool worksAt(PlaceData? place) => place != null && regions.any((r) => namesPlace(r, place));
 }
+
+enum _Step { guide, day, services, review }
 
 /// Private guide booking (Figma page 18): guide & destination → date, time
 /// and people with an availability check → optional services → review.
+///
+/// When no guide is chosen yet the day comes first, so the list can show
+/// which guides are already busy then.
 class PrivateGuideScreen extends StatefulWidget {
-  const PrivateGuideScreen({super.key, this.initialGuide, this.initialProfile, this.store});
+  const PrivateGuideScreen({super.key, this.initialGuide, this.initialProfile, this.initialDestination, this.store});
 
   /// A sample guide (demo) or a real profile to start with.
   final GuideInfo? initialGuide;
   final GuideProfile? initialProfile;
+
+  /// The place the traveller came from.
+  final PlaceData? initialDestination;
   final BookingStore? store;
 
   @override
@@ -61,7 +78,17 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
     _ => null,
   };
   late Future<List<_Choice>> _guides = _loadGuides();
-  PlaceData? destination;
+  late final bool _dayFirst = guide == null;
+  late final List<_Step> _steps = _dayFirst
+      ? const [_Step.day, _Step.guide, _Step.services, _Step.review]
+      : const [_Step.guide, _Step.day, _Step.services, _Step.review];
+  _Step get _now => _steps[step - 1];
+  late PlaceData? destination = widget.initialDestination;
+
+  bool _changePlace = false;
+
+  /// Per guide key, for the chosen day and hours.
+  Map<String, GuideAvailability> _calendar = const {};
   DateTime? date;
   TimeOfDay time = const TimeOfDay(hour: 9, minute: 0);
   int hours = 4;
@@ -99,13 +126,28 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    // The places to choose from and their Arabic names.
+    DiscoverCatalogStore.instance.ensureLive().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
   void dispose() {
     notes.dispose();
     super.dispose();
   }
 
   DateTime? get _start => date == null ? null : DateTime(date!.year, date!.month, date!.day, time.hour, time.minute);
-  List<OptionalService> get _chosen => [for (final s in _services) if (selected.contains(s.id)) s];
+  // Sample prices, so the demo can show a full amount to pay.
+  static const _demoServices = [
+    OptionalService(id: 'private-transport', kind: ServiceKind.transport, titleEn: 'Transportation', titleAr: 'المواصلات', detailEn: 'Pick-up and return, sample price', detailAr: 'توصيل وعودة، سعر تجريبي', price: Jod.dinars(15)),
+    OptionalService(id: 'private-food', kind: ServiceKind.food, titleEn: 'Food by a home cook', titleAr: 'أكل بيتي', detailEn: 'Brought to you on the way, sample price', detailAr: 'بوصلك على الطريق، سعر تجريبي', price: Jod.dinars(5), perPerson: true),
+  ];
+  List<OptionalService> get _offered => DemoMode.isActive ? _demoServices : _services;
+  List<OptionalService> get _chosen => [for (final s in _offered) if (selected.contains(s.id)) s];
 
   PriceQuote get _quote => PriceQuote.privateGuide(
         guideFee: store.config.minimumGuideFee,
@@ -114,11 +156,62 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
         config: store.config,
       );
 
-  bool get _canContinue => switch (step) {
-        1 => guide != null && destination != null,
-        2 => _start != null && _start!.isAfter(store.now()) && availability != GuideAvailability.unavailable,
+  bool get _canContinue => switch (_now) {
+        _Step.guide => guide != null && destination != null && availability != GuideAvailability.unavailable,
+        _Step.day => destination != null &&
+            _start != null &&
+            _start!.isAfter(store.now()) &&
+            (_dayFirst || availability != GuideAvailability.unavailable),
         _ => true,
       };
+
+  void _next() {
+    setState(() => step++);
+    if (_dayFirst && _now == _Step.guide) _checkEveryGuide();
+  }
+
+  /// The day changed: what was known about the guides no longer holds.
+  void _forgetCalendar() {
+    availability = null;
+    _calendar = const {};
+  }
+
+  Future<void> _checkEveryGuide() async {
+    final start = _start!, h = hours;
+    final List<_Choice> guides;
+    try {
+      guides = await _guides;
+    } on Object {
+      return; // the list itself shows the error
+    }
+    final answers = await Future.wait([
+      for (final g in guides) store.guideAvailability(g.key, start, h).onError<Object>((_, __) => GuideAvailability.unknown),
+    ]);
+    if (!mounted || start != _start || h != hours) return;
+    setState(() {
+      _calendar = {for (final (i, g) in guides.indexed) g.key: answers[i]};
+      availability = _calendar[guide?.key];
+    });
+  }
+
+  /// The server's places once they are here.
+  static List<PlaceData> get _places {
+    final catalogue = DiscoverCatalogStore.instance;
+    return catalogue.hasLiveData && catalogue.items.isNotEmpty ? catalogue.items : demoPlaces;
+  }
+
+  /// The place in the app language, when the catalogue knows it.
+  PlaceData _known(PlaceData p) =>
+      p is DiscoverItem ? p : DiscoverCatalogStore.instance.items.where((i) => i.id == p.id).firstOrNull ?? p;
+  String _placeName(BuildContext context, PlaceData p) {
+    final k = _known(p);
+    return k is DiscoverItem ? k.nameOf(context) : k.name;
+  }
+
+  String _placeWhere(BuildContext context, PlaceData p) {
+    final k = _known(p);
+    return k is DiscoverItem ? k.locationOf(context) : k.region;
+  }
 
   Future<void> _checkAvailability() async {
     final start = _start;
@@ -142,13 +235,13 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
         guideKey: guide!.key,
         guideName: guide!.name,
         destinationEn: destination!.name,
-        destinationAr: destination!.name,
+        destinationAr: switch (_known(destination!)) { final DiscoverItem d => d.nameAr, final d => d.name },
         start: _start!,
         participants: people,
         services: _chosen,
         quote: _quote,
         notes: notes.text.trim().isEmpty ? null : notes.text.trim(),
-        image: destination!.image,
+        image: destination!.image.isEmpty ? null : destination!.image,
       );
       nav.pushReplacement(MaterialPageRoute<void>(builder: (_) => BookingConfirmationScreen(booking: b)));
     } on Object catch (e) {
@@ -161,12 +254,12 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.js;
-    final titles = [
-      context.tr('Guide & destination', 'المرشد والوجهة'),
-      context.tr('Date, time & people', 'الموعد والوقت والأشخاص'),
-      context.tr('Optional services', 'خدمات اختيارية'),
-      context.tr('Review request', 'مراجعة الطلب'),
-    ];
+    final title = switch (_now) {
+      _Step.guide => _dayFirst ? context.tr('Choose a guide', 'اختر مرشدًا') : context.tr('Guide & destination', 'المرشد والوجهة'),
+      _Step.day => context.tr('Date, time & people', 'الموعد والوقت والأشخاص'),
+      _Step.services => context.tr('Optional services', 'خدمات اختيارية'),
+      _Step.review => context.tr('Review request', 'مراجعة الطلب'),
+    };
     return PopScope(
       canPop: step == 1,
       onPopInvokedWithResult: (didPop, _) {
@@ -192,7 +285,7 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
               onPressed: !_canContinue || sending
                   ? null
                   : step < 4
-                      ? () => setState(() => step++)
+                      ? _next
                       : _send,
               child: sending
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
@@ -201,13 +294,13 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
           ]),
         ]),
         body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 24), children: [
-          StepHeader(step: step, count: 4, title: titles[step - 1]),
+          StepHeader(step: step, count: 4, title: title),
           const SizedBox(height: 16),
-          ...switch (step) {
-            1 => _stepGuide(context),
-            2 => _stepDate(context),
-            3 => _stepServices(context),
-            _ => _stepReview(context),
+          ...switch (_now) {
+            _Step.guide => _stepGuide(context),
+            _Step.day => _stepDate(context),
+            _Step.services => _stepServices(context),
+            _Step.review => _stepReview(context),
           },
         ]),
       ),
@@ -216,8 +309,17 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
 
   List<Widget> _stepGuide(BuildContext context) {
     return [
-      JsSectionHeader(title: context.tr('Choose a guide', 'اختر مرشدًا')),
-      const SizedBox(height: 8),
+      if (_dayFirst) ...[
+        JsLabel('${_placeName(context, destination!)} · ${tripDate(context, _start!)}', role: JsText.bodyM, color: context.js.textSecondary),
+        const SizedBox(height: 12),
+        if (_calendar.isNotEmpty && _calendar.values.every((a) => a == GuideAvailability.unknown)) ...[
+          _unknownCalendar(),
+          const SizedBox(height: 12),
+        ],
+      ] else ...[
+        JsSectionHeader(title: context.tr('Choose a guide', 'اختر مرشدًا')),
+        const SizedBox(height: 8),
+      ],
       FutureBuilder<List<_Choice>>(
         future: _guides,
         builder: (context, snap) {
@@ -233,26 +335,70 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
             );
           }
           if (snap.data!.isEmpty) return const NoGuidesYet();
-          return Column(children: [for (final g in snap.data!) _guideTile(context, g)]);
+          // Guides who work at the place first, busy ones last.
+          final guides = [
+            for (final busy in const [false, true])
+              for (final here in const [true, false])
+                for (final g in snap.data!)
+                  if ((_calendar[g.key] == GuideAvailability.unavailable) == busy && g.worksAt(destination) == here) g,
+          ];
+          return Column(children: [for (final g in guides) _guideTile(context, g)]);
         },
       ),
-      const SizedBox(height: 12),
+      if (!_dayFirst) ...[const SizedBox(height: 12), ..._destinationPicker(context)],
+    ];
+  }
+
+  List<Widget> _destinationPicker(BuildContext context) {
+    final from = widget.initialDestination;
+    // From a place, the others stay out of the way until asked for.
+    if (from != null && !_changePlace) {
+      return [
+        JsCard(
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                JsLabel(context.tr('Destination', 'الوجهة'), role: JsText.bodyS, color: context.js.textSecondary),
+                JsLabel(_placeName(context, from), role: JsText.labelL),
+              ]),
+            ),
+            TextButton(onPressed: () => setState(() => _changePlace = true), child: Text(context.tr('Change', 'تغيير'))),
+          ]),
+        ),
+      ];
+    }
+    return [
       JsSectionHeader(title: context.tr('Destination', 'الوجهة')),
       const SizedBox(height: 8),
       Wrap(spacing: 8, runSpacing: 8, children: [
-        for (final p in demoPlaces)
+        for (final p in [if (from != null) from, for (final p in _places) if (p.id != from?.id) p])
           ChoiceChip(
-            label: Text(p.name),
-            selected: destination == p,
+            label: Text(_placeName(context, p)),
+            selected: destination?.id == p.id,
             onSelected: (_) => setState(() => destination = p),
           ),
       ]),
     ];
   }
 
+  Widget _unknownCalendar() => store.backendUnavailableReason == 'signed_out'
+      // Signed out, nothing reaches the guide: say so before they fill in
+      // the rest of the request.
+      ? const DeviceOnlyBanner(
+          en: "Sign in to check the guide's calendar and send this request. Without an account it is only saved on this device and the guide never sees it.",
+          ar: 'سجّل الدخول للتحقق من تقويم المرشد وإرسال هذا الطلب. من دون حساب يُحفَظ على هذا الجهاز فقط ولن يراه المرشد.',
+        )
+      : const DeviceOnlyBanner(
+          en: "The guide's calendar can't be checked yet. You can still send the request; the guide confirms the time.",
+          ar: 'لا يمكن التحقق من تقويم المرشد بعد. يمكنك إرسال الطلب، ويؤكد المرشد الموعد.',
+        );
+
   Widget _guideTile(BuildContext context, _Choice g) {
     final c = context.js;
     final selected = guide?.key == g.key;
+    final state = _dayFirst ? _calendar[g.key] : null;
+    final busy = state == GuideAvailability.unavailable;
+    final here = _dayFirst && g.worksAt(destination);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
@@ -265,12 +411,24 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(JsRadius.xl)),
           leading: JsAvatar(g.name, asset: g.image),
           title: Text(g.name, style: JsType.of(context, JsText.labelL)),
-          subtitle: Text(g.detail,
-              style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
-          trailing: Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked, color: c.primary),
+          subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(g.detail, style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
+            if (here || busy || state == GuideAvailability.available)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Wrap(spacing: 6, runSpacing: 4, children: [
+                  if (busy) StatusPill(context.tr('Busy at this time', 'مشغول بهالوقت'), tone: PillTone.danger, icon: Icons.close),
+                  if (state == GuideAvailability.available)
+                    StatusPill(context.tr('Free at this time', 'فاضي بهالوقت'), tone: PillTone.success, icon: Icons.check),
+                  if (here) StatusPill(context.tr('Guides here', 'بشتغل بهاي المنطقة'), tone: PillTone.brand),
+                ]),
+              ),
+          ]),
+          enabled: !busy,
+          trailing: Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked, color: busy ? c.textTertiary : c.primary),
           onTap: () => setState(() {
             guide = g;
-            availability = null;
+            availability = state;
           }),
         ),
       ),
@@ -281,6 +439,7 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
     final c = context.js;
     final start = _start;
     return [
+      if (_dayFirst) ...[..._destinationPicker(context), const SizedBox(height: 16)],
       SectionCard(children: [
         ListTile(
           contentPadding: EdgeInsets.zero,
@@ -298,7 +457,7 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
             if (d != null) {
               setState(() {
                 date = d;
-                availability = null;
+                _forgetCalendar();
               });
             }
           },
@@ -313,7 +472,7 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
             if (t != null) {
               setState(() {
                 time = t;
-                availability = null;
+                _forgetCalendar();
               });
             }
           },
@@ -322,7 +481,7 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
           Expanded(child: Text(context.tr('Hours', 'عدد الساعات'), style: JsType.of(context, JsText.bodyM))),
           CountStepper(value: hours, min: 2, max: 12, onChanged: (v) => setState(() {
             hours = v;
-            availability = null;
+            _forgetCalendar();
           })),
         ]),
         const SizedBox(height: 8),
@@ -331,6 +490,7 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
           CountStepper(value: people, min: 1, max: 20, onChanged: (v) => setState(() => people = v)),
         ]),
       ]),
+      if (!_dayFirst) ...[
       const SizedBox(height: 12),
       OutlinedButton.icon(
         onPressed: start == null || checking ? null : _checkAvailability,
@@ -346,17 +506,9 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
               tone: PillTone.success, icon: Icons.check),
           GuideAvailability.unavailable => StatusPill(context.tr('Not available — choose another time', 'غير متاح — اختر وقتًا آخر'),
               tone: PillTone.danger, icon: Icons.close),
-          // Signed out, nothing reaches the guide: say so before they fill
-          // in the rest of the request.
-          GuideAvailability.unknown when store.backendUnavailableReason == 'signed_out' => const DeviceOnlyBanner(
-              en: "Sign in to check the guide's calendar and send this request. Without an account it is only saved on this device and the guide never sees it.",
-              ar: 'سجّل الدخول للتحقق من تقويم المرشد وإرسال هذا الطلب. من دون حساب يُحفَظ على هذا الجهاز فقط ولن يراه المرشد.',
-            ),
-          GuideAvailability.unknown => const DeviceOnlyBanner(
-              en: "The guide's calendar can't be checked yet. You can still send the request; the guide confirms the time.",
-              ar: 'لا يمكن التحقق من تقويم المرشد بعد. يمكنك إرسال الطلب، ويؤكد المرشد الموعد.',
-            ),
+          GuideAvailability.unknown => _unknownCalendar(),
         },
+      ],
     ];
   }
 
@@ -365,7 +517,7 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
             'أضِفها إن احتجتها — لا شيء محدد مسبقًا. يمكنك إزالتها في أي وقت قبل الإرسال.'),
             style: JsType.of(context, JsText.bodyM, color: context.js.textSecondary)),
         const SizedBox(height: 12),
-        for (final s in _services) ...[
+        for (final s in _offered) ...[
           ServiceOptionTile(
             service: s,
             selected: selected.contains(s.id),
@@ -380,7 +532,7 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
   List<Widget> _stepReview(BuildContext context) => [
         SectionCard(children: [
           KeyValueRow(context.tr('Guide', 'المرشد'), guide!.name),
-          KeyValueRow(context.tr('Destination', 'الوجهة'), '${destination!.name} · ${destination!.region}'),
+          KeyValueRow(context.tr('Destination', 'الوجهة'), '${_placeName(context, destination!)} · ${_placeWhere(context, destination!)}'),
           KeyValueRow(context.tr('When', 'الموعد'), tripDate(context, _start!)),
           KeyValueRow(context.tr('Duration', 'المدة'), context.tr('$hours hours', '$hours ساعات')),
           KeyValueRow(context.tr('Participants', 'المشاركون'), '$people'),

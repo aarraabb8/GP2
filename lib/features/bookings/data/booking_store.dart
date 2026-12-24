@@ -8,9 +8,12 @@ import '../../../core/demo/demo_clock.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../booking_config.dart';
 import '../models/booking.dart';
+import '../models/cancellation_policy.dart';
 import '../models/group_trip.dart';
+import '../models/money.dart';
 import '../models/price_quote.dart';
 import 'booking_remote.dart';
+import 'demo_trips.dart';
 import 'sample_trips.dart';
 
 /// Trips plus where they came from.
@@ -54,7 +57,18 @@ class BookingStore extends ChangeNotifier {
   String? backendUnavailableReason;
 
   DateTime now() => _now();
-  BookingConfig get config => BookingConfig.current;
+
+  /// The server's settings. The demo has its own refund rule, so the payment
+  /// steps can be tried: all of it back 48 h or more before, half from 24 h,
+  /// nothing after that. The team has not decided the real rule yet.
+  BookingConfig get config => DemoMode.isActive
+      ? BookingConfig.current.copyWith(cancellationPolicy: demoRefunds, guideFeeUnit: GuideFeeUnit.perGroup)
+      : BookingConfig.current;
+
+  static const demoRefunds = CancellationPolicy([
+    CancellationTier(minHoursBefore: 48),
+    CancellationTier(minHoursBefore: 24, feePercent: 50),
+  ]);
   bool get loading => _loading;
   String? get lastError => _lastError;
 
@@ -142,7 +156,7 @@ class BookingStore extends ChangeNotifier {
       );
 
   /// Sample trips keep their dates when the demo jumps to a trip day.
-  List<GroupTrip> get _samples => sampleGroupTrips(DemoMode.isActive ? DemoClock.base() : _now());
+  List<GroupTrip> get _samples => DemoMode.isActive ? demoGroupTrips(DemoClock.base()) : sampleGroupTrips(_now());
 
   /// Marketplace sample listings opened for booking in the demo, by id.
   final Map<String, GroupTrip> _demoListings = {};
@@ -192,6 +206,7 @@ class BookingStore extends ChangeNotifier {
     required int seats,
     required List<OptionalService> services,
     String? notes,
+    String? testCard,
   }) async {
     if (!trip.canBook(seats)) throw const BookingRejected('not_enough_seats');
     final cutoff = config.groupBookingCutoffHours;
@@ -227,8 +242,15 @@ class BookingStore extends ChangeNotifier {
       id: 'local-${_uuid.v4()}',
       model: BookingModel.groupTrip,
       source: _localSource,
-      // In the demo the guide role answers every booking.
-      status: DemoMode.isActive ? BookingStatus.awaitingGuide : BookingStatus.pending,
+      // In the demo a group trip is confirmed as soon as it is paid. Without a
+      // payment the guide role answers it.
+      status: !DemoMode.isActive
+          ? BookingStatus.pending
+          : testCard != null
+              ? BookingStatus.confirmed
+              : BookingStatus.awaitingGuide,
+      payment: DemoMode.isActive && testCard != null ? PaymentStatus.paid : PaymentStatus.notCollected,
+      testCard: DemoMode.isActive ? testCard : null,
       titleEn: trip.titleEn,
       titleAr: trip.titleAr,
       guideName: trip.guideName,
@@ -328,12 +350,12 @@ class BookingStore extends ChangeNotifier {
     // A device booking was never sent to anyone, so there is nobody to
     // approve its cancellation: it is cancelled at once, and since no money
     // was taken there is nothing to refund.
-    final est = config.cancellationPolicy.estimate(bookingAmount: booking.amount, tripStart: booking.start, now: _now());
+    final est = refundFor(booking);
     final updated = booking.copyWith(
       status: BookingStatus.cancelled,
       cancellation: CancellationRequest(
         requestedAt: _now(),
-        status: CancellationStatus.approved,
+        status: booking.payment == PaymentStatus.paid && (est.refund?.fils ?? 0) > 0 ? CancellationStatus.refunded : CancellationStatus.approved,
         reason: reason,
         fee: est.fee,
         refund: est.refund,
@@ -350,6 +372,14 @@ class BookingStore extends ChangeNotifier {
     notifyListeners();
     return updated;
   }
+
+  /// Fee and refund if [b] is cancelled now. Cancelling a demo booking that
+  /// was never paid is always free.
+  RefundEstimate refundFor(Booking b) => (demoFoodChanged(b) ? const CancellationPolicy([CancellationTier(minHoursBefore: 0)]) : config.cancellationPolicy).estimate(
+        bookingAmount: b.source == BookingSource.demo && b.payment != PaymentStatus.paid ? Jod.zero : b.amount,
+        tripStart: b.start,
+        now: _now(),
+      );
 
   // ── Guide side ─────────────────────────────────────────────────────────
 
@@ -375,7 +405,13 @@ class BookingStore extends ChangeNotifier {
     } on BookingBackendUnavailable catch (e) {
       backendUnavailableReason = e.reason;
     }
-    final local = GroupTrip.fromJson({...trip.toJson(), 'id': 'local-trip-${_uuid.v4()}', 'booked_seats': 0});
+    final local = GroupTrip.fromJson({
+      ...trip.toJson(),
+      'id': 'local-trip-${_uuid.v4()}',
+      'booked_seats': 0,
+      // Travellers see a trip with food only after the cook accepted.
+      if (trip.food == TripFood.waiting) 'published': false,
+    });
     _deviceGuideTrips = [..._deviceGuideTrips, local];
     await _save();
     notifyListeners();
@@ -414,7 +450,7 @@ class BookingStore extends ChangeNotifier {
 
   // ── Demo only: the guide and trip-day steps ────────────────────────────
   //
-  // The three demo roles share the bookings on this device. None of these
+  // The demo roles share the bookings on this device. None of these
   // methods does anything outside a running demo, and none of them reaches the
   // server. The production rules for attendance are Khaled's to define.
 
@@ -441,8 +477,58 @@ class BookingStore extends ChangeNotifier {
       final taken = (_sampleSeatsTaken[b.tripId!] ?? 0) - b.participants;
       _sampleSeatsTaken = {..._sampleSeatsTaken, b.tripId!: taken < 0 ? 0 : taken};
     }
-    await _demoUpdate(b.copyWith(status: accept ? BookingStatus.confirmed : BookingStatus.declined, declineReason: reason));
+    // A private request is accepted first and paid after that.
+    final accepted = b.model == BookingModel.privateGuide ? BookingStatus.pending : BookingStatus.confirmed;
+    await _demoUpdate(b.copyWith(status: accept ? accepted : BookingStatus.declined, declineReason: reason));
     return true;
+  }
+
+  /// The traveller pays an accepted private request with a test card.
+  Future<bool> demoPay(String id, String testCard) async {
+    final b = _demoById(id);
+    if (b == null || !b.awaitsPayment || b.isExpiredUnconfirmed(_now())) return false;
+    await _demoUpdate(b.copyWith(status: BookingStatus.confirmed, payment: PaymentStatus.paid, testCard: testCard));
+    return true;
+  }
+
+  // ── Demo only: food by a home cook on a guide's trip ───────────────────
+
+  GroupTrip? demoGuideTrip(String id) => DemoMode.isActive ? _deviceGuideTrips.where((t) => t.id == id).firstOrNull : null;
+
+  Future<void> _demoSetTrip(GroupTrip trip) async {
+    _deviceGuideTrips = [for (final t in _deviceGuideTrips) t.id == trip.id ? trip : t];
+    await _save();
+    notifyListeners();
+  }
+
+  /// The cook answered. An accepted trip opens for travellers.
+  Future<void> demoFoodAnswered(String tripId, {required bool accepted}) async {
+    final t = demoGuideTrip(tripId);
+    if (t == null) return;
+    // Without its food the trip takes no new bookings until the guide decides.
+    await _demoSetTrip(t.copyWith(food: accepted ? TripFood.accepted : TripFood.declined, published: accepted));
+  }
+
+  /// The guide asks another cook, at a new price per person.
+  Future<void> demoChangeFood(String tripId, {required String cookId, required String en, required String ar, required Jod pricePerSeat}) async {
+    final t = demoGuideTrip(tripId);
+    if (t == null) return;
+    await _demoSetTrip(t.copyWith(newFood: (cookId: cookId, en: en, ar: ar), food: TripFood.waiting, pricePerSeat: pricePerSeat));
+  }
+
+  /// The guide runs the trip without food, at the price without it.
+  Future<void> demoDropFood(String tripId, {required Jod pricePerSeat}) async {
+    final t = demoGuideTrip(tripId);
+    if (t == null) return;
+    await _demoSetTrip(t.copyWith(withoutFood: true, published: true, pricePerSeat: pricePerSeat));
+  }
+
+  /// The trip lost the food it was booked with: the cook cannot make it, or
+  /// the guide now runs it without food at another price.
+  bool demoFoodChanged(Booking b) {
+    final t = b.tripId == null || b.source != BookingSource.demo ? null : demoGuideTrip(b.tripId!);
+    if (t == null) return false;
+    return t.food == TripFood.declined || (t.food == TripFood.none && b.amount != t.pricePerSeat * b.participants);
   }
 
   /// Whether the guide can record attendance: confirmed, started, not

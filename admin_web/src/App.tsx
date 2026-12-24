@@ -5,6 +5,7 @@ import { ApplicationReview, VerificationQueue } from './pages/Verification';
 import { Admins, AuditLog, BookingDetail, Bookings, Listings, Overview, ProviderDetail, Providers } from './pages/Other';
 import { AiEvaluation, Disputes, FeedbackPage, Notifications, Places, Reviews, Settings } from './pages/More';
 import { setLang, t, useLang } from './i18n';
+import { SignIn } from './pages/SignIn';
 
 /** Sidebar, grouped by job. `id` is the URL hash (#providers). */
 const GROUPS: { title: string; items: { id: string; label: string; icon: string }[] }[] = [
@@ -59,6 +60,11 @@ export default function App() {
   const section = detail ? detail[1] : route in LABEL ? route : 'overview';
   const detailId = detail ? route.slice(detail[0].length) : null;
 
+  if (s.mode === 'live' && s.auth !== 'admin') {
+    if (s.auth === 'checking' && s.currentAdmin.id) return <div className="signin"><p className="muted">{t('Checking your account…')}</p></div>;
+    return <FeedbackProvider key={lang}><SignIn /></FeedbackProvider>;
+  }
+
   const crumbs: Crumb[] = [{ label: t('Admin'), href: '#overview' }];
   if (section !== 'overview') crumbs.push({ label: t(LABEL[section]), href: `#${section}` });
   if (detailId && detail) {
@@ -100,12 +106,16 @@ export default function App() {
             <div className="who-avatar">{s.currentAdmin.name.slice(5, 6) || s.currentAdmin.name.slice(0, 1)}</div>
             <div className="who-text">
               <div>{s.currentAdmin.name}</div>
-              <label className="who-role">
-                <span className="sr">{t('Role (demo)')}</span>
-                <select value={s.currentAdmin.id} onChange={(e) => api.switchAdmin(e.target.value)} title={t('Demo only: see what each role can do')}>
-                  {s.admins.map((a) => <option key={a.id} value={a.id}>{t(a.role)} · {t('demo')}</option>)}
-                </select>
-              </label>
+              {s.mode === 'demo' ? (
+                <label className="who-role">
+                  <span className="sr">{t('Role (demo)')}</span>
+                  <select value={s.currentAdmin.id} onChange={(e) => api.switchAdmin(e.target.value)} title={t('Demo only: see what each role can do')}>
+                    {s.admins.map((a) => <option key={a.id} value={a.id}>{t(a.role)} · {t('demo')}</option>)}
+                  </select>
+                </label>
+              ) : (
+                <button className="btn btn-ghost btn-sm" onClick={() => void api.signOut?.()}>{t('Sign out')}</button>
+              )}
             </div>
           </div>
         </aside>
@@ -116,11 +126,22 @@ export default function App() {
               <button className="btn btn-ghost btn-sm" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} lang={lang === 'ar' ? 'en' : 'ar'}>
                 <Icon name="globe" size={16} /> {lang === 'ar' ? 'English' : 'العربية'}
               </button>
+              {s.mode === 'live' && (
+                <button className="btn btn-ghost btn-sm" disabled={s.loading} onClick={() => void api.refresh?.()} title={s.loadedAt ? `${t('Last loaded')} ${new Date(s.loadedAt).toLocaleTimeString()}` : undefined}>
+                  {s.loading ? t('Loading…') : t('Refresh')}
+                </button>
+              )}
               {s.mode === 'demo' && <span className="demo-flag" title={t('Not connected to the JordanSide backend. Changes reset on reload.')}>{t('DEMO DATA')}</span>}
             </div>
           </div>
           {s.mode === 'demo' && section === 'overview' && (
             <div className="alert alert-warn">{t('DEMO data — not connected to the JordanSide backend. Changes live in this browser tab only and reset on reload. No real people, licences or payments.')}</div>
+          )}
+          {s.mode === 'live' && (s.loadErrors?.length ?? 0) > 0 && (
+            <div className="alert alert-warn">
+              <strong>{t('The server did not send these lists, so they show as empty:')}</strong>
+              <ul className="plain small">{s.loadErrors!.map((e) => <li key={e}>{e}</li>)}</ul>
+            </div>
           )}
           {section === 'overview' && <Overview />}
           {section === 'verification' && (detailId ? <ApplicationReview key={detailId} id={detailId} /> : <VerificationQueue />)}

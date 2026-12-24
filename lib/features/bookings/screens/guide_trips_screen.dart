@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/demo/demo_mode.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/v5_kit.dart';
+import '../../cooks/data/cook_store.dart';
+import '../../cooks/screens/guide_food.dart';
 import '../data/booking_remote.dart';
 import '../data/booking_store.dart';
 import '../data/booking_support.dart';
@@ -131,6 +135,8 @@ class _GuideTripsScreenState extends State<GuideTripsScreen> {
 StatusPill tripStatePill(BuildContext context, GroupTrip t) => switch (t.reviewStatus) {
       TripReview.pending => StatusPill(context.tr('Waiting for approval', 'بانتظار الموافقة'), tone: PillTone.warning),
       TripReview.rejected => StatusPill(context.tr('Not approved', 'لم تتم الموافقة'), tone: PillTone.danger),
+      _ when t.food == TripFood.waiting => StatusPill(context.tr('Waiting for the cook', 'بانتظار الطبّاخة'), tone: PillTone.warning),
+      _ when t.food == TripFood.declined => StatusPill(context.tr('Food needs you', 'الأكل بدّه قرارك'), tone: PillTone.danger),
       _ when t.published => StatusPill(context.tr('Published', 'منشورة'), tone: PillTone.success),
       _ => StatusPill(context.tr('Hidden', 'مخفية')),
     };
@@ -150,9 +156,24 @@ class _ManageTripScreenState extends State<ManageTripScreen> {
   late final Future<List<Participant>> _participants = widget.store.participants(widget.trip);
 
   @override
-  Widget build(BuildContext context) {
+  void initState() {
+    super.initState();
+    CookStore.instance.ensureLoaded();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Listenable.merge([widget.store, CookStore.instance]),
+        builder: (context, _) => _page(context),
+      );
+
+  Widget _page(BuildContext context) {
     final c = context.js;
-    final t = widget.trip;
+    // Demo trips change while this screen is open: the cook answers.
+    final live = widget.store.demoGuideTrip(widget.trip.id);
+    final t = live ?? widget.trip;
+    final foodOpen = t.food == TripFood.waiting || t.food == TripFood.declined;
+    if (live != null) published = live.published;
     return Scaffold(
       backgroundColor: c.canvas,
       appBar: JsTopBar(title: context.tr('Manage trip', 'إدارة الرحلة')),
@@ -162,6 +183,7 @@ class _ManageTripScreenState extends State<ManageTripScreen> {
         const SizedBox(height: 12),
         SectionCard(children: [CapacityMeter(t)]),
         const SizedBox(height: 12),
+        if (live != null) TripFoodPanel(trip: t, store: widget.store),
         SwitchListTile(
           tileColor: c.surface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(JsRadius.xl), side: BorderSide(color: c.border)),
@@ -169,7 +191,7 @@ class _ManageTripScreenState extends State<ManageTripScreen> {
           subtitle: Text(context.tr('Hiding a trip stops new bookings; existing seats stay booked.',
               'إخفاء الرحلة يوقف الحجوزات الجديدة؛ وتبقى المقاعد المحجوزة.')),
           value: published,
-          onChanged: (v) async {
+          onChanged: foodOpen ? null : (v) async {
             final messenger = ScaffoldMessenger.of(context);
             try {
               await widget.store.setTripPublished(t, v);
@@ -242,9 +264,21 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
   bool transport = false, food = false;
   bool busy = false;
 
+  /// Demo only: food by a home cook, and where the trip eats it.
+  FoodChoice? cookFood;
+  final eatingPlace = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    CookStore.instance.ensureLoaded();
+  }
+
+  DateTime get _start => DateTime(date!.year, date!.month, date!.day, startTime.hour, startTime.minute);
+
   @override
   void dispose() {
-    for (final c in [title, destination, description, meeting, price, safety, itinerary]) {
+    for (final c in [title, destination, description, meeting, price, safety, itinerary, eatingPlace]) {
       c.dispose();
     }
     super.dispose();
@@ -262,10 +296,13 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
         2 when date == null => 'date',
         2 when meeting.text.trim().isEmpty => 'meeting',
         3 when _price == null || _price! < widget.store.config.minimumGuideFee => 'price',
+        5 when cookFood != null && (cookFood!.issue(capacity, _start) != null || eatingPlace.text.trim().length < 3) => 'food',
         _ => null,
       };
 
   static String _guideName() {
+    // The sample guide the demo visitor plays.
+    if (DemoMode.isActive) return 'Hamza Al-Zawahra';
     try {
       final user = Supabase.instance.client.auth.currentUser;
       final meta = user?.userMetadata ?? const {};
@@ -278,9 +315,13 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
   }
 
   GroupTrip _build() {
-    final d = date!;
-    final start = DateTime(d.year, d.month, d.day, startTime.hour, startTime.minute);
+    final start = _start;
+    final f = cookFood;
     return GroupTrip(
+      cookId: f?.cook.id,
+      foodEn: f?.en,
+      foodAr: f?.ar,
+      food: f == null ? TripFood.none : TripFood.waiting,
       id: 'draft',
       titleEn: title.text.trim(),
       titleAr: title.text.trim(),
@@ -293,7 +334,7 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
       meetingPointAr: meeting.text.trim(),
       capacity: capacity,
       bookedSeats: 0,
-      pricePerSeat: _price!,
+      pricePerSeat: f == null ? _price! : _price! + f.perPerson,
       descriptionEn: description.text.trim(),
       descriptionAr: description.text.trim(),
       family: FamilySuitability(
@@ -324,12 +365,14 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
     final nav = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final onServer = context.tr('Sent to JordanSide. Travellers see the trip after approval.', 'أُرسلت إلى JordanSide. يراها المسافرون بعد الموافقة.');
+    final askedCook = context.tr('Sent to the cook. The trip opens for travellers once the cook accepts.', 'انبعت للطبّاخة. الرحلة بتفتح للمسافرين أول ما ينقبل الطلب.');
     final notGuide = context.tr('Only approved guides can publish trips.', 'النشر متاح للمرشدين المعتمدين فقط.');
     final onDevice = context.tr('Saved on this device only — not visible to other travellers yet.',
         'حُفظت على هذا الجهاز فقط — غير ظاهرة للمسافرين الآخرين بعد.');
     try {
-      final (_, server) = await widget.store.publishTrip(_build());
-      messenger.showSnackBar(SnackBar(content: Text(server ? onServer : onDevice)));
+      final (trip, server) = await widget.store.publishTrip(_build());
+      if (cookFood != null) await askCook(trip, cookFood!, eatingPlace.text);
+      messenger.showSnackBar(SnackBar(content: Text(cookFood != null ? askedCook : server ? onServer : onDevice)));
       nav.pop();
     } on BookingRejected catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.code == 'not_allowed' ? notGuide : e.message ?? e.code)));
@@ -452,11 +495,19 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
               ),
             ],
           5 => [
+              if (DemoMode.isActive) ...[
+                FoodPicker(value: cookFood, onChanged: (v) => setState(() => cookFood = v), people: capacity, when: _start),
+                if (cookFood != null) ...[
+                  const SizedBox(height: 14),
+                  EatingPlaceField(controller: eatingPlace, onChanged: () => setState(() {})),
+                ],
+              ] else ...[
               Text(context.tr('Optional services travellers may add. Their prices are set by the provider.',
                   'خدمات اختيارية يمكن للمسافرين إضافتها. يحدّد المزوّد أسعارها.'),
                   style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
               CheckboxListTile(value: transport, onChanged: (v) => setState(() => transport = v ?? false), title: Text(context.tr('Transportation', 'المواصلات'))),
               CheckboxListTile(value: food, onChanged: (v) => setState(() => food = v ?? false), title: Text(context.tr('Food & restaurant', 'الطعام والمطاعم'))),
+              ],
               const SizedBox(height: 8),
               TextField(
                 controller: itinerary,
@@ -474,11 +525,24 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
                   KeyValueRow(context.tr('When', 'الموعد'), tripDate(context, t.start)),
                   KeyValueRow(context.tr('Meeting point', 'نقطة اللقاء'), t.meetingPointEn),
                   KeyValueRow(context.tr('Seats', 'المقاعد'), '${t.capacity}'),
+                  if (cookFood != null) ...[
+                    KeyValueRow(context.tr('Your guiding', 'أجرك كمرشد'), jod(context, _price!)),
+                    KeyValueRow(context.tr(t.foodEn!, t.foodAr), jod(context, cookFood!.perPerson)),
+                  ],
                   KeyValueRow(context.tr('Price per seat', 'سعر المقعد'), jod(context, t.pricePerSeat)),
                   const SizedBox(height: 6),
                   FamilyTags(t.family),
                 ]);
               }),
+              if (cookFood != null) ...[
+                const SizedBox(height: 12),
+                JsNotice(
+                  tone: JsTone.brand,
+                  icon: Icons.restaurant_outlined,
+                  title: context.tr('What happens next', 'شو بيصير بعدها'),
+                  text: context.tr('The cook has 24 hours to accept. In the demo the trip opens right after that. In the real app JordanSide checks it first.', 'الطبّاخة عندها 24 ساعة تقبل. بالتجربة الرحلة بتفتح بعدها على طول. بالتطبيق الحقيقي JordanSide بتراجعها أول.'),
+                ),
+              ],
             ],
         },
       ]),

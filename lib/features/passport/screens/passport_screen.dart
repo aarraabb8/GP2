@@ -8,6 +8,7 @@ import '../../../core/widgets/js_components.dart';
 import '../../discover/widgets/discover_widgets.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../hidden_gems/screens/hidden_gems_screen.dart';
+import '../../missions/screens/trip_history_screen.dart';
 import '../../rewards/data/rewards_store.dart';
 import '../../rewards/models/reward.dart';
 import '../../rewards/screens/rewards_screens.dart';
@@ -33,6 +34,43 @@ String passportHolderName([BuildContext? context]) {
   return email.isNotEmpty ? email.split('@').first : (context == null ? 'Traveller' : context.tr('Traveller', 'مسافر'));
 }
 
+/// "Your points", right under the cover (Figma V5 · P1).
+class _PointsCard extends StatelessWidget {
+  const _PointsCard({required this.store, required this.onOpen});
+  final RewardsStore store;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    final p = store.level;
+    final next = p.next;
+    return JsCard(
+      onTap: onOpen,
+      borderColor: c.borderBrass,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(child: JsLabel(context.tr('Your points', 'نقاطك'), role: JsText.title)),
+          LevelPill(level: p.level),
+        ]),
+        JsLabel(pointsText(context, store.balance), role: JsText.h1),
+        const SizedBox(height: 10),
+        JsProgress(p.fraction, color: c.accent),
+        const SizedBox(height: 8),
+        JsLabel(
+          next == null
+              ? context.tr('Highest level reached', 'وصلت أعلى مستوى')
+              : context.tr('${p.toNext} more to ${next.nameEn}', 'باقي ${pointsText(context, p.toNext)} لل${next.nameAr}'),
+          role: JsText.bodyS,
+          color: c.textSecondary,
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton(onPressed: onOpen, child: Text(context.tr('Open points and rewards', 'افتح النقاط والمكافآت'))),
+      ]),
+    );
+  }
+}
+
 /// Passport tab (Figma P1 returning / P7 empty).
 class PassportScreen extends StatefulWidget {
   const PassportScreen({super.key});
@@ -55,21 +93,17 @@ class _PassportScreenState extends State<PassportScreen> {
   void _open(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
   List<Widget> _progressBlock(ProgressSnapshot snap, int pending) => [
-        const SizedBox(height: 16),
-        LevelCard(progress: currentLevel(store), pendingPoints: snap.pendingPoints),
+        // With points on, the points card right under the cover shows this.
+        if (!RewardsStore.instance.isLoaded) ...[
+          const SizedBox(height: 16),
+          LevelCard(progress: currentLevel(store), pendingPoints: snap.pendingPoints),
+        ],
         if (pending > 0) ...[
           const SizedBox(height: 10),
           PendingVisitsStrip(count: pending),
         ],
         if (RewardsStore.instance.isLoaded) ...[
-          const SizedBox(height: 10),
-          MenuRow(
-            icon: Icons.card_giftcard_outlined,
-            title: context.tr('Points and rewards', 'النقاط والمكافآت'),
-            subtitle: context.tr('Balance: ${RewardsStore.instance.balance}', 'الرصيد: ${pointsText(context, RewardsStore.instance.balance)}'),
-            onTap: () => _open(const PointsRewardsScreen()),
-          ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 14),
           MenuRow(
             icon: Icons.add_a_photo_outlined,
             title: context.tr('Document an experience', 'وثّق تجربتك'),
@@ -78,6 +112,13 @@ class _PassportScreenState extends State<PassportScreen> {
               arCount(ExperienceStore.instance.records.length, one: 'تجربة واحدة بقائمتك', two: 'تجربتان بقائمتك', few: 'تجارب بقائمتك', many: 'تجربة بقائمتك'),
             ),
             onTap: () => _open(const MyExperiencesScreen()),
+          ),
+          const SizedBox(height: 10),
+          MenuRow(
+            icon: Icons.photo_library_outlined,
+            title: context.tr('Trip history and private photos', 'سجل الرحلات والصور الخاصة'),
+            subtitle: context.tr('Only you see them', 'بس أنت بتشوفها'),
+            onTap: () => _open(const TripHistoryScreen()),
           ),
         ],
         const SizedBox(height: 10),
@@ -123,6 +164,10 @@ class _PassportScreenState extends State<PassportScreen> {
                   level: RewardsStore.instance.isLoaded ? RewardsStore.instance.level.level : null,
                   petraCover: RewardsStore.instance.owns(RewardCatalog.petraCoverId),
                 ),
+                if (RewardsStore.instance.isLoaded) ...[
+                  const SizedBox(height: 14),
+                  _PointsCard(store: RewardsStore.instance, onOpen: () => _open(const PointsRewardsScreen())),
+                ],
                 if (!store.canVerify) ...[
                   const SizedBox(height: 12),
                   _Notice(

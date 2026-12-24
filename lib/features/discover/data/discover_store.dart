@@ -33,8 +33,9 @@ class SupabaseDestinationSource implements DestinationSource {
       .order('title'));
 }
 
-/// Shows the bundled records at once, then puts the real places from the
-/// server in front of them. Changing category or search only filters [items]
+/// Shows the bundled records at once, then replaces them with the real places
+/// from the server. Without an answer from the server the bundled records
+/// stay. Changing category or search only filters [items]
 /// in memory, so it never causes another request.
 class DiscoverCatalogStore extends ChangeNotifier {
   DiscoverCatalogStore._();
@@ -60,6 +61,13 @@ class DiscoverCatalogStore extends ChangeNotifier {
     if (!_loaded) await (_loading ??= _load());
     // A failed server read is tried again the next time a page opens.
     if (_loaded && !_live) _loadingLive ??= _loadLive().whenComplete(() => _loadingLive = null);
+  }
+
+  /// Like [ensureLoaded], and also waits for the server's answer. Check
+  /// [hasLiveData] after it: the server may not have answered.
+  Future<void> ensureLive() async {
+    await ensureLoaded();
+    await _loadingLive;
   }
 
   Future<void> _load() async {

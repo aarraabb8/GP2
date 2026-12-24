@@ -16,10 +16,13 @@ import '../../emergency/emergency_screen.dart';
 import '../../guides_providers/widgets/guides_widgets.dart';
 import '../../notifications/screens/notifications_screen.dart';
 import '../../discover/screens/saved_screen.dart';
+import '../../missions/screens/offline_maps_screen.dart';
 import '../../missions/screens/sync_status_screen.dart';
+import '../../missions/screens/trip_history_screen.dart';
 import '../../missions/widgets/mission_entry.dart';
 import '../../suggest_place/suggest_place_screen.dart';
 import '../../../core/widgets/js_back_button.dart';
+import '../../../core/widgets/v5_kit.dart';
 import 'profile_settings_screens.dart';
 
 /// Profile tab (Figma page 23, PR1): identity, your activity, then the three
@@ -159,6 +162,29 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
+              JsCard(
+                color: c.oliveTint,
+                borderColor: c.primary,
+                onTap: () => gpOpen(context, const SuggestPlaceScreen()),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Row(children: [
+                    Icon(Icons.add_location_alt_outlined, color: c.textBrand),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        JsLabel(context.tr('Suggest a place', 'اقترح مكانًا'), role: JsText.title),
+                        JsLabel(context.tr('Know a good place we don’t have?', 'بتعرف مكان حلو مش موجود عنا؟'), role: JsText.bodyS, color: c.textSecondary),
+                      ]),
+                    ),
+                    JsForwardIcon(color: c.textSecondary),
+                  ]),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(onPressed: () => gpOpen(context, const MySuggestionsScreen()), child: Text(context.tr('My suggestions', 'اقتراحاتي'))),
+                  ),
+                ]),
+              ),
+              const SizedBox(height: 12),
               Material(
                 color: JsColors.basalt,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(JsRadius.xl), side: BorderSide(color: c.borderBrass)),
@@ -185,17 +211,25 @@ class ProfileScreen extends StatelessWidget {
               _section(context, [
                 _row(context, Icons.confirmation_number_outlined, context.tr('My bookings', 'حجوزاتي'),
                     () => gpOpen(context, const MyBookingsScreen())),
-                _row(context, Icons.map_outlined, context.tr('My trips', 'رحلاتي'),
+                _row(context, Icons.luggage_outlined, context.tr('My trips', 'رحلاتي'),
                     () => openDiscoverTab(context, 3, current: 4)),
                 _row(context, Icons.favorite_border, context.tr('Saved places', 'الأماكن المحفوظة'),
                     () => gpOpen(context, const SavedScreen())),
+                _row(context, Icons.map_outlined, context.tr('Offline maps', 'خرائط بدون نت'),
+                    () => gpOpen(context, const OfflineMapsScreen()),
+                    subtitle: context.tr('Use them with no signal', 'استخدمها بدون شبكة')),
+                _row(context, Icons.photo_library_outlined, context.tr('Trip history and private photos', 'سجل الرحلات والصور الخاصة'),
+                    () => gpOpen(context, const TripHistoryScreen())),
+                // Joining needs the server; the demo has its own roles.
+                if (!me.demo)
+                  _row(context, Icons.handshake_outlined, context.tr('Join as a guide, cook or driver', 'انضم كمرشد أو طبّاخ أو سائق'),
+                      () => openProviderSignup(context)),
                 _row(context, Icons.cloud_sync_outlined, context.tr('Offline & sync', 'دون اتصال والمزامنة'),
                     () => gpOpen(context, const SyncStatusScreen()),
                     subtitle: missionsSummary(context)),
                 _row(context, Icons.notifications_none, context.tr('Notifications', 'الإشعارات'),
                     () => gpOpen(context, const NotificationsScreen())),
-                _row(context, Icons.add_location_alt_outlined, context.tr('Suggest a place', 'اقترح مكانًا'),
-                    () => gpOpen(context, const SuggestPlaceScreen())),
+
                 _row(context, Icons.sos_outlined, context.tr('Emergency', 'الطوارئ'),
                     () => gpOpen(context, const EmergencyScreen()), danger: true, chevron: true),
               ]),

@@ -32,12 +32,16 @@ class BookingConfirmationScreen extends StatelessWidget {
         ),
       (true, _, _) => (
           context.tr('Request sent to ${listingText(context, b.guideName)}', 'أُرسل الطلب إلى ${listingText(context, b.guideName)}'),
-          context.tr('The guide checks the date and accepts or declines. Nothing is confirmed until then.',
-              'يتحقق المرشد من الموعد ثم يقبل أو يرفض. لا شيء مؤكَّد قبل ذلك.'),
+          b.source == BookingSource.demo
+              ? context.tr('The guide accepts first, then you pay. Nothing is charged until then.', 'المرشد بقبل أول، وبعدها بتدفع. وقبلها ما بيندفع إشي.')
+              : context.tr('The guide checks the date and accepts or declines. Nothing is confirmed until then.',
+                  'يتحقق المرشد من الموعد ثم يقبل أو يرفض. لا شيء مؤكَّد قبل ذلك.'),
         ),
       (false, false, BookingStatus.confirmed) => (
           context.tr('Your seats are booked', 'تم حجز مقاعدك'),
-          context.tr('JordanSide confirmed your seats.', 'أكّدت JordanSide مقاعدك.'),
+          b.source == BookingSource.demo
+              ? context.tr('Your guide has your booking.', 'حجزك وصل للمرشد.')
+              : context.tr('JordanSide confirmed your seats.', 'أكّدت JordanSide مقاعدك.'),
         ),
       (false, false, BookingStatus.awaitingGuide) => (
           context.tr('Request sent to ${listingText(context, b.guideName)}', 'أُرسل الطلب إلى ${listingText(context, b.guideName)}'),
@@ -96,12 +100,7 @@ class BookingConfirmationScreen extends StatelessWidget {
             b.amountComplete ? jod(context, b.amount) : context.tr('from ${jod(context, b.amount)}', 'من ${jod(context, b.amount)}'),
             bold: true,
           ),
-          KeyValueRow(
-            context.tr('Payment', 'الدفع'),
-            b.payment == PaymentStatus.paid
-                ? context.tr('Paid', 'مدفوع')
-                : context.tr('Not taken in the app', 'لا يتم داخل التطبيق'),
-          ),
+          KeyValueRow(context.tr('Payment', 'الدفع'), paymentText(context, b)),
         ]),
       ]),
     );

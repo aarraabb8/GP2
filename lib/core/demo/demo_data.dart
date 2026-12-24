@@ -3,10 +3,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../features/bookings/data/booking_store.dart';
 import '../../features/bookings/models/booking.dart';
 import '../../features/bookings/models/money.dart';
+import '../../features/cooks/data/cook_store.dart';
+import '../../features/cooks/models/cook.dart';
 import '../../features/food/data/restaurant_catalog.dart' show JordanTown;
 import '../../features/passport/data/experience_store.dart';
 import '../../features/passport/data/passport_repository.dart';
 import '../../features/passport/screens/progress_screens.dart' show ProgressCelebrations;
+import '../../features/planner/plan_change.dart';
 import '../../features/rewards/data/rewards_store.dart';
 import '../../features/rewards/models/reward.dart';
 import '../../features/transport/data/ride_store.dart';
@@ -17,7 +20,7 @@ import 'demo_box.dart';
 import 'demo_clock.dart';
 import 'demo_mode.dart';
 
-/// Starting data, reset and the date jump of the demo. All three roles share
+/// Starting data, reset and the date jump of the demo. All roles share
 /// this data. Everything stays on the device and every person, provider and
 /// price in it is invented and labelled as a sample.
 abstract final class DemoData {
@@ -31,7 +34,52 @@ abstract final class DemoData {
       await _seed();
       return;
     }
+    // Demos that began before the home cooks existed get them now, without
+    // losing anything.
+    if (await DemoBox.read(_cooksSeeded) == null) await _seedCooks();
     await RewardsStore.instance.ensureLoaded();
+  }
+
+  static const _cooksSeeded = 'demo_seeded_cooks';
+
+  static Future<void> _seedCooks() async {
+    await CookStore.instance.demoSeed(_foodOrders());
+    await DemoBox.write(_cooksSeeded, {'at': DemoClock.now().toUtc().toIso8601String()});
+  }
+
+  static List<FoodOrder> _foodOrders() {
+    final now = DemoClock.now();
+    DateTime day(int d, int h) => DateTime(now.year, now.month, now.day + d, h);
+    final cook = sampleCooks.first;
+    FoodLine line(String id, int n) => FoodLine.of(cook.dish(id)!, n);
+    FoodOrder order(String id, List<FoodLine> lines, DateTime when, FoodStatus status, String person,
+            {DateTime? createdAt, String place = '', String notes = '', String? tripId, String? tripEn, String? tripAr}) =>
+        FoodOrder(
+          id: id,
+          cookId: cook.id,
+          lines: lines,
+          when: when,
+          createdAt: createdAt ?? when.subtract(const Duration(days: 3)),
+          status: status,
+          delivery: tripId == null ? cook.deliveryFee : Jod.zero,
+          person: person,
+          place: place,
+          notes: notes,
+          tripId: tripId,
+          tripEn: tripEn,
+          tripAr: tripAr,
+        );
+    return [
+      order('demo-food-1', [line('maqluba', 4)], day(-8, 13), FoodStatus.delivered, 'Marc D.', place: 'Sample Hotel, Wadi Musa'),
+      order('demo-food-2', [line('dawali', 12)], day(-3, 12), FoodStatus.cooked, 'Hamza Al-Zawahra',
+          place: 'Little Petra', tripId: 'demo-past-food', tripEn: 'Little Petra walk', tripAr: 'مشي البترا الصغيرة'),
+      order('demo-food-3', [line('dawali', 16)], day(5, 9), FoodStatus.accepted, 'Hamza Al-Zawahra',
+          createdAt: day(-2, 10), place: 'Little Petra', tripId: 'sample-petra-night', tripEn: 'Sunrise walk: the Siq & Little Petra', tripAr: 'مشي الشروق: السيق والبترا الصغيرة'),
+      order('demo-food-4', [line('msakhan', 10)], day(8, 13), FoodStatus.waiting, 'Salma Odeh',
+          createdAt: now.subtract(const Duration(hours: 18, minutes: 30)), place: 'Beidha picnic area', tripId: 'demo-guide-food', tripEn: 'Long walk to the Monastery', tripAr: 'مسير طويل للدير'),
+      order('demo-food-5', [line('dawali', 2), line('maqluba', 1)], day(3, 19), FoodStatus.waiting, 'Lina H.',
+          createdAt: now.subtract(const Duration(hours: 4, minutes: 30)), place: 'Sample Hotel, Wadi Musa', notes: 'No nuts, please'),
+    ];
   }
 
   /// Removes everything done in the demo, for all roles, and puts the
@@ -40,6 +88,7 @@ abstract final class DemoData {
     if (!DemoMode.isActive) return;
     await DemoClock.reset();
     await TripPlanStore.instance.resetDemo();
+    await PlanAllowance.instance.reset();
     await DemoBookingSupport.clear();
     await _seed();
   }
@@ -102,6 +151,7 @@ abstract final class DemoData {
       ),
     ]);
     await RideStore.instance.demoSeed(_rides(now, day));
+    await _seedCooks();
     await RewardsStore.instance.demoSeed([
       Voucher(id: 'demo-v2', rewardId: 'ride-2', code: 'DEMO-4418', cost: 100, takenAt: day(-2, 12), until: day(28, 12)),
       Voucher(id: 'demo-v1', rewardId: 'meal-15', code: 'DEMO-4417', cost: 120, takenAt: day(-3, 12), until: day(27, 12)),
@@ -167,6 +217,7 @@ abstract final class DemoData {
     await DemoClock.jumpTo(target.add(const Duration(minutes: 5)));
     BookingStore.instance.demoClockMoved();
     RideStore.instance.demoClockMoved();
+    CookStore.instance.demoClockMoved();
     return true;
   }
 

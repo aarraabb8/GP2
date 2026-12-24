@@ -9,6 +9,22 @@ enum SeatAvailability { available, fewLeft, full }
 /// An admin must approve a guide's trip before travellers see it.
 enum TripReview { pending, approved, rejected }
 
+/// Where the food of a trip stands with the home cook (demo only).
+enum TripFood { none, waiting, accepted, declined }
+
+/// What kind of trip it is, for the Home and list labels.
+enum TripKind {
+  hiking('Hiking', 'مشي بالطبيعة'),
+  camping('Camping', 'تخييم'),
+  longWalk('Long walk', 'مسير طويل'),
+  cycling('Cycling', 'دراجات'),
+  downtown('Downtown', 'وسط البلد'),
+  museum('Museums', 'متاحف');
+
+  const TripKind(this.nameEn, this.nameAr);
+  final String nameEn, nameAr;
+}
+
 /// A scheduled trip a guide publishes with a fixed number of seats.
 @immutable
 class GroupTrip {
@@ -38,6 +54,11 @@ class GroupTrip {
     this.seatsKnown = true,
     this.reviewStatus,
     this.reviewNote,
+    this.kind,
+    this.foodEn,
+    this.foodAr,
+    this.cookId,
+    this.food = TripFood.none,
   });
 
   final String id;
@@ -71,6 +92,13 @@ class GroupTrip {
   final TripReview? reviewStatus;
   final String? reviewNote;
 
+  /// The four fields below exist in the demo only and are never sent to the
+  /// server. [foodEn] is one short line such as "Dawali by Umm Saeed".
+  final TripKind? kind;
+  final String? foodEn, foodAr;
+  final String? cookId;
+  final TripFood food;
+
   int get seatsLeft => (capacity - bookedSeats).clamp(0, capacity);
 
   /// "Few left" at 20 % of capacity or 5 seats, whichever is smaller.
@@ -82,7 +110,15 @@ class GroupTrip {
 
   bool canBook(int seats) => seats > 0 && seats <= seatsLeft && published;
 
-  GroupTrip copyWith({int? bookedSeats, bool? published}) => GroupTrip(
+  GroupTrip copyWith({
+    int? bookedSeats,
+    bool? published,
+    TripFood? food,
+    Jod? pricePerSeat,
+    ({String cookId, String en, String ar})? newFood,
+    bool withoutFood = false,
+  }) =>
+      GroupTrip(
         id: id,
         titleEn: titleEn,
         titleAr: titleAr,
@@ -96,7 +132,12 @@ class GroupTrip {
         meetingPointAr: meetingPointAr,
         capacity: capacity,
         bookedSeats: bookedSeats ?? this.bookedSeats,
-        pricePerSeat: pricePerSeat,
+        pricePerSeat: pricePerSeat ?? this.pricePerSeat,
+        kind: kind,
+        foodEn: withoutFood ? null : (newFood?.en ?? foodEn),
+        foodAr: withoutFood ? null : (newFood?.ar ?? foodAr),
+        cookId: withoutFood ? null : (newFood?.cookId ?? cookId),
+        food: withoutFood ? TripFood.none : (food ?? this.food),
         family: family,
         image: image,
         descriptionEn: descriptionEn,
@@ -142,6 +183,11 @@ class GroupTrip {
         seatsKnown: j['booked_seats'] != null,
         reviewStatus: TripReview.values.where((r) => r.name == j['review_status']).firstOrNull,
         reviewNote: j['review_note'] as String?,
+        kind: TripKind.values.where((k) => k.name == j['demo_kind']).firstOrNull,
+        foodEn: j['demo_food_en'] as String?,
+        foodAr: j['demo_food_ar'] as String?,
+        cookId: j['demo_cook'] as String?,
+        food: TripFood.values.where((f) => f.name == j['demo_food']).firstOrNull ?? TripFood.none,
       );
 
   Map<String, Object?> toJson() => {
@@ -167,5 +213,11 @@ class GroupTrip {
         'services': [for (final s in services) s.toJson()],
         'is_sample': isSample,
         'published': published,
+        // Demo trips only, so the server never gets an unknown column.
+        if (kind != null) 'demo_kind': kind!.name,
+        if (foodEn != null) 'demo_food_en': foodEn,
+        if (foodAr != null) 'demo_food_ar': foodAr,
+        if (cookId != null) 'demo_cook': cookId,
+        if (food != TripFood.none) 'demo_food': food.name,
       };
 }
