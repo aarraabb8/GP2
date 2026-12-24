@@ -6,7 +6,7 @@ import '../../../core/widgets/js_components.dart';
 import '../screens/guides_screen.dart';
 import '../../food/screens/restaurants_screen.dart';
 import '../screens/packages_screen.dart';
-import '../../transport/screens/transport_estimator_screen.dart';
+import '../../transport/screens/getting_there_screen.dart';
 
 /// "Meet local Jordan": the four ways JordanSide connects a traveller with
 /// local people — guides, home kitchens, drivers and local packages. Each
@@ -25,7 +25,7 @@ class LocalServicesGrid extends StatelessWidget {
       (context.tr('Local food', 'طعام محلي'), context.tr('Real restaurants & home kitchens', 'مطاعم حقيقية ومطابخ منزلية'),
           Icons.restaurant_outlined, const RestaurantsScreen()),
       (context.tr('Transport', 'التنقّل'), context.tr('Fare estimates & drivers', 'تقدير الأجرة والسائقون'),
-          Icons.directions_car_outlined, const TransportEstimatorScreen()),
+          Icons.directions_car_outlined, const GettingThereScreen()),
       (context.tr('Packages', 'الباقات'), context.tr('Trips run by locals', 'رحلات يديرها محليون'),
           Icons.card_travel_outlined, const PackagesScreen()),
     ];

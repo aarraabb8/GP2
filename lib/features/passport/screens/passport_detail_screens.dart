@@ -21,6 +21,8 @@ import '../data/passport_repository.dart';
 import '../data/supabase_passport_repository.dart';
 import '../models/passport_models.dart';
 import 'progress_screens.dart';
+import '../../rewards/data/rewards_store.dart';
+import '../../rewards/widgets/reward_widgets.dart';
 import '../widgets/passport_widgets.dart';
 
 void _push(BuildContext context, Widget page) =>
@@ -735,6 +737,17 @@ class _StampCollectedScreenState extends State<StampCollectedScreen> with Single
               role: JsText.bodyM,
               color: const Color(0xFFC9C6BD),
               align: TextAlign.center,
+            ),
+            // Shown only after the visit was checked and counted (demo).
+            ListenableBuilder(
+              listenable: RewardsStore.instance,
+              builder: (context, _) => switch (RewardsStore.instance.entryFor('stamp:${stamp.id}')) {
+                final e? => Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: JsLabel(context.tr('${e.points} points added', 'انضاف إلك ${pointsText(context, e.points)}'), role: JsText.labelL, color: JsColors.brass),
+                  ),
+                null => const SizedBox.shrink(),
+              },
             ),
             const Spacer(),
             SizedBox(

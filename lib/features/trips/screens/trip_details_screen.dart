@@ -11,6 +11,7 @@ import '../../guides_providers/screens/transport_screen.dart';
 import '../../guides_providers/widgets/guides_widgets.dart';
 import '../../missions/screens/offline_maps_screen.dart';
 import '../../transport/screens/transport_estimator_screen.dart';
+import '../../transport/screens/getting_there_screen.dart';
 import '../data/trip_plan_store.dart';
 import '../models/trip_plan.dart';
 import 'my_trips_screen.dart';
@@ -174,6 +175,16 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                           subtitle: gpText(context.tr('Download regions before remote areas. Directions need a connection.', 'نزّل المناطق قبل التوجه إلى الأماكن النائية. الاتجاهات تحتاج إلى اتصال.'), size: 11, color: gpSoft),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const OfflineMapsScreen())),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const Icon(Icons.directions_car_outlined),
+                          title: gpText(context.tr('Getting there', 'كيف أوصل'), weight: FontWeight.bold),
+                          subtitle: gpText(context.tr('Compare the ways for this plan', 'قارن الطرق لهالخطة'), size: 11, color: gpSoft),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                            builder: (_) => GettingThereScreen(to: townOfPlan(plan), date: plan.date, people: plan.people),
+                          )),
                         ),
                         const Divider(height: 1),
                         ListTile(

@@ -4,6 +4,7 @@ import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/js_image.dart';
+import '../../planner/demo_listing_text.dart';
 import '../data/booking_remote.dart';
 import '../data/booking_store.dart';
 import '../models/family_suitability.dart';
@@ -263,7 +264,7 @@ class GroupTripCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text('${tripDate(context, trip.start)} · ${context.tr(trip.destinationEn, trip.destinationAr)}',
                   style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
-              Text(context.tr('with ${trip.guideName}', 'مع ${trip.guideName}'),
+              Text(context.tr('with ${trip.guideName}', 'مع ${listingText(context, trip.guideName)}'),
                   style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
               const SizedBox(height: 10),
               FamilyTags(trip.family, compact: true),
@@ -338,7 +339,7 @@ class GroupTripDetailScreen extends StatelessWidget {
         const SizedBox(height: 8),
         JsLabel(context.tr(trip.titleEn, trip.titleAr), role: JsText.h1),
         const SizedBox(height: 4),
-        Text(context.tr('Organized by ${trip.guideName}', 'ينظّمها ${trip.guideName}'),
+        Text(context.tr('Organized by ${trip.guideName}', 'ينظّمها ${listingText(context, trip.guideName)}'),
             style: JsType.of(context, JsText.bodyM, color: c.textSecondary)),
         if (trip.descriptionEn.isNotEmpty) ...[
           const SizedBox(height: 10),

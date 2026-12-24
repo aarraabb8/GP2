@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/data/backend.dart';
+import '../../../core/demo/demo_clock.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../../missions/models/mission_visit.dart';
 import '../../missions/services/mission_visit_store.dart';
@@ -94,9 +95,9 @@ class DemoPassportRepository implements PassportRepository {
     return CheckInCollected(stamp);
   }
 
-  /// Sample visits for demos (Figma page 07). Dates are spread over the last
-  /// weeks so the history and challenges read naturally. Gives Level 3 with
-  /// two challenges completed and one in progress.
+  /// Sample visits for demos. Dates are spread over the last weeks so the
+  /// history and challenges read naturally: two challenges completed and one
+  /// in progress.
   static const List<String> sampleStampIds = [
     'amman-citadel',
     'roman-theatre',
@@ -179,7 +180,7 @@ class PassportStore extends ChangeNotifier {
   PassportRepository get repository =>
       debugRepository ??
       (DemoMode.isActive
-          ? DemoPassportRepository()
+          ? DemoPassportRepository(clock: DemoClock.now)
           : Backend.isSignedIn
               ? SupabasePassportRepository()
               : const PendingBackendPassportRepository());

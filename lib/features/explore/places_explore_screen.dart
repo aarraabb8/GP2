@@ -12,7 +12,7 @@ import '../hidden_gems/screens/hidden_gems_screen.dart';
 import '../map/screens/explore_map_screen.dart';
 import '../passport/data/passport_catalog.dart';
 import '../passport/screens/passport_detail_screens.dart';
-import '../transport/screens/transport_estimator_screen.dart';
+import '../transport/screens/getting_there_screen.dart';
 
 /// Explore tab (Figma V5 · X1): find places and activities.
 ///
@@ -187,7 +187,7 @@ class _PlacesExploreScreenState extends State<PlacesExploreScreen> {
           (Icons.diamond_outlined, context.tr('Hidden gems', 'جواهر خفية'), () => _push(const HiddenGemsScreen())),
           (Icons.map_outlined, context.tr('Map', 'الخريطة'), () => _push(const ExploreMapScreen())),
           (Icons.restaurant_outlined, context.tr('Food', 'الأكل'), () => _push(const RestaurantsScreen())),
-          (Icons.directions_bus_outlined, context.tr('Getting around', 'التنقّل'), () => _push(const TransportEstimatorScreen())),
+          (Icons.directions_bus_outlined, context.tr('Getting around', 'التنقّل'), () => _push(const GettingThereScreen())),
         ]),
       ]);
 }

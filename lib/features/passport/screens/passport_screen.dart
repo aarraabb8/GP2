@@ -6,10 +6,17 @@ import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../discover/widgets/discover_widgets.dart';
+import '../../../core/widgets/v5_kit.dart';
 import '../../hidden_gems/screens/hidden_gems_screen.dart';
+import '../../rewards/data/rewards_store.dart';
+import '../../rewards/models/reward.dart';
+import '../../rewards/screens/rewards_screens.dart';
+import '../../rewards/widgets/reward_widgets.dart';
+import '../data/experience_store.dart';
 import '../data/passport_catalog.dart';
 import '../data/passport_repository.dart';
 import '../widgets/passport_widgets.dart';
+import 'experience_screens.dart';
 import 'passport_detail_screens.dart';
 import 'progress_screens.dart';
 import '../progress/passport_progress.dart';
@@ -17,6 +24,7 @@ import '../progress/passport_progress.dart';
 /// Display name for the passport cover.
 String passportHolderName([BuildContext? context]) {
   if (DemoMode.isActive) return context == null ? 'Demo explorer' : context.tr('Demo explorer', 'مستكشف تجريبي');
+  if (kDemoOnlyBuild) return context == null ? 'Traveller' : context.tr('Traveller', 'مسافر');
   final user = Supabase.instance.client.auth.currentUser;
   final meta = user?.userMetadata ?? const {};
   final full = '${meta['first_name'] ?? ''} ${meta['last_name'] ?? ''}'.trim();
@@ -48,10 +56,29 @@ class _PassportScreenState extends State<PassportScreen> {
 
   List<Widget> _progressBlock(ProgressSnapshot snap, int pending) => [
         const SizedBox(height: 16),
-        LevelCard(snapshot: snap),
+        LevelCard(progress: currentLevel(store), pendingPoints: snap.pendingPoints),
         if (pending > 0) ...[
           const SizedBox(height: 10),
           PendingVisitsStrip(count: pending),
+        ],
+        if (RewardsStore.instance.isLoaded) ...[
+          const SizedBox(height: 10),
+          MenuRow(
+            icon: Icons.card_giftcard_outlined,
+            title: context.tr('Points and rewards', 'النقاط والمكافآت'),
+            subtitle: context.tr('Balance: ${RewardsStore.instance.balance}', 'الرصيد: ${pointsText(context, RewardsStore.instance.balance)}'),
+            onTap: () => _open(const PointsRewardsScreen()),
+          ),
+          const SizedBox(height: 10),
+          MenuRow(
+            icon: Icons.add_a_photo_outlined,
+            title: context.tr('Document an experience', 'وثّق تجربتك'),
+            subtitle: context.tr(
+              '${ExperienceStore.instance.records.length} in your list',
+              arCount(ExperienceStore.instance.records.length, one: 'تجربة واحدة بقائمتك', two: 'تجربتان بقائمتك', few: 'تجارب بقائمتك', many: 'تجربة بقائمتك'),
+            ),
+            onTap: () => _open(const MyExperiencesScreen()),
+          ),
         ],
         const SizedBox(height: 10),
         NextStepCard(store: store, snapshot: snap),
@@ -66,7 +93,7 @@ class _PassportScreenState extends State<PassportScreen> {
       body: SafeArea(
         bottom: false,
         child: ListenableBuilder(
-          listenable: store,
+          listenable: Listenable.merge([store, RewardsStore.instance, ExperienceStore.instance]),
           builder: (context, _) {
             final empty = store.count == 0;
             final ach = store.achievements;
@@ -90,7 +117,12 @@ class _PassportScreenState extends State<PassportScreen> {
                   ),
                 ]),
                 const SizedBox(height: 16),
-                PassportCover(holder: passportHolderName(context), store: store),
+                PassportCover(
+                  holder: passportHolderName(context),
+                  store: store,
+                  level: RewardsStore.instance.isLoaded ? RewardsStore.instance.level.level : null,
+                  petraCover: RewardsStore.instance.owns(RewardCatalog.petraCoverId),
+                ),
                 if (!store.canVerify) ...[
                   const SizedBox(height: 12),
                   _Notice(

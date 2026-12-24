@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../core/data/backend.dart';
+import '../../../core/demo/demo_mode.dart';
+import 'demo_booking_support.dart';
 import '../models/booking.dart';
 import '../models/price_quote.dart';
 
@@ -112,6 +114,12 @@ abstract final class BookingHelpDesk {
   @visibleForTesting
   static BookingSupport? debugSupport;
 
-  /// Null when nobody is signed in to a real account.
-  static BookingSupport? get support => debugSupport ?? (Backend.isSignedIn ? const SupabaseBookingSupport() : null);
+  /// Null for guests. The demo keeps reviews and answers on the device.
+  static BookingSupport? get support =>
+      debugSupport ??
+      (DemoMode.isActive
+          ? const DemoBookingSupport()
+          : Backend.isSignedIn
+              ? const SupabaseBookingSupport()
+              : null);
 }

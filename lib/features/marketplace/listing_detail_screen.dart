@@ -6,6 +6,12 @@ import '../../core/theme/js_typography.dart';
 import '../../core/widgets/js_back_button.dart';
 import '../../core/widgets/js_components.dart';
 import '../../core/widgets/v5_kit.dart';
+import '../../core/demo/demo_mode.dart';
+import '../bookings/data/booking_store.dart';
+import '../bookings/models/family_suitability.dart';
+import '../bookings/models/group_trip.dart';
+import '../bookings/models/money.dart';
+import '../bookings/screens/group_trips_screen.dart' show GroupBookingScreen;
 import '../map/data/map_points.dart';
 import '../map/widgets/js_map.dart';
 import '../planner/demo_listing_text.dart';
@@ -15,9 +21,9 @@ import '../planner/engine/planner_models.dart';
 ///
 /// Shows a marketplace listing: photo, type, title, key facts, the
 /// organizer, date choice by session with seats left, what's included,
-/// cancellation policy and an approximate meeting area. Booking requests
-/// need the marketplace backend; for DEMO listings the button explains that
-/// instead of pretending to send a request.
+/// cancellation policy and an approximate meeting area. In the demo a sample
+/// listing is booked on the device like the other sample trips. Real requests
+/// need the marketplace backend, so elsewhere the button says so.
 class ListingDetailScreen extends StatefulWidget {
   const ListingDetailScreen({super.key, required this.listing, this.onSeeInPlan});
   final Listing listing;
@@ -38,8 +44,45 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
         ListingType.experience => context.tr('Experience', 'تجربة'),
       };
 
-  void _request() {
-    showDialog<void>(
+  static String _tripId(Listing l, ListingSession s) =>
+      'listing-${l.id}-${s.date.year}${s.date.month.toString().padLeft(2, '0')}${s.date.day.toString().padLeft(2, '0')}-${s.startMinute}';
+
+  int _left(ListingSession s) => (s.seatsLeft - BookingStore.instance.demoSeatsTaken(_tripId(l, s))).clamp(0, s.seatsLeft);
+
+  /// DEMO: the chosen date as a sample trip, so it goes through the same
+  /// booking steps as every other sample trip.
+  GroupTrip _asTrip(ListingSession s) {
+    final start = DateTime(s.date.year, s.date.month, s.date.day, s.startMinute ~/ 60, s.startMinute % 60);
+    return GroupTrip(
+      id: _tripId(l, s),
+      titleEn: l.titleEn,
+      titleAr: demoListingAr(l.titleEn) ?? l.titleEn,
+      destinationEn: l.town.nameEn,
+      destinationAr: l.town.nameAr,
+      guideName: l.providerName,
+      start: start,
+      end: start.add(Duration(minutes: l.durationMinutes)),
+      meetingPointEn: l.town.nameEn,
+      meetingPointAr: l.town.nameAr,
+      capacity: s.seatsLeft,
+      bookedSeats: 0,
+      pricePerSeat: Jod.fils((l.pricePerPersonJod * 1000).round()),
+      family: FamilySuitability(childrenAllowed: true, familyFriendly: false, minimumAge: l.minAge > 0 ? l.minAge : null),
+      isSample: true,
+    );
+  }
+
+  Future<void> _request() async {
+    if (l.isDemo && DemoMode.isActive && l.sessions.isNotEmpty) {
+      final store = BookingStore.instance;
+      final navigator = Navigator.of(context);
+      await store.ensureLoaded();
+      final trip = store.demoOpenListing(_asTrip(l.sessions[_session]));
+      await navigator.push(MaterialPageRoute<void>(builder: (_) => GroupBookingScreen(trip: trip, store: store)));
+      if (mounted) setState(() {});
+      return;
+    }
+    await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(ctx.tr('This is a demo listing', 'هذا عرض تجريبي')),
@@ -140,7 +183,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                           itemBuilder: (context, i) {
                             final s = sessions[i];
                             final sel = i == _session;
-                            final full = s.seatsLeft <= 0;
+                            final left = _left(s);
+                            final full = left <= 0;
                             return Semantics(
                               button: true,
                               selected: sel,
@@ -158,7 +202,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                                     JsLabel(jsShortDate(context, s.date), role: JsText.labelL, color: sel ? c.textOnBrand : (full ? c.textDisabled : c.textPrimary)),
                                     JsLabel(TimeOfDay(hour: s.startMinute ~/ 60, minute: s.startMinute % 60).format(context), role: JsText.bodyS, color: sel ? c.textOnBrand : c.textSecondary),
-                                    JsLabel(full ? context.tr('Full', 'مكتمل') : context.tr('${s.seatsLeft} left', 'بقي ${s.seatsLeft}'),
+                                    JsLabel(full ? context.tr('Full', 'مكتمل') : context.tr('$left left', 'بقي $left'),
                                         role: JsText.labelM, color: sel ? c.textOnBrand : (full ? c.textDisabled : c.warning)),
                                   ]),
                                 ),

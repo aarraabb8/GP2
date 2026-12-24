@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jordan_side/core/demo/demo_bar.dart';
 import 'package:jordan_side/core/demo/demo_mode.dart';
-import 'package:jordan_side/features/authentication/screens/all_set_screen.dart';
+import 'package:jordan_side/core/demo/demo_role_screen.dart';
+import 'package:jordan_side/features/provider/provider_workspace_screen.dart';
+import 'package:jordan_side/features/transport/screens/transport_workspace_screen.dart';
 import 'package:jordan_side/features/authentication/screens/interests_screen.dart';
 import 'package:jordan_side/features/authentication/screens/login_screen.dart';
 import 'package:jordan_side/features/authentication/screens/welcome_screen.dart';
-import 'package:jordan_side/features/authentication/screens/where_to_screen.dart';
 import 'package:jordan_side/features/discover/screens/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -73,6 +74,11 @@ void main() {
       expect(isDemoModeAllowed(flag: false, isRelease: false), isFalse);
       expect(isDemoModeAllowed(flag: false, isRelease: true), isFalse);
     });
+
+    test('only the separate demo app, which has no server, may be a release', () {
+      expect(isDemoModeAllowed(flag: false, isRelease: true, demoOnly: true), isTrue);
+      expect(kDemoOnlyBuild, isFalse, reason: 'normal builds are never the demo app');
+    });
   });
 
   group('demo disabled (default)', () {
@@ -102,80 +108,58 @@ void main() {
       expect(DemoMode.onboardingUserId(), 'real-supabase-uuid');
     });
 
-    testWidgets(
-      'Welcome → Try demo → Interests → Regions → All set → Home → Exit',
-      (tester) async {
-        await pumpShell(tester);
-
-        expect(find.text('Demo build — explore without an account'),
-            findsOneWidget);
-
-        await tapVisible(tester, find.text('Try demo (no account)'));
-        expect(find.byType(InterestsScreen), findsOneWidget);
-        expect(find.byType(WelcomeScreen), findsNothing);
-        expect(DemoMode.isActive, isTrue);
-        expect(find.text('DEMO — local only, not signed in to Supabase'),
-            findsOneWidget);
-
-        await tapVisible(tester, find.text('Hidden Gems'));
-        await tapVisible(tester, find.text('Next'));
-        expect(find.byType(WhereToScreen), findsOneWidget);
-
-        await tapVisible(tester, find.text('Finish'));
-        expect(find.byType(AllSetScreen), findsOneWidget);
-
-        await tapVisible(tester, find.text('Start exploring'));
-        expect(find.byType(HomeScreen), findsOneWidget);
-        expect(find.text('Where to today?'), findsOneWidget);
-
-        // Onboarding stored on the device under the demo id only.
-        final prefs = await SharedPreferences.getInstance();
-        expect(
-          prefs.getBool('onboarding_completed_${DemoMode.demoUserId}'),
-          isTrue,
-        );
-        expect(
-          prefs.getStringList('onboarding_interests_${DemoMode.demoUserId}'),
-          ['Hidden Gems'],
-        );
-        expect(
-          prefs.getKeys().where(
-                (k) =>
-                    k.startsWith('onboarding_') &&
-                    !k.endsWith(DemoMode.demoUserId),
-              ),
-          isEmpty,
-        );
-
-        await tapVisible(tester, find.text('Exit demo'));
-        expect(find.byType(WelcomeScreen), findsOneWidget);
-        expect(DemoMode.isActive, isFalse);
-        expect(find.text('Start demo'), findsOneWidget);
-      },
-    );
-
-    testWidgets('restarting demo after onboarding goes straight to Home', (
-      tester,
-    ) async {
-      SharedPreferences.setMockInitialValues({
-        'onboarding_completed_${DemoMode.demoUserId}': true,
-      });
+    testWidgets('Welcome → role choice → tourist, guide, driver → leave → normal app', (tester) async {
       await pumpShell(tester);
+      expect(find.text('Demo build, explore without an account'), findsOneWidget);
 
-      await tapVisible(tester, find.text('Start demo'));
+      await tapVisible(tester, find.text('Try demo (no account)'));
+      expect(find.byType(DemoRoleScreen), findsOneWidget);
+      expect(find.byType(WelcomeScreen), findsNothing);
+      expect(DemoMode.isActive, isFalse, reason: 'nothing starts before a role is chosen');
+
+      // No onboarding: the role opens its own first screen.
+      await tapVisible(tester, find.text('Tourist'));
+      expect(find.byType(InterestsScreen), findsNothing);
       expect(find.byType(HomeScreen), findsOneWidget);
+      expect(DemoMode.isActive, isTrue);
+      expect(find.text('Demo · Tourist'), findsOneWidget);
+
+      Future<void> switchTo(String role) async {
+        await tester.tap(find.text('Controls'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(role).last);
+        await tester.pumpAndSettle();
+      }
+
+      await switchTo('Guide');
+      expect(find.byType(ProviderWorkspaceScreen), findsOneWidget);
+      expect(find.text('Demo · Guide'), findsOneWidget);
+      await switchTo('Transport provider');
+      expect(find.byType(TransportWorkspaceScreen), findsOneWidget);
+
+      await tester.tap(find.text('Controls'));
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.text('Leave to role choice'));
+      expect(find.byType(DemoRoleScreen), findsOneWidget);
+      expect(DemoMode.isActive, isFalse);
+
+      await tester.scrollUntilVisible(find.text('Back to the normal app'), 200, scrollable: find.byType(Scrollable).first);
+      await tapVisible(tester, find.text('Back to the normal app'));
+      expect(find.byType(WelcomeScreen), findsOneWidget);
+      expect(find.text('Start demo'), findsOneWidget);
+
+      // Everything the demo stored is under the demo id or a demo key.
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getKeys().where((k) => !k.contains('demo')), isEmpty);
     });
 
-    testWidgets('Login → Demo login opens onboarding without Supabase', (
-      tester,
-    ) async {
+    testWidgets('Login → Demo login opens the role choice without Supabase', (tester) async {
       await pumpShell(tester);
       await tapVisible(tester, find.text('Sign in or create account'));
       expect(find.byType(LoginScreen), findsOneWidget);
 
       await tapVisible(tester, find.text('Demo login (no account)'));
-      expect(find.byType(InterestsScreen), findsOneWidget);
-      expect(DemoMode.isActive, isTrue);
+      expect(find.byType(DemoRoleScreen), findsOneWidget);
     });
 
     testWidgets('a real Supabase user blocks demo mode', (tester) async {

@@ -159,6 +159,15 @@ class TripPlanStore extends ChangeNotifier {
   String _newId(String prefix) =>
       '$prefix-${DateTime.now().microsecondsSinceEpoch}-${_idCounter++}';
 
+  /// DEMO ONLY: deletes the demo visitor's plans.
+  Future<void> resetDemo() async {
+    if (!DemoMode.isActive) return;
+    _plans = const [];
+    _activePlanId = null;
+    _loadedFor = _owner;
+    await _persist();
+  }
+
   /// Clears in-memory state (tests, account switch).
   @visibleForTesting
   void debugReset() {

@@ -57,6 +57,10 @@ class JsColors extends ThemeExtension<JsColors> {
   static const olive = Color(0xFF2E473B);
   static const brass = Color(0xFFC59B5F);
 
+  /// Level medals (Gold uses [brass]). Text on them is always [basalt].
+  static const bronze = Color(0xFFC98D66);
+  static const silver = Color(0xFFBFC3C1);
+
   static const light = JsColors(
     canvas: Color(0xFFF6F4EF),
     surface: Color(0xFFFBFAF7),

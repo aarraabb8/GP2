@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/demo/demo_clock.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
@@ -169,7 +170,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
     );
     // Real listings come from approved providers via the backend, which is
     // not connected yet. Demo mode uses clearly labelled DEMO inventory.
-    listings = DemoMode.isActive ? DemoMarketplace.listings() : const [];
+    listings = DemoMode.isActive ? DemoMarketplace.listings(from: DemoClock.now()) : const [];
     setState(() {
       request = r;
       plan = TripPlannerEngine(listings: listings).plan(r);

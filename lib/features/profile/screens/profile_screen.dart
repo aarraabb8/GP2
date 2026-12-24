@@ -32,7 +32,7 @@ class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   ({String name, String subtitle, bool demo}) _identity(BuildContext context) {
-    if (DemoMode.isActive) {
+    if (DemoMode.isActive || kDemoOnlyBuild) {
       return (
         name: context.tr('Demo explorer', 'مستكشف تجريبي'),
         subtitle: context.tr('Local demo account · not signed in', 'حساب تجريبي محلي · غير مسجّل الدخول'),

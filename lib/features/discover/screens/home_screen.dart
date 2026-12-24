@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/brand/js_logo.dart';
 import '../../../core/data/backend.dart';
+import '../../../core/demo/demo_clock.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../../../core/navigation/root_shell.dart';
 import '../../../core/theme/js_colors.dart';
@@ -157,7 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final c = context.js;
     final signedIn = _signedIn;
-    final listings = DemoMode.isActive ? DemoMarketplace.listings() : const <Listing>[];
+    final listings = DemoMode.isActive ? DemoMarketplace.listings(from: DemoClock.now()) : const <Listing>[];
     const gap = SizedBox(height: 24);
     return Scaffold(
       backgroundColor: c.canvas,

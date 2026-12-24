@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/demo/demo_clock.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../booking_config.dart';
 import '../models/booking.dart';
@@ -30,7 +31,7 @@ class TripList {
 class BookingStore extends ChangeNotifier {
   BookingStore({BookingRemote? remote, DateTime Function()? clock})
       : _remote = remote ?? const SupabaseBookingRemote(),
-        _now = clock ?? DateTime.now;
+        _now = clock ?? DemoClock.now;
 
   static BookingStore instance = BookingStore();
 
@@ -42,6 +43,9 @@ class BookingStore extends ChangeNotifier {
   List<Booking> _device = const [];
   Map<String, int> _sampleSeatsTaken = const {};
   List<GroupTrip> _deviceGuideTrips = const [];
+
+  /// Sample trips the demo guide has hidden.
+  Set<String> _hiddenSamples = const {};
   String? _loadedFor;
   bool _loading = false;
   String? _lastError;
@@ -77,6 +81,7 @@ class BookingStore extends ChangeNotifier {
     _device = const [];
     _sampleSeatsTaken = const {};
     _deviceGuideTrips = const [];
+    _hiddenSamples = const {};
     if (raw != null) {
       try {
         final j = jsonDecode(raw) as Map<String, Object?>;
@@ -89,6 +94,7 @@ class BookingStore extends ChangeNotifier {
           for (final t in (j['guide_trips'] as List? ?? const []))
             GroupTrip.fromJson(Map<String, Object?>.from(t as Map)),
         ];
+        _hiddenSamples = {...(j['hidden_samples'] as List? ?? const []).cast<String>()};
       } on Object {
         // Corrupt local data: start empty rather than crash.
       }
@@ -123,17 +129,37 @@ class BookingStore extends ChangeNotifier {
         'bookings': [for (final b in _device) b.toJson()],
         'sample_seats': _sampleSeatsTaken,
         'guide_trips': [for (final t in _deviceGuideTrips) t.toJson()],
+        if (_hiddenSamples.isNotEmpty) 'hidden_samples': [..._hiddenSamples],
       }),
     );
   }
 
   // ── Group trips ────────────────────────────────────────────────────────
 
-  GroupTrip _withLocalSeats(GroupTrip t) =>
-      t.copyWith(bookedSeats: (t.bookedSeats + (_sampleSeatsTaken[t.id] ?? 0)).clamp(0, t.capacity));
+  GroupTrip _withLocalSeats(GroupTrip t) => t.copyWith(
+        bookedSeats: (t.bookedSeats + (_sampleSeatsTaken[t.id] ?? 0)).clamp(0, t.capacity),
+        published: t.published && !_hiddenSamples.contains(t.id),
+      );
+
+  /// Sample trips keep their dates when the demo jumps to a trip day.
+  List<GroupTrip> get _samples => sampleGroupTrips(DemoMode.isActive ? DemoClock.base() : _now());
+
+  /// Marketplace sample listings opened for booking in the demo, by id.
+  final Map<String, GroupTrip> _demoListings = {};
+
+  /// Makes one date of a sample listing bookable like any other sample trip.
+  /// Returns it with the seats already taken on this device counted.
+  GroupTrip demoOpenListing(GroupTrip trip) {
+    if (!DemoMode.isActive) return trip;
+    _demoListings[trip.id] = trip;
+    return _withLocalSeats(trip);
+  }
+
+  /// Seats taken on this device for a sample trip.
+  int demoSeatsTaken(String tripId) => _sampleSeatsTaken[tripId] ?? 0;
 
   GroupTrip? _freshLocalTrip(String id) {
-    for (final t in [...sampleGroupTrips(_now()), ..._deviceGuideTrips]) {
+    for (final t in [..._samples, ..._deviceGuideTrips, ..._demoListings.values]) {
       if (t.id == id) return _withLocalSeats(t);
     }
     return null;
@@ -151,9 +177,9 @@ class BookingStore extends ChangeNotifier {
       backendUnavailableReason = e.reason;
       final now = _now();
       final trips = [
-        ...sampleGroupTrips(now),
+        if (DemoMode.isActive) ..._samples.where((t) => t.start.isAfter(now)) else ..._samples,
         ..._deviceGuideTrips.where((t) => t.published && t.start.isAfter(now)),
-      ].map(_withLocalSeats).toList()
+      ].map(_withLocalSeats).where((t) => t.published).toList()
         ..sort((a, b) => a.start.compareTo(b.start));
       return TripList(trips, fromServer: false);
     }
@@ -200,8 +226,9 @@ class BookingStore extends ChangeNotifier {
     final b = Booking(
       id: 'local-${_uuid.v4()}',
       model: BookingModel.groupTrip,
-      source: BookingSource.device,
-      status: BookingStatus.pending,
+      source: _localSource,
+      // In the demo the guide role answers every booking.
+      status: DemoMode.isActive ? BookingStatus.awaitingGuide : BookingStatus.pending,
       titleEn: trip.titleEn,
       titleAr: trip.titleAr,
       guideName: trip.guideName,
@@ -254,7 +281,7 @@ class BookingStore extends ChangeNotifier {
     final draft = Booking(
       id: 'local-${_uuid.v4()}',
       model: BookingModel.privateGuide,
-      source: BookingSource.device,
+      source: _localSource,
       status: BookingStatus.awaitingGuide,
       titleEn: 'Private trip · $destinationEn',
       titleAr: 'رحلة خاصة · $destinationAr',
@@ -311,7 +338,7 @@ class BookingStore extends ChangeNotifier {
         fee: est.fee,
         refund: est.refund,
         decidedAt: _now(),
-        decisionNote: 'device_only',
+        decisionNote: booking.source == BookingSource.device ? 'device_only' : null,
       ),
     );
     _device = [for (final b in _device) b.id == booking.id ? updated : b];
@@ -332,7 +359,10 @@ class BookingStore extends ChangeNotifier {
       return TripList(await _remote.myTrips(), fromServer: true);
     } on BookingBackendUnavailable catch (e) {
       backendUnavailableReason = e.reason;
-      return TripList(_deviceGuideTrips.map(_withLocalSeats).toList(), fromServer: false);
+      return TripList(
+        [if (DemoMode.isActive) ..._samples, ..._deviceGuideTrips].map(_withLocalSeats).toList(),
+        fromServer: false,
+      );
     }
   }
 
@@ -353,6 +383,12 @@ class BookingStore extends ChangeNotifier {
   }
 
   Future<void> setTripPublished(GroupTrip trip, bool published) async {
+    if (DemoMode.isActive && trip.isSample) {
+      _hiddenSamples = published ? ({..._hiddenSamples}..remove(trip.id)) : {..._hiddenSamples, trip.id};
+      await _save();
+      notifyListeners();
+      return;
+    }
     if (!trip.id.startsWith('local-')) {
       await _remote.setTripPublished(trip.id, published);
       return;
@@ -365,16 +401,93 @@ class BookingStore extends ChangeNotifier {
   /// Travellers on a trip. Device trips list the bookings made on this
   /// device (the only ones that can exist without the backend).
   Future<List<Participant>> participants(GroupTrip trip) async {
-    if (!trip.id.startsWith('local-')) return _remote.participants(trip.id);
+    if (!trip.id.startsWith('local-') && !(DemoMode.isActive && trip.isSample)) return _remote.participants(trip.id);
     return [
       for (final b in _device.where((b) => b.tripId == trip.id))
         Participant(
           name: 'Traveller on this device',
           seats: b.participants,
-          status: b.cancellation == null ? BookingStatus.pending : BookingStatus.cancelled,
+          status: b.cancellation != null || b.status == BookingStatus.declined ? BookingStatus.cancelled : BookingStatus.pending,
         ),
     ];
   }
+
+  // ── Demo only: the guide and trip-day steps ────────────────────────────
+  //
+  // The three demo roles share the bookings on this device. None of these
+  // methods does anything outside a running demo, and none of them reaches the
+  // server. The production rules for attendance are Khaled's to define.
+
+  static BookingSource get _localSource => DemoMode.isActive ? BookingSource.demo : BookingSource.device;
+
+  /// Bookings made in the demo, newest first.
+  List<Booking> get demoBookings => DemoMode.isActive
+      ? (_device.where((b) => b.source == BookingSource.demo).toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt)))
+      : const [];
+
+  Future<void> _demoUpdate(Booking updated) async {
+    _device = [for (final b in _device) b.id == updated.id ? updated : b];
+    await _save();
+    notifyListeners();
+  }
+
+  Booking? _demoById(String id) => demoBookings.where((b) => b.id == id).firstOrNull;
+
+  /// The guide accepts or declines a waiting booking.
+  Future<bool> demoRespond(String id, {required bool accept, String? reason}) async {
+    final b = _demoById(id);
+    if (b == null || b.status != BookingStatus.awaitingGuide || b.isExpiredUnconfirmed(_now())) return false;
+    if (!accept && b.tripId != null) {
+      final taken = (_sampleSeatsTaken[b.tripId!] ?? 0) - b.participants;
+      _sampleSeatsTaken = {..._sampleSeatsTaken, b.tripId!: taken < 0 ? 0 : taken};
+    }
+    await _demoUpdate(b.copyWith(status: accept ? BookingStatus.confirmed : BookingStatus.declined, declineReason: reason));
+    return true;
+  }
+
+  /// Whether the guide can record attendance: confirmed, started, not
+  /// recorded yet. The time passing alone never completes a trip.
+  bool canMark(Booking b) =>
+      b.source == BookingSource.demo &&
+      b.status == BookingStatus.confirmed &&
+      b.cancellation == null &&
+      b.guideMark == null &&
+      !_now().isBefore(b.start);
+
+  Future<bool> demoMark(String id, GuideMark mark) async {
+    final b = _demoById(id);
+    if (b == null || !canMark(b)) return false;
+    await _demoUpdate(b.copyWith(guideMark: mark));
+    return true;
+  }
+
+  /// Waiting for the traveller to confirm that the trip happened.
+  bool awaitsTraveller(Booking b) =>
+      b.source == BookingSource.demo && b.status == BookingStatus.confirmed && b.guideMark == GuideMark.present;
+
+  /// The traveller confirms. Needs the guide's attendance first.
+  Future<bool> demoConfirmDone(String id) async {
+    final b = _demoById(id);
+    if (b == null || !awaitsTraveller(b)) return false;
+    await _demoUpdate(b.copyWith(status: BookingStatus.completed));
+    return true;
+  }
+
+  /// Puts the sample past bookings of a fresh demo in place.
+  Future<void> demoSeed(List<Booking> samples) async {
+    if (!DemoMode.isActive) return;
+    _device = [...samples];
+    _server = const [];
+    _sampleSeatsTaken = const {};
+    _deviceGuideTrips = const [];
+    _hiddenSamples = const {};
+    _loadedFor = _owner;
+    await _save();
+    notifyListeners();
+  }
+
+  /// Rebuilds open screens after the demo date moved.
+  void demoClockMoved() => notifyListeners();
 
   @visibleForTesting
   void debugReset() {
@@ -382,6 +495,7 @@ class BookingStore extends ChangeNotifier {
     _device = const [];
     _sampleSeatsTaken = const {};
     _deviceGuideTrips = const [];
+    _hiddenSamples = const {};
     _loadedFor = null;
   }
 }

@@ -74,6 +74,15 @@ StatusPill bookingPill(BuildContext context, Booking b) {
       CancellationStatus.refunded => StatusPill(context.tr('Refunded', 'تم الاسترداد'), tone: PillTone.success),
     };
   }
+  if (b.source == BookingSource.demo && b.status == BookingStatus.confirmed) {
+    switch (b.guideMark) {
+      case GuideMark.present:
+        return StatusPill(context.tr('Waiting for you to confirm', 'بانتظار تأكيدك'), tone: PillTone.warning);
+      case GuideMark.noShow:
+        return StatusPill(context.tr('Marked as not attended', 'مسجّلة غياب'), tone: PillTone.neutral);
+      case null:
+    }
+  }
   return switch (b.status) {
     BookingStatus.awaitingGuide => StatusPill(context.tr('Awaiting guide', 'بانتظار المرشد'), tone: PillTone.warning),
     BookingStatus.pending => StatusPill(context.tr('Pending', 'قيد الانتظار'), tone: PillTone.warning),
@@ -229,7 +238,13 @@ class KeyValueRow extends StatelessWidget {
               style: JsType.of(context, bold ? JsText.labelL : JsText.bodyM, color: bold ? c.textPrimary : c.textSecondary)),
         ),
         const SizedBox(width: 12),
-        valueWidget ?? Text(value, style: JsType.of(context, bold ? JsText.title : JsText.labelL)),
+        // A long value wraps next to its label instead of squeezing it.
+        if (valueWidget != null)
+          valueWidget!
+        else if (value.length > 16)
+          Expanded(flex: 3, child: Text(value, textAlign: TextAlign.end, style: JsType.of(context, bold ? JsText.title : JsText.labelL)))
+        else
+          Text(value, style: JsType.of(context, bold ? JsText.title : JsText.labelL)),
       ]),
     );
   }

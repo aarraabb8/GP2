@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/demo/demo_clock.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/v5_kit.dart';
+import '../../planner/demo_listing_text.dart';
 import '../data/booking_remote.dart';
 import '../data/booking_store.dart';
 import '../data/booking_support.dart';
@@ -12,6 +15,7 @@ import '../widgets/booking_widgets.dart';
 import 'booking_support_screens.dart';
 import 'group_trips_screen.dart';
 import 'private_guide_screen.dart';
+import 'trip_day_screens.dart';
 
 enum _Tab { upcoming, pending, completed, cancelled }
 
@@ -168,11 +172,11 @@ class BookingTile extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(context.tr(b.titleEn, b.titleAr), maxLines: 1, overflow: TextOverflow.ellipsis, style: JsType.of(context, JsText.labelL)),
-                Text('${tripDate(context, b.start)} · ${b.guideName}',
+                Text('${tripDate(context, b.start)} · ${listingText(context, b.guideName)}',
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 4, children: [
-                  b.isExpiredUnconfirmed(DateTime.now())
+                  b.isExpiredUnconfirmed(DemoClock.now())
                       ? StatusPill(context.tr('Expired · never confirmed', 'انتهى · لم يُؤكَّد'), tone: PillTone.neutral)
                       : bookingPill(context, b),
                   if (b.source == BookingSource.device) StatusPill(context.tr('On this device', 'على هذا الجهاز'), icon: Icons.phone_android),
@@ -229,6 +233,16 @@ class BookingDetailScreen extends StatelessWidget {
             const SizedBox(height: 8),
             JsLabel(context.tr(b.titleEn, b.titleAr), role: JsText.h2),
             const SizedBox(height: 12),
+            TripDayNotice(booking: b, store: store),
+            if (b.source == BookingSource.demo && b.status == BookingStatus.declined && b.cancellation == null) ...[
+              JsNotice(
+                tone: JsTone.neutral,
+                icon: Icons.event_busy_outlined,
+                title: context.tr('The guide could not take this booking', 'المرشد ما قدر ياخذ الحجز'),
+                text: '${b.declineReason == null || b.declineReason!.isEmpty ? '' : '${bidi(b.declineReason!)}\n'}${context.tr('Nothing was charged.', 'ما اندفع إشي.')}',
+              ),
+              const SizedBox(height: 12),
+            ],
             if (b.source == BookingSource.device) ...[
               const DeviceOnlyBanner(
                 en: 'Saved on this device only. It has not been sent to JordanSide or the guide yet.',
@@ -238,7 +252,7 @@ class BookingDetailScreen extends StatelessWidget {
             ],
             SectionCard(children: [
               KeyValueRow(context.tr('When', 'الموعد'), tripDate(context, b.start)),
-              KeyValueRow(context.tr('Guide', 'المرشد'), b.guideName),
+              KeyValueRow(context.tr('Guide', 'المرشد'), listingText(context, b.guideName)),
               if (b.destinationEn.isNotEmpty)
                 KeyValueRow(context.tr('Destination', 'الوجهة'), context.tr(b.destinationEn, b.destinationAr)),
               KeyValueRow(
@@ -264,7 +278,7 @@ class BookingDetailScreen extends StatelessWidget {
               RefundTimeline(booking: b),
             ],
             const SizedBox(height: 16),
-            if (BookingHelpDesk.support case final support? when b.source == BookingSource.server)
+            if (BookingHelpDesk.support case final support? when b.source != BookingSource.device)
               BookingAftercare(key: ValueKey('${b.id}-${b.status.name}'), booking: b, support: support, now: store.now()),
             if (canCancel)
               OutlinedButton.icon(

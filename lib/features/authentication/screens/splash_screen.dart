@@ -6,6 +6,8 @@ import '../../../core/brand/js_logo.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/heritage.dart';
+import '../../../core/demo/demo_mode.dart';
+import '../../../core/demo/demo_role_screen.dart';
 import 'auth_gate.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -46,7 +48,9 @@ class _SplashScreenState extends State<SplashScreen> {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: widget.nextScreenBuilder ?? (context) => const AuthGate(),
+        builder: widget.nextScreenBuilder ?? (context) =>
+            // The demo app has no server, so it has no sign-in either.
+            kDemoOnlyBuild ? const DemoRoleScreen(resume: true) : const AuthGate(),
       ),
     );
   }

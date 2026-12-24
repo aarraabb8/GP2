@@ -7,29 +7,26 @@ import '../../../core/demo/demo_mode.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/v5_kit.dart';
 import '../../missions/screens/sync_status_screen.dart';
+import '../../rewards/data/rewards_store.dart';
+import '../../rewards/screens/rewards_screens.dart' show LedgerScreen;
+import '../../rewards/widgets/reward_widgets.dart';
 import '../data/passport_catalog.dart';
 import '../data/passport_repository.dart';
 import '../progress/passport_progress.dart';
 import '../widgets/passport_widgets.dart';
 import 'passport_detail_screens.dart';
 
-// Passport progression UI (Figma page 07 · PROPOSED R1–R7, R10, PX1).
-// Values are PROPOSED and the points are a preview calculated on this device
-// from verified stamps; every screen says so.
+// Passport progression UI (Figma page 07 and V2 page 51). In the demo the
+// points come from the points history (RewardsStore). For real accounts they
+// are a preview calculated on this device from verified stamps, and the
+// screens say so. No screen offers points for doing something.
 
 void _push(BuildContext context, Widget page) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
 String levelName(BuildContext context, ExplorerLevel l) => context.tr(l.nameEn, l.nameAr);
-
-String kindName(BuildContext context, String themeName) => switch (themeName) {
-      'heritage' => context.tr('heritage', 'تراث'),
-      'nature' => context.tr('nature', 'طبيعة'),
-      'adventure' => context.tr('adventure', 'مغامرة'),
-      'hidden' => context.tr('hidden gem', 'جوهرة خفية'),
-      _ => themeName,
-    };
 
 String _date(DateTime d) => '${d.day}/${d.month}/${d.year}';
 
@@ -44,8 +41,6 @@ String entryLabel(BuildContext context, PointEntry e) {
     case PointSource.firstInRegion:
       return context.tr('First stamp in ${PassportCatalog.region(e.refId).nameEn}',
           'أول ختم في ${PassportCatalog.region(e.refId).nameAr}');
-    case PointSource.firstOfKind:
-      return context.tr('First ${kindName(context, e.refId)} stamp', 'أول ختم ${kindName(context, e.refId)}');
     case PointSource.regionComplete:
       return context.tr('${PassportCatalog.region(e.refId).nameEn} completed', 'اكتملت ${PassportCatalog.region(e.refId).nameAr}');
     case PointSource.challenge:
@@ -71,12 +66,12 @@ class ProgressPreviewNote extends StatelessWidget {
           child: JsLabel(
             DemoMode.isActive
                 ? context.tr(
-                    'DEMO: points come from demo stamps saved on this device. Nothing is sent to the server. Values are proposed.',
-                    'ديمو: النقاط من أختام تجريبية محفوظة على هذا الجهاز. لا يُرسَل شيء إلى الخادم. القيم مقترحة.',
+                    'Sample points saved on this device. Nothing is sent to anyone.',
+                    'نقاط تجريبية محفوظة على هذا الجهاز. ما بنرسل إشي لحدا.',
                   )
                 : context.tr(
-                    'Points preview: calculated on this device from verified stamps only. Values are proposed and may change before launch.',
-                    'معاينة النقاط: تُحسب على هذا الجهاز من الأختام المؤكَّدة فقط. القيم مقترحة وقد تتغيّر قبل الإطلاق.',
+                    'Points preview: calculated on this device from verified stamps only. They cannot be spent yet.',
+                    'معاينة النقاط: بتنحسب على هذا الجهاز من الأختام المؤكَّدة فقط. لسا ما بتقدر تصرفها.',
                   ),
             role: JsText.bodyS,
             color: c.textSecondary,
@@ -89,25 +84,34 @@ class ProgressPreviewNote extends StatelessWidget {
 
 // ───────────────────────────────────────────────────── Overview widgets (PX1)
 
+/// Lifetime points and level: the points history in the demo, otherwise the
+/// preview from verified stamps.
+LevelProgress currentLevel(PassportStore store) =>
+    RewardsStore.instance.isLoaded ? RewardsStore.instance.level : store.progressSnapshot.levelProgress;
+
 /// Level & points card on the Passport overview.
 class LevelCard extends StatelessWidget {
-  const LevelCard({super.key, required this.snapshot});
-  final ProgressSnapshot snapshot;
+  const LevelCard({super.key, required this.progress, this.pendingPoints = 0, this.opens = true});
+  final LevelProgress progress;
+  final int pendingPoints;
+
+  /// Whether a tap opens the levels.
+  final bool opens;
 
   @override
   Widget build(BuildContext context) {
     final c = context.js;
-    final s = snapshot;
-    final next = s.nextLevel;
+    final s = progress;
+    final next = s.next;
     return Semantics(
-      button: true,
-      label: context.tr('Level ${s.level.number}, ${s.level.nameEn}, ${s.points} points', 'المستوى ${s.level.number}، ${s.level.nameAr}، ${s.points} نقطة'),
+      button: opens,
+      label: context.tr('${s.level.nameEn} level, lifetime total ${s.points} points', 'المستوى ال${s.level.nameAr}، المجموع الكلي ${pointsText(context, s.points)}'),
       child: Material(
         color: c.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(JsRadius.xl), side: BorderSide(color: c.borderBrass)),
         child: InkWell(
           borderRadius: BorderRadius.circular(JsRadius.xl),
-          onTap: () => _push(context, const LevelPointsScreen()),
+          onTap: opens ? () => _push(context, const LevelPointsScreen()) : null,
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -116,47 +120,37 @@ class LevelCard extends StatelessWidget {
                   width: 44,
                   height: 44,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: c.oliveTint, shape: BoxShape.circle),
-                  child: JsLabel('${s.level.number}', role: JsText.h3, color: c.textBrand),
+                  decoration: BoxDecoration(color: levelColor(s.level), shape: BoxShape.circle),
+                  child: const Icon(Icons.workspace_premium_outlined, color: JsColors.basalt),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    JsLabel(context.tr('Level ${s.level.number} · ${s.level.nameEn}', 'المستوى ${s.level.number} · ${s.level.nameAr}'),
-                        role: JsText.title),
+                    JsLabel(context.tr('${s.level.nameEn} level', 'المستوى ال${s.level.nameAr}'), role: JsText.title),
                     JsLabel(
-                      context.tr('${s.points} points', '${s.points} نقطة') +
-                          (DemoMode.isActive ? context.tr(' · DEMO', ' · ديمو') : ''),
+                      context.tr('Lifetime total: ${s.points}', 'المجموع الكلي: ${s.points}'),
                       role: JsText.bodyS,
                       color: c.textSecondary,
                     ),
                   ]),
                 ),
-                Icon(context.isRtl ? Icons.chevron_left : Icons.chevron_right, color: c.textSecondary),
+                if (opens) Icon(context.isRtl ? Icons.chevron_left : Icons.chevron_right, color: c.textSecondary),
               ]),
               const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(JsRadius.pill),
-                child: LinearProgressIndicator(
-                  value: s.levelFraction,
-                  minHeight: 8,
-                  backgroundColor: c.surfaceAlt,
-                  color: c.primary,
-                ),
-              ),
+              JsProgress(s.fraction, color: c.accent),
               const SizedBox(height: 8),
               Row(children: [
                 Expanded(
                   child: JsLabel(
                     next == null
-                        ? context.tr('Highest level reached', 'وصلت إلى أعلى مستوى')
-                        : context.tr('${s.toNextLevel} points to ${next.nameEn}', '${s.toNextLevel} نقطة حتى ${next.nameAr}'),
+                        ? context.tr('Highest level reached', 'وصلت أعلى مستوى')
+                        : context.tr('${s.toNext} to ${next.nameEn}', 'باقي ${pointsText(context, s.toNext)} لل${next.nameAr}'),
                     role: JsText.bodyS,
                     color: c.textSecondary,
                   ),
                 ),
-                if (s.pendingPoints > 0)
-                  JsLabel(context.tr('+${s.pendingPoints} pending', '+${s.pendingPoints} بانتظار التحقق'),
+                if (pendingPoints > 0)
+                  JsLabel(context.tr('Visits being checked', 'زيارات قيد التحقق'),
                       role: JsText.labelM, color: c.textAccent),
               ]),
             ]),
@@ -224,15 +218,14 @@ class NextStepCard extends StatelessWidget {
       final ch = active.first;
       icon = Icons.flag_outlined;
       title = context.tr(ch.challenge.nameEn, ch.challenge.nameAr);
-      body = context.tr('${ch.value} of ${ch.challenge.target} · +${ch.challenge.points} points when done',
-          '${ch.value} من ${ch.challenge.target} · +${ch.challenge.points} نقطة عند الإكمال');
+      body = context.tr('${ch.value} of ${ch.challenge.target}', '${ch.value} من ${ch.challenge.target}');
       onTap = () => _push(context, ChallengeDetailScreen(challengeId: ch.challenge.id));
     } else if (milestone != null) {
       final left = milestone.progress.total - milestone.progress.collected;
       icon = Icons.place_outlined;
       title = context.tr('Complete ${milestone.region.nameEn}', 'أكمل ${milestone.region.nameAr}');
-      body = context.tr('$left more ${left == 1 ? 'stamp' : 'stamps'} · +${PointRules.regionComplete} bonus points',
-          'تبقّى $left · +${PointRules.regionComplete} نقطة إضافية');
+      body = context.tr('$left more ${left == 1 ? 'stamp' : 'stamps'}',
+          'باقي ${arCount(left, one: 'ختم واحد', two: 'ختمان', few: 'أختام', many: 'ختمًا')}');
       onTap = () => _push(context, RegionScreen(regionId: milestone.region.id));
     } else {
       final ch = snapshot.activeChallenges.firstOrNull;
@@ -291,7 +284,6 @@ class ChallengeTile extends StatelessWidget {
               Icon(p.completed ? Icons.verified : Icons.flag_outlined, size: 20, color: p.completed ? c.success : c.textAccent),
               const SizedBox(width: 8),
               Expanded(child: JsLabel(context.tr(p.challenge.nameEn, p.challenge.nameAr), role: JsText.labelL)),
-              JsLabel('+${p.challenge.points}', role: JsText.labelM, color: c.textAccent),
             ]),
             const SizedBox(height: 6),
             JsLabel(context.tr(p.challenge.goalEn, p.challenge.goalAr), role: JsText.bodyS, color: c.textSecondary),
@@ -327,140 +319,102 @@ class LevelPointsScreen extends StatelessWidget {
     final store = PassportStore.instance;
     return Scaffold(
       backgroundColor: c.canvas,
-      appBar: JsTopBar(title: context.tr('Level & points', 'المستوى والنقاط')),
+      appBar: JsTopBar(title: context.tr('Your level', 'مستواك')),
       body: ListenableBuilder(
-        listenable: store,
+        listenable: Listenable.merge([store, RewardsStore.instance]),
         builder: (context, _) {
-          final s = store.progressSnapshot;
-          final ways = _waysToEarn(context, store, s);
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-            children: [
-              LevelCard(snapshot: s),
-              const SizedBox(height: 12),
-              const ProgressPreviewNote(),
-              const SizedBox(height: 20),
-              JsSectionHeader(title: context.tr('Ways to earn next', 'طرق لكسب النقاط التالية')),
-              for (final w in ways)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: _WayRow(icon: w.$1, text: w.$2, points: w.$3, onTap: w.$4),
-                ),
-              const SizedBox(height: 12),
-              Row(children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => _push(context, const PointsHistoryScreen()),
-                    icon: const Icon(Icons.receipt_long_outlined),
-                    label: Text(context.tr('Points history', 'سجل النقاط')),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => showHowPointsWork(context),
-                    icon: const Icon(Icons.help_outline),
-                    label: Text(context.tr('How it works', 'كيف تعمل')),
-                  ),
-                ),
-              ]),
-              if (store.canUseDemoTools) ...[
+          final p = currentLevel(store);
+          return JsReadableWidth(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+              children: [
+                LevelCard(progress: p, opens: false),
                 const SizedBox(height: 16),
-                const DemoProgressTools(),
-              ],
-              const SizedBox(height: 24),
-              JsSectionHeader(title: context.tr('Levels', 'المستويات')),
-              for (final l in ExplorerLevels.all)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: l.number == s.level.number ? c.oliveTint : c.surface,
-                      borderRadius: BorderRadius.circular(JsRadius.lg),
-                      border: Border.all(color: c.border),
-                    ),
-                    child: Row(children: [
-                      Icon(s.points >= l.minPoints ? Icons.check_circle : Icons.lock_outline,
-                          size: 20, color: s.points >= l.minPoints ? c.textBrand : c.textTertiary),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          JsLabel('${l.number} · ${levelName(context, l)}', role: JsText.labelL),
-                          JsLabel(context.tr('${l.perkEn} (planned)', '${l.perkAr} (مخطَّط)'), role: JsText.bodyS, color: c.textSecondary),
-                        ]),
-                      ),
-                      JsLabel('${l.minPoints}', role: JsText.labelM, color: c.textSecondary),
-                    ]),
-                  ),
+                for (final l in ExplorerLevels.all) Padding(padding: const EdgeInsets.only(bottom: 10), child: _LevelTile(level: l, progress: p)),
+                const SizedBox(height: 6),
+                JsNotice(
+                  tone: JsTone.brand,
+                  title: context.tr('Your level never drops when you spend', 'مستواك ما بنزل لما تصرف'),
+                  text: context.tr('It follows your lifetime total, not your balance.', 'بيعتمد على المجموع الكلي، مش على الرصيد.'),
                 ),
-            ],
+                const SizedBox(height: 12),
+                const ProgressPreviewNote(),
+                const SizedBox(height: 12),
+                Row(children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _push(context, RewardsStore.instance.isLoaded ? const LedgerScreen() : const PointsHistoryScreen()),
+                      icon: const Icon(Icons.receipt_long_outlined),
+                      label: Text(context.tr('Points history', 'سجل النقاط')),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => showHowPointsWork(context),
+                      icon: const Icon(Icons.help_outline),
+                      label: Text(context.tr('How it works', 'كيف تعمل')),
+                    ),
+                  ),
+                ]),
+              ],
+            ),
           );
         },
       ),
     );
   }
-
-  /// Up to three concrete, real ways to earn the next points.
-  static List<(IconData, String, int, VoidCallback)> _waysToEarn(BuildContext context, PassportStore store, ProgressSnapshot s) {
-    final out = <(IconData, String, int, VoidCallback)>[];
-    final m = store.nextMilestone;
-    if (m != null) {
-      out.add((
-        Icons.place_outlined,
-        context.tr('Finish ${m.region.nameEn}: one more verified stamp', 'أكمل ${m.region.nameAr}: ختم مؤكَّد آخر'),
-        PointRules.stamp,
-        () => _push(context, RegionScreen(regionId: m.region.id)),
-      ));
-    }
-    final newRegion = PassportCatalog.regions.where((r) => store.progress(r.id).collected == 0).firstOrNull;
-    if (newRegion != null) {
-      out.add((
-        Icons.travel_explore,
-        context.tr('Your first stamp in ${newRegion.nameEn}', 'ختمك الأول في ${newRegion.nameAr}'),
-        PointRules.stamp + PointRules.firstInRegion,
-        () => _push(context, RegionScreen(regionId: newRegion.id)),
-      ));
-    }
-    final ch = s.activeChallenges.firstOrNull;
-    if (ch != null) {
-      out.add((
-        Icons.flag_outlined,
-        context.tr(ch.challenge.nameEn, ch.challenge.nameAr),
-        ch.challenge.points,
-        () => _push(context, ChallengeDetailScreen(challengeId: ch.challenge.id)),
-      ));
-    }
-    return out.take(3).toList();
-  }
 }
 
-class _WayRow extends StatelessWidget {
-  const _WayRow({required this.icon, required this.text, required this.points, required this.onTap});
-  final IconData icon;
-  final String text;
-  final int points;
-  final VoidCallback onTap;
+class _LevelTile extends StatelessWidget {
+  const _LevelTile({required this.level, required this.progress});
+  final ExplorerLevel level;
+  final LevelProgress progress;
 
   @override
   Widget build(BuildContext context) {
     final c = context.js;
-    return Material(
-      color: c.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(JsRadius.lg), side: BorderSide(color: c.border)),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(JsRadius.lg),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(children: [
-            Icon(icon, color: c.textBrand),
-            const SizedBox(width: 10),
-            Expanded(child: JsLabel(text, role: JsText.bodyM)),
-            JsLabel('+$points', role: JsText.labelL, color: c.textAccent),
-          ]),
-        ),
-      ),
+    final l = level;
+    final here = l.number == progress.level.number;
+    final reached = progress.points >= l.minPoints;
+    final live = RewardsStore.instance.isLoaded;
+    return JsCard(
+      borderColor: here ? c.borderBrass : null,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(color: levelColor(l), shape: BoxShape.circle),
+            child: const Icon(Icons.workspace_premium_outlined, size: 20, color: JsColors.basalt),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              JsLabel(levelName(context, l), role: JsText.title),
+              JsLabel(context.tr('From ${l.minPoints} points', 'من ${l.minPoints} نقطة'), role: JsText.bodyS, color: c.textSecondary),
+            ]),
+          ),
+          JsBadge(
+            here
+                ? context.tr('You are here', 'أنت هون')
+                : reached
+                    ? context.tr('Reached', 'وصلته')
+                    : context.tr('${l.minPoints - progress.points} to go', 'باقي ${l.minPoints - progress.points}'),
+            tone: here ? JsTone.brand : (reached ? JsTone.success : JsTone.neutral),
+          ),
+        ]),
+        const SizedBox(height: 8),
+        for (final (en, ar) in l.perks)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: JsIconLine(reached && live ? Icons.check : Icons.lock_outline, context.tr(en, ar)),
+          ),
+        if (!live) ...[
+          const SizedBox(height: 6),
+          JsLabel(context.tr('Opens when rewards open', 'بتفتح لما تفتح المكافآت'), role: JsText.bodyS, color: c.textTertiary),
+        ],
+      ]),
     );
   }
 }
@@ -489,8 +443,7 @@ class PointsHistoryScreen extends StatelessWidget {
               JsLabel(context.tr('No points yet', 'لا نقاط بعد'), role: JsText.h3, align: TextAlign.center),
               const SizedBox(height: 6),
               JsLabel(
-                context.tr('Your first verified stamp earns 10 points, plus bonuses for a new region and a new kind of place.',
-                    'ختمك المؤكَّد الأول يمنحك 10 نقاط، مع مكافأة لمنطقة جديدة ونوع مكان جديد.'),
+                context.tr('Your points will show here.', 'نقاطك بتظهر هون.'),
                 role: JsText.bodyM,
                 color: c.textSecondary,
                 align: TextAlign.center,
@@ -550,11 +503,12 @@ Future<void> showHowPointsWork(BuildContext context) => showModalBottomSheet<voi
       isScrollControlled: true,
       builder: (ctx) {
         final c = ctx.js;
-        Widget row(String a, String b) => Padding(
+        Widget row(IconData icon, String text) => Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(children: [
-                Expanded(child: JsLabel(a, role: JsText.bodyM)),
-                JsLabel(b, role: JsText.labelL, color: c.textAccent),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(icon, size: 20, color: c.textBrand),
+                const SizedBox(width: 10),
+                Expanded(child: JsLabel(text)),
               ]),
             );
         return SafeArea(
@@ -564,27 +518,10 @@ Future<void> showHowPointsWork(BuildContext context) => showModalBottomSheet<voi
             children: [
               JsLabel(ctx.tr('How points work', 'كيف تعمل النقاط'), role: JsText.h2),
               const SizedBox(height: 8),
-              JsLabel(
-                ctx.tr('Points reward places you really visited. Only verified visits count, and each one counts once.',
-                    'النقاط تكافئ الأماكن التي زرتها فعلاً. تُحتسب الزيارات المؤكَّدة فقط، ولكلٍّ منها مرة واحدة.'),
-                role: JsText.bodyM,
-                color: c.textSecondary,
-              ),
-              const SizedBox(height: 12),
-              row(ctx.tr('New verified stamp', 'ختم مؤكَّد جديد'), '+${PointRules.stamp}'),
-              row(ctx.tr('First stamp in a region', 'أول ختم في منطقة'), '+${PointRules.firstInRegion}'),
-              row(ctx.tr('First stamp of a kind (heritage, nature, adventure, hidden gem)', 'أول ختم من نوع (تراث، طبيعة، مغامرة، جوهرة خفية)'), '+${PointRules.firstOfKind}'),
-              row(ctx.tr('Every stamp in a region', 'كل أختام المنطقة'), '+${PointRules.regionComplete}'),
-              row(ctx.tr('Challenge completed', 'إكمال تحدٍّ'), '+20–30'),
-              const SizedBox(height: 12),
-              JsLabel(
-                ctx.tr(
-                  'No points for distance, trip length, money spent, logins or revisits. Visits waiting for verification show as pending and count once they are official. Points are never spent, so your level never goes down.',
-                  'لا نقاط على المسافة أو طول الرحلة أو المال المدفوع أو تسجيل الدخول أو تكرار الزيارة. الزيارات بانتظار التحقق تظهر معلّقة وتُحتسب عندما تصبح رسمية. النقاط لا تُصرف، لذلك لا ينخفض مستواك أبدًا.',
-                ),
-                role: JsText.bodyS,
-                color: c.textSecondary,
-              ),
+              row(Icons.verified_outlined, ctx.tr('Points are added on their own after a trip or ride is completed and both sides confirm it.', 'النقاط بتنضاف لحالها بعد ما تكتمل الرحلة أو المشوار ويأكدها الطرفين.')),
+              row(Icons.photo_camera_outlined, ctx.tr('Passport visits and experiences count after they are checked.', 'زيارات الجواز والتجارب بتنحسب بعد ما نتحقق منها.')),
+              row(Icons.looks_one_outlined, ctx.tr('Each one counts once.', 'كل وحدة بتنحسب مرة واحدة.')),
+              row(Icons.trending_up, ctx.tr('Spending lowers your balance, never your level.', 'الصرف بنقّص الرصيد، وما بنزّل المستوى.')),
               const SizedBox(height: 12),
               const ProgressPreviewNote(),
             ],
@@ -614,16 +551,15 @@ class LevelReachedScreen extends StatelessWidget {
               width: 120,
               height: 120,
               alignment: Alignment.center,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: c.oliveTint, border: Border.all(color: c.borderBrass, width: 3)),
-              child: JsLabel('${level.number}', role: JsText.display, color: c.textBrand),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: levelColor(level), border: Border.all(color: c.borderBrass, width: 3)),
+              child: const Icon(Icons.workspace_premium_outlined, size: 56, color: JsColors.basalt),
             ),
             const SizedBox(height: 20),
             JsLabel(context.tr('New level', 'مستوى جديد'), role: JsText.caps, color: c.textTertiary),
             const SizedBox(height: 4),
             JsLabel(levelName(context, level), role: JsText.h1, align: TextAlign.center),
             const SizedBox(height: 12),
-            JsLabel(context.tr('Unlocks: ${level.perkEn} (planned)', 'يفتح: ${level.perkAr} (مخطَّط)'),
-                role: JsText.bodyM, color: c.textSecondary, align: TextAlign.center),
+            for (final (en, ar) in level.perks) JsLabel(context.tr(en, ar), color: c.textSecondary, align: TextAlign.center),
             if (next != null) ...[
               const SizedBox(height: 8),
               JsLabel(context.tr('Next: ${next.nameEn} at ${next.minPoints} points', 'التالي: ${next.nameAr} عند ${next.minPoints} نقطة'),
@@ -720,7 +656,6 @@ class ChallengeDetailScreen extends StatelessWidget {
               const SizedBox(height: 20),
               JsSectionHeader(title: context.tr('Rules', 'القواعد')),
               for (final r in [
-                context.tr('Reward: +${ch.points} points, once.', 'المكافأة: +${ch.points} نقطة، مرة واحدة.'),
                 context.tr('Only verified visits count. Pending visits show here but complete nothing until they are official.',
                     'تُحتسب الزيارات المؤكَّدة فقط. الزيارات المعلّقة تظهر هنا لكنها لا تُكمل شيئًا حتى تصبح رسمية.'),
                 context.tr('No deadline. Completion is automatic — there is nothing to claim.', 'بلا موعد نهائي. الإكمال تلقائي — لا شيء لتطالب به.'),
@@ -761,7 +696,7 @@ Future<void> showChallengeCompleted(BuildContext context, PassportChallenge ch) 
               const SizedBox(height: 4),
               JsLabel(ctx.tr(ch.nameEn, ch.nameAr), role: JsText.h2, align: TextAlign.center),
               const SizedBox(height: 6),
-              JsLabel(ctx.tr('+${ch.points} points added to your passport.', 'أُضيفت +${ch.points} نقطة إلى جوازك.'),
+              JsLabel(ctx.tr('${ch.points} points added', 'انضاف إلك ${ch.points} نقطة'),
                   role: JsText.bodyM, color: c.textSecondary, align: TextAlign.center),
               const SizedBox(height: 16),
               SizedBox(
@@ -843,10 +778,12 @@ abstract final class ProgressCelebrations {
   static Future<void> check(BuildContext context, PassportStore store) async {
     final prefs = await SharedPreferences.getInstance();
     final key = _key(PassportStore.ownerKey);
+    if (DemoMode.isActive) await RewardsStore.instance.ensureLoaded();
     final s = store.progressSnapshot;
+    final level = currentLevel(store).level;
     final done = s.completedChallenges.map((p) => p.challenge.id).toSet();
     final raw = prefs.getString(key);
-    await prefs.setString(key, jsonEncode({'level': s.level.number, 'challenges': done.toList()}));
+    await prefs.setString(key, jsonEncode({'level': level.number, 'challenges': done.toList()}));
     if (raw == null) return;
     Map<String, Object?> seen;
     try {
@@ -854,7 +791,7 @@ abstract final class ProgressCelebrations {
     } on FormatException {
       return;
     }
-    final seenLevel = (seen['level'] as num?)?.toInt() ?? s.level.number;
+    final seenLevel = (seen['level'] as num?)?.toInt() ?? level.number;
     final seenChallenges = ((seen['challenges'] as List?) ?? const []).cast<String>().toSet();
     if (!context.mounted) return;
     for (final p in s.completedChallenges) {
@@ -862,8 +799,8 @@ abstract final class ProgressCelebrations {
       await showChallengeCompleted(context, p.challenge);
       if (!context.mounted) return;
     }
-    if (s.level.number > seenLevel) {
-      await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LevelReachedScreen(level: s.level)));
+    if (level.number > seenLevel) {
+      await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LevelReachedScreen(level: level)));
     }
   }
 }

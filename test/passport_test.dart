@@ -158,7 +158,7 @@ void main() {
   });
 
   group('demo progression', () {
-    test('sample progress: level 3, two challenges done, one in progress; reset empties it', () async {
+    test('sample progress: Bronze on stamps alone, two challenges done, one in progress; reset empties it', () async {
       DemoMode.debugEnabledOverride = true;
       expect(DemoMode.start(), isTrue);
       final store = PassportStore.instance;
@@ -169,8 +169,8 @@ void main() {
       await store.loadDemoSample();
       final s = store.progressSnapshot;
       expect(store.count, 6);
-      expect(s.points, 175);
-      expect(s.level.number, 3);
+      expect(s.points, 165);
+      expect(s.level.nameEn, 'Bronze');
       expect(s.completedChallenges.map((c) => c.challenge.id), containsAll(['first-steps', 'beyond-one-city']));
       expect(s.activeChallenges.single.challenge.id, 'many-sides');
       expect(store.collected.every((c) => c.method == CheckInMethod.demo), isTrue);

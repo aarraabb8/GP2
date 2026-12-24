@@ -7,7 +7,10 @@ import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_back_button.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/v5_kit.dart';
 import '../../missions/models/mission_visit.dart';
+import '../../rewards/widgets/reward_widgets.dart';
+import '../progress/passport_progress.dart';
 import '../data/passport_catalog.dart';
 import '../data/passport_repository.dart';
 import '../models/passport_models.dart';
@@ -302,19 +305,33 @@ class InkProgress extends StatelessWidget {
 
 /// Passport cover card (Figma "Passport cover").
 class PassportCover extends StatelessWidget {
-  const PassportCover({super.key, required this.holder, required this.store});
+  const PassportCover({super.key, required this.holder, required this.store, this.level, this.petraCover = false});
   final String holder;
   final PassportStore store;
+
+  /// Silver adds a badge, Gold a gold frame as well. Null shows neither.
+  final ExplorerLevel? level;
+
+  /// The "Petra passport cover" reward.
+  final bool petraCover;
 
   @override
   Widget build(BuildContext context) {
     final c = context.js;
+    final gold = level?.number == 3;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: c.ablaqDark,
+        image: petraCover
+            ? DecorationImage(
+                image: const AssetImage(JsImages.petra),
+                fit: BoxFit.cover,
+                colorFilter: ColorFilter.mode(JsColors.basalt.withValues(alpha: 0.72), BlendMode.srcOver),
+              )
+            : null,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.accent),
+        border: Border.all(color: c.accent, width: gold ? 3 : 1),
         boxShadow: [BoxShadow(color: JsColors.basalt.withValues(alpha: 0.18), blurRadius: 16, offset: const Offset(0, 6))],
       ),
       child: Row(
@@ -340,6 +357,10 @@ class PassportCover extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 InkProgress(value: store.count / store.total, color: c.accent, track: Colors.white24),
+                if (level != null && level!.number > 1) ...[
+                  const SizedBox(height: 10),
+                  LevelPill(level: level!),
+                ],
               ],
             ),
           ),

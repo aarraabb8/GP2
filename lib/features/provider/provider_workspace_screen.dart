@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../core/demo/demo_mode.dart';
 import '../../core/theme/js_colors.dart';
 import '../../core/theme/js_typography.dart';
 import '../../core/widgets/js_components.dart';
@@ -11,6 +12,9 @@ import '../bookings/models/group_trip.dart';
 import '../bookings/models/money.dart';
 import '../bookings/screens/booking_support_screens.dart';
 import '../bookings/screens/guide_trips_screen.dart';
+import '../bookings/screens/trip_day_screens.dart';
+import '../bookings/models/booking.dart';
+import '../rewards/widgets/reward_widgets.dart' show MenuRow;
 import '../map/data/map_points.dart';
 import '../map/widgets/meeting_point_picker.dart';
 
@@ -88,7 +92,7 @@ class _ProviderWorkspaceScreenState extends State<ProviderWorkspaceScreen> {
       body = RefreshIndicator(
         onRefresh: _load,
         child: switch (_tab) {
-          0 => _Today(trips: _trips!, store: _store, onOpen: (t) => _push(ManageTripScreen(trip: t, store: _store)), onNew: () => _push(NewListingScreen(store: _store))),
+          0 => _Today(trips: _trips!, store: _store, onRequests: () => setState(() => _tab = 1), onOpen: (t) => _push(ManageTripScreen(trip: t, store: _store)), onNew: () => _push(NewListingScreen(store: _store))),
           1 => const _Requests(),
           2 => _Listings(trips: _trips!, onOpen: (t) => _push(ManageTripScreen(trip: t, store: _store)), onNew: () => _push(NewListingScreen(store: _store))),
           3 => _Calendar(trips: _trips!, onOpen: (t) => _push(ManageTripScreen(trip: t, store: _store))),
@@ -100,7 +104,7 @@ class _ProviderWorkspaceScreenState extends State<ProviderWorkspaceScreen> {
       backgroundColor: c.canvas,
       appBar: JsTopBar(title: titles[_tab]),
       body: Column(children: [
-        if (_trips != null && !_trips!.fromServer)
+        if (_trips != null && !_trips!.fromServer && !DemoMode.isActive)
           JsPhaseBanner(context.tr('Not connected to JordanSide · listings are saved on this device only and travellers can’t see them',
               'نظام الحجوزات غير متصل · العروض محفوظة على هذا الجهاز فقط ولا يراها المسافرون')),
         Expanded(child: JsReadableWidth(child: body)),
@@ -111,6 +115,7 @@ class _ProviderWorkspaceScreenState extends State<ProviderWorkspaceScreen> {
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        labelTextStyle: WidgetStateProperty.resolveWith((s) => JsType.of(context, JsText.labelM, color: s.contains(WidgetState.selected) ? c.navFg : c.navFgMuted)),
         destinations: [
           for (var i = 0; i < titles.length; i++)
             NavigationDestination(icon: Icon(icons[i], color: c.navFg), selectedIcon: Icon(icons[i], color: JsColors.basalt), label: titles[i]),
@@ -123,7 +128,8 @@ class _ProviderWorkspaceScreenState extends State<ProviderWorkspaceScreen> {
 String _date(BuildContext context, DateTime d) => jsDate(context, d);
 
 class _Today extends StatelessWidget {
-  const _Today({required this.trips, required this.store, required this.onOpen, required this.onNew});
+  const _Today({required this.trips, required this.store, required this.onOpen, required this.onNew, required this.onRequests});
+  final VoidCallback onRequests;
   final TripList trips;
   final BookingStore store;
   final ValueChanged<GroupTrip> onOpen;
@@ -140,6 +146,26 @@ class _Today extends StatelessWidget {
       const SizedBox(height: 4),
       JsLabel(context.tr('Provider mode', 'وضع المزوّد'), role: JsText.bodyS, color: c.textTertiary),
       const SizedBox(height: 16),
+      ListenableBuilder(
+        listenable: store,
+        builder: (context, _) {
+          final waiting = [
+            for (final b in store.demoBookings)
+              if (b.status == BookingStatus.awaitingGuide && b.cancellation == null && !b.isExpiredUnconfirmed(store.now())) b,
+          ].length;
+          if (waiting == 0) return const SizedBox.shrink();
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: MenuRow(
+              icon: Icons.inbox_outlined,
+              title: context.tr('$waiting waiting for your answer', arCount(waiting, one: 'طلب واحد بانتظار ردك', two: 'طلبان بانتظار ردك', few: 'طلبات بانتظار ردك', many: 'طلبًا بانتظار ردك')),
+              subtitle: context.tr('Open requests', 'افتح الطلبات'),
+              onTap: onRequests,
+            ),
+          );
+        },
+      ),
+      AttendanceList(store: store),
       JsSectionHeader(title: context.tr('Next session', 'الجلسة القادمة')),
       if (next == null)
         JsNotice(

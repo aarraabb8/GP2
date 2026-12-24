@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../planner/demo_listing_text.dart';
 import '../models/booking.dart';
 import '../widgets/booking_widgets.dart';
 import 'my_bookings_screen.dart';
@@ -30,13 +31,17 @@ class BookingConfirmationScreen extends StatelessWidget {
           context.tr('It has not been sent to the guide.', 'لم يُرسل إلى المرشد.'),
         ),
       (true, _, _) => (
-          context.tr('Request sent to ${b.guideName}', 'أُرسل الطلب إلى ${b.guideName}'),
+          context.tr('Request sent to ${listingText(context, b.guideName)}', 'أُرسل الطلب إلى ${listingText(context, b.guideName)}'),
           context.tr('The guide checks the date and accepts or declines. Nothing is confirmed until then.',
               'يتحقق المرشد من الموعد ثم يقبل أو يرفض. لا شيء مؤكَّد قبل ذلك.'),
         ),
       (false, false, BookingStatus.confirmed) => (
           context.tr('Your seats are booked', 'تم حجز مقاعدك'),
           context.tr('JordanSide confirmed your seats.', 'أكّدت JordanSide مقاعدك.'),
+        ),
+      (false, false, BookingStatus.awaitingGuide) => (
+          context.tr('Request sent to ${listingText(context, b.guideName)}', 'أُرسل الطلب إلى ${listingText(context, b.guideName)}'),
+          context.tr('Your seats are confirmed only after the guide accepts.', 'مقاعدك بتتأكد بس بعد ما يقبل المرشد.'),
         ),
       _ => (
           context.tr('Reservation saved', 'تم حفظ الحجز'),
@@ -84,7 +89,7 @@ class BookingConfirmationScreen extends StatelessWidget {
         SectionCard(children: [
           KeyValueRow(context.tr('Trip', 'الرحلة'), context.tr(b.titleEn, b.titleAr)),
           KeyValueRow(context.tr('When', 'الموعد'), tripDate(context, b.start)),
-          KeyValueRow(context.tr('Guide', 'المرشد'), b.guideName),
+          KeyValueRow(context.tr('Guide', 'المرشد'), listingText(context, b.guideName)),
           KeyValueRow(private ? context.tr('Participants', 'المشاركون') : context.tr('Seats', 'المقاعد'), '${b.participants}'),
           KeyValueRow(
             context.tr('Amount', 'المبلغ'),

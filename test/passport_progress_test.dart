@@ -7,20 +7,20 @@ CollectedStamp _s(String id, int day) =>
     CollectedStamp(stampId: id, collectedAt: DateTime(2026, 11, day), method: CheckInMethod.demo);
 
 void main() {
-  group('computeProgress (PROPOSED rules)', () {
+  group('computeProgress', () {
     test('empty passport: level 1, no points, all challenges active', () {
       final p = computeProgress(verified: const []);
       expect(p.points, 0);
       expect(p.level.number, 1);
       expect(p.nextLevel!.number, 2);
-      expect(p.toNextLevel, 50);
+      expect(p.toNextLevel, 300);
       expect(p.activeChallenges.length, PassportChallenges.starter.length);
       expect(p.verifiedEntries, isEmpty);
     });
 
-    test('first stamp = stamp + first region + first kind', () {
+    test('first stamp = stamp + first region', () {
       final p = computeProgress(verified: [_s('oval-plaza', 1)]); // Jerash, heritage
-      expect(p.points, PointRules.stamp + PointRules.firstInRegion + PointRules.firstOfKind); // 25
+      expect(p.points, PointRules.stamp + PointRules.firstInRegion); // 20
     });
 
     test('a stamp is never counted twice', () {
@@ -34,8 +34,8 @@ void main() {
       final complete = p.verifiedEntries.where((e) => e.source == PointSource.regionComplete).toList();
       expect(complete.length, 1);
       expect(complete.single.refId, 'jerash');
-      // 10+10+5 (first) + 10 (second) + 15 (region) + 20 (First steps challenge)
-      expect(p.points, 70);
+      // 10+10 (first) + 10 (second) + 15 (region) + 20 (First steps challenge)
+      expect(p.points, 65);
     });
 
     test('challenges complete from verified stamps only', () {
@@ -75,9 +75,9 @@ void main() {
         _s('rum-camp', 3), // wadirum · adventure
       ]);
       expect(p.challenges.every((c) => c.completed), isTrue);
-      // stamps 30 + regions 30 + kinds 15 + challenges 20+30+30
-      expect(p.points, 155);
-      expect(p.level.nameEn, 'Explorer');
+      // stamps 30 + regions 30 + challenges 20+30+30
+      expect(p.points, 140);
+      expect(p.level.nameEn, 'Bronze');
     });
 
     test('collecting the whole catalogue lands below the top level', () {
@@ -105,9 +105,11 @@ void main() {
     });
 
     test('forPoints and next', () {
-      expect(ExplorerLevels.forPoints(49).number, 1);
-      expect(ExplorerLevels.forPoints(50).number, 2);
-      expect(ExplorerLevels.forPoints(10000).number, 6);
+      expect(ExplorerLevels.forPoints(299).nameEn, 'Bronze');
+      expect(ExplorerLevels.forPoints(300).nameEn, 'Silver');
+      expect(ExplorerLevels.forPoints(799).nameEn, 'Silver');
+      expect(ExplorerLevels.forPoints(800).nameEn, 'Gold');
+      expect(ExplorerLevels.forPoints(10000).number, 3);
       expect(ExplorerLevels.next(ExplorerLevels.all.last), isNull);
     });
   });

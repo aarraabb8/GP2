@@ -1,59 +1,40 @@
 import 'package:flutter/material.dart';
 
-import '../../features/authentication/screens/interests_screen.dart';
-import '../../features/authentication/screens/onboarding_storage.dart';
-import '../../features/authentication/screens/welcome_screen.dart';
-import 'demo_mode.dart';
+import '../theme/js_colors.dart';
+import '../theme/js_typography.dart';
 import '../widgets/js_components.dart';
-import '../navigation/root_shell.dart';
+import '../widgets/v5_kit.dart';
+import 'demo_controls.dart';
+import 'demo_mode.dart';
+import 'demo_role_screen.dart';
 
-/// Starts a local demo session and opens onboarding, or Home if the demo user
-/// already finished onboarding on this device.
+/// Opens the role choice of the demo.
 ///
 /// Returns false (and navigates nowhere) when demo mode is disabled or a real
 /// Supabase user is signed in.
 Future<bool> startDemo(NavigatorState navigator) async {
-  if (!DemoMode.start()) return false;
-
-  var onboardingDone = false;
-  try {
-    onboardingDone = await OnboardingStorage.isCompleted(DemoMode.demoUserId);
-  } on Exception {
-    // Unreadable local data: start onboarding from the beginning instead.
-    onboardingDone = false;
-  }
-
-  if (!navigator.mounted) return true;
-
-  // Replaces the whole stack, so AuthGate cannot send the demo user back to
+  if (!DemoMode.isEnabled || DemoMode.hasRealUser) return false;
+  // Replaces the whole stack, so AuthGate cannot send the visitor back to
   // Welcome.
   navigator.pushAndRemoveUntil(
-    MaterialPageRoute<void>(
-      builder: (_) =>
-          onboardingDone ? const RootShell() : const InterestsScreen(),
-    ),
+    MaterialPageRoute<void>(builder: (_) => const DemoRoleScreen()),
     (_) => false,
   );
   return true;
 }
 
-/// Ends the demo session and returns to Welcome. Never signs out of, or
-/// changes, a real Supabase account.
-void exitDemo(NavigatorState navigator) {
-  DemoMode.end();
-  navigator.pushAndRemoveUntil(
-    MaterialPageRoute<void>(builder: (_) => const WelcomeScreen()),
-    (_) => false,
-  );
-}
+/// Ends the demo session and returns to the role choice. Never signs out of,
+/// or changes, a real Supabase account.
+void exitDemo(NavigatorState navigator) => leaveToRoleChoice(navigator);
 
-/// Thin labelled strip shown above every screen in demo-enabled builds only.
+/// Thin labelled strip shown above every screen in demo-enabled builds only
+/// (Figma V2 · page 50, D2).
 ///
 /// In normal builds it returns [child] unchanged.
 class DemoBar extends StatefulWidget {
   const DemoBar({super.key, required this.navigatorKey, required this.child});
 
-  /// The app's navigator, used by the Start / Exit buttons.
+  /// The app's navigator, used by the Start and Controls buttons.
   final GlobalKey<NavigatorState> navigatorKey;
 
   /// The app content below the bar.
@@ -64,9 +45,6 @@ class DemoBar extends StatefulWidget {
 }
 
 class _DemoBarState extends State<DemoBar> {
-  static const _ink = Color(0xFF141615);
-  static const _clay = Color(0xFF2E473B);
-
   String? _notice;
 
   Future<void> _start() async {
@@ -75,69 +53,55 @@ class _DemoBarState extends State<DemoBar> {
     final started = await startDemo(navigator);
     if (!started && mounted) {
       setState(
-        () => _notice = context.tr('Signed in with a real account — demo unavailable',
-            'أنت مسجّل بحساب حقيقي — الوضع التجريبي غير متاح'),
+        () => _notice = context.tr('Signed in with a real account, demo unavailable', 'أنت مسجّل بحساب حقيقي، والتجربة غير متاحة'),
       );
     }
   }
 
-  void _exit() {
+  void _controls() {
     final navigator = widget.navigatorKey.currentState;
-    if (navigator == null) return;
-    exitDemo(navigator);
+    if (navigator != null) showDemoControls(navigator);
   }
 
   @override
   Widget build(BuildContext context) {
     if (!DemoMode.isEnabled) return widget.child;
 
-    return ValueListenableBuilder<bool>(
-      valueListenable: DemoMode.session,
-      builder: (context, active, _) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([DemoMode.session, DemoMode.role]),
+      builder: (context, _) {
+        final active = DemoMode.session.value;
+        // The demo app opens on the role choice, which says all of this.
+        if (!active && kDemoOnlyBuild) return widget.child;
+        final tone = jsToneColors(context, JsTone.info);
         final label = active
-            ? context.tr('DEMO — local only, not signed in to Supabase', 'تجريبي — على هذا الجهاز فقط، دون تسجيل دخول إلى Supabase')
-            : (_notice ?? context.tr('Demo build — explore without an account', 'نسخة تجريبية — استكشف دون حساب'));
+            ? context.tr('Demo · ${demoRoleName(context, DemoMode.role.value)}', 'تجربة · ${demoRoleName(context, DemoMode.role.value)}')
+            : (_notice ?? context.tr('Demo build, explore without an account', 'نسخة تجريبية، استكشف دون حساب'));
 
         return Column(
           children: [
             Material(
-              color: active ? _clay : _ink,
+              color: tone.bg,
               child: SafeArea(
                 bottom: false,
-                child: SizedBox(
+                child: Container(
                   height: 40,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.science_outlined,
-                          color: Colors.white,
-                          size: 16,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: active ? _exit : _start,
-                          style: TextButton.styleFrom(
-                            foregroundColor: Colors.white,
-                          ),
-                          child: Text(active ? context.tr('Exit demo', 'إنهاء التجربة') : context.tr('Start demo', 'ابدأ التجربة')),
-                        ),
-                      ],
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.js.border))),
+                  child: Row(children: [
+                    Icon(Icons.science_outlined, color: tone.fg, size: 16),
+                    const SizedBox(width: 8),
+                    Expanded(child: JsLabel(label, role: JsText.labelM, color: tone.fg, maxLines: 1)),
+                    TextButton.icon(
+                      onPressed: active ? _controls : _start,
+                      style: TextButton.styleFrom(foregroundColor: tone.fg, visualDensity: VisualDensity.compact),
+                      icon: Icon(active ? Icons.tune : Icons.play_arrow_outlined, size: 16),
+                      label: Text(
+                        active ? context.tr('Controls', 'التحكم') : context.tr('Start demo', 'ابدأ التجربة'),
+                        style: JsType.of(context, JsText.labelM, color: tone.fg),
+                      ),
                     ),
-                  ),
+                  ]),
                 ),
               ),
             ),

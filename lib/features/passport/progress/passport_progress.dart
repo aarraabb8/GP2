@@ -6,8 +6,7 @@ import '../models/passport_models.dart';
 // ─────────────────────────────────────────────────────────────────────────────
 // Passport progression: points, levels and challenges.
 //
-// PROPOSED values from `claude/product-audit-ia-passport-2026-12-01.md` (§G,
-// §H, §J). They are not final business decisions.
+// Values approved by the owner on 22 Dec 2026 (docs/handoff/DECISIONS.md).
 //
 // Everything here is DERIVED from verified stamps. Nothing is stored, so the
 // points can never drift from the stamps they come from. The production
@@ -16,7 +15,7 @@ import '../models/passport_models.dart';
 // calculated on the device, and the UI says so.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Point values (PROPOSED).
+/// Point values for passport activity.
 abstract final class PointRules {
   /// First verified visit to a destination.
   static const int stamp = 10;
@@ -24,15 +23,13 @@ abstract final class PointRules {
   /// First verified stamp in a region (passport page).
   static const int firstInRegion = 10;
 
-  /// First verified stamp of a kind (heritage, nature, adventure, hidden gem).
-  static const int firstOfKind = 5;
 
   /// Every stamp of one region collected.
   static const int regionComplete = 15;
 }
 
 /// Why points were awarded.
-enum PointSource { stamp, firstInRegion, firstOfKind, regionComplete, challenge }
+enum PointSource { stamp, firstInRegion, regionComplete, challenge }
 
 /// One line in the points history.
 @immutable
@@ -49,40 +46,67 @@ class PointEntry {
   final int points;
   final DateTime at;
 
-  /// Stamp id, region id, theme name or challenge id, depending on [source].
+  /// Stamp id, region id or challenge id, depending on [source].
   final String refId;
 
   /// Waiting for server verification. Never counts towards the level.
   final bool pending;
 }
 
-/// A level (PROPOSED). Levels come from verified lifetime points and never
-/// go down; points are never spent.
+/// A level. Levels follow the lifetime total and never go down: spending
+/// points lowers the balance, not the lifetime total.
 @immutable
 class ExplorerLevel {
-  const ExplorerLevel(this.number, this.minPoints, this.nameEn, this.nameAr, this.perkEn, this.perkAr);
+  const ExplorerLevel(this.number, this.minPoints, this.nameEn, this.nameAr, this.perks);
 
   final int number, minPoints;
   final String nameEn, nameAr;
 
-  /// What the level is meant to unlock. Perks are PLANNED: none is live yet.
-  final String perkEn, perkAr;
+  /// What the level opens, as (English, Arabic) pairs.
+  final List<(String, String)> perks;
 }
 
 abstract final class ExplorerLevels {
   static const List<ExplorerLevel> all = [
-    ExplorerLevel(1, 0, 'Visitor', 'زائر', 'Your passport', 'جواز سفرك'),
-    ExplorerLevel(2, 50, 'Traveller', 'مسافر', 'Choose your passport seal colour', 'اختيار لون ختم الجواز'),
-    ExplorerLevel(3, 150, 'Explorer', 'مستكشف', 'Explorer badge on your profile', 'شارة مستكشف في ملفك'),
-    ExplorerLevel(4, 300, 'Pathfinder', 'رحّالة', 'Early access to new collections and challenges', 'وصول مبكر إلى المجموعات والتحديات الجديدة'),
-    ExplorerLevel(5, 500, 'Storyteller', 'راوي', 'Priority review of your place suggestions', 'أولوية في مراجعة اقتراحاتك للأماكن'),
-    ExplorerLevel(6, 800, 'Ambassador', 'سفير', 'Ambassador badge and passport cover', 'شارة السفير وغلاف خاص للجواز'),
+    ExplorerLevel(1, 0, 'Bronze', 'برونزي', [
+      ('Ride and delivery codes', 'أكواد مشاوير وتوصيل'),
+      ('Restaurant discounts', 'خصومات مطاعم'),
+    ]),
+    ExplorerLevel(2, 300, 'Silver', 'فضي', [
+      ('Trip discounts and gifts', 'خصومات رحلات وهدايا'),
+      ('Silver badge on your passport', 'شارة فضية على جوازك'),
+    ]),
+    ExplorerLevel(3, 800, 'Gold', 'ذهبي', [
+      ('All rewards', 'كل المكافآت'),
+      ('See new group trips a day early', 'بتشوف الرحلات الجديدة قبل بيوم'),
+      ('Gold passport cover', 'غلاف جواز ذهبي'),
+    ]),
   ];
 
   static ExplorerLevel forPoints(int points) => all.lastWhere((l) => points >= l.minPoints);
 
   /// The level after [level], or null at the top.
   static ExplorerLevel? next(ExplorerLevel level) => level.number < all.length ? all[level.number] : null;
+}
+
+/// Level of a lifetime total and the way to the next one.
+@immutable
+class LevelProgress {
+  const LevelProgress(this.points);
+  final int points;
+
+  ExplorerLevel get level => ExplorerLevels.forPoints(points);
+  ExplorerLevel? get next => ExplorerLevels.next(level);
+
+  /// Points still needed for the next level (0 at the top).
+  int get toNext => next == null ? 0 : next!.minPoints - points;
+
+  /// Progress inside the current level, 0–1 (1 at the top).
+  double get fraction {
+    final n = next;
+    if (n == null) return 1;
+    return ((points - level.minPoints) / (n.minPoints - level.minPoints)).clamp(0, 1).toDouble();
+  }
 }
 
 /// What a challenge counts.
@@ -118,6 +142,8 @@ class PassportChallenge {
 }
 
 abstract final class PassportChallenges {
+  static PassportChallenge? byId(String id) => starter.where((c) => c.id == id).firstOrNull;
+
   static const List<PassportChallenge> starter = [
     PassportChallenge(
       id: 'first-steps',
@@ -192,18 +218,11 @@ class ProgressSnapshot {
   int get points => verifiedEntries.fold(0, (sum, e) => sum + e.points);
   int get pendingPoints => pendingEntries.fold(0, (sum, e) => sum + e.points);
 
-  ExplorerLevel get level => ExplorerLevels.forPoints(points);
-  ExplorerLevel? get nextLevel => ExplorerLevels.next(level);
-
-  /// Points still needed for the next level (0 at the top).
-  int get toNextLevel => nextLevel == null ? 0 : nextLevel!.minPoints - points;
-
-  /// Progress inside the current level, 0–1 (1 at the top).
-  double get levelFraction {
-    final n = nextLevel;
-    if (n == null) return 1;
-    return ((points - level.minPoints) / (n.minPoints - level.minPoints)).clamp(0, 1).toDouble();
-  }
+  LevelProgress get levelProgress => LevelProgress(points);
+  ExplorerLevel get level => levelProgress.level;
+  ExplorerLevel? get nextLevel => levelProgress.next;
+  int get toNextLevel => levelProgress.toNext;
+  double get levelFraction => levelProgress.fraction;
 
   List<ChallengeProgress> get activeChallenges => challenges.where((c) => !c.completed).toList();
   List<ChallengeProgress> get completedChallenges => challenges.where((c) => c.completed).toList();
@@ -212,9 +231,9 @@ class ProgressSnapshot {
 /// Builds the points ledger from verified stamps (in any order) and the ids
 /// of stamps whose visits are still waiting for server verification.
 ///
-/// Rules: one award per stamp, region, kind, region completion and challenge
-/// for the account's lifetime. Pending visits only show as "+10 pending":
-/// bonuses are decided when the visit becomes official.
+/// Rules: one award per stamp, region, region completion and challenge for
+/// the account's lifetime. Pending visits never count: everything is decided
+/// when the visit becomes official.
 ProgressSnapshot computeProgress({
   required Iterable<CollectedStamp> verified,
   Iterable<String> pendingStampIds = const [],
@@ -244,9 +263,7 @@ ProgressSnapshot computeProgress({
     if (regions.add(stamp.regionId)) {
       entries.add(PointEntry(source: PointSource.firstInRegion, points: PointRules.firstInRegion, at: at, refId: stamp.regionId));
     }
-    if (kinds.add(stamp.theme)) {
-      entries.add(PointEntry(source: PointSource.firstOfKind, points: PointRules.firstOfKind, at: at, refId: stamp.theme.name));
-    }
+    kinds.add(stamp.theme);
     final count = (perRegion[stamp.regionId] ?? 0) + 1;
     perRegion[stamp.regionId] = count;
     if (count == PassportCatalog.stampsIn(stamp.regionId).length) {

@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import '../trip_actions.dart' show planTitle;
 import '../../bookings/data/booking_store.dart';
 import '../../bookings/screens/my_bookings_screen.dart';
+import '../../bookings/screens/trip_day_screens.dart';
+import '../../transport/data/ride_store.dart';
+import '../../transport/models/ride.dart';
+import '../../transport/screens/ride_screens.dart';
 import '../../bookings/widgets/booking_widgets.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
@@ -32,6 +36,9 @@ class MyTripsScreen extends StatefulWidget {
 class _MyTripsScreenState extends State<MyTripsScreen> {
   final store = TripPlanStore.instance;
   final bookings = BookingStore.instance;
+
+  /// Empty outside the demo.
+  final rides = RideStore.instance;
   int tab = 0;
   bool loading = true;
 
@@ -42,7 +49,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
   }
 
   Future<void> _load() async {
-    await Future.wait([store.ensureLoaded(), bookings.ensureLoaded()]);
+    await Future.wait([store.ensureLoaded(), bookings.ensureLoaded(), rides.ensureLoaded()]);
     if (mounted) setState(() => loading = false);
   }
 
@@ -59,7 +66,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
       bottomNavigationBar: DiscoverNav(selected: 3, onTap: (_) {}),
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: Listenable.merge([store, bookings]),
+          listenable: Listenable.merge([store, bookings, rides]),
           builder: (context, _) {
             final now = bookings.now();
             final all = bookings.bookings;
@@ -73,10 +80,18 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
               return k == BookingBucket.completed || k == BookingBucket.cancelled;
             }).toList()
               ..sort((a, b) => b.start.compareTo(a.start));
+            final rideSoon = [
+              for (final r in rides.visitorRides)
+                if (r.isWaiting(now) || r.isActive) r,
+            ];
+            final ridePast = [
+              for (final r in rides.visitorRides.reversed)
+                if (!r.isWaiting(now) && !r.isActive) r,
+            ];
             final labels = [
-              '${context.tr('Upcoming', 'القادمة')} · ${upcoming.length}',
+              '${context.tr('Upcoming', 'القادمة')} · ${upcoming.length + rideSoon.length}',
               '${context.tr('Plans', 'الخطط')} · ${store.plans.length}',
-              '${context.tr('Past', 'السابقة')} · ${past.length}',
+              '${context.tr('Past', 'السابقة')} · ${past.length + ridePast.length}',
             ];
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
@@ -92,10 +107,15 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                 const SizedBox(height: 12),
                 _Tabs(selected: tab, labels: labels, onChanged: (i) => setState(() => tab = i)),
                 const SizedBox(height: 16),
+                // Trips and rides that wait for the traveller come first.
+                for (final b in all)
+                  if (bookings.awaitsTraveller(b)) TripDayNotice(booking: b, store: bookings),
+                for (final r in rides.visitorRides)
+                  if (r.status == RideStatus.marked) RideDoneNotice(ride: r),
                 if (loading)
                   const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: CircularProgressIndicator()))
                 else if (tab == 0) ...[
-                  if (upcoming.isEmpty)
+                  if (upcoming.isEmpty && rideSoon.isEmpty)
                     StateMessage(
                       icon: Icons.luggage_outlined,
                       title: context.tr('No upcoming trips', 'لا رحلات قادمة'),
@@ -109,6 +129,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: BookingTile(booking: b, onTap: () => _openBooking(b.id)),
                     ),
+                  for (final r in rideSoon) Padding(padding: const EdgeInsets.only(bottom: 12), child: RideTile(ride: r)),
                 ] else if (tab == 1) ...[
                   if (store.plans.isEmpty)
                     StateMessage(
@@ -129,7 +150,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                     onTap: () => gpOpen(context, const TripHistoryScreen()),
                   ),
                   const SizedBox(height: 12),
-                  if (past.isEmpty)
+                  if (past.isEmpty && ridePast.isEmpty)
                     StateMessage(
                       icon: Icons.verified_outlined,
                       title: context.tr('No past trips yet', 'لا رحلات سابقة بعد'),
@@ -140,6 +161,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: BookingTile(booking: b, onTap: () => _openBooking(b.id)),
                     ),
+                  for (final r in ridePast) Padding(padding: const EdgeInsets.only(bottom: 12), child: RideTile(ride: r)),
                 ],
                 const SizedBox(height: 8),
                 Center(

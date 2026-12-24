@@ -4,12 +4,26 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// Compile-time switch: `--dart-define=JORDANSIDE_DEMO=true`.
 const bool _demoFlag = bool.fromEnvironment('JORDANSIDE_DEMO');
 
+/// Compile-time switch for the separate demo app:
+/// `--dart-define=JORDANSIDE_DEMO_ONLY=true`.
+///
+/// That build never starts Supabase, so it has no server connection, no
+/// sign-in and no real accounts. It is the only build in which demo mode also
+/// works in release mode: there is nothing real behind it to bypass.
+const bool kDemoOnlyBuild = bool.fromEnvironment('JORDANSIDE_DEMO_ONLY');
+
+/// The three sides of the app a demo visitor can play. All three share the
+/// same data on the device.
+enum DemoRole { tourist, guide, driver }
+
 /// Whether demo mode may be offered for a build.
 ///
-/// Release builds always return false, even when the flag is passed, so demo
-/// mode can never reach a production build.
-bool isDemoModeAllowed({required bool flag, required bool isRelease}) =>
-    flag && !isRelease;
+/// Release builds that can reach the server always return false, even when the
+/// flag is passed, so demo mode can never reach a production build. Only the
+/// separate demo app ([demoOnly]), which has no server connection, may be
+/// built for release.
+bool isDemoModeAllowed({required bool flag, required bool isRelease, bool demoOnly = false}) =>
+    demoOnly || (flag && !isRelease);
 
 /// LOCAL DEMO MODE — for exploring the app without email verification.
 ///
@@ -37,6 +51,7 @@ class DemoMode {
 
   /// Whether demo mode is available in this build.
   static bool get isEnabled {
+    if (kDemoOnlyBuild) return true;
     if (kReleaseMode) return false;
     return debugEnabledOverride ??
         isDemoModeAllowed(flag: _demoFlag, isRelease: kReleaseMode);
@@ -44,6 +59,9 @@ class DemoMode {
 
   /// Notifies listeners when the demo session starts or ends.
   static final ValueNotifier<bool> session = ValueNotifier<bool>(false);
+
+  /// Which side of the app the demo visitor is using.
+  static final ValueNotifier<DemoRole> role = ValueNotifier<DemoRole>(DemoRole.tourist);
 
   /// Whether a demo session is currently running.
   static bool get isActive => isEnabled && session.value;
@@ -71,5 +89,5 @@ class DemoMode {
   static String? onboardingUserId() => realUserId() ?? (isActive ? demoUserId : null);
 
   static String? _supabaseUserId() =>
-      Supabase.instance.client.auth.currentUser?.id;
+      kDemoOnlyBuild ? null : Supabase.instance.client.auth.currentUser?.id;
 }

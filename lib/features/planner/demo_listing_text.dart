@@ -14,6 +14,9 @@ const Map<String, String> _demoListingAr = {
   'Sample organizer A': 'منظّم تجريبي أ',
   'Sample host B': 'مضيف تجريبي ب',
   'Sample camp C': 'مخيّم تجريبي ج',
+  'Hamza Al-Zawahra': 'حمزة الزواهرة',
+  'Yazan Aldeen': 'يزن الدين',
+  'Salma Odeh': 'سلمى عودة',
 };
 
 /// A listing title or provider name in the app language.

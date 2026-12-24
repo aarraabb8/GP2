@@ -7,8 +7,13 @@ enum BookingModel { groupTrip, privateGuide }
 
 /// Where a booking lives. Only [server] bookings are confirmed by
 /// JordanSide; [device] bookings were saved locally because the booking
-/// backend is not deployed (or the user is in demo mode / offline).
-enum BookingSource { server, device }
+/// backend is not deployed (or the user is offline). [demo] bookings belong to
+/// the demo on this device, where the guide role answers them.
+enum BookingSource { server, device, demo }
+
+/// What the guide recorded on the trip day. Demo only: the server has no
+/// attendance step yet.
+enum GuideMark { present, noShow }
 
 enum BookingStatus {
   /// Private request waiting for the guide.
@@ -105,6 +110,8 @@ class Booking {
     this.cancellation,
     this.image,
     this.guideNotLinked = false,
+    this.guideMark,
+    this.declineReason,
   });
 
   final String id;
@@ -136,6 +143,13 @@ class Booking {
   /// account, so the guide has not been told yet.
   final bool guideNotLinked;
 
+  /// Attendance recorded by the guide, or null. A trip is completed only after
+  /// the traveller confirmed it too.
+  final GuideMark? guideMark;
+
+  /// Why the guide declined, when they said so.
+  final String? declineReason;
+
   /// A booking that was never confirmed and whose date has passed. It must
   /// never be shown as a completed trip.
   bool isExpiredUnconfirmed(DateTime now) =>
@@ -153,7 +167,14 @@ class Booking {
       start.isAfter(now) &&
       (status == BookingStatus.confirmed || status == BookingStatus.pending || status == BookingStatus.awaitingGuide);
 
-  Booking copyWith({BookingStatus? status, CancellationRequest? cancellation, BookingSource? source}) => Booking(
+  Booking copyWith({
+    BookingStatus? status,
+    CancellationRequest? cancellation,
+    BookingSource? source,
+    GuideMark? guideMark,
+    String? declineReason,
+  }) =>
+      Booking(
         id: id,
         model: model,
         source: source ?? this.source,
@@ -176,12 +197,18 @@ class Booking {
         cancellation: cancellation ?? this.cancellation,
         image: image,
         guideNotLinked: guideNotLinked,
+        guideMark: guideMark ?? this.guideMark,
+        declineReason: declineReason ?? this.declineReason,
       );
 
   factory Booking.fromJson(Map<String, Object?> j) => Booking(
         id: j['id'] as String,
         model: (j['model'] as String?) == 'private_guide' ? BookingModel.privateGuide : BookingModel.groupTrip,
-        source: (j['source'] as String?) == 'device' ? BookingSource.device : BookingSource.server,
+        source: switch (j['source']) {
+          'device' => BookingSource.device,
+          'demo' => BookingSource.demo,
+          _ => BookingSource.server,
+        },
         status: BookingStatus.values.firstWhere(
           (s) => s.name == _camel(j['status'] as String? ?? 'pending'),
           orElse: () => BookingStatus.pending,
@@ -212,6 +239,8 @@ class Booking {
             j['source'] == 'server' &&
             j.containsKey('guide_id') &&
             j['guide_id'] == null,
+        guideMark: GuideMark.values.where((m) => m.name == j['guide_mark']).firstOrNull,
+        declineReason: j['decline_reason'] as String?,
       );
 
   Map<String, Object?> toJson() => {
@@ -236,5 +265,7 @@ class Booking {
         'payment_status': payment == PaymentStatus.paid ? 'paid' : 'not_collected',
         'cancellation': cancellation?.toJson(),
         'image': image,
+        if (guideMark != null) 'guide_mark': guideMark!.name,
+        if (declineReason != null) 'decline_reason': declineReason,
       };
 }
