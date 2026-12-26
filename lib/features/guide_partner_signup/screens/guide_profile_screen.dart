@@ -8,6 +8,7 @@ extension _GuideprofileView on _GuidePartnerSignupScreenState {
     Padding(padding:const EdgeInsets.only(bottom:14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Text(_t('Profile photo'),style:TextStyle(fontSize:12,color:_ink,fontWeight:FontWeight.w600)),
       const SizedBox(height:7),_uploadBox(draft.photoName ?? 'Choose a photo to upload',()=>pickDocument('Profile photo',photo:true)),
+      _note('This becomes your public profile photo.'),
     ])),
     _field('Short bio',draft.bio,'A short introduction about yourself',lines:3),
     const SizedBox(height:6),_section('GUIDE EXPERTISE'),

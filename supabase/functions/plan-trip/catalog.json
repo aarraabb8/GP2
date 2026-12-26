@@ -1,0 +1,426 @@
+{
+ "towns": [
+  {
+   "id": "jerash",
+   "name": "Jerash",
+   "name_ar": "جرش"
+  },
+  {
+   "id": "ajloun",
+   "name": "Ajloun",
+   "name_ar": "عجلون"
+  },
+  {
+   "id": "amman",
+   "name": "Amman",
+   "name_ar": "عمّان"
+  },
+  {
+   "id": "madaba",
+   "name": "Madaba",
+   "name_ar": "مادبا"
+  },
+  {
+   "id": "deadSea",
+   "name": "Dead Sea (Sweimeh)",
+   "name_ar": "البحر الميت (سويمة)"
+  },
+  {
+   "id": "karak",
+   "name": "Karak",
+   "name_ar": "الكرك"
+  },
+  {
+   "id": "dana",
+   "name": "Dana",
+   "name_ar": "ضانا"
+  },
+  {
+   "id": "wadiMusa",
+   "name": "Petra (Wadi Musa)",
+   "name_ar": "البترا (وادي موسى)"
+  },
+  {
+   "id": "wadiRum",
+   "name": "Wadi Rum Village",
+   "name_ar": "قرية وادي رم"
+  },
+  {
+   "id": "aqaba",
+   "name": "Aqaba",
+   "name_ar": "العقبة"
+  }
+ ],
+ "places": [
+  {
+   "id": "amman-citadel",
+   "name": "Amman Citadel",
+   "name_ar": "جبل القلعة",
+   "town": "amman",
+   "interests": [
+    "history",
+    "photography"
+   ],
+   "visit_minutes": 90,
+   "less_visited": false
+  },
+  {
+   "id": "roman-theatre",
+   "name": "Roman Theatre",
+   "name_ar": "المدرج الروماني",
+   "town": "amman",
+   "interests": [
+    "history"
+   ],
+   "visit_minutes": 60,
+   "less_visited": false
+  },
+  {
+   "id": "rainbow-street",
+   "name": "Rainbow Street",
+   "name_ar": "شارع الرينبو",
+   "town": "amman",
+   "interests": [
+    "culture",
+    "food",
+    "hiddenGems"
+   ],
+   "visit_minutes": 90,
+   "less_visited": true
+  },
+  {
+   "id": "ajloun-castle",
+   "name": "Ajloun Castle",
+   "name_ar": "قلعة عجلون",
+   "town": "ajloun",
+   "interests": [
+    "history",
+    "photography"
+   ],
+   "visit_minutes": 90,
+   "less_visited": false
+  },
+  {
+   "id": "ajloun-forest",
+   "name": "Ajloun Forest Reserve",
+   "name_ar": "محمية غابات عجلون",
+   "town": "ajloun",
+   "interests": [
+    "nature",
+    "hiking"
+   ],
+   "visit_minutes": 180,
+   "less_visited": true
+  },
+  {
+   "id": "oval-plaza",
+   "name": "Jerash · Oval Plaza",
+   "name_ar": "جرش · الساحة البيضاوية",
+   "town": "jerash",
+   "interests": [
+    "history",
+    "photography"
+   ],
+   "visit_minutes": 120,
+   "less_visited": false
+  },
+  {
+   "id": "hadrians-arch",
+   "name": "Hadrian’s Arch",
+   "name_ar": "قوس هادريان",
+   "town": "jerash",
+   "interests": [
+    "history"
+   ],
+   "visit_minutes": 30,
+   "less_visited": false
+  },
+  {
+   "id": "treasury",
+   "name": "Petra · The Treasury",
+   "name_ar": "البترا · الخزنة",
+   "town": "wadiMusa",
+   "interests": [
+    "history",
+    "photography"
+   ],
+   "visit_minutes": 180,
+   "less_visited": false
+  },
+  {
+   "id": "monastery",
+   "name": "Petra · The Monastery",
+   "name_ar": "البترا · الدير",
+   "town": "wadiMusa",
+   "interests": [
+    "history",
+    "hiking"
+   ],
+   "visit_minutes": 240,
+   "less_visited": false
+  },
+  {
+   "id": "petra-siq",
+   "name": "Petra · The Siq",
+   "name_ar": "البترا · السيق",
+   "town": "wadiMusa",
+   "interests": [
+    "history",
+    "hiddenGems"
+   ],
+   "visit_minutes": 60,
+   "less_visited": false
+  },
+  {
+   "id": "royal-tombs",
+   "name": "Petra · Royal Tombs",
+   "name_ar": "البترا · الأضرحة الملكية",
+   "town": "wadiMusa",
+   "interests": [
+    "history"
+   ],
+   "visit_minutes": 90,
+   "less_visited": false
+  },
+  {
+   "id": "high-place",
+   "name": "Petra · High Place of Sacrifice",
+   "name_ar": "البترا · المذبح",
+   "town": "wadiMusa",
+   "interests": [
+    "hiking",
+    "nature"
+   ],
+   "visit_minutes": 150,
+   "less_visited": true
+  },
+  {
+   "id": "rum-camp",
+   "name": "Wadi Rum desert evening",
+   "name_ar": "أمسية في صحراء وادي رم",
+   "town": "wadiRum",
+   "interests": [
+    "desert",
+    "relaxation"
+   ],
+   "visit_minutes": 180,
+   "less_visited": false
+  },
+  {
+   "id": "um-fruth",
+   "name": "Um Fruth Arch",
+   "name_ar": "قوس أم فروث",
+   "town": "wadiRum",
+   "interests": [
+    "desert",
+    "hiking",
+    "photography"
+   ],
+   "visit_minutes": 90,
+   "less_visited": false
+  },
+  {
+   "id": "aqaba-reef",
+   "name": "Aqaba coral reef",
+   "name_ar": "الشعاب المرجانية في العقبة",
+   "town": "aqaba",
+   "interests": [
+    "beaches",
+    "nature"
+   ],
+   "visit_minutes": 180,
+   "less_visited": false
+  },
+  {
+   "id": "aqaba-gulf",
+   "name": "Aqaba Gulf shore",
+   "name_ar": "شاطئ خليج العقبة",
+   "town": "aqaba",
+   "interests": [
+    "beaches",
+    "relaxation"
+   ],
+   "visit_minutes": 120,
+   "less_visited": false
+  },
+  {
+   "id": "deadsea-shore",
+   "name": "Dead Sea shore",
+   "name_ar": "شاطئ البحر الميت",
+   "town": "deadSea",
+   "interests": [
+    "relaxation",
+    "nature"
+   ],
+   "visit_minutes": 180,
+   "less_visited": false
+  },
+  {
+   "id": "mujib-siq",
+   "name": "Wadi Mujib Siq",
+   "name_ar": "سيق وادي الموجب",
+   "town": "deadSea",
+   "interests": [
+    "hiking",
+    "nature"
+   ],
+   "visit_minutes": 180,
+   "less_visited": true
+  },
+  {
+   "id": "dana-village",
+   "name": "Dana Village",
+   "name_ar": "قرية ضانا",
+   "town": "dana",
+   "interests": [
+    "nature",
+    "hiking",
+    "culture",
+    "hiddenGems"
+   ],
+   "visit_minutes": 150,
+   "less_visited": true
+  }
+ ],
+ "drive_minutes": {
+  "jerash": {
+   "jerash": 0,
+   "ajloun": 17,
+   "amman": 40,
+   "madaba": 71,
+   "deadSea": 77,
+   "karak": 137,
+   "dana": 201,
+   "wadiMusa": 247,
+   "wadiRum": 339,
+   "aqaba": 354
+  },
+  "ajloun": {
+   "jerash": 17,
+   "ajloun": 0,
+   "amman": 50,
+   "madaba": 76,
+   "deadSea": 78,
+   "karak": 142,
+   "dana": 206,
+   "wadiMusa": 251,
+   "wadiRum": 343,
+   "aqaba": 356
+  },
+  "amman": {
+   "jerash": 40,
+   "ajloun": 50,
+   "amman": 0,
+   "madaba": 32,
+   "deadSea": 44,
+   "karak": 98,
+   "dana": 162,
+   "wadiMusa": 207,
+   "wadiRum": 299,
+   "aqaba": 315
+  },
+  "madaba": {
+   "jerash": 71,
+   "ajloun": 76,
+   "amman": 32,
+   "madaba": 0,
+   "deadSea": 21,
+   "karak": 67,
+   "dana": 131,
+   "wadiMusa": 176,
+   "wadiRum": 268,
+   "aqaba": 283
+  },
+  "deadSea": {
+   "jerash": 77,
+   "ajloun": 78,
+   "amman": 44,
+   "madaba": 21,
+   "deadSea": 0,
+   "karak": 67,
+   "dana": 129,
+   "wadiMusa": 174,
+   "wadiRum": 266,
+   "aqaba": 278
+  },
+  "karak": {
+   "jerash": 137,
+   "ajloun": 142,
+   "amman": 98,
+   "madaba": 67,
+   "deadSea": 67,
+   "karak": 0,
+   "dana": 64,
+   "wadiMusa": 110,
+   "wadiRum": 202,
+   "aqaba": 218
+  },
+  "dana": {
+   "jerash": 201,
+   "ajloun": 206,
+   "amman": 162,
+   "madaba": 131,
+   "deadSea": 129,
+   "karak": 64,
+   "dana": 0,
+   "wadiMusa": 46,
+   "wadiRum": 138,
+   "aqaba": 156
+  },
+  "wadiMusa": {
+   "jerash": 247,
+   "ajloun": 251,
+   "amman": 207,
+   "madaba": 176,
+   "deadSea": 174,
+   "karak": 110,
+   "dana": 46,
+   "wadiMusa": 0,
+   "wadiRum": 93,
+   "aqaba": 110
+  },
+  "wadiRum": {
+   "jerash": 339,
+   "ajloun": 343,
+   "amman": 299,
+   "madaba": 268,
+   "deadSea": 266,
+   "karak": 202,
+   "dana": 138,
+   "wadiMusa": 93,
+   "wadiRum": 0,
+   "aqaba": 45
+  },
+  "aqaba": {
+   "jerash": 354,
+   "ajloun": 356,
+   "amman": 315,
+   "madaba": 283,
+   "deadSea": 278,
+   "karak": 218,
+   "dana": 156,
+   "wadiMusa": 110,
+   "wadiRum": 45,
+   "aqaba": 0
+  }
+ },
+ "petra_walk": [
+  "petra-siq",
+  "treasury",
+  "royal-tombs",
+  "high-place",
+  "monastery"
+ ],
+ "interests": [
+  "history",
+  "nature",
+  "hiking",
+  "food",
+  "culture",
+  "desert",
+  "hiddenGems",
+  "beaches",
+  "photography",
+  "relaxation"
+ ]
+}

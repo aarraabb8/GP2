@@ -1,4 +1,4 @@
--- Undoes 20261226160000_booking_flow_fixes.sql and 20261226145305_admin_notes_and_recheck.sql.
+-- Undoes 20261226171347_booking_flow_fixes.sql and 20261226145305_admin_notes_and_recheck.sql.
 -- Do not run it unless the team agrees. It deletes admin notes and brings the four bugs back.
 drop trigger if exists audit_group_trips on public.group_trips;
 drop trigger if exists audit_app_bookings on public.app_bookings;
@@ -20,5 +20,5 @@ end $function$;
 drop table if exists public.booking_admin_notes;
 alter table public.restaurants drop column if exists needs_recheck;
 
--- To undo 20261226160200_guide_reads_cancellations.sql as well, drop the one
+-- To undo 20261226171402_guide_reads_cancellations.sql as well, drop the one
 -- policy it creates (see the policy name in that file).

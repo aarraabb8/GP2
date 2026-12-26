@@ -24,6 +24,7 @@ import '../engine/planner_catalog.dart';
 import '../engine/planner_models.dart';
 import '../engine/trip_planner_engine.dart';
 import '../../map/widgets/plan_route_map.dart';
+import '../data/ai_planner.dart';
 import '../demo_listing_text.dart';
 import '../plan_change.dart';
 import 'change_plan_screen.dart';
@@ -119,8 +120,26 @@ String planText(BuildContext c, String s) {
   if ((m = RegExp(r'^Over budget: known costs start at JOD (\d+), above your JOD (\d+)\.$').firstMatch(s)) != null) {
     return 'فوق الميزانية: التكاليف المعروفة تبدأ من ${m!.group(1)} د.أ، أعلى من ميزانيتك ${m.group(2)} د.أ.';
   }
+  if ((m = RegExp(r'^(.+) did not fit on day (\d+)\.$').firstMatch(s)) != null) {
+    final place = PlannerCatalog.places.where((p) => p.nameEn == m!.group(1)).firstOrNull;
+    return '${place?.nameAr ?? bidi(m!.group(1)!)}: ما وسعها اليوم ${m!.group(2)}.';
+  }
   return s;
 }
+
+/// Why this plan was not made by the AI.
+String aiIssueText(BuildContext c, AiIssue i) => switch (i) {
+      AiIssue.limit => c.tr('You have used today’s AI request. This plan follows our own planning rules.', 'استخدمت طلب الذكاء الاصطناعي لليوم. هالخطة مبنية على قواعد التخطيط عنا.'),
+      AiIssue.busy => c.tr('The AI planner reached its limit for today. This plan follows our own planning rules.', 'مخطط الذكاء الاصطناعي وصل حدّه لليوم. هالخطة مبنية على قواعد التخطيط عنا.'),
+      AiIssue.notReady => c.tr('The AI planner is not available yet. This plan follows our own planning rules.', 'مخطط الذكاء الاصطناعي مش متاح لسا. هالخطة مبنية على قواعد التخطيط عنا.'),
+      AiIssue.offline => c.tr('We could not reach the AI planner. This plan follows our own planning rules.', 'ما قدرنا نوصل لمخطط الذكاء الاصطناعي. هالخطة مبنية على قواعد التخطيط عنا.'),
+      AiIssue.failed => c.tr('The AI planner could not make a good plan this time. This plan follows our own planning rules.', 'مخطط الذكاء الاصطناعي ما قدر يعمل خطة منيحة هالمرة. هالخطة مبنية على قواعد التخطيط عنا.'),
+    };
+
+/// Told before anything is sent.
+String aiPrivacyText(BuildContext c) => c.tr(
+    'Your answers and what you write go to Google’s Gemini AI to choose places. Google may use them to improve its products, and people there may read them. Your name, email and allergies are not sent. Do not write private details.',
+    'إجاباتك واللي بتكتبه بينبعتوا لذكاء Gemini من Google عشان يختار الأماكن. ممكن Google تستخدمهم لتحسين منتجاتها، وممكن ناس عندها يقرؤوهم. اسمك وإيميلك وحساسيتك ما بينبعتوا. لا تكتب معلومات خاصة.');
 
 String _hm(int m) => '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
 
@@ -171,11 +190,15 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
   bool vegetarian = false, wantsLocal = true;
   Pace pace = Pace.balanced;
   int maxDrive = 300;
-  final budget = TextEditingController();
+  final budget = TextEditingController(), wish = TextEditingController();
   Plan? plan;
   TripRequest? request;
   List<Listing> listings = const [];
-  bool saving = false, changed = false;
+  bool saving = false, changed = false, making = false;
+
+  /// Set when the AI chose the towns and places of [plan].
+  AiPlan? ai;
+  AiIssue? aiIssue;
 
   /// Approved trips by guides that start on the plan's dates, from the server.
   List<GroupTrip> guideTrips = const [];
@@ -217,6 +240,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
   void dispose() {
     PlannerSeed.town.removeListener(_takeSeed);
     budget.dispose();
+    wish.dispose();
     super.dispose();
   }
 
@@ -224,11 +248,26 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
 
   /// AI1: changes the finished plan.
   Future<void> _change() async {
+    final r = request!, p = plan!, arabic = context.isRtl;
+    AiPlan? made;
+    AiIssue? issue;
     final result = await Navigator.of(context).push(MaterialPageRoute<(TripRequest, Plan)>(
-      builder: (_) => ChangePlanScreen(request: request!, plan: plan!, build: _planFor),
+      builder: (_) => ChangePlanScreen(
+        request: r,
+        plan: p,
+        build: _planFor,
+        aiChange: !AiPlanner.available
+            ? null
+            : (wishes, text) async {
+                (made, issue) = await AiPlanner.ask(r, arabic: arabic, listings: listings, wishes: wishes, text: text, current: p);
+                return made == null ? null : (r, made!.plan);
+              },
+      ),
     ));
     if (result == null || !mounted) return;
     setState(() {
+      ai = identical(made?.plan, result.$2) ? made : null;
+      aiIssue = ai == null ? issue : null;
       request = result.$1;
       plan = result.$2;
       changed = true;
@@ -265,9 +304,23 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
     // the server's trips do not have. Those are shown next to the plan by
     // date instead. Demo mode uses clearly labelled DEMO inventory.
     listings = DemoMode.isActive ? DemoMarketplace.listings(from: DemoClock.now()) : const [];
+    final arabic = context.isRtl, asksAi = AiPlanner.available;
     setState(() {
       request = r;
-      plan = _planFor(r);
+      making = asksAi;
+    });
+    final (made, issue) = await AiPlanner.ask(r, arabic: arabic, listings: listings, text: wish.text);
+    // Skipped, or another plan was started meanwhile.
+    if (!mounted || request != r || (asksAi && !making)) return;
+    _show(r, made, issue);
+  }
+
+  void _show(TripRequest r, AiPlan? made, AiIssue? issue) {
+    setState(() {
+      making = false;
+      ai = made;
+      aiIssue = issue;
+      plan = made?.plan ?? _planFor(r);
       changed = false;
       guideTrips = const [];
       step = 2;
@@ -314,11 +367,26 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
       backgroundColor: c.canvas,
       appBar: JsTopBar(
         title: step == 2 ? context.tr('Your plan', 'خطتك') : context.tr('Plan your trip', 'خطّط رحلتك'),
-        onBack: step == 0 ? null : () => setState(() => step = step == 2 ? 1 : 0),
+        onBack: step == 0 || making ? null : () => setState(() => step = step == 2 ? 1 : 0),
       ),
-      body: switch (step) { 0 => _essentials(context), 1 => _optional(context), _ => _result(context) },
+      body: making ? _makingPlan(context) : switch (step) { 0 => _essentials(context), 1 => _optional(context), _ => _result(context) },
     );
   }
+
+  Widget _makingPlan(BuildContext context) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const SizedBox(width: 44, height: 44, child: CircularProgressIndicator()),
+            const SizedBox(height: 18),
+            JsLabel(context.tr('Choosing places for you', 'عم نختارلك الأماكن'), role: JsText.h2, align: TextAlign.center),
+            const SizedBox(height: 6),
+            JsLabel(context.tr('This can take up to a minute.', 'ممكن ياخذ لحد دقيقة.'), color: context.js.textSecondary, align: TextAlign.center),
+            const SizedBox(height: 18),
+            OutlinedButton(onPressed: () => _show(request!, null, null), child: Text(context.tr('Skip and use the quick plan', 'تخطّى واعمل الخطة السريعة'))),
+          ]),
+        ),
+      );
 
   Widget _section(String t) => Padding(padding: const EdgeInsets.only(top: 18, bottom: 8), child: JsLabel(t, role: JsText.h3));
 
@@ -403,6 +471,20 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 24), children: [
           JsLabel(context.tr('Step 2 of 2 · skip anything. Private answers are used only to plan.', 'الخطوة 2 من 2 · تجاوز ما تريد. الإجابات الخاصة تُستخدم للتخطيط فقط.'),
               role: JsText.bodyM, color: c.textSecondary),
+          if (AiPlanner.available) ...[
+            _section(context.tr('Say it in your words', 'احكيها بكلامك')),
+            TextField(
+              key: const ValueKey('plan-wish'),
+              controller: wish,
+              maxLines: 3,
+              maxLength: AiPlanner.maxText,
+              decoration: InputDecoration(
+                labelText: context.tr('What do you want from this trip?', 'شو بدك من هالرحلة؟'),
+                hintText: context.tr('For example: a calm trip with my parents, little walking', 'مثلًا: رحلة هادية مع أهلي ومشي قليل'),
+              ),
+            ),
+            JsLabel(aiPrivacyText(context), role: JsText.bodyS, color: c.textSecondary),
+          ],
           _section(context.tr('Allergies — strict rules', 'الحساسية — قواعد صارمة')),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final a in Allergen.values)
@@ -477,13 +559,23 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: c.oliveTint, borderRadius: BorderRadius.circular(JsRadius.lg)),
             child: JsLabel(
-              context.tr(
-                'Built by JordanSide’s planning engine from verified catalogue data. No AI language model is connected yet. Times and transport costs are estimates; unverified items are listed below.',
-                'بُنيت بمحرّك التخطيط في جوردن سايد من بيانات الكتالوج. لا يوجد نموذج ذكاء اصطناعي لغوي متصل بعد. الأوقات وتكاليف التنقّل تقديرية، والعناصر غير المتحقق منها مذكورة أدناه.',
-              ),
+              ai != null
+                  ? context.tr(
+                      'AI chose the towns and places from JordanSide’s catalogue. It can be wrong, so check before you go. Times and transport costs are our own estimates; unverified items are listed below.',
+                      'الذكاء الاصطناعي اختار البلدات والأماكن من كتالوج جوردن سايد. ممكن يغلط، فتأكد قبل ما تروح. الأوقات وتكاليف التنقّل تقديراتنا، والعناصر غير المتحقق منها مذكورة أدناه.',
+                    )
+                  : context.tr(
+                      'Built by JordanSide’s planning engine from catalogue data, without AI. Times and transport costs are estimates; unverified items are listed below.',
+                      'بُنيت بمحرّك التخطيط في جوردن سايد من بيانات الكتالوج، بدون ذكاء اصطناعي. الأوقات وتكاليف التنقّل تقديرية، والعناصر غير المتحقق منها مذكورة أدناه.',
+                    ),
               role: JsText.bodyS,
             ),
           ),
+          if (aiIssue != null) ...[const SizedBox(height: 12), JsNotice(tone: JsTone.warning, title: aiIssueText(context, aiIssue!))],
+          if (ai != null && ai!.note.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            JsNotice(tone: JsTone.brand, icon: Icons.info_outline, title: context.tr('What the plan leaves out', 'شو ما دخل بالخطة'), text: ai!.note),
+          ],
           const SizedBox(height: 12),
           JsLabel(
             '${context.tr('Known costs', 'التكاليف المعروفة')}: ${jodText(context, '${p.knownCostMin.toStringAsFixed(0)}–${p.knownCostMax.toStringAsFixed(0)}')}'
@@ -535,7 +627,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
               _MatchCard(listing: byId[m.listingId]!, match: m, people: r.people, onOpen: () => _openListing(byId[m.listingId]!), onCompare: () => _compare(context, byId[m.listingId]!, m)),
           ],
           PlanRouteMap(days: p.days, listings: listings),
-          for (var i = 0; i < p.days.length; i++) _DayCard(index: i, day: p.days[i], onRemove: (it) => setState(() => plan = withoutItem(p, i, it))),
+          for (var i = 0; i < p.days.length; i++) _DayCard(index: i, day: p.days[i], why: ai?.whys.elementAtOrNull(i) ?? '', onRemove: (it) => setState(() => plan = withoutItem(p, i, it))),
           if (p.unverified.isNotEmpty) ...[
             const SizedBox(height: 12),
             JsLabel(context.tr('Not verified / not included', 'غير متحقق منه / غير مشمول'), role: JsText.h3),
@@ -623,7 +715,10 @@ class _MatchCard extends StatelessWidget {
 }
 
 class _DayCard extends StatelessWidget {
-  const _DayCard({required this.index, required this.day, required this.onRemove});
+  const _DayCard({required this.index, required this.day, required this.why, required this.onRemove});
+
+  /// The AI's reason for this day, or an empty string.
+  final String why;
   final ValueChanged<PlanItem> onRemove;
   final int index;
   final PlanDay day;
@@ -638,6 +733,7 @@ class _DayCard extends StatelessWidget {
       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(JsRadius.xl), border: Border.all(color: c.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         JsLabel('${context.tr('Day', 'اليوم')} ${index + 1} · $date · ${context.tr(day.town.nameEn, day.town.nameAr)}', role: JsText.h3),
+        if (why.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: JsLabel(why, role: JsText.bodyM)),
         if (day.driveMinutes > 0)
           JsLabel(context.tr('About ${day.driveMinutes} min on the road (estimate)', 'حوالي ${day.driveMinutes} دقيقة على الطريق (تقدير)'), role: JsText.bodyS, color: c.textSecondary),
         for (final it in day.items)

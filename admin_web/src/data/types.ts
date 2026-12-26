@@ -47,6 +47,8 @@ export interface Provider {
   approvedAt?: string;
   approvedBy?: string;
   lastDecisionReason?: string;
+  /** What the applicant typed at sign-up and has no column of its own. */
+  details?: Record<string, string>;
   isDemo: boolean;
 }
 

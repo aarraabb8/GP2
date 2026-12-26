@@ -5,6 +5,7 @@ import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
+import '../../bookings/screens/booking_messages_screens.dart';
 import '../../bookings/screens/my_bookings_screen.dart';
 import '../../bookings/widgets/booking_widgets.dart';
 import '../../provider/provider_workspace_screen.dart';
@@ -48,6 +49,7 @@ class _NotificationListState extends State<NotificationList> {
         'booking_confirmed' || 'booking_declined' || 'booking_cancelled' || 'review_prompt' || 'complaint_resolved' =>
           const MyBookingsScreen(),
         'booking_requested' || 'booking_new' || 'trip_review' => const ProviderWorkspaceScreen(),
+        'booking_message' => const ConversationsScreen(),
         _ => null,
       };
 
@@ -74,6 +76,7 @@ class _NotificationListState extends State<NotificationList> {
         'booking_confirmed' => Icons.event_available_outlined,
         'booking_declined' || 'booking_cancelled' => Icons.event_busy_outlined,
         'booking_requested' || 'booking_new' => Icons.inbox_outlined,
+        'booking_message' => Icons.chat_bubble_outline,
         'review_prompt' => Icons.star_outline,
         'trip_review' => Icons.fact_check_outlined,
         'new_complaint' || 'complaint_resolved' => Icons.report_outlined,

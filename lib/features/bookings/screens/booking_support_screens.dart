@@ -9,6 +9,7 @@ import '../data/booking_support.dart';
 import '../models/booking.dart';
 import '../models/price_quote.dart';
 import '../widgets/booking_widgets.dart';
+import 'booking_messages_screens.dart';
 
 String _partLabel(BuildContext context, TripPart p) => switch (p) {
       TripPart.guide => context.tr('Guide', 'المرشد'),
@@ -364,6 +365,7 @@ class _GuideRequestListState extends State<GuideRequestList> {
                 role: JsText.bodyM,
                 color: c.textSecondary),
           if (r.notes != null) ...[const SizedBox(height: 6), JsLabel(bidi(r.notes!), role: JsText.bodyM)],
+          if (r.status == BookingStatus.confirmed) ...[const SizedBox(height: 12), ConversationLinks(key: ValueKey('messages-${r.id}'), bookingId: r.id)],
           if (r.isOpen) ...[
             const SizedBox(height: 12),
             Row(children: [

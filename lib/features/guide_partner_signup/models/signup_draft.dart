@@ -28,6 +28,7 @@ class SignupDraft {
   ApplicationStatus status = ApplicationStatus.editing;
   String adminFeedback = 'Please upload a clearer document.';
   String? photoName;
+  PlatformFile? photo;
 
   void dispose() {
     for (final c in [fullName,bio,languages,specialties,preferredArea,tripLanguages,

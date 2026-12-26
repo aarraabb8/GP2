@@ -14,6 +14,7 @@ import '../models/booking.dart';
 import '../models/cancellation_policy.dart';
 import '../models/group_trip.dart';
 import '../widgets/booking_widgets.dart';
+import 'booking_messages_screens.dart';
 import 'booking_support_screens.dart';
 import 'group_trips_screen.dart';
 import 'private_guide_screen.dart';
@@ -317,6 +318,7 @@ class BookingDetailScreen extends StatelessWidget {
               RefundTimeline(booking: b),
             ],
             const SizedBox(height: 16),
+            if (b.source == BookingSource.server) ConversationLinks(key: ValueKey('messages-${b.id}-${b.status.name}'), bookingId: b.id),
             if (BookingHelpDesk.support case final support? when b.source != BookingSource.device)
               BookingAftercare(key: ValueKey('${b.id}-${b.status.name}'), booking: b, support: support, now: store.now()),
             if (canCancel)

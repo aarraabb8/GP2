@@ -60,6 +60,9 @@ abstract final class Eligibility {
   static bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 }
 
+/// The town and places someone else (the AI) chose for one day.
+typedef DayChoice = ({JordanTown town, List<PlannerPlace> places});
+
 /// Builds a feasible day-by-day plan from the catalogue and the listings.
 class TripPlannerEngine {
   TripPlannerEngine({List<Listing> listings = const []}) : _listings = listings;
@@ -71,7 +74,9 @@ class TripPlannerEngine {
   static int driveMinutes(JordanTown a, JordanTown b) =>
       a == b ? 0 : (TransportEstimator.roadKm(a, b) / _kmh * 60).round();
 
-  Plan plan(TripRequest r) {
+  /// With [choice], one entry for each day, the engine keeps those towns and
+  /// places and only works out times, transport, meals and costs.
+  Plan plan(TripRequest r, {List<DayChoice>? choice}) {
     final warnings = <String>[];
     final unverified = <String>{'Accommodation is not planned or priced'};
     final days = math.max(1, r.days);
@@ -168,119 +173,127 @@ class TripPlannerEngine {
     var dayIndex = 0;
     final start = DateTime(r.startDate.year, r.startDate.month, r.startDate.day);
 
-    for (final t in route) {
-      for (var n = 0; n < alloc[t]!; n++) {
-        final date = start.add(Duration(days: dayIndex++));
-        final items = <PlanItem>[];
-        var cursor = _dayStart;
-        var drive = 0;
-        if (where != t) {
-          drive = driveMinutes(where, t);
-          final c = _legCost(where, t, r);
-          items.add(PlanItem(kind: ItemKind.leg, refId: 'leg:${where.name}>${t.name}', titleEn: '${where.nameEn} → ${t.nameEn}', startMinute: 8 * 60, endMinute: 8 * 60 + drive, cost: c.$1, note: c.$2));
-          if (c.$1.isKnown) {
-            knownMin += c.$1.minJod!;
-            knownMax += c.$1.maxJod!;
-          }
-          cursor = math.max(cursor, 8 * 60 + drive + 15);
-          where = t;
+    final towns = choice != null ? [for (final d in choice) d.town] : [for (final t in route) for (var n = 0; n < alloc[t]!; n++) t];
+    if (choice != null) warnings.clear(); // They were about the engine's own route.
+    for (final t in towns) {
+      final picked = choice?[dayIndex].places;
+      final date = start.add(Duration(days: dayIndex++));
+      final items = <PlanItem>[];
+      var cursor = _dayStart;
+      var drive = 0;
+      if (where != t) {
+        drive = driveMinutes(where, t);
+        final c = _legCost(where, t, r);
+        items.add(PlanItem(kind: ItemKind.leg, refId: 'leg:${where.name}>${t.name}', titleEn: '${where.nameEn} → ${t.nameEn}', startMinute: 8 * 60, endMinute: 8 * 60 + drive, cost: c.$1, note: c.$2));
+        if (c.$1.isKnown) {
+          knownMin += c.$1.minJod!;
+          knownMax += c.$1.maxJod!;
         }
-
-        // Candidate places ranked for this traveller.
-        final places = PlannerCatalog.inTown(t).where((p) => !usedPlaces.contains(p.id)).toList()
-          ..sort((a, b) => Ranker.place(b, r).compareTo(Ranker.place(a, r)));
-        final bestPlace = places.isEmpty ? 0.0 : Ranker.place(places.first, r);
-
-        _orderPetra(places, usedPlaces, r.pace.stopsPerDay);
-
-        // Listing that fits this town and date?
-        ({int start, int end})? fixed;
-        final remaining = r.budgetTotalJod == null ? null : r.budgetTotalJod! - knownMin;
-        final candidates = [
-          for (final l in eligibleListings)
-            if (l.town == t && !usedListings.contains(l.id) && Eligibility.sessionOn(l, r, date) != null) l
-        ]..sort((a, b) => Ranker.listing(ListingFeatures.of(b), r, remainingBudgetJod: remaining)
-            .compareTo(Ranker.listing(ListingFeatures.of(a), r, remainingBudgetJod: remaining)));
-        for (final l in candidates) {
-          final s = Ranker.listing(ListingFeatures.of(l), r, remainingBudgetJod: remaining);
-          final total = l.pricePerPersonJod * r.people;
-          final fitsBudget = remaining == null || total <= remaining;
-          final sess = Eligibility.sessionOn(l, r, date)!;
-          final reachable = items.isEmpty || cursor <= sess.startMinute;
-          final relevant = r.interests.isEmpty || Ranker.interestMatch(r.interests, l.interests) > 0;
-          final include = r.wantsLocalTrips && fixed == null && relevant && fitsBudget && reachable && s >= bestPlace - 0.05;
-          final reasons = <String>[
-            if (Ranker.interestMatch(r.interests, l.interests) > 0) 'matches ${r.interests.intersection(l.interests).map((i) => i.name).join(', ')}',
-            'on your dates',
-            fitsBudget ? 'within budget' : 'over remaining budget',
-            'approved provider',
-            if (!reachable) 'starts before you can arrive',
-          ];
-          matches[l.id] = ListingMatch(listingId: l.id, score: s, reasons: reasons, includedInPlan: include);
-          if (include) {
-            fixed = (start: sess.startMinute, end: sess.startMinute + l.durationMinutes);
-            items.add(PlanItem(kind: ItemKind.listing, refId: l.id, titleEn: l.titleEn, startMinute: fixed.start, endMinute: fixed.end, cost: Cost(total, total, CostBasis.listingPrice), note: l.isDemo ? 'DEMO listing' : null));
-            knownMin += total;
-            knownMax += total;
-            usedListings.add(l.id);
-          }
+        cursor = math.max(cursor, 8 * 60 + drive + 15);
+        if (choice != null && drive > r.maxDriveMinutesPerDay) {
+          warnings.add('Reaching ${t.nameEn} needs about $drive min of driving, more than your limit of ${r.maxDriveMinutesPerDay} min.');
         }
+        where = t;
+      }
 
-        // Fill with places around the fixed listing; add lunch.
-        final fx = fixed;
-        var lunch = false;
-        var count = fx == null ? 0 : 2;
-        PlanItem? meal() {
-          final rs = RestaurantCatalog.inTown(t).where((x) => !r.vegetarian || x.vegetarianFriendly).toList();
-          if (rs.isEmpty) return null;
-          final pick = rs[(dayIndex + t.index) % rs.length];
-          return PlanItem(kind: ItemKind.meal, refId: pick.id, titleEn: 'Lunch · ${pick.nameEn}', startMinute: 0, endMinute: 0, note: 'Prices not verified · allergen information not verified — confirm with the restaurant');
+      // Candidate places ranked for this traveller.
+      final places = (picked ?? PlannerCatalog.inTown(t)).where((p) => !usedPlaces.contains(p.id)).toList();
+      if (picked == null) places.sort((a, b) => Ranker.place(b, r).compareTo(Ranker.place(a, r)));
+      final bestPlace = places.isEmpty ? 0.0 : Ranker.place(places.first, r);
+
+      final stops = picked == null ? r.pace.stopsPerDay : PlannerCatalog.places.length;
+      if (picked == null || t == JordanTown.wadiMusa) _orderPetra(places, usedPlaces, stops);
+
+      // Listing that fits this town and date?
+      ({int start, int end})? fixed;
+      final remaining = r.budgetTotalJod == null ? null : r.budgetTotalJod! - knownMin;
+      final candidates = [
+        for (final l in eligibleListings)
+          if (l.town == t && !usedListings.contains(l.id) && Eligibility.sessionOn(l, r, date) != null) l
+      ]..sort((a, b) => Ranker.listing(ListingFeatures.of(b), r, remainingBudgetJod: remaining)
+          .compareTo(Ranker.listing(ListingFeatures.of(a), r, remainingBudgetJod: remaining)));
+      for (final l in candidates) {
+        final s = Ranker.listing(ListingFeatures.of(l), r, remainingBudgetJod: remaining);
+        final total = l.pricePerPersonJod * r.people;
+        final fitsBudget = remaining == null || total <= remaining;
+        final sess = Eligibility.sessionOn(l, r, date)!;
+        final reachable = items.isEmpty || cursor <= sess.startMinute;
+        final relevant = r.interests.isEmpty || Ranker.interestMatch(r.interests, l.interests) > 0;
+        final include = r.wantsLocalTrips && fixed == null && relevant && fitsBudget && reachable && s >= bestPlace - 0.05;
+        final reasons = <String>[
+          if (Ranker.interestMatch(r.interests, l.interests) > 0) 'matches ${r.interests.intersection(l.interests).map((i) => i.name).join(', ')}',
+          'on your dates',
+          fitsBudget ? 'within budget' : 'over remaining budget',
+          'approved provider',
+          if (!reachable) 'starts before you can arrive',
+        ];
+        matches[l.id] = ListingMatch(listingId: l.id, score: s, reasons: reasons, includedInPlan: include);
+        if (include) {
+          fixed = (start: sess.startMinute, end: sess.startMinute + l.durationMinutes);
+          items.add(PlanItem(kind: ItemKind.listing, refId: l.id, titleEn: l.titleEn, startMinute: fixed.start, endMinute: fixed.end, cost: Cost(total, total, CostBasis.listingPrice), note: l.isDemo ? 'DEMO listing' : null));
+          knownMin += total;
+          knownMax += total;
+          usedListings.add(l.id);
         }
+      }
 
-        void place(int s, int e, PlanItem it) => items.add(PlanItem(kind: it.kind, refId: it.refId, titleEn: it.titleEn, startMinute: s, endMinute: e, cost: it.cost, note: it.note));
-        bool overlapsFixed(int s, int e) => fx != null && s < fx.end && e > fx.start;
+      // Fill with places around the fixed listing; add lunch.
+      final fx = fixed;
+      var lunch = false;
+      var count = fx == null ? 0 : 2;
+      PlanItem? meal() {
+        final rs = RestaurantCatalog.inTown(t).where((x) => !r.vegetarian || x.vegetarianFriendly).toList();
+        if (rs.isEmpty) return null;
+        final pick = rs[(dayIndex + t.index) % rs.length];
+        return PlanItem(kind: ItemKind.meal, refId: pick.id, titleEn: 'Lunch · ${pick.nameEn}', startMinute: 0, endMinute: 0, note: 'Prices not verified · allergen information not verified — confirm with the restaurant');
+      }
 
-        for (final p in places) {
-          if (count >= r.pace.stopsPerDay) break;
-          // No walking back: a Petra site before one already on this day.
-          final walk = PlannerCatalog.petraWalk.indexOf(p.id);
-          if (walk >= 0 && items.any((i) => PlannerCatalog.petraWalk.indexOf(i.refId) > walk)) continue;
-          if (!lunch && cursor >= _lunchAfter) {
-            final m = meal();
-            if (m != null) {
-              if (overlapsFixed(cursor, cursor + 60)) cursor = fx!.end + _buffer;
-              place(cursor, cursor + 60, m);
-              cursor += 60 + _buffer;
-            }
-            lunch = true;
-          }
-          var s = cursor, e = cursor + p.visitMinutesEstimate;
-          if (overlapsFixed(s, e)) {
-            s = fx!.end + _buffer;
-            e = s + p.visitMinutesEstimate;
-          }
-          if (e > _dayEnd) continue;
-          items.add(PlanItem(kind: ItemKind.place, refId: p.id, titleEn: p.nameEn, startMinute: s, endMinute: e, cost: p.fee.times(r.people), note: 'Visit time is an estimate'));
-          if (!p.fee.isKnown) unverified.add('Entry fee for ${p.nameEn}');
-          usedPlaces.add(p.id);
-          cursor = e + _buffer;
-          count++;
-        }
-        if (!lunch) {
+      void place(int s, int e, PlanItem it) => items.add(PlanItem(kind: it.kind, refId: it.refId, titleEn: it.titleEn, startMinute: s, endMinute: e, cost: it.cost, note: it.note));
+      bool overlapsFixed(int s, int e) => fx != null && s < fx.end && e > fx.start;
+
+      for (final p in places) {
+        if (count >= stops) break;
+        // No walking back: a Petra site before one already on this day.
+        final walk = PlannerCatalog.petraWalk.indexOf(p.id);
+        if (walk >= 0 && items.any((i) => PlannerCatalog.petraWalk.indexOf(i.refId) > walk)) continue;
+        if (!lunch && cursor >= _lunchAfter) {
           final m = meal();
           if (m != null) {
-            var s = math.max(cursor, 13 * 60);
-            if (overlapsFixed(s, s + 60)) s = fx!.end + _buffer;
-            if (s + 60 <= 21 * 60) place(s, s + 60, m);
+            if (overlapsFixed(cursor, cursor + 60)) cursor = fx!.end + _buffer;
+            place(cursor, cursor + 60, m);
+            cursor += 60 + _buffer;
           }
+          lunch = true;
         }
-        if (items.every((i) => i.kind == ItemKind.leg)) {
-          warnings.add('Day $dayIndex in ${t.nameEn} has free time — no more catalogue places here.');
+        var s = cursor, e = cursor + p.visitMinutesEstimate;
+        if (overlapsFixed(s, e)) {
+          s = fx!.end + _buffer;
+          e = s + p.visitMinutesEstimate;
         }
-        items.sort((a, b) => a.startMinute.compareTo(b.startMinute));
-        if (items.any((i) => i.kind == ItemKind.meal)) unverified.add('Meal prices');
-        planDays.add(PlanDay(date: date, town: t, items: items, driveMinutes: drive));
+        if (e > _dayEnd) continue;
+        items.add(PlanItem(kind: ItemKind.place, refId: p.id, titleEn: p.nameEn, startMinute: s, endMinute: e, cost: p.fee.times(r.people), note: 'Visit time is an estimate'));
+        if (!p.fee.isKnown) unverified.add('Entry fee for ${p.nameEn}');
+        usedPlaces.add(p.id);
+        cursor = e + _buffer;
+        count++;
       }
+      if (!lunch) {
+        final m = meal();
+        if (m != null) {
+          var s = math.max(cursor, 13 * 60);
+          if (overlapsFixed(s, s + 60)) s = fx!.end + _buffer;
+          if (s + 60 <= 21 * 60) place(s, s + 60, m);
+        }
+      }
+      for (final p in picked ?? const <PlannerPlace>[]) {
+        if (!usedPlaces.contains(p.id) && p.id != PlannerCatalog.petraWalk.first) warnings.add('${p.nameEn} did not fit on day $dayIndex.');
+      }
+      if (items.every((i) => i.kind == ItemKind.leg)) {
+        warnings.add('Day $dayIndex in ${t.nameEn} has free time — no more catalogue places here.');
+      }
+      items.sort((a, b) => a.startMinute.compareTo(b.startMinute));
+      if (items.any((i) => i.kind == ItemKind.meal)) unverified.add('Meal prices');
+      planDays.add(PlanDay(date: date, town: t, items: items, driveMinutes: drive));
     }
 
     // Listings that matched but were not on a planned day still appear as options.

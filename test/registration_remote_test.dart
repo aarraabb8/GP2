@@ -19,7 +19,7 @@ class _Server {
   final uploads = <String>[];
   final inserts = <String, List<Map<String, Object?>>>{};
   final updates = <String, Map<String, Object?>>{};
-  bool hasGuideRow = false, pendingExists = false;
+  bool hasGuideRow = false, pendingExists = false, hasDetails = true;
 
   http.Response _json(http.Request r, Object body, [int status = 200]) =>
       http.Response(jsonEncode(body), status, request: r, headers: {'content-type': 'application/json; charset=utf-8'});
@@ -46,6 +46,9 @@ class _Server {
         return _json(r, {'code': '23505', 'message': 'duplicate key value violates unique constraint "one_pending_request_per_person"', 'details': null, 'hint': null}, 409);
       }
       final body = jsonDecode(r.body);
+      if (!hasDetails && table == 'registration_requests' && (body as Map).containsKey('details')) {
+        return _json(r, {'code': 'PGRST204', 'message': "Could not find the 'details' column", 'details': null, 'hint': null}, 400);
+      }
       inserts.putIfAbsent(table, () => []).addAll([for (final m in (body is List ? body : [body])) (m as Map).cast<String, Object?>()]);
       return http.Response('', 201, request: r);
     }
@@ -111,6 +114,27 @@ void main() {
     final request = server.inserts['registration_requests']!.single;
     expect(request['applicant_type'], 'guide');
     expect(request['submitted_documents'], [for (final p in server.uploads) p.substring('documents/'.length)]);
+  });
+
+  test('the profile photo goes to the own photos folder and the details to the admin', () async {
+    await signIn();
+    final all = await remote.submit(RegistrationApplication(
+      type: ApplicantType.transport, files: [file('National ID', 'id.pdf')], businessName: 'Rum rides',
+      photo: file('Profile photo', 'me.jpg'), details: {'service_title': 'Jeep tour', 'price_jod': '35'},
+    ));
+    expect(all, isTrue);
+    expect(server.uploads.first, startsWith('photos/$uid/profile-'));
+    expect(server.updates['users']!['profile_photo'], contains('/storage/v1/object/public/${server.uploads.first}'));
+    expect(server.inserts['registration_requests']!.single['details'], {'service_title': 'Jeep tour', 'price_jod': '35'});
+    expect(server.inserts['registration_requests']!.single['submitted_documents'], hasLength(1));
+  });
+
+  test('a server without the details column still takes the application, and says so', () async {
+    server.hasDetails = false;
+    await signIn();
+    final all = await remote.submit(RegistrationApplication(type: ApplicantType.transport, files: [file('National ID', 'id.pdf')], details: {'phone': '1'}));
+    expect(all, isFalse);
+    expect(server.inserts['registration_requests']!.single.containsKey('details'), isFalse);
   });
 
   test('after a rejection the own row is not added again', () async {

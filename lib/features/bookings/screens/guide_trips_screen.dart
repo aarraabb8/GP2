@@ -17,6 +17,7 @@ import '../models/group_trip.dart';
 import '../models/money.dart';
 import '../models/price_quote.dart';
 import '../widgets/booking_widgets.dart';
+import 'booking_messages_screens.dart';
 import 'booking_support_screens.dart';
 
 /// Guide side (Figma page 20): the guide's published trips and an entry to
@@ -231,6 +232,7 @@ class _ManageTripScreenState extends State<ManageTripScreen> {
             ]);
           },
         ),
+        if (live == null) ...[const SizedBox(height: 12), ConversationLinks(tripId: t.id)],
       ]),
     );
   }

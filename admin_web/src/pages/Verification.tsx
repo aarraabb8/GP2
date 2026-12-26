@@ -4,6 +4,11 @@ import { VERIFICATION_CHECKLIST } from '../data/types';
 import { adminName, Card, DemoTag, docLabel, Empty, fmtDate, Icon, PageHeader, providerTypeLabel, RoleNote, statusLabel, StatusPill, Timeline, useFeedback } from '../components/ui';
 import { t } from '../i18n';
 
+const DETAIL_LABELS: Record<string, string> = {
+  full_name: 'Full name', contact_name: 'Contact name', phone: 'Phone', email: 'E-mail', service_title: 'Service title',
+  service_description: 'Service description', price_jod: 'Price (JOD)', pricing_unit: 'Pricing unit', service_kind: 'Kind of service',
+};
+
 export function VerificationQueue() {
   const { providers } = useAdminState();
   const [tab, setTab] = useState<'pending' | 'decided'>('pending');
@@ -92,6 +97,15 @@ export function ApplicationReview({ id }: { id: string }) {
               );
             })}
           </div>
+          {Object.keys(p.details ?? {}).length > 0 && (
+            <>
+              <h3>{t('Details from the application')}</h3>
+              <p className="muted small">{t('Typed by the applicant. Not verified.')}</p>
+              <table><tbody>{Object.entries(p.details!).map(([k, v]) => (
+                <tr key={k}><td>{t(DETAIL_LABELS[k] ?? k)}</td><td>{v}</td></tr>
+              ))}</tbody></table>
+            </>
+          )}
         </Card>
         <Card title={t('Decision')} className="side" right={<span className="muted small">{done}/{VERIFICATION_CHECKLIST.length} {t('checked')}</span>}>
           <div className="progress"><span style={{ width: `${(done / VERIFICATION_CHECKLIST.length) * 100}%` }} /></div>

@@ -62,8 +62,11 @@ const Map<String, String> _signupAr = {
   'An admin approved your application. Open provider mode from your Account.': 'اعتمد المشرف طلبك. افتح وضع المزوّد من حسابك.',
   'Done': 'تم',
   'An admin checks these documents before approving your account.': 'تراجع الإدارة هذه الوثائق قبل اعتماد حسابك.',
-  'These service details are not sent with the application yet. The admin reviews your contact details and documents.':
-      'تفاصيل الخدمة هذه لا تُرسل مع الطلب بعد. تراجع الإدارة بيانات التواصل والوثائق.',
+  'These details go to the admin with your documents. Travellers do not see them yet.':
+      'تُرسل هذه التفاصيل إلى الإدارة مع وثائقك. لا يراها المسافرون بعد.',
+  'Your application was sent, but the server cannot keep the service details yet.': 'أُرسل طلبك، لكن الخادم لا يستطيع حفظ تفاصيل الخدمة بعد.',
+  'The photo must be JPEG, PNG or WebP, up to 5 MB.': 'يجب أن تكون الصورة JPEG أو PNG أو WebP وبحجم 5 ميغابايت كحد أقصى.',
+  'This becomes your public profile photo.': 'ستصبح هذه صورتك الشخصية الظاهرة للجميع.',
   'Tourist guide licence': 'رخصة مرشد سياحي',
   'An admin at JordanSide reviews your profile and documents. You get a notification with the decision.': 'سيراجع مشرف في جوردن سايد ملفك ووثائقك. سيصلك إشعار بالقرار.',
   'The file is larger than 10 MB. Choose a smaller one.': 'حجم الملف أكبر من 10 ميغابايت. اختر ملفاً أصغر.',
@@ -261,8 +264,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
   static List<String> _list(TextEditingController c) =>
       c.text.split(RegExp(r'[,،]')).map((x) => x.trim()).where((x) => x.isNotEmpty).toList();
 
-  /// What the server stores. Service title, price and pricing unit have no
-  /// column on the server, so they are not sent and the app never says they were saved.
+  /// What the server stores.
   RegistrationApplication? _application() {
     final files = <RegistrationFile>[];
     for (final e in draft.documents.entries) {
@@ -270,6 +272,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
       if (bytes == null) return null;
       files.add(RegistrationFile(kind: e.key, fileName: e.value.name, bytes: bytes));
     }
+    if (draft.photo case final p? when p.bytes == null) return null;
     final name = draft.businessName.text.trim().isNotEmpty ? draft.businessName.text.trim() : draft.contactName.text.trim();
     return RegistrationApplication(
       type: _applicantType,
@@ -282,6 +285,22 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
       offersTransport: draft.services.contains('Transport service'),
       businessName: name,
       region: draft.operatingArea.text.trim(),
+      photo: draft.photo == null ? null : RegistrationFile(kind: 'Profile photo', fileName: draft.photo!.name, bytes: draft.photo!.bytes!),
+      details: {
+        for (final (key, value) in guide
+            ? [('full_name', draft.fullName)]
+            : [
+                ('contact_name', draft.contactName),
+                ('phone', draft.phone),
+                ('email', draft.email),
+                ('service_title', draft.serviceTitle),
+                ('service_description', draft.serviceDescription),
+                ('price_jod', draft.price),
+                ('pricing_unit', draft.pricingUnit),
+              ])
+          if (value.text.trim().isNotEmpty) key: value.text.trim(),
+        if (!guide) 'service_kind': draft.partnerKind.name,
+      },
     );
   }
 
@@ -295,8 +314,13 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
     }
     setState(() => sending = true);
     try {
-      await widget.remote.submit(application);
+      final complete = await widget.remote.submit(application);
       if (!mounted) return;
+      if (!complete) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(_t('Your application was sent, but the server cannot keep the service details yet.'))),
+        );
+      }
       setState(() {
         sending = false;
         sent = true;
@@ -339,24 +363,25 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
       final result = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: photo
-            ? ['jpg', 'jpeg', 'png', 'webp']
+            ? profilePhotoTypes
             // The server's documents bucket takes only PDF, JPEG and PNG.
             : registrationFileTypes,
-        withData: !photo,
+        withData: true,
       );
 
       if (!mounted || result == null || result.files.isEmpty) return;
 
       final picked = result.files.single;
-      if (!photo && picked.size > registrationMaxBytes) {
+      if (picked.size > (photo ? profilePhotoMaxBytes : registrationMaxBytes)) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_t('The file is larger than 10 MB. Choose a smaller one.'))),
+          SnackBar(content: Text(_t(photo ? 'The photo must be JPEG, PNG or WebP, up to 5 MB.' : 'The file is larger than 10 MB. Choose a smaller one.'))),
         );
         return;
       }
       setState(() {
         if (photo) {
-          draft.photoName = result.files.single.name;
+          draft.photoName = picked.name;
+          draft.photo = picked;
         } else {
           draft.documents[key] = result.files.single;
         }

@@ -31,6 +31,8 @@ class RegistrationApplication {
     this.offersTransport = false,
     this.businessName = '',
     this.region = '',
+    this.photo,
+    this.details = const {},
   });
 
   final ApplicantType type;
@@ -49,6 +51,12 @@ class RegistrationApplication {
   // Transport or food provider row (service_providers).
   final String businessName;
   final String region;
+
+  /// Becomes the profile photo everyone can see.
+  final RegistrationFile? photo;
+
+  /// What was typed in the form and has no column of its own, for the admin.
+  final Map<String, Object> details;
 }
 
 /// The applicant's latest request as the server has it.
@@ -70,7 +78,9 @@ class RegistrationStatus {
 /// directly. Every method throws [BackendFailure] when the server cannot
 /// take the call (signed out, offline, refused).
 abstract interface class RegistrationRemote {
-  Future<void> submit(RegistrationApplication application);
+  /// False when the server took the application but has no place for
+  /// [RegistrationApplication.details].
+  Future<bool> submit(RegistrationApplication application);
 
   /// The newest request of the signed-in user, or null when there is none.
   Future<RegistrationStatus?> latest();
@@ -79,6 +89,10 @@ abstract interface class RegistrationRemote {
 /// File types and size the private "documents" bucket accepts.
 const registrationFileTypes = ['pdf', 'jpg', 'jpeg', 'png'];
 const registrationMaxBytes = 10 * 1024 * 1024;
+
+/// What the public "photos" bucket accepts.
+const profilePhotoTypes = ['jpg', 'jpeg', 'png', 'webp'];
+const profilePhotoMaxBytes = 5 * 1024 * 1024;
 
 /// Several files of up to 10 MB need longer than a normal server call.
 const registrationSendLimit = Duration(minutes: 3);
@@ -96,10 +110,24 @@ class SupabaseRegistrationRemote implements RegistrationRemote {
   static const bucket = 'documents';
 
   @override
-  Future<void> submit(RegistrationApplication a) => Backend.asUser((db) async {
+  Future<bool> submit(RegistrationApplication a) => Backend.asUser((db) async {
         final uid = db.auth.currentUser!.id;
         final stamp = DateTime.now().millisecondsSinceEpoch;
         final paths = <String>[];
+        if (a.photo case final photo?) {
+          final ext = photo.fileName.split('.').last.toLowerCase();
+          if (!profilePhotoTypes.contains(ext) || photo.bytes.length > profilePhotoMaxBytes) {
+            throw const BackendFailure(BackendIssue.refused, 'The photo must be JPEG, PNG or WebP, up to 5 MB.');
+          }
+          final path = '$uid/profile-$stamp.$ext';
+          try {
+            await db.storage.from('photos').uploadBinary(path, photo.bytes,
+                fileOptions: FileOptions(contentType: 'image/${ext == 'jpg' ? 'jpeg' : ext}'));
+          } on StorageException {
+            throw const BackendFailure(BackendIssue.failed);
+          }
+          await db.from('users').update({'profile_photo': db.storage.from('photos').getPublicUrl(path)}).eq('id', uid);
+        }
         for (final (i, f) in a.files.indexed) {
           final ext = f.fileName.contains('.') ? f.fileName.split('.').last.toLowerCase() : '';
           if (!registrationFileTypes.contains(ext)) {
@@ -151,11 +179,20 @@ class SupabaseRegistrationRemote implements RegistrationRemote {
         }
 
         try {
-          await db.from('registration_requests').insert({
-            'applicant_id': uid,
-            'applicant_type': a.type.name,
-            'submitted_documents': paths,
-          });
+          final request = {'applicant_id': uid, 'applicant_type': a.type.name, 'submitted_documents': paths};
+          if (a.details.isEmpty) {
+            await db.from('registration_requests').insert(request);
+            return true;
+          }
+          try {
+            await db.from('registration_requests').insert({...request, 'details': a.details});
+            return true;
+          } on PostgrestException catch (e) {
+            // The column comes with migration 20261226184029.
+            if (e.code != 'PGRST204' && e.code != '42703') rethrow;
+            await db.from('registration_requests').insert(request);
+            return false;
+          }
         } on PostgrestException catch (e) {
           if (e.code == '23505' || e.message.contains('one_pending_request_per_person')) {
             throw const BackendFailure(BackendIssue.refused, 'You already have an application waiting for review.');

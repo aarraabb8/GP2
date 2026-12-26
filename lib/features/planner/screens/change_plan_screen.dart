@@ -8,14 +8,19 @@ import '../../bookings/widgets/booking_widgets.dart' show jod;
 import '../../payments/test_payment_screen.dart';
 import '../engine/planner_models.dart';
 import '../plan_change.dart';
+import 'plan_screen.dart' show aiPrivacyText;
 
 /// "What should change?" (Figma V5 · AI1 to AI4). Pops with the new request
 /// and plan.
 class ChangePlanScreen extends StatefulWidget {
-  const ChangePlanScreen({super.key, required this.request, required this.plan, required this.build});
+  const ChangePlanScreen({super.key, required this.request, required this.plan, required this.build, this.aiChange});
   final TripRequest request;
   final Plan plan;
   final Plan Function(TripRequest) build;
+
+  /// Asks the AI planner. Null when it cannot be used at all; its answer is
+  /// null when the simple rules should try instead.
+  final Future<(TripRequest, Plan)?> Function(Set<PlanWish> wishes, String text)? aiChange;
 
   @override
   State<ChangePlanScreen> createState() => _ChangePlanScreenState();
@@ -43,6 +48,18 @@ class _ChangePlanScreenState extends State<ChangePlanScreen> {
 
   Future<void> _change() async {
     FocusScope.of(context).unfocus();
+    if (widget.aiChange case final ask?) {
+      setState(() => _step = _Step.making);
+      final made = await ask({..._wishes}, _text.text);
+      if (!mounted || _step != _Step.making) return;
+      final result = made ?? changePlan(widget.request, widget.plan, readPlanChange(_text.text, _wishes), widget.build);
+      if (result == null) {
+        setState(() => _step = _Step.failed);
+      } else {
+        Navigator.of(context).pop(result);
+      }
+      return;
+    }
     // Planned first, paid second: a change that cannot be made costs nothing.
     final result = changePlan(widget.request, widget.plan, readPlanChange(_text.text, _wishes), widget.build);
     if (result != null && !PlanAllowance.instance.changeIsFree) {
@@ -154,11 +171,13 @@ class _ChangePlanScreenState extends State<ChangePlanScreen> {
           value: false,
           onChanged: null,
           title: Text(context.tr('Places outside the app', 'أماكن من برّا التطبيق')),
-          subtitle: Text(context.tr('This opens when the real AI is connected.', 'بتفتح لما ينربط الذكاء الاصطناعي الحقيقي.')),
+          subtitle: Text(context.tr('Not available yet.', 'مش متاحة لسا.')),
         ),
         const SizedBox(height: 8),
         JsLabel(
-          context.tr('For now changes follow simple rules, with places from the app only.', 'هلأ التغييرات بتمشي على قواعد بسيطة، ومن أماكن التطبيق بس.'),
+          widget.aiChange != null
+              ? aiPrivacyText(context)
+              : context.tr('For now changes follow simple rules, with places from the app only.', 'هلأ التغييرات بتمشي على قواعد بسيطة، ومن أماكن التطبيق بس.'),
           role: JsText.bodyS,
           color: context.js.textTertiary,
         ),

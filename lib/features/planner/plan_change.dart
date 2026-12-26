@@ -9,7 +9,7 @@ import 'engine/planner_catalog.dart';
 import 'engine/planner_models.dart';
 
 /// What a traveller can ask to change in a finished plan. Read by simple
-/// rules: no AI language model is connected yet.
+/// rules when the AI planner is not used or cannot answer.
 enum PlanWish {
   lessWalking('Less walking', 'مشي أقل', ['less walking', 'less hiking', 'no hiking', 'walk less', 'مشي أقل', 'مشي اقل', 'بدون مشي', 'تعب']),
   cheaper('Cheaper', 'أرخص', ['cheap', 'budget', 'less money', 'أرخص', 'ارخص', 'توفير', 'أوفر']),

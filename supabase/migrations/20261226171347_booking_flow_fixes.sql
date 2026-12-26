@@ -1,4 +1,4 @@
--- NOT APPLIED TO THE LIVE DATABASE (26 Dec 2026). Waits for the owner to approve it.
+-- Applied to the live database on 26 Dec 2026 with the owner's approval.
 -- Booking flow fixes found by the 26 Dec 2026 test run. Nothing is dropped, no row is changed,
 -- no table policy is changed. Undo: supabase/manual_setup/UNDO_booking_flow_fixes.sql
 

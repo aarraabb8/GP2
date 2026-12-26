@@ -199,6 +199,10 @@ export class LiveAdminApi implements AdminApi {
       }
       return list;
     };
+    const details = (id: string): Record<string, string> => {
+      const d = requestBy.get(id)?.details;
+      return d && typeof d === 'object' ? Object.fromEntries(Object.entries(d).map(([k, v]) => [k, str(v)])) : {};
+    };
     const statusOf = (id: string, own: unknown): ProviderStatus => {
       const r = requestBy.get(id);
       if (r?.status === 'pending') return 'pending';
@@ -216,6 +220,7 @@ export class LiveAdminApi implements AdminApi {
         status: statusOf(str(g.id), g.approval_status),
         submittedAt: joined(str(g.id)),
         documents: docs(str(g.id), g.licence_number),
+        details: details(str(g.id)),
         lastDecisionReason: str(requestBy.get(str(g.id))?.rejection_reason) || undefined,
         isDemo: g.is_sample === true,
       })),
@@ -229,6 +234,7 @@ export class LiveAdminApi implements AdminApi {
         status: statusOf(str(b.id), b.approval_status),
         submittedAt: joined(str(b.id)),
         documents: docs(str(b.id)),
+        details: details(str(b.id)),
         lastDecisionReason: str(requestBy.get(str(b.id))?.rejection_reason) || undefined,
         isDemo: false,
       })),
@@ -240,7 +246,7 @@ export class LiveAdminApi implements AdminApi {
       const kind = str(r.applicant_type);
       providers.push({
         id, displayName: person(id), type: kind === 'guide' ? 'licensed_guide' : kind === 'food' ? 'food' : 'transport',
-        region: '', languages: [], specialties: [], status: 'pending', submittedAt: joined(id), documents: docs(id), isDemo: false,
+        region: '', languages: [], specialties: [], status: 'pending', submittedAt: joined(id), documents: docs(id), details: details(id), isDemo: false,
       });
     }
 
