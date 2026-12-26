@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, currentPolicy, todayIso, useAdminState, useCan } from '../data/api';
-import type { CancellationTier, DisputeOutcome } from '../data/types';
+import type { CancellationTier, DisputeOutcome, SuggestionStatus } from '../data/types';
 import { adminName, Card, DemoTag, Empty, ExportButton, fmtDate, fmtDateTime, Icon, PageHeader, RoleNote, statusLabel, StatusPill, useFeedback } from '../components/ui';
 import { t } from '../i18n';
 
@@ -37,9 +37,9 @@ export function Disputes() {
                 <input type="number" min={1} max={99} style={{ width: 90 }} disabled={!allowed} value={v.percent ?? ''} onChange={(e) => setDraft((x) => ({ ...x, [d.id]: { ...v, percent: e.target.value ? Number(e.target.value) : undefined } }))} />
               </label>
             )}
-            <textarea aria-label={t('Resolution note')} disabled={!allowed} placeholder={t('Resolution note (sent to both sides)')} value={v.note} onChange={(e) => setDraft((x) => ({ ...x, [d.id]: { ...v, note: e.target.value } }))} />
+            <textarea aria-label={t('Resolution note')} disabled={!allowed} placeholder={mode === 'live' ? t('Resolution note (sent to the tourist)') : t('Resolution note (sent to both sides)')} value={v.note} onChange={(e) => setDraft((x) => ({ ...x, [d.id]: { ...v, note: e.target.value } }))} />
             <div className="row end">
-              <button className="btn btn-primary" disabled={!allowed || !v.note.trim()} onClick={() => run(() => api.resolveDispute(d.id, v.outcome, v.note, v.percent), t('Dispute resolved — both sides have a message queued'))}>{t('Resolve dispute')}</button>
+              <button className="btn btn-primary" disabled={!allowed || !v.note.trim()} onClick={() => run(() => api.resolveDispute(d.id, v.outcome, v.note, v.percent), mode === 'live' ? t('Dispute resolved. The tourist gets a notification with your note.') : t('Dispute resolved — both sides have a message queued'))}>{t('Resolve dispute')}</button>
             </div>
           </Card>
         );
@@ -57,13 +57,13 @@ export function Disputes() {
 }
 
 export function Reviews() {
-  const { reviews, providers, bookings } = useAdminState();
+  const { reviews, providers, bookings, mode } = useAdminState();
   const allowed = useCan('moderate_reviews');
   const { run, confirm } = useFeedback();
   const [onlyReported, setOnlyReported] = useState(true);
   const rows = reviews.filter((r) => !onlyReported || r.reported);
   const hide = async (id: string) => {
-    const reason = await confirm({ title: t('Hide this review?'), body: t('It stops showing on the provider profile. The author is told the reason.'), confirmLabel: t('Hide review'), danger: true, needReason: true });
+    const reason = await confirm({ title: t('Hide this review?'), body: mode === 'live' ? t('It stops showing on the guide profile and the rating is recalculated. The author gets a notification that it was removed; the reason stays with the admins.') : t('It stops showing on the provider profile. The author is told the reason.'), confirmLabel: t('Hide review'), danger: true, needReason: true });
     if (reason !== null) run(() => api.setReviewHidden(id, true, reason), t('Review hidden'));
   };
   return (
@@ -101,7 +101,7 @@ export function Reviews() {
 }
 
 export function FeedbackPage() {
-  const { feedback } = useAdminState();
+  const { feedback, suggestions } = useAdminState();
   const allowed = useCan('feedback');
   const { run } = useFeedback();
   return (
@@ -124,7 +124,51 @@ export function FeedbackPage() {
           </table>
         )}
       </Card>
+      {suggestions && <SuggestedPlaces />}
     </>
+  );
+}
+
+const SUGGESTION_LABEL: Record<SuggestionStatus, string> = {
+  submitted: 'New', under_review: 'Under review', info_needed: 'More details needed', approved: 'Approved', rejected: 'Not accepted',
+};
+
+/** Places travellers sent from Account → Suggest a place. The answer shows in their "My suggestions". */
+function SuggestedPlaces() {
+  const { suggestions = [] } = useAdminState();
+  const allowed = useCan('places');
+  const { run } = useFeedback();
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const answer = (id: string, status: SuggestionStatus, note?: string) => run(() => api.reviewSuggestion!(id, status, note), t('Suggestion updated'));
+  return (
+    <Card title={t('Suggested places')}>
+      <p className="muted small">{t('Approving tells the traveller the place was accepted. It does not add the place to the app: that needs a checked record in the catalogue.')}</p>
+      {suggestions.length === 0 ? <Empty text={t('No suggested places yet.')} /> : (
+        <table>
+          <thead><tr><th>{t('Place')}</th><th>{t('Description')}</th><th>{t('From')}</th><th>{t('Date')}</th><th>{t('Status')}</th><th>{t('Answer')}</th></tr></thead>
+          <tbody>{suggestions.map((s) => {
+            const note = notes[s.id] ?? s.reviewNote ?? '';
+            return (
+              <tr key={s.id}>
+                <td><strong>{s.name}</strong><br /><span className="muted small">{s.area}</span></td>
+                <td>{s.description}{s.story && <><br /><span className="muted small">{s.story}</span></>}</td>
+                <td>{s.from}<br /><span className="muted small">{s.contactEmail}</span></td>
+                <td className="nowrap">{fmtDate(s.createdAt)}</td>
+                <td className="nowrap">{t(SUGGESTION_LABEL[s.status])}</td>
+                <td>
+                  <textarea rows={2} aria-label={t('Note to the traveller')} placeholder={t('Note to the traveller')} value={note} disabled={!allowed} onChange={(e) => setNotes({ ...notes, [s.id]: e.target.value })} />
+                  <div className="row">
+                    <button className="btn btn-secondary btn-sm" disabled={!allowed || s.status === 'approved'} onClick={() => answer(s.id, 'approved', note)}>{t('Approve')}</button>
+                    <button className="btn btn-ghost btn-sm" disabled={!allowed || !note.trim()} onClick={() => answer(s.id, 'info_needed', note)}>{t('Ask for details')}</button>
+                    <button className="btn btn-ghost btn-sm" disabled={!allowed || !note.trim()} onClick={() => answer(s.id, 'rejected', note)}>{t('Reject')}</button>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}</tbody>
+        </table>
+      )}
+    </Card>
   );
 }
 
@@ -210,8 +254,8 @@ function PolicyEditor() {
       right={!editing && <button className="btn btn-secondary btn-sm" disabled={!allowed} onClick={() => setTiers(structuredClone(cur.tiers))}>{t('Edit')}</button>}>
       {!editing ? (
         <>
-          <table><tbody>{cur.tiers.map((c) => <tr key={c.label}><td>{t(c.label)}</td><td className="right nowrap">{c.refundPercent}% {t('refund')}</td></tr>)}</tbody></table>
-          <p className="muted small">{t('In force since {date}.', { date: fmtDate(cur.effectiveFrom) })} {cur.note}</p>
+          <table><tbody>{cur.tiers.map((c) => <tr key={c.label}><td>{tierLabel(t, c.label)}</td><td className="right nowrap">{c.refundPercent}% {t('refund')}</td></tr>)}</tbody></table>
+          <p className="muted small">{t('In force since {date}.', { date: fmtDate(cur.effectiveFrom) })} {t(cur.note)}</p>
         </>
       ) : (
         <>
@@ -231,6 +275,47 @@ function PolicyEditor() {
           </div>
         </>
       )}
+    </Card>
+  );
+}
+
+/** "48+ hours before" comes from the server's own numbers, so it is translated by pattern. */
+const tierLabel = (t: (s: string, v?: Record<string, string | number>) => string, label: string) => {
+  const m = /^(\d+)\+ hours before$/.exec(label);
+  return m ? t('{n}+ hours before', { n: m[1] }) : t(label);
+};
+
+/** app_settings on the live server, changed only through update_setting (checked and audited there). */
+function ServerSettings() {
+  const s = useAdminState();
+  const allowed = useCan('policy');
+  const { run, confirm } = useFeedback();
+  const [vals, setVals] = useState<Record<string, string>>({});
+  const list = s.appSettings ?? [];
+  const groups = [...new Set(list.map((x) => x.category))];
+  const save = async (key: string, current: number) => {
+    const next = Number(vals[key]);
+    const ok = await confirm({ title: t('Change {k}?', { k: key }), body: t('From {a} to {b}. The server checks the allowed range and records the change in the audit log.', { a: current, b: next }), confirmLabel: t('Save') });
+    if (ok !== null && run(() => api.updateSetting!(key, next), t('Setting saved'))) setVals((v) => ({ ...v, [key]: '' }));
+  };
+  return (
+    <Card title={t('Server settings')}>
+      {list.length === 0 ? <Empty text={t('No settings were loaded from the server.')} /> : (
+        <table>
+          <thead><tr><th>{t('Setting')}</th><th>{t('Group')}</th><th className="right">{t('Value')}</th><th>{t('Allowed')}</th><th>{t('New value')}</th><th /></tr></thead>
+          <tbody>{groups.flatMap((g) => list.filter((x) => x.category === g)).map((x) => (
+            <tr key={x.key}>
+              <td><code>{x.key}</code>{x.description && <div className="muted small">{x.description}</div>}</td>
+              <td>{x.category}</td>
+              <td className="right">{x.value}</td>
+              <td className="nowrap small">{x.min ?? '—'} – {x.max ?? '—'}{x.isInteger ? ` · ${t('whole number')}` : ''}</td>
+              <td><input type="number" aria-label={t('New value')} min={x.min} max={x.max} step={x.isInteger ? 1 : 'any'} disabled={!allowed} value={vals[x.key] ?? ''} placeholder={String(x.value)} onChange={(e) => setVals((v) => ({ ...v, [x.key]: e.target.value }))} /></td>
+              <td className="right"><button className="btn btn-primary btn-sm" disabled={!allowed || !vals[x.key]} onClick={() => save(x.key, x.value)}>{t('Save')}</button></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      )}
+      <p className="muted small">{t('Changing a ranking setting recalculates every guide ranking on the server.')}</p>
     </Card>
   );
 }
@@ -271,6 +356,7 @@ export function Settings() {
         </Card>
         <PolicyEditor />
       </div>
+      {s.mode === 'live' && <ServerSettings />}
       <Card title={t('Policy versions')}>
         <table>
           <thead><tr><th>{t('Version')}</th><th>{t('In force from')}</th><th>{t('Tiers')}</th><th>{t('Published by')}</th><th>{t('Note')}</th><th className="right">{t('Bookings on it')}</th></tr></thead>
@@ -278,9 +364,9 @@ export function Settings() {
             <tr key={v.version}>
               <td><strong>v{v.version}</strong>{v.version === policies[policies.length - 1].version && <span className="pill pill-ok gap-l">{t('current')}</span>}</td>
               <td className="nowrap">{fmtDate(v.effectiveFrom)}</td>
-              <td className="small">{v.tiers.map((tier) => `${t(tier.label)} ${tier.refundPercent}%`).join(' · ')}</td>
+              <td className="small">{v.tiers.map((tier) => `${tierLabel(t, tier.label)} ${tier.refundPercent}%`).join(' · ')}</td>
               <td className="nowrap">{adminName(v.publishedBy, admins)}</td>
-              <td>{v.note}</td>
+              <td>{t(v.note)}</td>
               <td className="right">{bookings.filter((b) => b.policyVersion === v.version).length}</td>
             </tr>
           ))}</tbody>
@@ -293,16 +379,16 @@ export function Settings() {
 /* ───────────── Notifications outbox ───────────── */
 
 export function Notifications() {
-  const { notices } = useAdminState();
+  const { notices, mode } = useAdminState();
   const [kind, setKind] = useState<'all' | 'provider' | 'tourist' | 'all_providers'>('all');
   const rows = notices.filter((n) => kind === 'all' || n.toKind === kind);
   const link = (related: string) => {
     const [type, id] = related.split('/');
-    return type === 'provider' ? `#provider-${id}` : type === 'booking' ? `#booking-${id}` : type === 'listing' ? '#listings' : type === 'review' ? '#reviews' : type === 'policy' ? '#settings' : undefined;
+    return type === 'user' ? undefined : type === 'provider' ? `#provider-${id}` : type === 'booking' ? `#booking-${id}` : type === 'listing' ? '#listings' : type === 'review' ? '#reviews' : type === 'policy' ? '#settings' : undefined;
   };
   return (
     <>
-      <PageHeader title={t('Notifications')} sub={t('Messages created by admin actions (decisions, suspensions, disputes, reminders). They wait here: nothing is sent until a push, email or SMS service is connected on the backend.')}
+      <PageHeader title={t('Notifications')} sub={mode === 'live' ? t('Messages admins sent from a provider or booking page. Each one is an in-app notification for that account; no email or SMS is sent. Approvals and rejections notify the applicant on their own and are not listed here.') : t('Messages created by admin actions (decisions, suspensions, disputes, reminders). They wait here: nothing is sent until a push, email or SMS service is connected on the backend.')}
         right={<ExportButton kind="notifications" header={['time', 'to_type', 'to', 'subject', 'body', 'related', 'status']} rows={() => rows.map((n) => [n.at, n.toKind, n.toLabel, n.subject, n.body, n.related, n.status])} />} />
       <div className="row filters">
         {(['all', 'provider', 'tourist', 'all_providers'] as const).map((k) => (
@@ -310,7 +396,7 @@ export function Notifications() {
         ))}
       </div>
       <Card>
-        {rows.length === 0 ? <Empty text={t('No messages yet. Approve an application, resolve a dispute or send a licence reminder and the message appears here.')} /> : (
+        {rows.length === 0 ? <Empty text={mode === 'live' ? t('No messages sent yet. Open a provider or a booking to write one.') : t('No messages yet. Approve an application, resolve a dispute or send a licence reminder and the message appears here.')} /> : (
           <table>
             <thead><tr><th>{t('Time')}</th><th>{t('To')}</th><th>{t('Subject')}</th><th>{t('Message')}</th><th>{t('About')}</th><th>{t('Status')}</th></tr></thead>
             <tbody>{rows.map((n) => {
@@ -322,7 +408,7 @@ export function Notifications() {
                   <td><strong>{n.subject}</strong></td>
                   <td className="small">{n.body}</td>
                   <td className="nowrap">{href ? <a href={href}>{n.related}</a> : n.related}</td>
-                  <td><span className="pill pill-warn">{t('queued · not sent')}</span></td>
+                  <td>{n.status === 'sent' ? <span className="pill pill-ok">{t('sent in the app')}</span> : <span className="pill pill-warn">{t('queued · not sent')}</span>}</td>
                 </tr>
               );
             })}</tbody>

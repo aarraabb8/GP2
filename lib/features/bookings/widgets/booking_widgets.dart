@@ -66,6 +66,7 @@ StatusPill bookingPill(BuildContext context, Booking b) {
     if (cancel != null) return StatusPill(context.tr('Cancelled on this device', 'أُلغي على هذا الجهاز'), tone: PillTone.neutral);
     if (b.status == BookingStatus.awaitingGuide) return StatusPill(context.tr('Not sent to the guide', 'لم يُرسَل إلى المرشد'), tone: PillTone.warning);
   }
+  if (b.cancelledForGood) return StatusPill(context.tr('Cancelled', 'ملغى'), tone: PillTone.neutral);
   if (cancel != null) {
     return switch (cancel.status) {
       CancellationStatus.requested => StatusPill(context.tr('Cancellation pending', 'الإلغاء قيد المراجعة'), tone: PillTone.warning),

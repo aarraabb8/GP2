@@ -77,8 +77,11 @@ void main() {
       final search = tester.getRect(find.text('Search trips, places, people'));
       expect(search.bottom, lessThan(fold), reason: 'search must stay in the first viewport');
       expect(tester.getRect(find.text('Trips with locals')).top, lessThan(fold));
-      // No backend listings and no demo session: honest empty state.
-      expect(find.text('Local trips from approved guides and hosts will appear here'), findsOneWidget);
+      // The test server refuses every call: Home says the trips could not be
+      // loaded, not that there are none, and shows no sample trips.
+      expect(find.text('Couldn’t load the trips'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.text('Local trips from approved guides and hosts will appear here'), findsNothing);
       expect(find.text('Sample content'), findsNothing);
       final list = find.byType(Scrollable).first;
       for (final text in ['Plan a trip', 'Getting there', 'Offline maps', 'Locals', 'Places to start with', 'Collect a Jordan Passport']) {

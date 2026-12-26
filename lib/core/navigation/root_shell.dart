@@ -154,8 +154,13 @@ class _RootShellState extends State<RootShell> {
             backgroundColor: c.canvas,
             body: Row(children: [
               JsSideRail(selected: _index, onTap: _select),
+              // Its own semantics boundary: the tab's Navigator otherwise hides
+              // the rail beside it from screen readers.
               Expanded(
-                child: Center(
+                child: Semantics(
+                  container: true,
+                  explicitChildNodes: true,
+                  child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: JsTabBar.wideContentWidth),
                     child: DecoratedBox(
@@ -163,6 +168,7 @@ class _RootShellState extends State<RootShell> {
                       child: stack,
                     ),
                   ),
+                ),
                 ),
               ),
             ]),
@@ -234,6 +240,7 @@ class JsTabBar extends StatelessWidget {
                     selected: selected == i,
                     button: true,
                     label: labels[i],
+                    onTap: () => onTap(i),
                     child: ExcludeSemantics(
                       child: InkWell(
                         onTap: () => onTap(i),
@@ -345,6 +352,7 @@ class JsSideRail extends StatelessWidget {
                 selected: selected == i,
                 button: true,
                 label: labels[i],
+                onTap: () => onTap(i),
                 child: ExcludeSemantics(
                   child: InkWell(
                     onTap: () => onTap(i),

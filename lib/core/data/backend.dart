@@ -41,20 +41,25 @@ abstract final class Backend {
 
   static bool get isSignedIn => userClient != null;
 
+  /// Invented providers, prices and ratings may be shown only in the demo and
+  /// in builds without a server. Never next to real content.
+  static bool get showsSamples => DemoMode.isActive || publicClient == null;
+
   /// Runs a read that works without an account.
   static Future<T> read<T>(Future<T> Function(SupabaseClient db) op) => _run(publicClient, op);
 
   /// Runs a call that needs a signed-in user.
-  static Future<T> asUser<T>(Future<T> Function(SupabaseClient db) op) {
+  /// [limit] is longer than [timeout] only for calls that upload files.
+  static Future<T> asUser<T>(Future<T> Function(SupabaseClient db) op, {Duration limit = timeout}) {
     final db = userClient;
     if (db == null) return Future.error(const BackendFailure(BackendIssue.signedOut));
-    return _run(db, op);
+    return _run(db, op, limit);
   }
 
-  static Future<T> _run<T>(SupabaseClient? db, Future<T> Function(SupabaseClient db) op) async {
+  static Future<T> _run<T>(SupabaseClient? db, Future<T> Function(SupabaseClient db) op, [Duration limit = timeout]) async {
     if (db == null) throw const BackendFailure(BackendIssue.offline);
     try {
-      return await op(db).timeout(timeout);
+      return await op(db).timeout(limit);
     } on PostgrestException catch (e) {
       throw failureFor(e);
     } on AuthException {

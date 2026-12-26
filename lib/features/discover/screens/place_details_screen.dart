@@ -12,6 +12,8 @@ import 'gallery_screen.dart';
 import '../../guides_providers/models/provider_data.dart';
 import '../../guides_providers/screens/guide_details_screen.dart';
 import '../../../core/widgets/js_back_button.dart';
+import '../../../core/data/backend.dart';
+import '../data/discover_store.dart';
 import '../../../core/theme/js_palette.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
@@ -41,6 +43,16 @@ class PlaceDetailsScreen extends StatelessWidget {
     if (item is LiveDestination) return LiveDestinationView(item: item);
     if (item is DiscoverItem) return DiscoverDetailView(item: item);
 
+    // The price, duration, group size, rating, photo count and guide below
+    // are samples. Real users get the checked record of the same place when
+    // there is one, and otherwise only what is really known.
+    final samples = Backend.showsSamples;
+    if (!samples) {
+      for (final d in DiscoverCatalogStore.instance.items) {
+        if (d is LiveDestination && d.name.toLowerCase() == place.name.toLowerCase()) return LiveDestinationView(item: d);
+      }
+    }
+
     final guide = localGuide;
 
     return PlaceTripsScope(place: place, child: Scaffold(
@@ -54,7 +66,7 @@ class PlaceDetailsScreen extends StatelessWidget {
           color: cream,
           child: Row(
             children: [
-              Column(
+              if (samples) Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -72,7 +84,7 @@ class PlaceDetailsScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(width: 18),
+              if (samples) const SizedBox(width: 18),
               Expanded(
                 child: const PlaceTripsButton(),
               ),
@@ -120,7 +132,7 @@ class PlaceDetailsScreen extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   placePhoto(place.image),
-                  Positioned(
+                  if (samples) Positioned(
                     right: 12,
                     bottom: 12,
                     child: ElevatedButton.icon(
@@ -165,7 +177,9 @@ class PlaceDetailsScreen extends StatelessWidget {
                   const SizedBox(height: 7),
 
                   Text(
-                    context.tr('⌖ ${place.region}     ★ ${place.rating} (128)   Hidden gem',
+                    !samples
+                        ? '⌖ ${context.tr(place.region, placeNameAr[place.region] ?? place.region)}'
+                        : context.tr('⌖ ${place.region}     ★ ${place.rating} (128)   Hidden gem',
                         '⌖ ${placeNameAr[place.region] ?? place.region}     ★ ${place.rating} (128)   كنز مخفي'),
                     style: TextStyle(color: soft, fontSize: 11),
                   ),
@@ -175,7 +189,7 @@ class PlaceDetailsScreen extends StatelessWidget {
                   const SizedBox(height: 18),
 
                   // Trip information
-                  Row(
+                  if (samples) Row(
                     children: [
                       _info(Icons.access_time, context.tr('6 hrs', '6 ساعات'), context.tr('Duration', 'المدة')),
                       const SizedBox(width: 9),
@@ -196,6 +210,7 @@ class PlaceDetailsScreen extends StatelessWidget {
                     ),
                   ),
 
+                  if (samples) ...[
                   const SizedBox(height: 24),
 
                   // Local Guide section
@@ -260,6 +275,7 @@ class PlaceDetailsScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                  ],
                 ],
               ),
             ),

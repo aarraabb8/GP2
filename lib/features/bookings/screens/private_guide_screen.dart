@@ -245,7 +245,7 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
       );
       nav.pushReplacement(MaterialPageRoute<void>(builder: (_) => BookingConfirmationScreen(booking: b)));
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('$e')));
+      if (mounted) messenger.showSnackBar(SnackBar(content: Text(backendMessage(context, e))));
     } finally {
       if (mounted) setState(() => sending = false);
     }

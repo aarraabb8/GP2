@@ -7,6 +7,23 @@ export type ProviderStatus = 'draft' | 'pending' | 'changes_requested' | 'approv
 
 export type DocumentKind = 'identity' | 'mota_guide_licence' | 'commercial_registration' | 'tourism_approval' | 'venue_licence';
 
+export type SuggestionStatus = 'submitted' | 'under_review' | 'info_needed' | 'approved' | 'rejected';
+
+/** A place a traveller suggested in the app (place_suggestions). */
+export interface PlaceSuggestion {
+  id: string;
+  from: string;
+  name: string;
+  area: string;
+  description: string;
+  story?: string;
+  contactEmail: string;
+  photoCount: number;
+  status: SuggestionStatus;
+  reviewNote?: string;
+  createdAt: string;
+}
+
 export interface ProviderDocument {
   kind: DocumentKind;
   /** Reference into private storage. Never a public URL. */
@@ -199,5 +216,6 @@ export interface Notice {
   subject: string;
   body: string;
   related: string; // e.g. provider/prv-a, booking/bk-3
-  status: 'queued';
+  /** queued: demo outbox, nothing sent. sent: saved as an in-app notification on the server. */
+  status: 'queued' | 'sent';
 }

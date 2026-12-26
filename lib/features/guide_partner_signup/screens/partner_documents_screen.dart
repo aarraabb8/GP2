@@ -14,7 +14,7 @@ extension _PartnerdocumentsView on _GuidePartnerSignupScreenState {
         _document('Business registration',required:false),
         _document('Food safety certificate',required:false),
       ],
-      _note(driving ? 'Food partners: show business or food-safety documents when required by the admin.' :
+      _note(driving ? 'An admin checks these documents before approving your account.' :
         'Food partners may be asked for business or food-safety documents by the admin.'),
     ]);
   }

@@ -270,7 +270,7 @@ class JsAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.js;
-    final parts = name.trim().split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
+    final parts = name.replaceAll(RegExp('[\u2066-\u2069]'), '').trim().split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
     final initials = parts.isEmpty ? '?' : parts.take(2).map((s) => s.characters.first.toUpperCase()).join();
     if (asset != null) {
       return ClipOval(child: Image(image: jsImageProvider(asset!), errorBuilder: (_, __, ___) => ColoredBox(color: c.oliveTint), width: size, height: size, fit: BoxFit.cover));

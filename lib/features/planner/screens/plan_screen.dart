@@ -7,6 +7,9 @@ import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../food/data/restaurant_catalog.dart' show JordanTown, RestaurantCatalog;
+import '../../bookings/data/booking_store.dart';
+import '../../bookings/models/group_trip.dart';
+import '../../bookings/screens/group_trips_screen.dart' show GroupTripCard, GroupTripDetailScreen;
 import '../../bookings/widgets/booking_widgets.dart' show jod;
 import '../../marketplace/listing_detail_screen.dart';
 import '../../payments/test_payment_screen.dart';
@@ -157,6 +160,25 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
   List<Listing> listings = const [];
   bool saving = false, changed = false;
 
+  /// Approved trips by guides that start on the plan's dates, from the server.
+  List<GroupTrip> guideTrips = const [];
+
+  Future<void> _loadGuideTrips(TripRequest r) async {
+    if (DemoMode.isActive || !r.wantsLocalTrips) return;
+    try {
+      final store = BookingStore.instance;
+      final list = await store.groupTrips();
+      if (!mounted || !list.fromServer || request != r) return;
+      final end = r.startDate.add(Duration(days: r.days));
+      setState(() => guideTrips = [
+            for (final t in list.trips)
+              if (!t.start.isBefore(r.startDate) && t.start.isBefore(end) && t.start.isAfter(store.now()) && t.seatsLeft >= r.people) t,
+          ]);
+    } on Object {
+      // The plan stands on its own; the trips are an extra.
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -210,15 +232,18 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
       wantsLocalTrips: wantsLocal,
       mustInclude: mustInclude.toSet(),
     );
-    // Real listings come from approved providers via the backend, which is
-    // not connected yet. Demo mode uses clearly labelled DEMO inventory.
+    // The engine ranks listings with full diet and difficulty data, which
+    // the server's trips do not have. Those are shown next to the plan by
+    // date instead. Demo mode uses clearly labelled DEMO inventory.
     listings = DemoMode.isActive ? DemoMarketplace.listings(from: DemoClock.now()) : const [];
     setState(() {
       request = r;
       plan = _planFor(r);
       changed = false;
+      guideTrips = const [];
       step = 2;
     });
+    _loadGuideTrips(r);
   }
 
   Future<void> _save() async {
@@ -426,7 +451,8 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
             role: JsText.labelL,
           ),
           for (final w in p.warnings)
-            Padding(
+            // The engine does not know the guides' trips shown below.
+            if (guideTrips.isEmpty || !w.startsWith('No bookable local trip matched')) Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Icon(Icons.info_outline, size: 18, color: c.textSecondary),
@@ -434,11 +460,25 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                 Expanded(child: JsLabel(planText(context, w), role: JsText.bodyS, color: c.textSecondary)),
               ]),
             ),
-          if (listings.isEmpty)
+          if (guideTrips.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            JsLabel(context.tr('Guides’ trips on your dates', 'رحلات المرشدين في تواريخك'), role: JsText.h3),
+            JsLabel(
+                context.tr('Not part of the plan yet. Check diet and difficulty with the guide before you book.',
+                    'ليست ضمن الخطة بعد. اسأل المرشد عن الطعام والصعوبة قبل الحجز.'),
+                role: JsText.bodyS,
+                color: c.textSecondary),
+            const SizedBox(height: 8),
+            for (final t in guideTrips.take(3))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: GroupTripCard(trip: t, onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => GroupTripDetailScreen(trip: t, store: BookingStore.instance)))),
+              ),
+          ] else if (listings.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: JsLabel(
-                context.tr('Local trips appear here once providers are approved and the marketplace is connected.', 'ستظهر الرحلات المحلية هنا بعد اعتماد المزوّدين وربط السوق.'),
+                context.tr('No guide has a trip on these dates. You can ask a guide for a private trip.', 'لا توجد رحلة لمرشد في هذه التواريخ. يمكنك طلب رحلة خاصة من مرشد.'),
                 role: JsText.bodyS,
                 color: c.textTertiary,
               ),

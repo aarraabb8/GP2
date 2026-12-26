@@ -12,6 +12,7 @@ import '../data/booking_store.dart';
 import '../data/booking_support.dart';
 import '../models/booking.dart';
 import '../models/cancellation_policy.dart';
+import '../models/group_trip.dart';
 import '../widgets/booking_widgets.dart';
 import 'booking_support_screens.dart';
 import 'group_trips_screen.dart';
@@ -52,7 +53,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
   @override
   void initState() {
     super.initState();
-    store.ensureLoaded();
+    store.reload();
   }
 
   _Tab _tabOf(Booking b, DateTime now) => _Tab.values[bookingBucket(b, now).index];
@@ -245,6 +246,15 @@ class BookingDetailScreen extends StatelessWidget {
             JsLabel(context.tr(b.titleEn, b.titleAr), role: JsText.h2),
             const SizedBox(height: 12),
             TripDayNotice(booking: b, store: store),
+            if (b.source == BookingSource.server && b.status == BookingStatus.declined && b.cancellation == null) ...[
+              JsNotice(
+                tone: JsTone.neutral,
+                icon: Icons.event_busy_outlined,
+                title: context.tr('The guide could not take this booking', 'لم يتمكن المرشد من قبول هذا الحجز'),
+                text: '${b.declineReason == null || b.declineReason!.isEmpty ? '' : '${bidi(b.declineReason!)}\n'}${context.tr('Nothing was charged. You can ask another guide.', 'لم يُدفع أي مبلغ. يمكنك طلب مرشد آخر.')}',
+              ),
+              const SizedBox(height: 12),
+            ],
             if (b.source == BookingSource.demo && b.status == BookingStatus.declined && b.cancellation == null) ...[
               JsNotice(
                 tone: JsTone.neutral,
@@ -266,6 +276,7 @@ class BookingDetailScreen extends StatelessWidget {
               KeyValueRow(context.tr('Guide', 'المرشد'), listingText(context, b.guideName)),
               if (b.destinationEn.isNotEmpty)
                 KeyValueRow(context.tr('Destination', 'الوجهة'), context.tr(b.destinationEn, b.destinationAr)),
+              if (b.tripId != null) _MeetingPoint(key: ValueKey(b.tripId), booking: b, store: store),
               KeyValueRow(
                 b.model == BookingModel.groupTrip ? context.tr('Seats', 'المقاعد') : context.tr('Participants', 'المشاركون'),
                 '${b.participants}',
@@ -325,6 +336,32 @@ class BookingDetailScreen extends StatelessWidget {
   }
 }
 
+/// Where to meet, read from the trip itself so a change by the guide shows.
+class _MeetingPoint extends StatefulWidget {
+  const _MeetingPoint({super.key, required this.booking, required this.store});
+  final Booking booking;
+  final BookingStore store;
+
+  @override
+  State<_MeetingPoint> createState() => _MeetingPointState();
+}
+
+class _MeetingPointState extends State<_MeetingPoint> {
+  late final _trip = widget.store.tripOf(widget.booking);
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<GroupTrip?>(
+        future: _trip,
+        builder: (context, snap) {
+          final t = snap.data;
+          final place = t == null ? '' : context.tr(t.meetingPointEn, t.meetingPointAr);
+          return place.isEmpty
+              ? const SizedBox.shrink()
+              : KeyValueRow(context.tr('Meeting point', 'نقطة اللقاء'), listingText(context, place));
+        },
+      );
+}
+
 /// Cancellation and refund status (Figma R1–R4).
 class RefundTimeline extends StatelessWidget {
   const RefundTimeline({super.key, required this.booking});
@@ -337,8 +374,13 @@ class RefundTimeline extends StatelessWidget {
     final paid = booking.payment == PaymentStatus.paid;
     final s = r.status;
     final steps = <(String, String?, _StepState)>[
-      (context.tr('Cancellation requested', 'طُلب الإلغاء'), tripDate(context, r.requestedAt), _StepState.done),
-      if (r.decisionNote == 'device_only')
+      if (booking.cancelledForGood)
+        (context.tr('Booking cancelled', 'أُلغي الحجز'), tripDate(context, r.requestedAt), _StepState.done)
+      else
+        (context.tr('Cancellation requested', 'طُلب الإلغاء'), tripDate(context, r.requestedAt), _StepState.done),
+      if (booking.cancelledForGood)
+        ...const []
+      else if (r.decisionNote == 'device_only')
         (
           context.tr('Cancelled on this device', 'أُلغي على هذا الجهاز'),
           context.tr('It was never sent, so nothing needed approval.', 'لم يُرسل أصلًا، لذا لا يحتاج إلى موافقة.'),
@@ -473,7 +515,9 @@ class _CancelBookingScreenState extends State<CancelBookingScreen> {
     final nav = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final tooLate = context.tr('This booking can no longer be cancelled in the app.', 'لم يعد بالإمكان إلغاء هذا الحجز من التطبيق.');
-    final sent = context.tr('Cancellation requested', 'تم طلب الإلغاء');
+    final sent = widget.booking.source == BookingSource.server && widget.booking.payment == PaymentStatus.notCollected
+        ? context.tr('Booking cancelled', 'أُلغي الحجز')
+        : context.tr('Cancellation requested', 'تم طلب الإلغاء');
     try {
       await widget.store.requestCancellation(widget.booking, reason: reason == null ? null : _reasonsEn[reason!]);
       messenger.showSnackBar(SnackBar(content: Text(sent)));

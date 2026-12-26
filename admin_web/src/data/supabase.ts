@@ -111,6 +111,24 @@ async function request(path: string, init: RequestInit = {}): Promise<unknown> {
   return text ? JSON.parse(text) : null;
 }
 
+/**
+ * A link to one private file, valid for a minute. The storage policy "Admin reads all documents"
+ * decides who gets one; the bucket itself is never public.
+ */
+export async function signedUrl(bucket: string, path: string): Promise<string> {
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${await token()}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ expiresIn: 60 }),
+  });
+  if (!res.ok) throw await readError(res);
+  return `${SUPABASE_URL}/storage/v1${(await res.json()).signedURL}`;
+}
+
+/** Adds one row. */
+export const insert = (table: string, values: object) =>
+  request(table, { method: 'POST', body: JSON.stringify(values), headers: { Prefer: 'return=minimal' } });
+
 /** Rows of a table or view. `query` is PostgREST syntax, e.g. "select=*&order=created_at.desc". */
 export const select = <T = Record<string, any>>(table: string, query = 'select=*') =>
   request(`${table}?${query}`) as Promise<T[]>;

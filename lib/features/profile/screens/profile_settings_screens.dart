@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/widgets/backend_state.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
@@ -77,7 +78,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     } on AuthException catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.message)));
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('$e')));
+      if (mounted) messenger.showSnackBar(SnackBar(content: Text(backendMessage(context, e))));
     } finally {
       if (mounted) setState(() => saving = false);
     }
@@ -275,10 +276,10 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
         const SizedBox(height: 12),
         SectionCard(
           title: context.tr('Delete account', 'حذف الحساب'),
-          trailing: ConfigTag(context.tr('Needs server function', 'يتطلب وظيفة خادم')),
+          trailing: ConfigTag(context.tr('Not available yet', 'غير متاح بعد')),
           children: [
-            Text(context.tr('Deleting an account and its data must run on the server. This is not available in the app yet.',
-                'يجب أن يتم حذف الحساب وبياناته على الخادم. هذا غير متاح في التطبيق بعد.'),
+            Text(context.tr('You can’t delete your account from the app yet.',
+                'لا يمكنك حذف حسابك من التطبيق بعد.'),
                 style: JsType.of(context, JsText.bodyM, color: c.textSecondary)),
           ],
         ),
@@ -330,7 +331,7 @@ class HelpSupportScreen extends StatelessWidget {
         const SizedBox(height: 12),
         SectionCard(title: context.tr('Contact us', 'تواصل معنا'), children: [
           if (email == null)
-            Align(alignment: AlignmentDirectional.centerStart, child: ConfigTag(context.tr('Support email to be configured', 'بريد الدعم قيد الإعداد')))
+            Align(alignment: AlignmentDirectional.centerStart, child: ConfigTag(context.tr('No support email yet', 'لا يوجد بريد دعم بعد')))
           else
             SelectableText(email, style: JsType.of(context, JsText.labelL)),
           const SizedBox(height: 6),

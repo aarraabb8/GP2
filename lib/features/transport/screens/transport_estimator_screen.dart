@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/data/backend.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
@@ -135,8 +136,8 @@ class _TransportEstimatorScreenState extends State<TransportEstimatorScreen> {
                 ),
               ),
           ],
-          const Divider(height: 28),
-          ListTile(
+          if (Backend.showsSamples) const Divider(height: 28),
+          if (Backend.showsSamples) ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.storefront_outlined, color: c.textBrand),
             title: Text(context.tr('Local drivers & 4x4s (demo listings)', 'سائقون محليون وسيارات دفع رباعي (قوائم تجريبية)')),

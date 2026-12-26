@@ -67,6 +67,22 @@ class _HomeScreenState extends State<HomeScreen> {
   List<GroupTrip> _trips = const [];
   bool _loadingTrips = false, _reload = false;
 
+  /// The last read of the trips failed and there is nothing older to show.
+  bool _tripsFailed = false;
+  int? _shellTab;
+
+  /// Home stays alive in the shell: when it is shown again, new trips and
+  /// answers from guides must appear without restarting the app.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final tab = RootShellScope.maybeOf(context)?.index;
+    if (_shellTab != null && _shellTab != tab && tab == RootTab.home.index) _refresh();
+    _shellTab = tab;
+  }
+
+  Future<void> _refresh() => Future.wait([BookingStore.instance.reload(), _loadTrips()]);
+
   void _selectCategory(DiscoverCategory? c) {
     setState(() => _category = c);
     // The experience tiles sit further down: bring the chips into view.
@@ -111,11 +127,18 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final store = BookingStore.instance;
       final list = await store.groupTrips();
-      if (!mounted || !(list.fromServer || DemoMode.isActive)) return;
+      if (!mounted) return;
+      if (!(list.fromServer || DemoMode.isActive)) {
+        setState(() => _tripsFailed = _trips.isEmpty && store.backendUnavailableReason == 'offline');
+        return;
+      }
       final open = [for (final t in list.trips) if (t.start.isAfter(store.now()) && t.seatsLeft > 0) t]..sort((a, b) => a.start.compareTo(b.start));
-      setState(() => _trips = open);
+      setState(() {
+        _trips = open;
+        _tripsFailed = false;
+      });
     } on Object {
-      // The section keeps its "will appear here" notice.
+      if (mounted) setState(() => _tripsFailed = _trips.isEmpty);
     }
   }
 
@@ -172,8 +195,11 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         bottom: false,
         child: JsReadableWidth(
-          child: ListView(
+          child: RefreshIndicator(
+            onRefresh: _refresh,
+            child: ListView(
             controller: _scroll,
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
               signedIn
@@ -221,7 +247,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 onAction: () => _open(const GroupTripsScreen()),
               ),
               const SizedBox(height: 8),
-              if (_trips.isEmpty)
+              if (_trips.isEmpty && _tripsFailed)
+                JsNotice(
+                  tone: JsTone.warning,
+                  icon: Icons.cloud_off_outlined,
+                  title: context.tr('Couldn’t load the trips', 'تعذّر تحميل الرحلات'),
+                  text: context.tr('Check your connection and try again.', 'تحقق من الاتصال وحاول مجددًا.'),
+                  action: context.tr('Try again', 'حاول مجددًا'),
+                  onAction: _refresh,
+                )
+              else if (_trips.isEmpty)
                 JsNotice(
                   tone: JsTone.brand,
                   icon: Icons.groups_2_outlined,
@@ -285,6 +320,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
               ],
             ],
+          ),
           ),
         ),
       ),

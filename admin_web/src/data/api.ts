@@ -11,10 +11,15 @@ import {
 } from './demoData';
 import type {
   Admin, AuditEntry, Booking, CancellationTier, CommissionRule, Dispute, DisputeOutcome, Feedback, Listing,
-  Notice, Permission, PlaceRecord, PolicyVersion, Provider, Review, Role,
+  Notice, Permission, PlaceRecord, PlaceSuggestion, SuggestionStatus, PolicyVersion, Provider, Review, Role,
 } from './types';
 import { ROLE_PERMISSIONS, VERIFICATION_CHECKLIST } from './types';
 import { LiveAdminApi } from './liveApi';
+
+export interface AppSetting {
+  key: string; value: number; category: string; description: string;
+  min?: number; max?: number; isInteger: boolean; updatedAt: string;
+}
 
 export interface AdminState {
   providers: Provider[];
@@ -29,6 +34,10 @@ export interface AdminState {
   policies: PolicyVersion[];
   notices: Notice[];
   admins: Admin[];
+  /** Live only: names of everyone in the audit log who is not an admin. */
+  actorNames?: Record<string, string>;
+  /** Live only: places travellers suggested. */
+  suggestions?: PlaceSuggestion[];
   currentAdmin: Admin;
   mode: 'demo' | 'live';
   /** Live mode only: where sign-in stands. */
@@ -38,6 +47,8 @@ export interface AdminState {
   loadErrors?: string[];
   loading?: boolean;
   loadedAt?: string;
+  /** Live only: app_settings rows (key, value, category, range); changed through update_setting. */
+  appSettings?: AppSetting[];
 }
 
 export type Decision = 'approve' | 'request_changes' | 'reject';
@@ -61,12 +72,15 @@ export interface AdminApi {
   reviewListing(listingId: string, approve: boolean, note?: string): Act;
   /** Live mode: reload everything from the server. */
   refresh?(): Promise<void>;
+  updateSetting?(key: string, value: number): Promise<void>;
   signIn?(email: string, password: string): Promise<void>;
   signOut?(): Promise<void>;
   addBookingNote(bookingId: string, note: string): Act;
   setFeedbackDone(id: string, done: boolean): Act;
   markPlaceChecked(id: string): Act;
   flagPlaceRecheck(id: string): Act;
+  /** Live mode: answer a traveller's place suggestion. */
+  reviewSuggestion?(id: string, status: SuggestionStatus, note?: string): Promise<void>;
   setCommissionRate(scope: CommissionRule['scope'], key: string | undefined, rateBps: number): Act;
   publishPolicy(tiers: CancellationTier[], note: string): Act;
   sendExpiryReminder(providerId: string): Act;

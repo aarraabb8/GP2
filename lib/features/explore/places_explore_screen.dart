@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../core/data/backend.dart';
 import '../../core/theme/js_colors.dart';
 import '../../core/theme/js_typography.dart';
 import '../../core/widgets/js_components.dart';
 import '../../core/widgets/v5_kit.dart';
+import '../bookings/screens/group_trips_screen.dart' show GroupTripsScreen;
 import '../discover/data/discover_store.dart';
 import '../discover/models/discover_item.dart';
 import '../discover/widgets/category_widgets.dart';
@@ -188,7 +190,10 @@ class _PlacesExploreScreenState extends State<PlacesExploreScreen> {
           (Icons.diamond_outlined, context.tr('Hidden gems', 'جواهر خفية'), () => _push(const HiddenGemsScreen())),
           (Icons.map_outlined, context.tr('Map', 'الخريطة'), () => _push(const ExploreMapScreen())),
           (Icons.restaurant_outlined, context.tr('Food', 'الأكل'), () => _push(const RestaurantsScreen())),
-          (Icons.local_activity_outlined, context.tr('Experiences', 'التجارب'), () => _push(const ExperiencesScreen())),
+          if (Backend.showsSamples)
+            (Icons.local_activity_outlined, context.tr('Experiences', 'التجارب'), () => _push(const ExperiencesScreen()))
+          else
+            (Icons.groups_2_outlined, context.tr('Guides’ trips', 'رحلات المرشدين'), () => _push(const GroupTripsScreen())),
           (Icons.directions_bus_outlined, context.tr('Getting around', 'التنقّل'), () => _push(const GettingThereScreen())),
         ]),
       ]);

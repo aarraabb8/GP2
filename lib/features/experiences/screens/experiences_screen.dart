@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/data/backend.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
@@ -25,7 +26,9 @@ class _ExperiencesScreenState extends State<ExperiencesScreen> {
   _Sort sort = _Sort.recommended;
 
   List<ExperienceData> get _items {
+    // These are samples with made-up prices and ratings.
     final list = demoExperiences
+        .where((e) => Backend.showsSamples)
         .where((e) => category == 'All' || e.category == category)
         .toList();
     switch (sort) {

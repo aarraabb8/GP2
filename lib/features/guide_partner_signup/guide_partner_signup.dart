@@ -3,6 +3,8 @@ import 'package:file_picker/file_picker.dart';
 import '../../core/widgets/js_back_button.dart';
 import '../../core/widgets/js_components.dart';
 import '../../core/theme/js_palette.dart';
+import '../../core/data/backend.dart';
+import 'data/registration_remote.dart';
 
 part 'models/signup_draft.dart';
 part 'screens/guide_profile_screen.dart';
@@ -18,8 +20,9 @@ part 'screens/guide_resubmit_documents_screen.dart';
 part 'screens/partner_under_review_screen.dart';
 part 'screens/partner_action_required_screen.dart';
 
-// JordanSide A3 – Guide & Partner sign-up (UI and local demo flow).
-// No API calls, admin approval, or remote document uploads are performed.
+// JordanSide A3 – Guide & Partner sign-up. "Submit for review" uploads the
+// documents and sends the application to the server (RegistrationRemote) for a
+// signed-in account; the admin decides in admin_web and the applicant is notified.
 Color get _bg => JsPalette.canvas;
 Color get _ink => JsPalette.text;
 Color get _clay => JsPalette.primary;
@@ -33,10 +36,12 @@ class GuidePartnerSignupScreen extends StatefulWidget {
     super.key,
     required this.role,
     this.onBackToSignIn,
+    this.remote = const SupabaseRegistrationRemote(),
   });
 
   final SignupRole role;
   final VoidCallback? onBackToSignIn;
+  final RegistrationRemote remote;
 
   @override
   State<GuidePartnerSignupScreen> createState() =>
@@ -47,6 +52,28 @@ class GuidePartnerSignupScreen extends StatefulWidget {
 /// saved (service names, document names) stay English; only the display
 /// is translated, through [_GuidePartnerSignupScreenState._t].
 const Map<String, String> _signupAr = {
+  'Approved': 'معتمد',
+  'Under review': 'قيد المراجعة',
+  'Sent to JordanSide': 'أُرسل إلى جوردن سايد',
+  'APPLICATION SENT': 'تم إرسال الطلب',
+  'Sending…': 'جارٍ الإرسال…',
+  'Application approved': 'تم اعتماد الطلب',
+  'Application sent': 'تم إرسال الطلب',
+  'An admin approved your application. Open provider mode from your Account.': 'اعتمد المشرف طلبك. افتح وضع المزوّد من حسابك.',
+  'Done': 'تم',
+  'An admin checks these documents before approving your account.': 'تراجع الإدارة هذه الوثائق قبل اعتماد حسابك.',
+  'These service details are not sent with the application yet. The admin reviews your contact details and documents.':
+      'تفاصيل الخدمة هذه لا تُرسل مع الطلب بعد. تراجع الإدارة بيانات التواصل والوثائق.',
+  'Tourist guide licence': 'رخصة مرشد سياحي',
+  'An admin at JordanSide reviews your profile and documents. You get a notification with the decision.': 'سيراجع مشرف في جوردن سايد ملفك ووثائقك. سيصلك إشعار بالقرار.',
+  'The file is larger than 10 MB. Choose a smaller one.': 'حجم الملف أكبر من 10 ميغابايت. اختر ملفاً أصغر.',
+  'Choose the documents again, then send.': 'اختر الوثائق مرة أخرى، ثم أرسل.',
+  'You already have an application waiting for review.': 'لديك طلب ينتظر المراجعة بالفعل.',
+  'Sign in or create an account first, then send the application. Your answers stay on this page until you leave it.': 'سجّل الدخول أو أنشئ حساباً أولاً، ثم أرسل الطلب. تبقى إجاباتك في هذه الصفحة حتى تغادرها.',
+  'Nothing was sent to an admin yet. Your answers stay on this device.': 'لم يُرسل شيء إلى المشرف بعد. تبقى إجاباتك على هذا الجهاز.',
+  'No connection. Your answers are kept; try again.': 'لا يوجد اتصال. إجاباتك محفوظة؛ حاول مرة أخرى.',
+  'The server could not take the application. Try again later.': 'تعذّر على الخادم استلام الطلب. حاول لاحقاً.',
+  'No reason was given.': 'لم يُذكر سبب.',
   'Not sent yet': 'لم يُرسَل بعد',
   'Not approved': 'لم يُعتمد',
   'Action required': 'مطلوب إجراء',
@@ -125,8 +152,8 @@ const Map<String, String> _signupAr = {
   'National ID': 'الهوية الوطنية',
   'Portfolio photos or videos': 'صور أو مقاطع من أعمالك',
   'Certifications': 'الشهادات',
-  'Once guide sign-up is connected, an admin will review your application. You can publish trips after approval.':
-      'عند ربط تسجيل المرشدين، ستراجع الإدارة طلبك. يمكنك نشر الرحلات بعد الاعتماد.',
+  'An admin reviews your application. You can publish trips after approval.':
+      'تراجع الإدارة طلبك. يمكنك نشر الرحلات بعد الاعتماد.',
   'Transport company': 'شركة نقل',
   'Independent driver': 'سائق مستقل',
   'Food vendor': 'مزوّد طعام',
@@ -185,10 +212,117 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
 
   void _refresh(VoidCallback update) => setState(update);
 
+  /// The application reached the server.
+  bool sent = false;
+
+  /// Why the last send failed, when it did.
+  BackendIssue? sendIssue;
+  bool sending = false;
+  RegistrationState? serverState;
+
   @override
   void initState() {
     super.initState();
     draft = SignupDraft(widget.role);
+    if (Backend.isSignedIn) _loadLatest();
+  }
+
+  /// A signed-in user who already applied sees where the request stands.
+  Future<void> _loadLatest() async {
+    try {
+      final latest = await widget.remote.latest();
+      if (!mounted || latest == null) return;
+      setState(() {
+        serverState = latest.state;
+        sent = true;
+        // The new documents go to the same kind of service as before.
+        if (!guide) {
+          draft.partnerKind = latest.type == ApplicantType.food ? PartnerKind.foodVendor : PartnerKind.independentDriver;
+        }
+        if (latest.state == RegistrationState.rejected) {
+          draft.status = ApplicationStatus.changesRequested;
+          draft.adminFeedback = latest.reason?.trim().isNotEmpty == true ? latest.reason! : 'No reason was given.';
+        } else {
+          draft.status = ApplicationStatus.pending;
+        }
+      });
+    } on BackendFailure {
+      // Nothing known: the form stays open.
+    }
+  }
+
+  ApplicantType get _applicantType => guide
+      ? ApplicantType.guide
+      : switch (draft.partnerKind) {
+          PartnerKind.foodVendor || PartnerKind.homeCook => ApplicantType.food,
+          _ => ApplicantType.transport,
+        };
+
+  static List<String> _list(TextEditingController c) =>
+      c.text.split(RegExp(r'[,،]')).map((x) => x.trim()).where((x) => x.isNotEmpty).toList();
+
+  /// What the server stores. Service title, price and pricing unit have no
+  /// column on the server, so they are not sent and the app never says they were saved.
+  RegistrationApplication? _application() {
+    final files = <RegistrationFile>[];
+    for (final e in draft.documents.entries) {
+      final bytes = e.value.bytes;
+      if (bytes == null) return null;
+      files.add(RegistrationFile(kind: e.key, fileName: e.value.name, bytes: bytes));
+    }
+    final name = draft.businessName.text.trim().isNotEmpty ? draft.businessName.text.trim() : draft.contactName.text.trim();
+    return RegistrationApplication(
+      type: _applicantType,
+      files: files,
+      bio: draft.bio.text.trim(),
+      languages: {..._list(draft.languages), ..._list(draft.tripLanguages)}.toList(),
+      specialities: _list(draft.specialties),
+      regions: _list(draft.preferredArea),
+      offersFood: draft.services.contains('Local food experiences'),
+      offersTransport: draft.services.contains('Transport service'),
+      businessName: name,
+      region: draft.operatingArea.text.trim(),
+    );
+  }
+
+  Future<void> _send() async {
+    final application = _application();
+    if (application == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_t('Choose the documents again, then send.'))),
+      );
+      return;
+    }
+    setState(() => sending = true);
+    try {
+      await widget.remote.submit(application);
+      if (!mounted) return;
+      setState(() {
+        sending = false;
+        sent = true;
+        sendIssue = null;
+        serverState = RegistrationState.pending;
+        resubmitting = false;
+        draft.status = ApplicationStatus.pending;
+      });
+    } on BackendFailure catch (e) {
+      if (!mounted) return;
+      setState(() {
+        sending = false;
+        sent = false;
+        sendIssue = e.issue;
+        // Signed out: show the "sign in first" page; the answers stay here.
+        if (e.issue == BackendIssue.signedOut) draft.status = ApplicationStatus.pending;
+      });
+      if (e.issue == BackendIssue.signedOut) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(e.issue == BackendIssue.refused && e.message != null
+            ? _t(e.message!)
+            : e.issue == BackendIssue.offline
+                ? _t('No connection. Your answers are kept; try again.')
+                : _t('The server could not take the application. Try again later.')),
+      ));
+    }
   }
 
   @override
@@ -206,14 +340,20 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
         type: FileType.custom,
         allowedExtensions: photo
             ? ['jpg', 'jpeg', 'png', 'webp']
-            : (key == 'Portfolio photos or videos'
-                  ? ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'mp4', 'mov']
-                  : ['pdf', 'jpg', 'jpeg', 'png', 'webp']),
-        withData: false,
+            // The server's documents bucket takes only PDF, JPEG and PNG.
+            : registrationFileTypes,
+        withData: !photo,
       );
 
       if (!mounted || result == null || result.files.isEmpty) return;
 
+      final picked = result.files.single;
+      if (!photo && picked.size > registrationMaxBytes) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(_t('The file is larger than 10 MB. Choose a smaller one.'))),
+        );
+        return;
+      }
       setState(() {
         if (photo) {
           draft.photoName = result.files.single.name;
@@ -266,7 +406,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
         return;
       }
 
-      setState(() => draft.status = ApplicationStatus.pending);
+      _send();
     } else {
       setState(() => step++);
     }
@@ -302,7 +442,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
     final changes = draft.status == ApplicationStatus.changesRequested;
 
     final title = pending
-        ? 'Not sent yet'
+        ? (sent ? (serverState == RegistrationState.approved ? 'Approved' : 'Under review') : 'Not sent yet')
         : changes
         ? (guide ? 'Not approved' : 'Action required')
         : guide
@@ -315,7 +455,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
           ][step];
 
     final subtitle = pending
-        ? 'Saved on this device only'
+        ? (sent ? 'Sent to JordanSide' : 'Saved on this device only')
         : changes
         ? 'Please review the admin feedback'
         : guide
@@ -388,7 +528,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                     Text(
                       pending
                           // Nothing is sent yet, so it must not say "submitted".
-                          ? _t('APPLICATION NOT SENT')
+                          ? _t(sent ? 'APPLICATION SENT' : 'APPLICATION NOT SENT')
                           : changes
                           ? _t('APPLICATION UPDATE')
                           : stepLabel,
@@ -438,7 +578,9 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                   width: double.infinity,
                   height: 51,
                   child: ElevatedButton(
-                    onPressed: pending
+                    onPressed: sending
+                        ? null
+                        : pending
                         ? backToSignIn
                         : changes
                         ? () => setState(() {
@@ -457,9 +599,11 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
                     ),
                     child: Text(
                       _t(pending
-                          ? 'Back to sign in'
+                          ? (Backend.isSignedIn ? 'Done' : 'Back to sign in')
                           : changes
                           ? 'Resubmit documents'
+                          : sending
+                          ? 'Sending…'
                           : step == lastStep
                           ? 'Submit for review'
                           : 'Continue'),
@@ -667,6 +811,8 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
         Text(
           _t(rejected
               ? (guide ? 'Application needs changes' : 'Documents need changes')
+              : sent
+              ? (serverState == RegistrationState.approved ? 'Application approved' : 'Application sent')
               : 'Application not sent'),
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -680,7 +826,13 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
           _t(rejected
               ? 'Please review the feedback and resubmit.'
               // Sign-up has no backend yet: say so instead of promising a review.
-              : 'Guide and partner sign-up is not connected to JordanSide yet, so nothing was sent to an admin and no one will review it. Your answers stay on this device.'),
+              : sent
+              ? (serverState == RegistrationState.approved
+                  ? 'An admin approved your application. Open provider mode from your Account.'
+                  : 'An admin at JordanSide reviews your profile and documents. You get a notification with the decision.')
+              : sendIssue == BackendIssue.signedOut
+              ? 'Sign in or create an account first, then send the application. Your answers stay on this page until you leave it.'
+              : 'Nothing was sent to an admin yet. Your answers stay on this device.'),
           textAlign: TextAlign.center,
           style: TextStyle(color: _muted, fontSize: 12, height: 1.5),
         ),

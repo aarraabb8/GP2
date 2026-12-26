@@ -37,7 +37,9 @@ class _SavedScreenState extends State<SavedScreen> {
           .where((p) => DiscoverStore.instance.isSaved(p.id)).toList();
         return Column(children: [
           if (items.isEmpty) Padding(padding: EdgeInsets.all(30),
-            child: Text(context.tr('No saved places in this category', 'لا أماكن محفوظة في هذه الفئة'), style: TextStyle(color: soft))),
+            child: Text(category == null
+                ? context.tr('No saved places yet. Tap the heart on a place to keep it here.', 'لا أماكن محفوظة بعد. اضغط القلب على أي مكان ليُحفظ هنا.')
+                : context.tr('No saved places in this category', 'لا أماكن محفوظة في هذه الفئة'), style: TextStyle(color: soft))),
           ...items.map((p) => PlaceTile(place: p, onOpen: () => Navigator.push(context,
             MaterialPageRoute(builder: (_) => PlaceDetailsScreen(place: p))))),
         ]);

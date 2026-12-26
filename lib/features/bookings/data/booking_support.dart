@@ -36,6 +36,9 @@ class GuideRequest {
 
   bool get isOpen => status == BookingStatus.awaitingGuide;
 
+  /// Accepted and still to come: belongs in the guide's schedule.
+  bool isScheduled(DateTime now) => status == BookingStatus.confirmed && start.isAfter(now);
+
   factory GuideRequest.fromJson(Map<String, Object?> j) {
     final b = Booking.fromJson(j);
     return GuideRequest(
@@ -44,7 +47,8 @@ class GuideRequest {
       titleAr: b.titleAr,
       start: b.start,
       participants: b.participants,
-      status: b.status,
+      // The booking row keeps its status when the traveller cancels.
+      status: b.cancellation != null && b.cancellation!.status != CancellationStatus.rejected ? BookingStatus.cancelled : b.status,
       createdAt: b.createdAt,
       services: b.services,
       notes: b.notes,
@@ -93,7 +97,7 @@ class SupabaseBookingSupport implements BookingSupport {
   Future<List<GuideRequest>> guideRequests() => Backend.asUser((db) async {
         final rows = await db
             .from('app_bookings')
-            .select()
+            .select('*, cancellation:booking_cancellations(*)')
             .eq('guide_id', db.auth.currentUser!.id)
             .eq('model', 'private_guide')
             .order('created_at', ascending: false)

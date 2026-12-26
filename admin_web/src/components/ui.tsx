@@ -128,9 +128,9 @@ export const fmtDateTime = (iso: string) =>
 export const providerTypeLabel = (ty: string) => t(ty === 'licensed_guide' ? 'Licensed guide' : ty === 'business' ? 'Tourism business' : ty === 'transport' ? 'Transport provider' : ty === 'food' ? 'Food provider' : 'Local host');
 
 export const docLabel = (k: string) =>
-  t(({ identity: 'National ID', mota_guide_licence: 'MoTA guide licence', commercial_registration: 'Commercial registration', tourism_approval: 'Tourism approval', venue_licence: 'Venue licence' } as Record<string, string>)[k] ?? k);
+  t(({ identity: 'National ID', mota_guide_licence: 'MoTA guide licence', commercial_registration: 'Commercial registration', tourism_approval: 'Tourism approval', venue_licence: 'Venue licence', 'national id': 'National ID', 'portfolio photos or videos': 'Portfolio photos or videos', certifications: 'Certifications', 'driver license': 'Driver license', 'vehicle registration': 'Vehicle registration', 'vehicle insurance': 'Vehicle insurance', 'business registration': 'Business registration', 'food safety certificate': 'Food safety certificate' } as Record<string, string>)[k] ?? k);
 
-export const adminName = (id: string, admins: { id: string; name: string }[]) => admins.find((a) => a.id === id)?.name ?? id;
+export const adminName = (id: string, admins: { id: string; name: string }[], others?: Record<string, string>) => admins.find((a) => a.id === id)?.name ?? others?.[id] ?? id;
 
 /* ───────────── Timeline ───────────── */
 

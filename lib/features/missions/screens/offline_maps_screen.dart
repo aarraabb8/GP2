@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/js_colors.dart';
@@ -28,7 +29,8 @@ class _OfflineMapsScreenState extends State<OfflineMapsScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(_load());
+    // A browser has no device storage for maps, and asking for it throws.
+    if (!kIsWeb) unawaited(_load());
   }
 
   Future<void> _load() async {

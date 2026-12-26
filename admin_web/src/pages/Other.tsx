@@ -73,7 +73,7 @@ export function Overview() {
         </Card>
       </div>
       <Card title={t('Recent activity')} right={<a className="link" href="#audit">{t('Full audit log')} →</a>}>
-        <Timeline empty={t('No admin actions yet.')} items={s.audit.slice(0, 6).map((a) => ({ at: a.at, title: <><code>{a.action}</code> · {a.target}</>, detail: `${adminName(a.actor, s.admins)}${a.details ? ` — ${a.details}` : ''}` }))} />
+        <Timeline empty={t('No admin actions yet.')} items={s.audit.slice(0, 6).map((a) => ({ at: a.at, title: <><code>{a.action}</code> · {a.target}</>, detail: `${adminName(a.actor, s.admins, s.actorNames)}${a.details ? ` — ${a.details}` : ''}` }))} />
       </Card>
     </>
   );
@@ -126,18 +126,20 @@ export function Providers() {
 /** Writes a message into the outbox. Nothing is sent until a messaging service exists. */
 export function MessageForm({ to }: { to: Pick<Notice, 'toKind' | 'toLabel' | 'related'> }) {
   const allowed = useCan('notify');
+  const { mode } = useAdminState();
+  const live = mode === 'live';
   const { run } = useFeedback();
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   if (!allowed) return <p className="muted small"><Icon name="lock" size={14} /> {t('Your role cannot send messages.')}</p>;
   return (
     <div className="stack">
-      <input aria-label={t('Subject')} placeholder={t('Subject')} value={subject} onChange={(e) => setSubject(e.target.value)} />
-      <textarea aria-label={t('Message')} placeholder={t('Message to {name}', { name: to.toLabel })} value={body} onChange={(e) => setBody(e.target.value)} />
+      <input aria-label={t('Subject')} placeholder={t('Subject')} maxLength={live ? 120 : undefined} value={subject} onChange={(e) => setSubject(e.target.value)} />
+      <textarea aria-label={t('Message')} placeholder={t('Message to {name}', { name: to.toLabel })} maxLength={live ? 2000 : undefined} value={body} onChange={(e) => setBody(e.target.value)} />
       <div className="row end">
         <button className="btn btn-primary btn-sm" disabled={!subject.trim() || !body.trim()}
-          onClick={() => run(() => api.sendMessage(to, subject, body), t('Message queued — see Notifications')) && (setSubject(''), setBody(''))}>
-          <Icon name="bell" size={14} /> {t('Queue message')}
+          onClick={() => run(() => api.sendMessage(to, subject, body), live ? t('Message sent — it shows in their notifications in the app') : t('Message queued — see Notifications')) && (setSubject(''), setBody(''))}>
+          <Icon name="bell" size={14} /> {live ? t('Send message') : t('Queue message')}
         </button>
       </div>
     </div>
@@ -178,14 +180,16 @@ export function ProviderDetail({ id }: { id: string }) {
           <table>
             <thead><tr><th>{t('Document')}</th><th>{t('Number')}</th><th>{t('Expires')}</th><th /></tr></thead>
             <tbody>{p.documents.map((d) => (
-              <tr key={d.kind}><td>{docLabel(d.kind)}</td><td>{d.number ?? '—'}</td><td className={d.expiresOn && hasExpiredDocument({ ...p, documents: [d] }) ? 'bad' : ''}>{fmtDate(d.expiresOn)}</td>
-                <td className="right"><button className="btn btn-ghost btn-sm" disabled={!can(s.currentAdmin.role, 'verify')} onClick={() => run(() => api.viewDocument(p.id, d.kind), t('Document view logged'))}>{t('View')}</button></td></tr>
+              <tr key={d.storageRef || d.kind}><td>{docLabel(d.kind)}</td><td>{d.number ?? '—'}</td><td className={d.expiresOn && hasExpiredDocument({ ...p, documents: [d] }) ? 'bad' : ''}>{fmtDate(d.expiresOn)}</td>
+                <td className="right"><button className="btn btn-ghost btn-sm" disabled={!can(s.currentAdmin.role, 'verify')} onClick={() => run(() => api.viewDocument(p.id, s.mode === 'live' ? d.storageRef : d.kind), s.mode === 'live' ? t('Document opened in a new tab') : t('Document view logged'))} hidden={s.mode === 'live' && !d.storageRef}>{t('View')}</button></td></tr>
             ))}</tbody>
           </table>
         </Card>
         <Card title={t('Badge shown to tourists')} className="side">
           {p.status === 'approved'
-            ? <p><strong>{providerTypeLabel(p.type)}</strong> · {t('checked by JordanSide on {date}', { date: fmtDate(p.approvedAt) })}</p>
+            ? s.mode === 'live'
+              ? <p className="muted">{t('The server stores no approval date. The app shows “Licence not verified” until the licence itself is marked verified in the database; there is no button for that yet.')}</p>
+              : <p><strong>{providerTypeLabel(p.type)}</strong> · {t('checked by JordanSide on {date}', { date: fmtDate(p.approvedAt) })}</p>
             : <p className="muted">{t('Not visible to tourists')} ({statusLabel(p.status)}).</p>}
           {p.lastDecisionReason && <p className="small muted">{t('Last reason')}: “{p.lastDecisionReason}”</p>}
         </Card>
@@ -205,7 +209,7 @@ export function ProviderDetail({ id }: { id: string }) {
         </Card>
       </div>
       <Card title={t('History')}>
-        <Timeline empty={t('No admin actions yet.')} items={history.map((h) => ({ at: h.at, title: <><code>{h.action}</code> · {adminName(h.actor, s.admins)}</>, detail: h.details }))} />
+        <Timeline empty={t('No admin actions yet.')} items={history.map((h) => ({ at: h.at, title: <><code>{h.action}</code> · {adminName(h.actor, s.admins, s.actorNames)}</>, detail: h.details }))} />
       </Card>
     </>
   );
@@ -219,7 +223,7 @@ export function Listings() {
   const { run, confirm } = useFeedback();
   const name = (id: string) => providers.find((p) => p.id === id)?.displayName ?? id;
   const reject = async (id: string, title: string) => {
-    const reason = await confirm({ title: t('Reject “{title}”?', { title }), body: t('Tourists will not see it. The guide is told the reason.'), confirmLabel: t('Reject'), danger: true, needReason: true });
+    const reason = await confirm({ title: t('Reject “{title}”?', { title }), body: t('Tourists will not see it. The reason is saved on the trip.'), confirmLabel: t('Reject'), danger: true, needReason: true });
     if (reason !== null) run(() => api.reviewListing(id, false, reason), t('Trip rejected'));
   };
   const suspend = async (id: string, title: string) => {
@@ -351,7 +355,7 @@ export function BookingDetail({ id }: { id: string }) {
             <dt>{t('Trip date')}</dt><dd>{fmtDate(b.date)}</dd>
             <dt>{t('Seats')}</dt><dd>{b.seats}</dd>
             <dt>{t('Gross')}</dt><dd>JOD {b.grossJod} <span className="muted small">({t('paid to the organizer on the day')})</span></dd>
-            <dt>{t('Commission')}</dt><dd>{c ? `JOD ${c.amountJod.toFixed(2)} · ${c.rateBps / 100}% (${t('not collected')})` : t('None — booking not confirmed')}</dd>
+            <dt>{t('Commission')}</dt><dd>{c ? `JOD ${c.amountJod.toFixed(2)} · ${c.rateBps / 100}% (${t('not collected')})` : s.rules.length === 0 ? t('No commission rate is stored on the server yet.') : t('None — booking not confirmed')}</dd>
           </dl>
         </Card>
         <Card title={t('Cancellation policy v{n}', { n: b.policyVersion })} className="side">
@@ -383,21 +387,21 @@ export function BookingDetail({ id }: { id: string }) {
 /* ───────────── Audit log ───────────── */
 
 export function AuditLog() {
-  const { audit, admins } = useAdminState();
+  const { audit, admins, actorNames, mode } = useAdminState();
   const [q, setQ] = useState('');
   const rows = audit.filter((a) => `${a.action} ${a.target} ${a.actor} ${a.details}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <>
-      <PageHeader title={t('Audit log')} sub={t('Append-only: who did what, when, to which record. It cannot be edited from here.')}
+      <PageHeader title={t('Audit log')} sub={mode === 'live' ? t('Written by the server for every change to its tables (latest 200). Trips, app bookings and feedback are not logged yet.') : t('Append-only: who did what, when, to which record. It cannot be edited from here.')}
         right={<>
           <input type="search" aria-label={t('Search actions, targets, admins')} placeholder={t('Search actions, targets, admins')} value={q} onChange={(e) => setQ(e.target.value)} />
-          <ExportButton kind="audit" header={['time', 'admin_id', 'admin', 'action', 'target', 'details']} rows={() => rows.map((a) => [a.at, a.actor, adminName(a.actor, admins), a.action, a.target, a.details])} />
+          <ExportButton kind="audit" header={['time', 'admin_id', 'admin', 'action', 'target', 'details']} rows={() => rows.map((a) => [a.at, a.actor, adminName(a.actor, admins, actorNames), a.action, a.target, a.details])} />
         </>} />
       <Card>
         {rows.length === 0 ? <Empty text={t('No entries match.')} /> : (
           <table>
             <thead><tr><th>{t('Time')}</th><th>{t('Admin')}</th><th>{t('Action')}</th><th>{t('Target')}</th><th>{t('Details')}</th></tr></thead>
-            <tbody>{rows.map((a) => <tr key={a.id}><td className="nowrap">{a.at.replace('T', ' ')}</td><td className="nowrap">{adminName(a.actor, admins)}</td><td><code>{a.action}</code></td><td>{a.target}</td><td>{a.details}</td></tr>)}</tbody>
+            <tbody>{rows.map((a) => <tr key={a.id}><td className="nowrap">{a.at.replace('T', ' ')}</td><td className="nowrap">{adminName(a.actor, admins, actorNames)}</td><td><code>{a.action}</code></td><td>{a.target}</td><td>{a.details}</td></tr>)}</tbody>
           </table>
         )}
       </Card>

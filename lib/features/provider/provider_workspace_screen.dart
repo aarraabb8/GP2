@@ -15,8 +15,10 @@ import '../bookings/screens/guide_trips_screen.dart';
 import '../bookings/screens/trip_day_screens.dart';
 import '../bookings/models/booking.dart';
 import '../rewards/widgets/reward_widgets.dart' show MenuRow;
+import '../authentication/screens/welcome_screen.dart' show openProviderSignup;
 import '../map/data/map_points.dart';
 import '../map/widgets/meeting_point_picker.dart';
+import 'provider_access.dart';
 
 /// Provider workspace (Figma V5 · page 21, W1–W12).
 ///
@@ -39,6 +41,12 @@ class _ProviderWorkspaceScreenState extends State<ProviderWorkspaceScreen> {
   TripList? _trips;
   Object? _error;
 
+  /// Null for guests and the demo, and until the server answered.
+  ProviderAccess? _access;
+
+  /// Private requests to this guide. They are bookings without a listing.
+  List<GuideRequest> _requests = const [];
+
   @override
   void initState() {
     super.initState();
@@ -47,10 +55,14 @@ class _ProviderWorkspaceScreenState extends State<ProviderWorkspaceScreen> {
 
   Future<void> _load() async {
     try {
+      final access = await ProviderAccessDesk.source?.load();
       final t = await _store.myGuideTrips();
+      final requests = await BookingHelpDesk.support?.guideRequests() ?? const <GuideRequest>[];
       if (mounted) {
         setState(() {
+          _access = access;
           _trips = t;
+          _requests = requests;
           _error = null;
         });
       }
@@ -63,6 +75,49 @@ class _ProviderWorkspaceScreenState extends State<ProviderWorkspaceScreen> {
     await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => w));
     _load();
   }
+
+  /// The tools below need an approved guide account. A suspended guide keeps
+  /// them, because travellers may already have booked.
+  bool get _blocked => switch (_access) {
+        null || ProviderAccess.guideApproved || ProviderAccess.guideSuspended => false,
+        _ => true,
+      };
+
+  Widget _accessNotice(BuildContext context) => switch (_access) {
+        ProviderAccess.guidePending => JsNotice(
+            tone: JsTone.warning,
+            icon: Icons.schedule,
+            title: context.tr('Your guide application is under review', 'طلبك كمرشد قيد المراجعة'),
+            text: context.tr('An admin checks your documents. You get a notification with the decision, then you can publish trips here.',
+                'تراجع الإدارة وثائقك. يصلك إشعار بالقرار، وبعدها تنشر رحلاتك من هنا.'),
+          ),
+        ProviderAccess.guideRejected => JsNotice(
+            tone: JsTone.danger,
+            icon: Icons.priority_high,
+            title: context.tr('Your guide application was not approved', 'لم تتم الموافقة على طلبك كمرشد'),
+            text: context.tr('Open the application to read the reason and send new documents.', 'افتح الطلب لقراءة السبب وإرسال وثائق جديدة.'),
+            action: context.tr('Open the application', 'افتح الطلب'),
+            onAction: () => openProviderSignup(context),
+          ),
+        ProviderAccess.partner => JsNotice(
+            tone: JsTone.info,
+            icon: Icons.storefront_outlined,
+            title: context.tr('Transport and food tools are not open yet', 'أدوات النقل والطعام غير متاحة بعد'),
+            text: context.tr('JordanSide has your provider account. Offering rides or meals to travellers is not available in the app yet.',
+                'حسابك كمزوّد محفوظ لدى JordanSide. عرض خدمات النقل أو الطعام للمسافرين غير متاح في التطبيق بعد.'),
+            action: context.tr('See my application', 'عرض طلبي'),
+            onAction: () => openProviderSignup(context),
+          ),
+        _ => JsNotice(
+            tone: JsTone.brand,
+            icon: Icons.badge_outlined,
+            title: context.tr('Provider mode is for approved guides', 'وضع المزوّد للمرشدين المعتمدين'),
+            text: context.tr('Apply once with your documents. After an admin approves you, you publish trips and answer requests here.',
+                'قدّم طلبك مع وثائقك مرة واحدة. بعد موافقة الإدارة تنشر رحلاتك وترد على الطلبات من هنا.'),
+            action: context.tr('Join as a provider', 'انضم كمزوّد'),
+            onAction: () => openProviderSignup(context),
+          ),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -88,14 +143,23 @@ class _ProviderWorkspaceScreenState extends State<ProviderWorkspaceScreen> {
       );
     } else if (_trips == null) {
       body = const Center(child: CircularProgressIndicator());
+    } else if (_blocked) {
+      return Scaffold(
+        backgroundColor: c.canvas,
+        appBar: JsTopBar(title: context.tr('Provider mode', 'وضع المزوّد')),
+        body: RefreshIndicator(
+          onRefresh: _load,
+          child: ListView(padding: const EdgeInsets.all(20), children: [_accessNotice(context)]),
+        ),
+      );
     } else {
       body = RefreshIndicator(
         onRefresh: _load,
         child: switch (_tab) {
-          0 => _Today(trips: _trips!, store: _store, onRequests: () => setState(() => _tab = 1), onOpen: (t) => _push(ManageTripScreen(trip: t, store: _store)), onNew: () => _push(NewListingScreen(store: _store))),
+          0 => _Today(trips: _trips!, requests: _requests, store: _store, onRequests: () => setState(() => _tab = 1), onOpen: (t) => _push(ManageTripScreen(trip: t, store: _store)), onNew: () => _push(NewListingScreen(store: _store))),
           1 => const _Requests(),
           2 => _Listings(trips: _trips!, onOpen: (t) => _push(ManageTripScreen(trip: t, store: _store)), onNew: () => _push(NewListingScreen(store: _store))),
-          3 => _Calendar(trips: _trips!, onOpen: (t) => _push(ManageTripScreen(trip: t, store: _store))),
+          3 => _Calendar(trips: _trips!, requests: _requests, onRequests: () => setState(() => _tab = 1), onOpen: (t) => _push(ManageTripScreen(trip: t, store: _store))),
           _ => _Earnings(trips: _trips!),
         },
       );
@@ -107,13 +171,20 @@ class _ProviderWorkspaceScreenState extends State<ProviderWorkspaceScreen> {
         if (_trips != null && !_trips!.fromServer && !DemoMode.isActive)
           JsPhaseBanner(context.tr('Not connected to JordanSide · listings are saved on this device only and travellers can’t see them',
               'نظام الحجوزات غير متصل · العروض محفوظة على هذا الجهاز فقط ولا يراها المسافرون')),
+        if (_access == ProviderAccess.guideSuspended)
+          JsPhaseBanner(context.tr('Your guide account is suspended · travellers can’t see your trips. Contact JordanSide support.',
+              'حساب المرشد موقوف · لا يرى المسافرون رحلاتك. تواصل مع دعم JordanSide.')),
         Expanded(child: JsReadableWidth(child: body)),
       ]),
       bottomNavigationBar: NavigationBar(
         backgroundColor: c.navBg,
         indicatorColor: c.accent,
         selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
+        onDestinationSelected: (i) {
+          setState(() => _tab = i);
+          // An answer given under Requests changes Today and Calendar.
+          if (i != 1) _load();
+        },
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith((s) => JsType.of(context, JsText.labelM, color: s.contains(WidgetState.selected) ? c.navFg : c.navFgMuted)),
         destinations: [
@@ -128,9 +199,10 @@ class _ProviderWorkspaceScreenState extends State<ProviderWorkspaceScreen> {
 String _date(BuildContext context, DateTime d) => jsDate(context, d);
 
 class _Today extends StatelessWidget {
-  const _Today({required this.trips, required this.store, required this.onOpen, required this.onNew, required this.onRequests});
+  const _Today({required this.trips, required this.requests, required this.store, required this.onOpen, required this.onNew, required this.onRequests});
   final VoidCallback onRequests;
   final TripList trips;
+  final List<GuideRequest> requests;
   final BookingStore store;
   final ValueChanged<GroupTrip> onOpen;
   final VoidCallback onNew;
@@ -141,6 +213,7 @@ class _Today extends StatelessWidget {
     final now = store.now();
     final upcoming = trips.trips.where((t) => t.end.isAfter(now)).toList()..sort((a, b) => a.start.compareTo(b.start));
     final next = upcoming.isEmpty ? null : upcoming.first;
+    final private = requests.where((r) => r.isScheduled(now)).toList()..sort((a, b) => a.start.compareTo(b.start));
     return ListView(padding: const EdgeInsets.all(20), children: [
       JsLabel(_date(context, now), role: JsText.h2),
       const SizedBox(height: 4),
@@ -165,9 +238,26 @@ class _Today extends StatelessWidget {
           );
         },
       ),
+      if (requests.where((r) => r.isOpen).length case final open when open > 0)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: MenuRow(
+            icon: Icons.inbox_outlined,
+            title: context.tr('$open waiting for your answer', arCount(open, one: 'طلب واحد بانتظار ردك', two: 'طلبان بانتظار ردك', few: 'طلبات بانتظار ردك', many: 'طلبًا بانتظار ردك')),
+            subtitle: context.tr('Open requests', 'افتح الطلبات'),
+            onTap: onRequests,
+          ),
+        ),
       AttendanceList(store: store),
+      if (private.isNotEmpty) ...[
+        JsSectionHeader(title: context.tr('Private trips you accepted', 'رحلات خاصة قبلتها')),
+        for (final r in private) _PrivateRow(request: r, onTap: onRequests, withDate: true),
+        const SizedBox(height: 12),
+      ],
       JsSectionHeader(title: context.tr('Next session', 'الجلسة القادمة')),
-      if (next == null)
+      if (next == null && private.isNotEmpty)
+        JsLabel(context.tr('No group trip scheduled.', 'لا رحلة جماعية مجدولة.'), role: JsText.bodyS, color: c.textTertiary)
+      else if (next == null)
         JsNotice(
           tone: JsTone.brand,
           icon: Icons.add_circle_outline,
@@ -194,8 +284,31 @@ class _Today extends StatelessWidget {
   }
 }
 
+/// An accepted private trip in the guide's schedule.
+class _PrivateRow extends StatelessWidget {
+  const _PrivateRow({required this.request, required this.onTap, this.withDate = false});
+  final GuideRequest request;
+  final VoidCallback onTap;
+  final bool withDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final time = TimeOfDay.fromDateTime(request.start).format(context);
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(Icons.person_pin_circle_outlined),
+      title: Text(context.tr(request.titleEn, request.titleAr)),
+      subtitle: Text('${withDate ? '${_date(context, request.start)} · ' : ''}$time · ${context.tr('People: ${request.participants}', 'عدد الأشخاص: ${request.participants}')}'),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
+    );
+  }
+}
+
 Widget _runsBadge(BuildContext context, GroupTrip t) {
   final booked = t.bookedSeats;
+  if (t.reviewStatus == TripReview.pending) return JsBadge(context.tr('Waiting for approval', 'بانتظار الموافقة'), tone: JsTone.warning);
+  if (t.reviewStatus == TripReview.rejected) return JsBadge(context.tr('Not approved', 'لم تتم الموافقة'), tone: JsTone.danger);
   if (!t.published) return JsBadge(context.tr('Paused', 'موقوف'), tone: JsTone.neutral);
   if (booked >= t.capacity) return JsBadge(context.tr('Full', 'مكتمل'), tone: JsTone.info);
   if (booked == 0) return JsBadge(context.tr('No bookings yet', 'لا حجوزات بعد'), tone: JsTone.warning);
@@ -219,6 +332,8 @@ class _TripCard extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               JsLabel(context.tr(t.titleEn, t.titleAr), role: JsText.labelL, maxLines: 2),
               JsLabel('${_date(context, t.start)} · ${context.tr(t.meetingPointEn, t.meetingPointAr)}', role: JsText.bodyS, color: context.js.textSecondary, maxLines: 1),
+              if (t.reviewStatus == TripReview.rejected && t.reviewNote != null)
+                JsLabel('JordanSide: ${bidi(t.reviewNote!)}', role: JsText.bodyS, color: context.js.danger),
             ]),
           ),
         ]),
@@ -279,8 +394,10 @@ class _Listings extends StatelessWidget {
 }
 
 class _Calendar extends StatelessWidget {
-  const _Calendar({required this.trips, required this.onOpen});
+  const _Calendar({required this.trips, required this.requests, required this.onRequests, required this.onOpen});
   final TripList trips;
+  final List<GuideRequest> requests;
+  final VoidCallback onRequests;
   final ValueChanged<GroupTrip> onOpen;
   @override
   Widget build(BuildContext context) {
@@ -288,12 +405,17 @@ class _Calendar extends StatelessWidget {
     for (final t in trips.trips) {
       byDay.putIfAbsent(DateUtils.dateOnly(t.start), () => []).add(t);
     }
-    final days = byDay.keys.toList()..sort();
+    final private = <DateTime, List<GuideRequest>>{};
+    for (final r in requests.where((r) => r.status == BookingStatus.confirmed || r.status == BookingStatus.completed)) {
+      private.putIfAbsent(DateUtils.dateOnly(r.start), () => []).add(r);
+    }
+    final days = {...byDay.keys, ...private.keys}.toList()..sort();
     return ListView(padding: const EdgeInsets.all(20), children: [
       if (days.isEmpty) JsLabel(context.tr('No sessions scheduled.', 'لا جلسات مجدولة.'), role: JsText.bodyM, color: context.js.textSecondary),
       for (final d in days) ...[
         JsLabel(_date(context, d), role: JsText.caps, color: context.js.textTertiary),
-        for (final t in byDay[d]!)
+        for (final r in private[d] ?? const <GuideRequest>[]) _PrivateRow(request: r, onTap: onRequests),
+        for (final t in byDay[d] ?? const <GroupTrip>[])
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.event_outlined),
@@ -305,7 +427,7 @@ class _Calendar extends StatelessWidget {
         const SizedBox(height: 8),
       ],
       const SizedBox(height: 8),
-      JsLabel(context.tr('Blocking days off needs the availability backend (not deployed yet).', 'حجب أيام العطل يحتاج نظام التوفر (غير منشور بعد).'),
+      JsLabel(context.tr('You can’t block days off yet. Decline a request when you are not free.', 'لا يمكنك حجب أيام العطل بعد. ارفض الطلب عندما لا تكون متاحًا.'),
           role: JsText.bodyS, color: context.js.textTertiary),
     ]);
   }
@@ -365,14 +487,19 @@ class _NewListingScreenState extends State<NewListingScreen> {
           MeetingPointPicker(value: _point, onChanged: (p) => setState(() => _point = p)),
           const SizedBox(height: 8),
           JsLabel(
-            context.tr('The meeting point name is copied into the listing. Saving the map pin with the listing needs the listings backend (pending).',
-                'يُنسخ اسم نقطة اللقاء إلى العرض. حفظ الدبوس مع العرض يحتاج نظام العروض (قيد الانتظار).'),
+            context.tr('Only the meeting point name is saved with the trip. The map pin is not saved yet.',
+                'يُحفظ اسم نقطة اللقاء فقط مع الرحلة. دبوس الخريطة لا يُحفظ بعد.'),
             role: JsText.bodyS,
             color: context.js.textTertiary,
           ),
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => CreateGroupTripScreen(store: widget.store))),
+            onPressed: () async {
+              // Wait for the form, so the workspace reloads after publishing.
+              final nav = Navigator.of(context);
+              await nav.push(MaterialPageRoute<void>(builder: (_) => CreateGroupTripScreen(store: widget.store, meetingPoint: _point.publicName.trim())));
+              if (mounted) nav.pop();
+            },
             child: Text(context.tr('Continue', 'متابعة')),
           ),
         ]),

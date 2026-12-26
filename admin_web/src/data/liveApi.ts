@@ -1,19 +1,20 @@
 // LiveAdminApi: the admin on the real JordanSide database (Khaled's Supabase).
-// It reads what the app writes (guides, group trips, bookings, complaints,
-// reviews, feedback, restaurants) and maps it onto the page types in types.ts,
-// so the pages stay as they are. Writes go only through what the server
-// already offers to admins: review_group_trip, resolve_complaint, and admin
-// updates on guides and restaurants. Everything else answers plainly that the
-// server does not support it yet. Nothing here invents a value: unknown
-// fields stay empty.
+// It reads what the app writes (guides, providers, sign-up requests, group
+// trips, bookings, complaints, reviews, feedback, restaurants, app settings,
+// the audit log) and maps it onto the page types in types.ts, so the pages
+// stay as they are. Writes go only through what the server offers admins:
+// review_group_trip, review_registration, set_account_status, resolve_complaint,
+// flag_review + moderate_review, mark_feedback_reviewed, update_setting, and
+// admin updates on guides and restaurants. Everything else answers plainly that
+// the server does not support it yet. Nothing here invents a value.
 
-import type { AdminApi, AdminState, Decision } from './api';
+import type { AdminApi, AdminState, AppSetting, Decision } from './api';
 import { DecisionError, todayIso } from './api';
 import type {
   Booking, BookingEvent, BookingStatus, CancellationTier, CommissionRule, Dispute, DisputeOutcome, Feedback, Listing,
-  ListingStatus, Notice, PlaceRecord, PolicyVersion, Provider, ProviderStatus, Review,
+  AuditEntry, ListingStatus, PlaceSuggestion, SuggestionStatus, Notice, PlaceRecord, PolicyVersion, Provider, ProviderStatus, Review,
 } from './types';
-import { getSession, rpc, select, ServerError, signIn, signOut, update, type Session } from './supabase';
+import { getSession, insert, rpc, select, ServerError, signedUrl, signIn, signOut, update, type Session } from './supabase';
 
 type Row = Record<string, any>;
 
@@ -31,6 +32,8 @@ function providerStatus(v: unknown): ProviderStatus {
 }
 
 function bookingStatus(b: Row, cancellation?: Row): BookingStatus {
+  // The booking row keeps its own status when the tourist cancels.
+  if (cancellation && cancellation.status !== 'rejected') return 'cancelled_by_tourist';
   switch (b.status) {
     case 'confirmed': return 'confirmed';
     case 'completed': return 'completed';
@@ -135,7 +138,19 @@ export class LiveAdminApi implements AdminApi {
     };
     // Live database, 24 Dec 2026: guides, users, reviews, complaints, feedback, service_providers and
     // registration_requests all have an admin SELECT policy using is_admin(), so plain reads see every row.
-    const [guides, users, trips, bookings, cancellations, complaints, reviews, feedback, restaurants, towns, settings, businesses, requests] = await Promise.all([
+    const loadAudit = async (): Promise<Row[]> => {
+      try { return await rpc<Row[]>('search_audit_logs', { p_limit: 200 }); } catch (e) {
+        errors.push(`Audit log (search_audit_logs): ${e instanceof Error ? e.message : String(e)}`);
+        return [];
+      }
+    };
+    const loadSent = async (): Promise<Row[]> => {
+      try { return await rpc<Row[]>('search_audit_logs', { p_table: 'notifications', p_limit: 200 }); } catch (e) {
+        errors.push(`Sent messages (search_audit_logs): ${e instanceof Error ? e.message : String(e)}`);
+        return [];
+      }
+    };
+    const [guides, users, trips, bookings, cancellations, complaints, reviews, feedback, restaurants, towns, settings, businesses, requests, auditRows, appSettings, sentRows, noteRows, suggestionRows] = await Promise.all([
       load('Guides', 'guides'),
       load('Users', 'users', 'select=id,first_name,last_name,email,role,created_at'),
       load('Group trips', 'group_trips', 'select=*&order=starts_at.desc'),
@@ -144,11 +159,16 @@ export class LiveAdminApi implements AdminApi {
       load('Complaints', 'complaints', 'select=*&order=created_at.desc'),
       load('Reviews', 'reviews', 'select=*&order=created_at.desc'),
       load('App feedback', 'feedback', 'select=*&order=created_at.desc'),
-      load('Restaurants', 'restaurants', 'select=id,name_en,town_id,sources,verified_on,is_active&order=sort_order'),
+      load('Restaurants', 'restaurants', 'select=id,name_en,town_id,sources,verified_on,is_active,needs_recheck&order=sort_order'),
       load('Towns', 'towns', 'select=id,name_en'),
       load('Booking settings', 'booking_settings'),
       load('Transport and food providers', 'service_providers'),
       load('Sign-up requests', 'registration_requests', 'select=*&order=submission_date.asc'),
+      loadAudit(),
+      load('App settings', 'app_settings', 'select=*&order=category,key'),
+      loadSent(),
+      load('Booking notes', 'booking_admin_notes', 'select=*&order=created_at.asc'),
+      load('Suggested places', 'place_suggestions', 'select=*&order=created_at.desc'),
     ]);
 
     const userById = new Map(users.map((u) => [str(u.id), u]));
@@ -170,10 +190,13 @@ export class LiveAdminApi implements AdminApi {
     const docs = (id: string, licence?: unknown) => {
       const list: Provider['documents'] = [];
       if (licence) list.push({ kind: 'mota_guide_licence', number: str(licence), storageRef: '', uploadedAt: joined(id) });
+      // submitted_documents holds storage paths: <user id>/<time>-<n>-<what it is>.<ext>
       const sub = requestBy.get(id)?.submitted_documents;
-      const entries: [string, unknown][] = Array.isArray(sub) ? sub.map((d, i) => [str((d as Row)?.kind ?? (d as Row)?.type ?? `document ${i + 1}`), d])
-        : sub && typeof sub === 'object' ? Object.entries(sub as Row) : [];
-      for (const [kind] of entries) list.push({ kind: kind as Provider['documents'][number]['kind'], storageRef: '', uploadedAt: joined(id) });
+      for (const [i, path] of (Array.isArray(sub) ? sub : []).map(str).entries()) {
+        const file = path.split('/').pop() ?? '';
+        const kind = file.replace(/\.[a-z0-9]+$/i, '').replace(/^\d+-\d+-/, '').replace(/-/g, ' ') || `document ${i + 1}`;
+        list.push({ kind: kind as Provider['documents'][number]['kind'], storageRef: path, uploadedAt: joined(id) });
+      }
       return list;
     };
     const statusOf = (id: string, own: unknown): ProviderStatus => {
@@ -248,6 +271,8 @@ export class LiveAdminApi implements AdminApi {
       const c = cancelById.get(str(b.id));
       const trip = b.trip_id ? tripById.get(str(b.trip_id)) : undefined;
       const events: BookingEvent[] = [{ at: str(b.created_at).slice(0, 19), kind: 'requested', by: 'tourist' }];
+      if (b.responded_at) events.push({ at: str(b.responded_at).slice(0, 19), kind: b.status === 'declined' ? 'declined' : 'confirmed', by: 'provider', note: str(b.decline_reason) || undefined });
+      for (const n of noteRows) if (str(n.booking_id) === str(b.id)) events.push({ at: str(n.created_at).slice(0, 19), kind: 'note', by: 'admin', note: str(n.note) });
       if (c) events.push({ at: str(c.requested_at).slice(0, 19), kind: 'cancelled', by: 'tourist', note: [c.reason, c.status].filter(Boolean).join(' · ') });
       return {
         id: str(b.id),
@@ -281,6 +306,7 @@ export class LiveAdminApi implements AdminApi {
       isDemo: false,
     }));
 
+    this.flagged = new Set(reviews.filter((r) => r.flagged === true).map((r) => str(r.id)));
     const reviewList: Review[] = reviews.map((r) => {
       const rating = Number(r.guide_rating ?? r.destination_rating ?? r.transport_rating ?? r.food_rating ?? 0);
       const text = [r.guide_comment, r.destination_comment, r.transport_comment, r.food_comment].filter(Boolean).join(' · ');
@@ -315,11 +341,75 @@ export class LiveAdminApi implements AdminApi {
       kind: 'restaurant',
       sources: Array.isArray(r.sources) ? r.sources.map((s: Row) => ({ title: str(s.title), url: str(s.url) })) : [],
       checkedOn: day(r.verified_on),
-      needsRecheck: false,
+      needsRecheck: r.needs_recheck === true,
+    }));
+
+    // Admins: only accounts with role admin. Other people in the audit log are kept apart as names.
+    const admins: AdminState['admins'] = users.filter((u) => u.role === 'admin').map((u) => ({ id: str(u.id), name: person(str(u.id)), role: 'owner' as const }));
+    const me = this.state.currentAdmin;
+    if (me.id && !admins.some((x) => x.id === me.id)) admins.unshift(me);
+    const actorNames: Record<string, string> = { system: 'System (server job)' };
+    for (const a of auditRows) if (a.actor_id) actorNames[str(a.actor_id)] = str(a.actor_name) || person(str(a.actor_id));
+    const suggestions: PlaceSuggestion[] = suggestionRows.map((s) => ({
+      id: str(s.id), from: person(str(s.user_id)), name: str(s.place_name), area: str(s.area), description: str(s.description),
+      story: str(s.story) || undefined, contactEmail: str(s.contact_email), photoCount: Number(s.photo_count ?? 0),
+      status: str(s.status) as SuggestionStatus, reviewNote: str(s.review_note) || undefined, createdAt: day(s.created_at),
+    }));
+
+    // Audit log: written by the server trigger audit_row() on its tables. Guides and providers use
+    // the provider/<id> target so their history shows on their page.
+    const TARGET: Record<string, string> = { guides: 'provider', service_providers: 'provider' };
+    const audit: AuditEntry[] = auditRows.map((a) => {
+      const table = str(a.table_name);
+      let record = str(a.record_id);
+      if (table === 'registration_requests') record = str(a.new_values?.applicant_id ?? a.old_values?.applicant_id) || record;
+      const target = `${TARGET[table] ?? (table === 'registration_requests' ? 'provider' : table)}/${record}`;
+      const values: Row = a.new_values && typeof a.new_values === 'object' ? a.new_values : a.old_values ?? {};
+      const details = Object.entries(values)
+        .filter(([k]) => !['id', 'created_at', 'updated_at'].includes(k))
+        .slice(0, 6)
+        .map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : str(v)}`)
+        .join(' · ')
+        .slice(0, 240);
+      return {
+        id: str(a.id),
+        at: str(a.created_at).slice(0, 19),
+        actor: str(a.actor_id) || 'system',
+        action: `${table}.${str(a.action).toLowerCase()}`,
+        target,
+        details: table === 'registration_requests' ? `request ${short(str(a.record_id))} · ${details}` : details,
+      };
+    });
+
+    this.bookingUser = new Map(bookings.map((b) => [str(b.id), str(b.user_id)]));
+    // Messages an admin sent (admin_send_notification saves type admin_message; the audit log keeps the text).
+    const providerIds = new Set(providers.map((p) => p.id));
+    const notices: Notice[] = sentRows
+      .filter((a) => str(a.action).toUpperCase() === 'INSERT' && a.new_values?.type === 'admin_message')
+      .map((a) => {
+        const v: Row = a.new_values;
+        const uid = str(v.user_id);
+        return {
+          id: str(a.id),
+          at: str(a.created_at).slice(0, 19),
+          toKind: providerIds.has(uid) ? 'provider' : 'tourist',
+          toLabel: person(uid),
+          subject: str(v.title),
+          body: str(v.body),
+          related: providerIds.has(uid) ? `provider/${uid}` : `user/${uid}`,
+          status: 'sent',
+        };
+      });
+
+    const settingsList: AppSetting[] = appSettings.map((x) => ({
+      key: str(x.key), value: Number(x.value), category: str(x.category), description: str(x.description),
+      min: x.min_value == null ? undefined : Number(x.min_value), max: x.max_value == null ? undefined : Number(x.max_value),
+      isInteger: x.is_integer === true, updatedAt: str(x.updated_at),
     }));
 
     this.set({
       providers, listings, bookings: bookingList, reviews: reviewList, disputes, feedback: feedbackList, places,
+      audit, admins, actorNames, suggestions, appSettings: settingsList, notices,
       policies: [policyFrom(settings[0])], loadErrors: errors, loading: false, loadedAt: new Date().toISOString(),
     });
   }
@@ -372,9 +462,45 @@ export class LiveAdminApi implements AdminApi {
     await this.after(rpc('set_account_status', { p_user_id: providerId, p_status: 'approved' }));
   }
 
-  /** moderate_review: "hide" works only on a flagged review; "restore" only on a hidden one. The server keeps no reason. */
-  async setReviewHidden(reviewId: string, hidden: boolean) {
-    await this.after(rpc('moderate_review', { p_review_id: reviewId, p_action: hidden ? 'hide' : 'restore' }));
+  /** booking id → the tourist's user id, for messages about a booking. */
+  private bookingUser = new Map<string, string>();
+
+  /**
+   * admin_send_notification saves an in-app notification (type admin_message) for one user.
+   * The server checks is_admin(), title ≤ 120 and message ≤ 2000 characters.
+   */
+  async sendMessage(to: Pick<Notice, 'toKind' | 'toLabel' | 'related'>, subject: string, body: string) {
+    const [kind, id] = to.related.split('/');
+    const userId = kind === 'provider' || kind === 'user' ? id : kind === 'booking' ? this.bookingUser.get(id) : undefined;
+    if (!userId) throw new DecisionError('This message has no single account to go to');
+    if (!subject.trim()) throw new DecisionError('Write a title');
+    if (subject.trim().length > 120) throw new DecisionError('The title can be up to 120 characters');
+    if (!body.trim()) throw new DecisionError('Write the message');
+    if (body.trim().length > 2000) throw new DecisionError('The message can be up to 2000 characters');
+    await this.after(rpc('admin_send_notification', { p_user_id: userId, p_title: subject.trim(), p_body: body.trim() }));
+  }
+
+  /** Ids of reviews that have a review_flags row (reviews.flagged). */
+  private flagged = new Set<string>();
+
+  /**
+   * moderate_review hides only a flagged review and restores only a hidden one. A review nobody
+   * reported is first flagged by the admin (flag_review keeps the reason in review_flags), then hidden.
+   * Hiding notifies the author (type review_removed); the reason is not sent to them.
+   */
+  async setReviewHidden(reviewId: string, hidden: boolean, reason?: string) {
+    if (!hidden) { await this.after(rpc('moderate_review', { p_review_id: reviewId, p_action: 'restore' })); return; }
+    if (!reason?.trim()) throw new DecisionError('A reason is required to hide a review');
+    await this.after((async () => {
+      if (!this.flagged.has(reviewId)) await rpc('flag_review', { p_review_id: reviewId, p_reason: reason.trim() });
+      await rpc('moderate_review', { p_review_id: reviewId, p_action: 'hide' });
+    })());
+  }
+
+  /** update_setting checks is_admin(), the min/max range and whole numbers, and is audited on the server. */
+  async updateSetting(key: string, value: number) {
+    if (!Number.isFinite(value)) throw new DecisionError('Enter a number');
+    await this.after(rpc('update_setting', { p_key: key, p_value: value }));
   }
 
   async setFeedbackDone(id: string, done: boolean) {
@@ -393,8 +519,41 @@ export class LiveAdminApi implements AdminApi {
   }
 
   async markPlaceChecked(id: string) {
-    await this.after(update('restaurants', `id=eq.${encodeURIComponent(id)}`, { verified_on: todayIso() }).then((rows) => {
+    await this.after(update('restaurants', `id=eq.${encodeURIComponent(id)}`, { verified_on: todayIso(), needs_recheck: false }).then((rows) => {
       if (rows.length === 0) throw new DecisionError('The server did not change this place');
+    }));
+  }
+
+  async flagPlaceRecheck(id: string) {
+    await this.after(update('restaurants', `id=eq.${encodeURIComponent(id)}`, { needs_recheck: true }).then((rows) => {
+      if (rows.length === 0) throw new DecisionError('The server did not change this place');
+    }));
+  }
+
+  /** booking_admin_notes: only admins can read or add rows, and the server records who wrote each one. */
+  async addBookingNote(bookingId: string, note: string) {
+    if (!note.trim()) throw new DecisionError('Write the note first');
+    await this.after(insert('booking_admin_notes', { booking_id: bookingId, note: note.trim() }));
+  }
+
+  /** Opens one uploaded document in a new tab through a link that stops working after a minute. */
+  async viewDocument(_providerId: string, storageRef: string) {
+    const tab = window.open('', '_blank');
+    try {
+      const url = await signedUrl('documents', storageRef);
+      if (tab) tab.location.href = url;
+      else window.location.assign(url);
+    } catch (e) {
+      tab?.close();
+      throw new DecisionError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  /** The admin update policy on place_suggestions. The traveller sees the status and the note in the app. */
+  async reviewSuggestion(id: string, status: SuggestionStatus, note?: string) {
+    if ((status === 'rejected' || status === 'info_needed') && !note?.trim()) throw new DecisionError('Write a note for the traveller');
+    await this.after(update('place_suggestions', `id=eq.${encodeURIComponent(id)}`, { status, review_note: note?.trim() || null }).then((rows) => {
+      if (rows.length === 0) throw new DecisionError('The server did not change this suggestion');
     }));
   }
 
@@ -402,12 +561,9 @@ export class LiveAdminApi implements AdminApi {
 
   private unsupported(): never { throw new DecisionError(NOT_ON_SERVER); }
   switchAdmin(_adminId: string) { /* one signed-in admin; nothing to switch */ }
-  viewDocument(_providerId: string, _kind: string) { this.unsupported(); }
-  addBookingNote(_bookingId: string, _note: string) { this.unsupported(); }
-  flagPlaceRecheck(_id: string) { this.unsupported(); }
   setCommissionRate(_scope: CommissionRule['scope'], _key: string | undefined, _rateBps: number) { this.unsupported(); }
   publishPolicy(_tiers: CancellationTier[], _note: string) { this.unsupported(); }
   sendExpiryReminder(_providerId: string) { this.unsupported(); }
-  sendMessage(_to: Pick<Notice, 'toKind' | 'toLabel' | 'related'>, _subject: string, _body: string) { this.unsupported(); }
-  logExport(_kind: string, _rows: number) { /* no audit table on the server */ }
+  // audit_logs is written only by the server's own trigger; app accounts cannot add rows, so a CSV export is not logged.
+  logExport(_kind: string, _rows: number) { /* nothing to write to yet: ask Khaled for an admin log function */ }
 }

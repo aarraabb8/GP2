@@ -175,6 +175,14 @@ class Booking {
       (status == BookingStatus.confirmed || status == BookingStatus.pending || status == BookingStatus.awaitingGuide) &&
       cancellation == null;
 
+  /// The server frees the seats and tells the guide as soon as the traveller
+  /// cancels. With nothing paid there is no refund to decide, so this is
+  /// final and must not read as waiting for an approval that never comes.
+  bool get cancelledForGood =>
+      source == BookingSource.server &&
+      payment == PaymentStatus.notCollected &&
+      cancellation?.status == CancellationStatus.requested;
+
   /// Whether the traveller may ask to cancel.
   bool canRequestCancellation(DateTime now) =>
       cancellation == null &&

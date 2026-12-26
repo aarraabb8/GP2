@@ -126,6 +126,7 @@ class _FiltersScreenState extends State<FiltersScreen> {
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
+                    tooltip: context.tr('Close', 'إغلاق'),
                     icon: const Icon(Icons.close, size: 19),
                   ),
                 ],

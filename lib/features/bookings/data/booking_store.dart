@@ -119,6 +119,10 @@ class BookingStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// For a screen being opened or shown again: the first load, or else a
+  /// fresh read, so an answer from the guide shows without restarting.
+  Future<void> reload() => _loadedFor == _owner ? refreshFromServer() : ensureLoaded();
+
   /// Loads settings and the user's bookings from the server, if deployed.
   Future<void> refreshFromServer() async {
     try {
@@ -177,6 +181,20 @@ class BookingStore extends ChangeNotifier {
       if (t.id == id) return _withLocalSeats(t);
     }
     return null;
+  }
+
+  /// The trip behind a booking, for its meeting point. Null for private
+  /// bookings and when the trip cannot be read.
+  Future<GroupTrip?> tripOf(Booking b) async {
+    final id = b.tripId;
+    if (id == null) return null;
+    final local = _freshLocalTrip(id);
+    if (local != null || b.source != BookingSource.server) return local;
+    try {
+      return await _remote.trip(id);
+    } on Object {
+      return null;
+    }
   }
 
   /// Published trips from the server, or sample trips (plus trips the guide

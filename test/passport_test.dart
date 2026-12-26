@@ -229,10 +229,10 @@ void main() {
       await pumpAt(tester, const RootShell());
       expect(find.byType(HomeScreen), findsOneWidget);
 
-      // The empty-state action switches to the Plan tab (no second planner).
-      await tester.ensureVisible(find.text('Plan your own trip meanwhile'));
+      // "Plan a trip" on Home switches to the Plan tab (no second planner).
+      await tester.ensureVisible(find.text('Plan a trip'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Plan your own trip meanwhile'));
+      await tester.tap(find.text('Plan a trip'));
       await tester.pumpAndSettle();
       expect(find.byType(TripPlannerScreen), findsOneWidget);
       final tabs = find.byType(JsTabBar);

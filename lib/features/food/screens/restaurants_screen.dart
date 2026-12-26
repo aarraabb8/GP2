@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/data/backend.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
@@ -97,7 +98,7 @@ class _RestaurantsScreenState extends State<RestaurantsScreen> {
         children: [
           const FoodDataNotice(),
           const SizedBox(height: 10),
-          ListTile(
+          if (Backend.showsSamples) ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.home_outlined, color: c.textBrand),
             title: Text(context.tr('Home kitchens (demo listings)', 'مطابخ منزلية (قوائم تجريبية)')),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/backend_state.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
@@ -124,7 +125,7 @@ class _GroupTripsScreenState extends State<GroupTripsScreen> {
                 Row(children: [
                   Expanded(
                     child: Text(
-                      context.tr('${trips.length} trips', '${trips.length} رحلات'),
+                      trips.length == 1 ? context.tr('1 trip', 'رحلة واحدة') : context.tr('${trips.length} trips', arCount(trips.length, one: 'رحلة واحدة', two: 'رحلتان', few: 'رحلات', many: 'رحلة')),
                       style: JsType.of(context, JsText.labelL, color: c.textSecondary),
                     ),
                   ),
@@ -580,7 +581,7 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
         }),
       ));
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('$e')));
+      if (mounted) messenger.showSnackBar(SnackBar(content: Text(backendMessage(context, e))));
     } finally {
       if (mounted) setState(() => busy = false);
     }

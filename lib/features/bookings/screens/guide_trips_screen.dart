@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../cooks/data/cook_store.dart';
@@ -197,7 +198,7 @@ class _ManageTripScreenState extends State<ManageTripScreen> {
               await widget.store.setTripPublished(t, v);
               setState(() => published = v);
             } on Object catch (e) {
-              messenger.showSnackBar(SnackBar(content: Text('$e')));
+              if (context.mounted) messenger.showSnackBar(SnackBar(content: Text(backendMessage(context, e))));
             }
           },
         ),
@@ -238,8 +239,11 @@ class _ManageTripScreenState extends State<ManageTripScreen> {
 /// Five-step trip creation (Figma GD1–GD6): basics · date & place · seats
 /// & price · family & safety · services & itinerary, then review.
 class CreateGroupTripScreen extends StatefulWidget {
-  const CreateGroupTripScreen({super.key, required this.store});
+  const CreateGroupTripScreen({super.key, required this.store, this.meetingPoint = ''});
   final BookingStore store;
+
+  /// Name chosen on the meeting-point step before this form.
+  final String meetingPoint;
 
   @override
   State<CreateGroupTripScreen> createState() => _CreateGroupTripScreenState();
@@ -250,7 +254,7 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
   final title = TextEditingController();
   final destination = TextEditingController();
   final description = TextEditingController();
-  final meeting = TextEditingController();
+  late final meeting = TextEditingController(text: widget.meetingPoint);
   final price = TextEditingController(text: '20');
   final safety = TextEditingController();
   final itinerary = TextEditingController();
@@ -294,6 +298,7 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
         1 when title.text.trim().length < 4 => 'title',
         1 when destination.text.trim().isEmpty => 'destination',
         2 when date == null => 'date',
+        2 when !_start.isAfter(widget.store.now()) => 'past',
         2 when meeting.text.trim().isEmpty => 'meeting',
         3 when _price == null || _price! < widget.store.config.minimumGuideFee => 'price',
         5 when cookFood != null && (cookFood!.issue(capacity, _start) != null || eatingPlace.text.trim().length < 3) => 'food',
@@ -377,7 +382,7 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
     } on BookingRejected catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.code == 'not_allowed' ? notGuide : e.message ?? e.code)));
     } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text('$e')));
+      if (mounted) messenger.showSnackBar(SnackBar(content: Text(backendMessage(context, e))));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -438,6 +443,12 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
                   if (t != null) setState(() => startTime = t);
                 },
               ),
+              if (err == 'past')
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(context.tr('This time has already passed. Choose a later one.', 'هذا الوقت مضى. اختر وقتًا لاحقًا.'),
+                      style: JsType.of(context, JsText.bodyS, color: c.danger)),
+                ),
               const SizedBox(height: 8),
               Row(children: [
                 Expanded(child: Text(context.tr('Duration (hours)', 'المدة (ساعات)'))),

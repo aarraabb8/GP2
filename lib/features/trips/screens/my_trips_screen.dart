@@ -10,6 +10,7 @@ import '../../transport/data/ride_store.dart';
 import '../../transport/models/ride.dart';
 import '../../transport/screens/ride_screens.dart';
 import '../../bookings/widgets/booking_widgets.dart';
+import '../../../core/navigation/root_shell.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../plan_trip_sheet.dart';
@@ -49,6 +50,17 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  int? _shellTab;
+
+  /// The tab stays alive in the shell: read the bookings again when it is shown.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final tab = RootShellScope.maybeOf(context)?.index;
+    if (_shellTab != null && _shellTab != tab && tab == RootTab.trips.index) bookings.reload();
+    _shellTab = tab;
   }
 
   Future<void> _load() async {

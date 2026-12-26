@@ -36,6 +36,9 @@ enum GuideAvailability { available, unavailable, unknown }
 abstract interface class BookingRemote {
   Future<BookingConfig> loadConfig();
   Future<List<GroupTrip>> publishedTrips();
+
+  /// One trip by id, for someone who booked it. Null when it is not readable.
+  Future<GroupTrip?> trip(String id);
   Future<Booking> bookGroupTrip({required GroupTrip trip, required int seats, required List<String> serviceIds, String? notes});
   Future<GuideAvailability> guideAvailability({required String guideKey, required DateTime start, required int hours});
   Future<Booking> requestPrivateGuide(Booking draft);
@@ -135,6 +138,12 @@ class SupabaseBookingRemote implements BookingRemote {
         return [for (final r in rows) GroupTrip.fromJson(r)];
       });
   }
+
+  @override
+  Future<GroupTrip?> trip(String id) => _guard((db) async {
+        final row = await db.from('group_trips_public').select().eq('id', id).maybeSingle();
+        return row == null ? null : GroupTrip.fromJson(row);
+      });
 
   @override
   Future<Booking> bookGroupTrip({required GroupTrip trip, required int seats, required List<String> serviceIds, String? notes}) =>

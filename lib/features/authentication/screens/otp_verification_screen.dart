@@ -287,6 +287,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                       onPressed: isVerifying || isResending
                           ? null
                           : () => Navigator.maybePop(context),
+                      tooltip: context.tr('Back', 'رجوع'),
                       icon: JsBackIcon(color: dark, size: 25),
                     ),
                   ),

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import '../trip_actions.dart' show planTitle;
 
+import '../../../core/data/backend.dart';
 import '../../../core/widgets/js_back_button.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../bookings/screens/group_trips_screen.dart' show GroupTripsScreen;
+import '../../food/screens/restaurants_screen.dart';
 import '../../guides_providers/screens/guides_screen.dart';
 import '../../guides_providers/screens/local_food_screen.dart';
 import '../../guides_providers/screens/packages_screen.dart';
@@ -155,12 +158,21 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                       children: [
                         _addChip(Icons.person_outline, context.tr('Add Guide', 'أضف مرشدًا'),
                             () => _addMore(const GuidesScreen())),
+                        if (!Backend.showsSamples) ...[
+                          _addChip(Icons.directions_bus_outlined, context.tr('Getting there', 'كيف أوصل'),
+                              () => _addMore(const GettingThereScreen())),
+                          _addChip(Icons.restaurant_outlined, context.tr('Restaurants', 'المطاعم'),
+                              () => _addMore(const RestaurantsScreen())),
+                          _addChip(Icons.groups_2_outlined, context.tr('Guides’ trips', 'رحلات المرشدين'),
+                              () => _addMore(const GroupTripsScreen())),
+                        ] else ...[
                         _addChip(Icons.directions_car_outlined, context.tr('Add Transport', 'أضف نقلًا'),
                             () => _addMore(const TransportScreen())),
                         _addChip(Icons.restaurant_outlined, context.tr('Add Food', 'أضف طعامًا'),
                             () => _addMore(const LocalFoodScreen())),
                         _addChip(Icons.backpack_outlined, context.tr('Add Package', 'أضف باقة'),
                             () => _addMore(const PackagesScreen())),
+                        ],
                       ],
                     ),
                     const SizedBox(height: 22),

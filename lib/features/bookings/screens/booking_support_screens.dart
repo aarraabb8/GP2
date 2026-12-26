@@ -357,6 +357,12 @@ class _GuideRequestListState extends State<GuideRequestList> {
           JsLabel(context.tr(r.titleEn, r.titleAr), role: JsText.title),
           JsLabel(tripDate(context, r.start), role: JsText.bodyM, color: c.textSecondary),
           JsLabel(context.tr('People: ${r.participants}', 'عدد الأشخاص: ${r.participants}'), role: JsText.bodyM, color: c.textSecondary),
+          if (r.services.isNotEmpty)
+            JsLabel(
+                context.tr('Asked for: ${r.services.map((s) => s.titleEn).join(', ')}',
+                    'طلب أيضًا: ${r.services.map((s) => s.titleAr).join('، ')}'),
+                role: JsText.bodyM,
+                color: c.textSecondary),
           if (r.notes != null) ...[const SizedBox(height: 6), JsLabel(bidi(r.notes!), role: JsText.bodyM)],
           if (r.isOpen) ...[
             const SizedBox(height: 12),
