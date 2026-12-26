@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -265,7 +266,13 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
               'يُستخدم للطوارئ ومهام الاستكشاف واقتراح الأماكن. لا يُشارك علنًا أبدًا.'),
               style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
           const SizedBox(height: 8),
-          OutlinedButton(onPressed: GeolocatorLocationService.instance.openAppSettings, child: Text(context.tr('Open settings', 'فتح الإعدادات'))),
+          kIsWeb
+              // Browsers have no settings page an app can open.
+              ? Text(
+                  context.tr('To change it, use the lock icon in the address bar.', 'لتغييره استخدم رمز القفل في شريط العنوان.'),
+                  style: JsType.of(context, JsText.bodyS, color: c.textSecondary),
+                )
+              : OutlinedButton(onPressed: GeolocatorLocationService.instance.openAppSettings, child: Text(context.tr('Open settings', 'فتح الإعدادات'))),
         ]),
         const SizedBox(height: 12),
         SectionCard(title: context.tr('Your photos', 'صورك'), children: [

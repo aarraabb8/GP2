@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/demo/demo_mode.dart';
+import '../../../core/navigation/root_shell.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
@@ -88,6 +89,12 @@ class _PassportScreenState extends State<PassportScreen> {
     store.ensureLoaded().then((_) {
       if (mounted) ProgressCelebrations.check(context, store);
     });
+  }
+
+  /// The places themselves are in the Explore tab.
+  void _findDestination() {
+    final shell = RootShellScope.maybeOf(context);
+    shell == null ? _open(const HiddenGemsScreen()) : shell.select(RootTab.explore.index);
   }
 
   void _open(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
@@ -193,7 +200,7 @@ class _PassportScreenState extends State<PassportScreen> {
                 if (!empty && store.showsProgress) ..._progressBlock(snap, pending),
                 if (empty) ...[
                   const SizedBox(height: 24),
-                  _EmptyPassport(onFind: () => _open(const HiddenGemsScreen())),
+                  _EmptyPassport(onFind: _findDestination),
                   if (store.canUseDemoTools) ...[
                     const SizedBox(height: 16),
                     const DemoProgressTools(),

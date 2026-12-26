@@ -8,6 +8,7 @@ import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
 import '../data/map_points.dart';
+import 'open_map_layer.dart';
 
 /// Marker colour and icon per category (Figma MAPS · marker set).
 ({IconData icon, Color color}) mapCategoryStyle(BuildContext context, MapCategory c) {
@@ -111,6 +112,10 @@ class _JsMapState extends State<JsMap> {
     });
   }
 
+  void _onStyleFailed() {
+    if (mounted && !_failed) setState(() => _failed = true);
+  }
+
   void _retry() => setState(() {
         _failed = false;
         _tileErrors = 0;
@@ -159,7 +164,15 @@ class _JsMapState extends State<JsMap> {
           onTap: widget.onMapTap == null ? null : (_, p) => widget.onMapTap!(p),
         ),
         children: [
-          TileLayer(
+          if (cfg.vectorStyleUrl(style) case final String url)
+            OpenMapLayer(
+              // A new theme or language needs a new style.
+              key: ValueKey('$url|${context.isRtl}'),
+              styleUrl: url,
+              language: context.isRtl ? 'ar' : 'en',
+              onFailed: _onStyleFailed,
+            )
+          else TileLayer(
             urlTemplate: cfg.tileUrl(style),
             userAgentPackageName: 'com.jordanside.app',
             retinaMode: cfg.supportsRetina && RetinaMode.isHighDensity(context),
@@ -216,9 +229,13 @@ class _JsMapState extends State<JsMap> {
               for (final a in cfg.attributions)
                 TextSourceAttribution(
                   a,
-                  onTap: () => launchUrl(Uri.parse(a.contains('MapTiler')
-                      ? 'https://www.maptiler.com/copyright/'
-                      : 'https://www.openstreetmap.org/copyright')),
+                  prependCopyright: false, // the names carry their own ©
+                  onTap: () => launchUrl(Uri.parse(switch (a) {
+                    '© MapTiler' => 'https://www.maptiler.com/copyright/',
+                    'OpenFreeMap' => 'https://openfreemap.org',
+                    '© OpenMapTiles' => 'https://www.openmaptiles.org/',
+                    _ => 'https://www.openstreetmap.org/copyright',
+                  })),
                 ),
             ],
           ),
@@ -256,7 +273,7 @@ class _MarkerDot extends StatelessWidget {
         child: _Bubble(
           color: s.color,
           ring: selected ? 4 : 2.5,
-          child: Icon(s.icon, size: selected ? 22 : 17, color: Colors.white),
+          child: Icon(point.destination != null ? Icons.place : s.icon, size: selected ? 22 : 17, color: Colors.white),
         ),
       ),
     );

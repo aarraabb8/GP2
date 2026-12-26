@@ -235,6 +235,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
 
                   Text(
                     context.tr('  •  List', '  •  القائمة'),
+                    semanticsLabel: context.tr('List', 'القائمة'),
                     style: TextStyle(color: ink, fontSize: 12),
                   ),
                 ],

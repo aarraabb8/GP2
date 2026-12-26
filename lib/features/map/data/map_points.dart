@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../discover/models/discover_item.dart';
+import '../../discover/models/live_destination.dart';
 import '../../food/data/restaurant_catalog.dart' show JordanTown, RestaurantCatalog;
 import '../../missions/data/mission_catalog.dart';
 import '../../planner/engine/demo_marketplace.dart';
@@ -31,6 +33,7 @@ class MapPoint {
     this.stampId,
     this.town,
     this.listingId,
+    this.destination,
   });
 
   final String id;
@@ -52,6 +55,9 @@ class MapPoint {
 
   /// Marketplace listing (experiences only).
   final String? listingId;
+
+  /// The place from the live catalogue this marker stands for.
+  final LiveDestination? destination;
 }
 
 /// Builds map markers from the app's existing, sourced catalogs.
@@ -59,11 +65,36 @@ abstract final class MapPoints {
   /// All markers. Demo listings are included only when [includeDemo] is true
   /// (callers pass `DemoMode.isActive`), so demo data never reaches a real
   /// session.
-  static List<MapPoint> all({required bool includeDemo, DateTime? now}) => [
-        ...places(),
+  static List<MapPoint> all({required bool includeDemo, DateTime? now, Iterable<DiscoverItem> catalogue = const []}) => [
+        ...withDestinations(catalogue),
         ...food(),
         if (includeDemo) ...demoExperiences(now: now),
       ];
+
+  /// Places from the live catalogue that have coordinates, then the stamp
+  /// points that are not one of those same places.
+  static List<MapPoint> withDestinations(Iterable<DiscoverItem> catalogue) {
+    const d = Distance();
+    final live = [
+      for (final i in catalogue.whereType<LiveDestination>())
+        if (i.latitude != null && i.longitude != null)
+          MapPoint(
+            id: 'destination:${i.id}',
+            category: MapCategory.place,
+            position: LatLng(i.latitude!, i.longitude!),
+            titleEn: i.name,
+            titleAr: i.nameAr,
+            subtitleEn: i.areaEn,
+            subtitleAr: i.areaAr,
+            destination: i,
+          ),
+    ];
+    return [
+      ...live,
+      for (final p in places())
+        if (!live.any((l) => d.as(LengthUnit.Meter, l.position, p.position) < 400)) p,
+    ];
+  }
 
   /// Discovery points that grant Passport stamps (approximate public
   /// coordinates; the server copy is authoritative for verification).

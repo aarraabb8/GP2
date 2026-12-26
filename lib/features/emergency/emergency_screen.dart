@@ -263,7 +263,7 @@ class _EmergencyScreenState extends State<EmergencyScreen> {
       _LocState.serviceOff => SectionCard(children: [
           Text(context.tr('Location services are turned off on this device.', 'خدمات الموقع متوقفة على هذا الجهاز.')),
           const SizedBox(height: 8),
-          OutlinedButton(onPressed: loc.openLocationSettings, child: Text(context.tr('Turn on location', 'تشغيل الموقع'))),
+          if (!kIsWeb) OutlinedButton(onPressed: loc.openLocationSettings, child: Text(context.tr('Turn on location', 'تشغيل الموقع'))),
         ]),
       _LocState.failed => SectionCard(children: [
           Text(context.tr('Your location is not available right now. Nearby search still works using Maps.',

@@ -1,4 +1,18 @@
-# Maps — provider decision and setup (2026-12-12)
+# Maps — provider decision and setup
+
+## Current default (26 Dec 2026): OpenFreeMap, no key and no account
+
+The app shows a real map in every build. `lib/features/map/widgets/open_map_layer.dart` draws OpenFreeMap's vector styles (`liberty` in light, `fiord` in dark) with the package `flutter_map_vector_tiles`. Place names follow the app language.
+
+- Terms: https://openfreemap.org/tos/. Free to use in apps, offered "as is" with no guarantee. Attribution is required and is shown on the map.
+- A MapTiler key, when given as below, still wins. Keep it as plan B in case OpenFreeMap is slow or down.
+- `--dart-define=JORDANSIDE_OPEN_MAP=false` switches OpenFreeMap off and gives back the older behaviour described below.
+- When the style cannot be loaded, the map shows the same failure state as before, with Retry and Show as list.
+- Destinations from the server that have coordinates are on the map (`MapPoints.withDestinations`), and each place page has its own small map.
+- Offline maps are still not hosted. The terms allow one download started by a user to fetch up to 3,000 tiles or 50 MB.
+
+The rest of this file is the decision of 12 Dec 2026, kept for the comparison and for the MapTiler setup.
+
 
 ## Decision: MapTiler Cloud, rendered with flutter_map (raster tiles)
 

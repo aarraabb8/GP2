@@ -31,6 +31,10 @@ abstract final class PlannerCatalog {
     PlannerPlace(id: 'dana-village', nameEn: 'Dana Village', nameAr: 'قرية ضانا', town: JordanTown.dana, interests: {Interest.nature, Interest.hiking, Interest.culture, Interest.hiddenGems}, visitMinutesEstimate: 150, lessVisited: true),
   ];
 
+  /// Petra has one way in: the Siq comes first, then the Treasury, then the
+  /// sites behind it.
+  static const petraWalk = ['petra-siq', 'treasury', 'royal-tombs', 'high-place', 'monastery'];
+
   static PlannerPlace? byId(String id) => places.where((p) => p.id == id).firstOrNull;
   static List<PlannerPlace> inTown(JordanTown t) => places.where((p) => p.town == t).toList();
 

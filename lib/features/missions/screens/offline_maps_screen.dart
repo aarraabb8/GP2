@@ -262,7 +262,7 @@ class _RegionRow extends StatelessWidget {
         ),
       MapPhase.notHosted => (
           context.tr('About $size · $pointsText', 'نحو $size · $pointsText'),
-          _btn(context, context.tr('Points', 'النقاط'), () => pushMission(context, DiscoveryMapScreen(regionId: region.id))),
+          _btn(context, context.tr('Points', 'النقاط'), semantics: context.tr('Points in ${region.nameEn}', 'نقاط ${region.nameAr}'), () => pushMission(context, DiscoveryMapScreen(regionId: region.id))),
           false,
         ),
     };
@@ -316,12 +316,12 @@ class _RegionRow extends StatelessWidget {
     );
   }
 
-  Widget _btn(BuildContext context, String label, VoidCallback? onTap, {bool filled = false}) {
+  Widget _btn(BuildContext context, String label, VoidCallback? onTap, {bool filled = false, String? semantics}) {
     const size = Size(0, 38);
     const pad = EdgeInsets.symmetric(horizontal: 14);
     return filled
-        ? ElevatedButton(onPressed: onTap, style: ElevatedButton.styleFrom(minimumSize: size, padding: pad), child: Text(label))
-        : OutlinedButton(onPressed: onTap, style: OutlinedButton.styleFrom(minimumSize: size, padding: pad), child: Text(label));
+        ? ElevatedButton(onPressed: onTap, style: ElevatedButton.styleFrom(minimumSize: size, padding: pad), child: Text(label, semanticsLabel: semantics))
+        : OutlinedButton(onPressed: onTap, style: OutlinedButton.styleFrom(minimumSize: size, padding: pad), child: Text(label, semanticsLabel: semantics));
   }
 }
 

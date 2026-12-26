@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../map/data/map_points.dart';
+import '../../map/widgets/js_map.dart';
 
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
@@ -117,7 +120,26 @@ class LiveDestinationView extends StatelessWidget {
                         ),
                     ],
                     if (item.latitude != null && item.longitude != null) ...[
-                      const SizedBox(height: 16),
+                      gap,
+                      JsLabel(context.tr('On the map', 'على الخريطة'), role: JsText.h3),
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(JsRadius.lg),
+                        child: SizedBox(
+                          height: 200,
+                          child: JsMap(
+                            // Still: a map that moves would catch the page's scroll.
+                            interactive: false,
+                            initialCenter: LatLng(item.latitude!, item.longitude!),
+                            initialZoom: 11,
+                            points: [
+                              for (final p in MapPoints.withDestinations([item]))
+                                if (p.destination != null) p,
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       OutlinedButton.icon(
                         onPressed: () => _openUrl(
                             Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': '${item.latitude},${item.longitude}'}).toString()),

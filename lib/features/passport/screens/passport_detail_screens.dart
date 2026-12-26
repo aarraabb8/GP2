@@ -700,8 +700,12 @@ class _StampCollectedScreenState extends State<StampCollectedScreen> with Single
     final p = store.progress(region.id);
     return Scaffold(
       backgroundColor: JsColors.basalt,
+      // Fills the screen when there is room, scrolls on short phones and with
+      // large text.
       body: SafeArea(
-        child: Padding(
+        child: CustomScrollView(slivers: [SliverFillRemaining(
+          hasScrollBody: false,
+          child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
           child: Column(children: [
             Align(alignment: AlignmentDirectional.centerStart, child: JsBackButton(onDark: true)),
@@ -770,7 +774,8 @@ class _StampCollectedScreenState extends State<StampCollectedScreen> with Single
               ),
             ),
           ]),
-        ),
+          ),
+        )]),
       ),
     );
   }

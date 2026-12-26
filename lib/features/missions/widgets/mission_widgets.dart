@@ -69,7 +69,8 @@ class MissionCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(JsRadius.xl),
           border: Border.all(color: borderColor ?? (color == null ? context.js.border : Colors.transparent)),
         ),
-        child: child,
+        // Touch feedback of rows inside the card is drawn on this Material.
+        child: Material(type: MaterialType.transparency, child: child),
       );
 }
 

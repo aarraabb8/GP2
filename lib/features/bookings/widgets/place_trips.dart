@@ -83,6 +83,7 @@ class _PlaceTripsScopeState extends State<PlaceTripsScope> {
       .push(MaterialPageRoute<void>(builder: (_) => PrivateGuideScreen(initialDestination: widget.place, store: store)));
 
   void suggestPlan() {
+    PlannerSeed.town.value = PlannerSeed.townOf(widget.place);
     final shell = RootShellScope.maybeOf(context);
     if (shell != null) {
       shell.select(RootTab.plan.index);

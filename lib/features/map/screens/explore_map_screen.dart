@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -8,6 +11,8 @@ import '../../../core/maps/map_config.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../discover/data/discover_store.dart';
+import '../../discover/screens/place_details_screen.dart';
 import '../../food/data/restaurant_catalog.dart' show JordanTown;
 import '../../food/screens/restaurants_screen.dart';
 import '../../missions/services/location_service.dart';
@@ -42,7 +47,28 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
 
   LocationService get _loc => widget.location ?? GeolocatorLocationService.instance;
 
-  List<MapPoint> get _all => MapPoints.all(includeDemo: DemoMode.isActive, now: widget.now);
+  List<MapPoint> get _all => MapPoints.all(
+        includeDemo: DemoMode.isActive,
+        now: widget.now,
+        catalogue: DiscoverCatalogStore.instance.items,
+      );
+
+  void _catalogueChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    DiscoverCatalogStore.instance.addListener(_catalogueChanged);
+    DiscoverCatalogStore.instance.ensureLoaded();
+  }
+
+  @override
+  void dispose() {
+    DiscoverCatalogStore.instance.removeListener(_catalogueChanged);
+    super.dispose();
+  }
 
   List<MapPoint> get _visible => MapPoints.filter(_all, _only);
 
@@ -154,7 +180,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                       color: c.warning,
                     ),
                     JsLabel(ctx.tr('That’s fine — pick an area and we’ll centre the map there.', 'لا بأس — اختر منطقة وسنوسّط الخريطة عليها.'), role: JsText.bodyS),
-                    if (blocked)
+                    if (blocked && !kIsWeb)
                       TextButton(
                         onPressed: reason == LocationAvailability.serviceDisabled ? _loc.openLocationSettings : _loc.openAppSettings,
                         child: Text(ctx.tr('Open settings', 'فتح الإعدادات')),
@@ -227,7 +253,9 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
     Widget? page;
     switch (p.category) {
       case MapCategory.place:
-        if (p.stampId != null) page = StampDetailScreen(stampId: p.stampId!);
+        if (p.destination != null) {
+          page = PlaceDetailsScreen(place: p.destination!);
+        } else if (p.stampId != null) page = StampDetailScreen(stampId: p.stampId!);
       case MapCategory.food:
         page = RestaurantsScreen(initialTown: p.town);
       case MapCategory.experience:
@@ -281,9 +309,13 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                 controller: _map,
                 config: widget.config,
                 points: visible,
+                fitPoints: [for (final p in _all) p.position],
                 selectedId: _selected?.id,
                 me: _me,
-                onSelect: (p) => setState(() => _selected = p),
+                onSelect: (p) {
+                  setState(() => _selected = p);
+                  _move(p.position, math.max(_map.camera.zoom, 10)); // so close markers come apart
+                },
                 onMapTap: (_) => setState(() => _selected = null),
                 onShowList: _showList,
               ),

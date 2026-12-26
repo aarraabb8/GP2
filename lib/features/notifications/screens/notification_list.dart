@@ -5,7 +5,9 @@ import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
+import '../../bookings/screens/my_bookings_screen.dart';
 import '../../bookings/widgets/booking_widgets.dart';
+import '../../provider/provider_workspace_screen.dart';
 import '../data/notification_store.dart';
 
 /// The signed-in user's notifications from the server, newest first.
@@ -40,8 +42,24 @@ class _NotificationListState extends State<NotificationList> {
     }
   }
 
+  /// Where a notification leads. The server sends no link the app could
+  /// follow to one booking, so it opens the list that holds it.
+  static Widget? _target(String type) => switch (type) {
+        'booking_confirmed' || 'booking_declined' || 'booking_cancelled' || 'review_prompt' || 'complaint_resolved' =>
+          const MyBookingsScreen(),
+        'booking_requested' || 'booking_new' || 'trip_review' => const ProviderWorkspaceScreen(),
+        _ => null,
+      };
+
   Future<void> _open(AppNotification n) async {
-    if (n.isRead) return;
+    final target = _target(n.type);
+    if (!n.isRead) await _markRead(n);
+    if (target != null && mounted) {
+      await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => target));
+    }
+  }
+
+  Future<void> _markRead(AppNotification n) async {
     final message = ScaffoldMessenger.of(context);
     try {
       await widget.source.markRead(n.id);
@@ -103,6 +121,7 @@ class _NotificationListState extends State<NotificationList> {
             ]),
           ),
           if (!n.isRead) JsBadge(context.tr('New', 'جديد'), tone: JsTone.brand),
+          if (_target(n.type) != null) Icon(Icons.chevron_right, size: 20, color: c.textTertiary),
         ]),
       ),
     );

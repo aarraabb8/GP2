@@ -171,11 +171,11 @@ void main() {
 
   testWidgets('opening a notification marks it read on the server', (tester) async {
     final inbox = _Inbox([
-      AppNotification(id: 'n-1', type: 'booking_confirmed', title: 'Booking confirmed', body: '', createdAt: DateTime(2026, 12, 10)),
+      AppNotification(id: 'n-1', type: 'admin_message', title: 'A message from the team', body: '', createdAt: DateTime(2026, 12, 10)),
     ]);
     await _pump(tester, Scaffold(body: NotificationList(source: inbox)));
     expect(find.text('New'), findsOneWidget);
-    await tester.tap(find.textContaining('Booking confirmed'));
+    await tester.tap(find.textContaining('A message from the team'));
     await tester.pumpAndSettle();
     expect(inbox.read, ['n-1']);
     expect(find.text('New'), findsNothing);

@@ -6,7 +6,10 @@ import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
+import '../../discover/models/live_destination.dart';
+import '../../discover/models/place_data.dart';
 import '../../food/data/restaurant_catalog.dart' show JordanTown, RestaurantCatalog;
+import '../../missions/services/geo.dart' show distanceMeters;
 import '../../bookings/data/booking_store.dart';
 import '../../bookings/models/group_trip.dart';
 import '../../bookings/screens/group_trips_screen.dart' show GroupTripCard, GroupTripDetailScreen;
@@ -136,6 +139,20 @@ String costText(BuildContext c, Cost cost) {
 }
 
 /// Plan tab: short questionnaire → planning engine → plan with honest labels.
+/// The town of the place a traveller asked a plan for. The planner includes
+/// it, then clears it.
+abstract final class PlannerSeed {
+  static final town = ValueNotifier<JordanTown?>(null);
+
+  /// The planner's town for [place], or null when it is far from all of them.
+  static JordanTown? townOf(PlaceData place) {
+    if (place is! LiveDestination || place.latitude == null || place.longitude == null) return null;
+    double km(JordanTown t) => distanceMeters(place.latitude!, place.longitude!, t.lat, t.lng) / 1000;
+    final nearest = JordanTown.values.reduce((a, b) => km(a) <= km(b) ? a : b);
+    return km(nearest) <= 30 ? nearest : null;
+  }
+}
+
 class TripPlannerScreen extends StatefulWidget {
   const TripPlannerScreen({super.key});
 
@@ -183,10 +200,22 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
   void initState() {
     super.initState();
     PlanAllowance.instance.load();
+    PlannerSeed.town.addListener(_takeSeed);
+    _takeSeed();
+  }
+
+  void _takeSeed() {
+    final t = PlannerSeed.town.value;
+    if (t == null) return;
+    mustInclude.add(t);
+    step = 0; // a new plan, not the one on screen
+    PlannerSeed.town.value = null;
+    if (mounted) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? setState(() {}) : null);
   }
 
   @override
   void dispose() {
+    PlannerSeed.town.removeListener(_takeSeed);
     budget.dispose();
     super.dispose();
   }
@@ -315,6 +344,17 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 24), children: [
           JsLabel(context.tr('Step 1 of 2 · five quick answers. Everything else is optional.', 'الخطوة 1 من 2 · خمس إجابات سريعة. الباقي اختياري.'),
               role: JsText.bodyM, color: c.textSecondary),
+          if (mustInclude.isNotEmpty) ...[
+            _section(context.tr('Your plan will include', 'خطتك رح تشمل')),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final t in mustInclude.toList())
+                InputChip(
+                  label: Text(context.tr(t.nameEn, t.nameAr)),
+                  deleteButtonTooltipMessage: context.tr('Remove', 'إزالة'),
+                  onDeleted: () => setState(() => mustInclude.remove(t)),
+                ),
+            ]),
+          ],
           _section(context.tr('When?', 'متى؟')),
           OutlinedButton.icon(
             icon: const Icon(Icons.calendar_today_outlined),

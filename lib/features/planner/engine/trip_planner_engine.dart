@@ -191,6 +191,8 @@ class TripPlannerEngine {
           ..sort((a, b) => Ranker.place(b, r).compareTo(Ranker.place(a, r)));
         final bestPlace = places.isEmpty ? 0.0 : Ranker.place(places.first, r);
 
+        _orderPetra(places, usedPlaces, r.pace.stopsPerDay);
+
         // Listing that fits this town and date?
         ({int start, int end})? fixed;
         final remaining = r.budgetTotalJod == null ? null : r.budgetTotalJod! - knownMin;
@@ -240,6 +242,9 @@ class TripPlannerEngine {
 
         for (final p in places) {
           if (count >= r.pace.stopsPerDay) break;
+          // No walking back: a Petra site before one already on this day.
+          final walk = PlannerCatalog.petraWalk.indexOf(p.id);
+          if (walk >= 0 && items.any((i) => PlannerCatalog.petraWalk.indexOf(i.refId) > walk)) continue;
           if (!lunch && cursor >= _lunchAfter) {
             final m = meal();
             if (m != null) {
@@ -293,6 +298,27 @@ class TripPlannerEngine {
 
     final sortedMatches = matches.values.toList()..sort((a, b) => b.score.compareTo(a.score));
     return Plan(days: planDays, matches: sortedMatches, knownCostMin: knownMin, knownCostMax: knownMax, warnings: warnings, unverified: unverified.toList()..sort());
+  }
+
+  /// Puts the Petra sites chosen for a day in walking order. The Siq is not
+  /// scheduled on its own after the sites behind it: they were reached
+  /// through it.
+  static void _orderPetra(List<PlannerPlace> places, Set<String> used, int stops) {
+    int at(PlannerPlace p) => PlannerCatalog.petraWalk.indexOf(p.id);
+    if (used.any(PlannerCatalog.petraWalk.contains)) {
+      places.removeWhere((p) => p.id == 'petra-siq');
+    } else {
+      // Everyone passes the Treasury on the first day: it is always a stop.
+      final i = places.indexWhere((p) => p.id == 'treasury');
+      if (i >= stops) places.insert(math.max(stops - 1, 0), places.removeAt(i));
+    }
+    final chosen = places.take(stops).where((p) => at(p) >= 0).toList()..sort((a, b) => at(a).compareTo(at(b)));
+    if (chosen.isEmpty) return;
+    if (chosen.first.id != 'petra-siq') places.removeWhere((p) => p.id == 'petra-siq');
+    var next = 0;
+    for (var i = 0; i < places.length && next < chosen.length; i++) {
+      if (at(places[i]) >= 0) places[i] = chosen[next++];
+    }
   }
 
   /// Cheapest cost with a known basis for one leg, for the whole party.

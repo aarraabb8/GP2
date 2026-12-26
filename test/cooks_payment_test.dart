@@ -404,7 +404,7 @@ void main() {
       await tester.tap(find.text('ابنِ خطتي'));
       await tester.pumpAndSettle();
       expect(find.textContaining('رسوم الدخول'), findsWidgets);
-      expect(latin(tester).where((s) => !RegExp('OpenStreetMap|flutter_map|^غداء · ').hasMatch(s)), isEmpty);
+      expect(latin(tester).where((s) => !RegExp('OpenStreetMap|OpenFreeMap|OpenMapTiles|flutter_map|^غداء · ').hasMatch(s)), isEmpty);
     });
 
     testWidgets('all five cook tabs, both languages', (tester) async {

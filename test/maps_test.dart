@@ -48,16 +48,30 @@ void main() {
     });
 
     test('release build without a key is not configured (never falls back to OSM)', () {
-      const c = MapConfig(isRelease: true);
+      const c = MapConfig(isRelease: true, openMap: false);
       expect(c.source, MapTileSource.notConfigured);
       expect(c.tileUrl(MapStyle.streets), isNull);
       expect(c.isAvailable, isFalse);
     });
 
     test('debug build without a key uses OSM and is flagged development-only', () {
-      const c = MapConfig(isRelease: false);
+      const c = MapConfig(isRelease: false, openMap: false);
       expect(c.source, MapTileSource.developmentOsm);
       expect(c.isDevelopmentOnly, isTrue);
+    });
+
+    test('without a key every build uses OpenFreeMap, with its attribution', () {
+      for (final release in [true, false]) {
+        final c = MapConfig(isRelease: release);
+        expect(c.source, MapTileSource.openFreeMap);
+        expect(c.isAvailable, isTrue);
+        expect(c.isDevelopmentOnly, isFalse);
+        expect(c.tileUrl(MapStyle.streets), isNull);
+        expect(c.vectorStyleUrl(MapStyle.streets), endsWith('/liberty'));
+        expect(c.vectorStyleUrl(MapStyle.streetsDark), endsWith('/fiord'));
+        expect(c.attributions, contains('© OpenStreetMap contributors'));
+      }
+      expect(const MapConfig(mapTilerKey: 'abc').vectorStyleUrl(MapStyle.streets), isNull);
     });
 
     test('toString never contains the key', () {
@@ -128,7 +142,7 @@ void main() {
     testWidgets('not-configured map shows an honest state with list fallback', (tester) async {
       var listed = false;
       await tester.pumpWidget(_app(Scaffold(
-        body: JsMap(config: const MapConfig(isRelease: true), onShowList: () => listed = true),
+        body: JsMap(config: const MapConfig(isRelease: true, openMap: false), onShowList: () => listed = true),
       )));
       expect(find.text('Map isn’t available in this build'), findsOneWidget);
       await tester.tap(find.text('Show as list'));
@@ -138,7 +152,7 @@ void main() {
     testWidgets('explore map: filters exist and list fallback opens when not configured', (tester) async {
       DemoMode.debugEnabledOverride = false;
       addTearDown(() => DemoMode.debugEnabledOverride = null);
-      await tester.pumpWidget(_app(const ExploreMapScreen(config: MapConfig(isRelease: true))));
+      await tester.pumpWidget(_app(const ExploreMapScreen(config: MapConfig(isRelease: true, openMap: false))));
       expect(find.text('All'), findsOneWidget);
       expect(find.text('Places'), findsOneWidget);
       expect(find.text('Experiences'), findsNothing, reason: 'no demo session, no real listings yet');
@@ -154,7 +168,7 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
       final loc = _FakeLocation(LocationAvailability.deniedForever);
-      await tester.pumpWidget(_app(ExploreMapScreen(config: const MapConfig(isRelease: false), location: loc)));
+      await tester.pumpWidget(_app(ExploreMapScreen(config: const MapConfig(isRelease: false, openMap: false), location: loc)));
       await tester.pump();
       await tester.tap(find.bySemanticsLabel('Show my location'));
       for (var i = 0; i < 12; i++) {

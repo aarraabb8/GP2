@@ -184,6 +184,7 @@ class OfflineMapStore extends ChangeNotifier {
   Future<void> ensureLoaded() async {
     if (_loaded) return;
     _loaded = true;
+    if (kIsWeb) return; // maps are only kept on phones
     await _mapsDir();
     final prefs = await SharedPreferences.getInstance();
     _wifiOnly = prefs.getBool(_wifiOnlyKey) ?? true;

@@ -31,6 +31,18 @@ class _SyncStatusScreenState extends State<SyncStatusScreen> {
     unawaited(store.ensureLoaded());
   }
 
+  Future<void> _syncNow() async {
+    final messenger = ScaffoldMessenger.of(context);
+    await sync.syncNow(force: true);
+    if (!mounted) return;
+    final waiting = store.visits.where((v) => v.upload != UploadState.uploaded).length;
+    messenger.showSnackBar(SnackBar(
+      content: Text(waiting == 0
+          ? context.tr('Nothing is waiting to be uploaded.', 'ما في شي بانتظار الرفع.')
+          : context.tr('Still waiting to upload: $waiting', 'ما زال بانتظار الرفع: $waiting')),
+    ));
+  }
+
   String _lastSynced(BuildContext context) {
     final t = sync.lastSyncedAt;
     if (t == null) return context.tr('Not synced yet', 'لم تتم المزامنة بعد');
@@ -141,7 +153,7 @@ class _SyncStatusScreenState extends State<SyncStatusScreen> {
                   ),
                   const SizedBox(height: 16),
                   OutlinedButton.icon(
-                    onPressed: sync.isSyncing ? null : () => sync.syncNow(force: true),
+                    onPressed: sync.isSyncing ? null : _syncNow,
                     icon: const Icon(Icons.refresh),
                     label: Text(attention > 0
                         ? context.tr('Retry failed uploads', 'إعادة رفع ما فشل')

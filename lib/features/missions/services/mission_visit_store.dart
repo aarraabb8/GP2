@@ -78,6 +78,8 @@ class MissionVisitStore extends ChangeNotifier {
     if (!force && _loadedFor == o) return;
     _dir = null;
     _loadedFor = o;
+    // A browser has no private storage for mission photos: nothing to read.
+    if (kIsWeb) return;
     await _ownerDir();
     var list = <MissionVisit>[];
     final f = _indexFile;
