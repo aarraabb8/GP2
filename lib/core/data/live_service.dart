@@ -49,6 +49,11 @@ DateTime jsonTime(Object? v) => DateTime.parse(v! as String).toLocal();
 String jsonDay(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
+/// Invented providers on the server carry this in their name, because the
+/// server has no sample flag for cooks and transport companies. They must
+/// never get the "checked by JordanSide" line.
+bool isSampleName(Object? name) => name is String && name.endsWith('(تجريبي · sample)');
+
 /// How a service stands for the person who opens it.
 enum ServicePhase {
   /// The first answer of the server is on its way.
