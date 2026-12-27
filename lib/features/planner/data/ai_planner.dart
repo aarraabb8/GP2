@@ -50,6 +50,7 @@ abstract final class AiPlanner {
     final body = <String, dynamic>{
       'kind': current == null ? 'plan' : 'change',
       'lang': arabic ? 'ar' : 'en',
+      'start': r.startDate.toIso8601String().substring(0, 10),
       'days': r.days,
       'arrival': r.arrival.name,
       'adults': r.adults,

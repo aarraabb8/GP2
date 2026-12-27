@@ -25,6 +25,7 @@ import '../engine/planner_models.dart';
 import '../engine/trip_planner_engine.dart';
 import '../../map/widgets/plan_route_map.dart';
 import '../data/ai_planner.dart';
+import '../data/planner_place_source.dart';
 import '../demo_listing_text.dart';
 import '../plan_change.dart';
 import 'change_plan_screen.dart';
@@ -63,11 +64,14 @@ String _townAr(String en) {
 /// its reasons and warnings in Arabic when the app is in Arabic.
 String planText(BuildContext c, String s) {
   if (!c.isRtl) return s;
+  const guide = 'Only with a guide: ask the site before you go · ';
+  if (s.startsWith(guide)) return 'فقط مع دليل: اسأل الموقع قبل ما تروح · ${planText(c, s.substring(guide.length))}';
   const fixed = {
     'Accommodation is not planned or priced': 'الإقامة غير مخططة وغير مسعّرة',
     'Meal prices': 'أسعار الوجبات',
     'on your dates': 'في تواريخك',
     'Visit time is an estimate': 'وقت الزيارة تقديري',
+    'Time is an estimate, with the road there and back': 'الوقت تقديري، ومعه الطريق ذهاباً وإياباً',
     'DEMO listing': 'عرض تجريبي',
     'Prices not verified · allergen information not verified — confirm with the restaurant':
         'الأسعار غير متحقق منها · معلومات الحساسية غير متحقق منها — تأكد مع المطعم',
@@ -89,6 +93,10 @@ String planText(BuildContext c, String s) {
   if ((m = RegExp(r'^Entry fee for (.+)$').firstMatch(s)) != null) {
     final place = PlannerCatalog.places.where((p) => p.nameEn == m!.group(1)).firstOrNull;
     return 'رسوم الدخول: ${place?.nameAr ?? bidi(m!.group(1)!)}';
+  }
+  if ((m = RegExp(r'^Transport to (.+)$').firstMatch(s)) != null) {
+    final place = PlannerCatalog.places.where((p) => p.nameEn == m!.group(1)).firstOrNull;
+    return 'المواصلات إلى: ${place?.nameAr ?? bidi(m!.group(1)!)}';
   }
   if ((m = RegExp(r'^matches (.+)$').firstMatch(s)) != null) {
     final names = m!.group(1)!.split(', ').map((n) {
@@ -223,6 +231,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
   void initState() {
     super.initState();
     PlanAllowance.instance.load();
+    PlannerPlaceSource.refresh();
     PlannerSeed.town.addListener(_takeSeed);
     _takeSeed();
   }

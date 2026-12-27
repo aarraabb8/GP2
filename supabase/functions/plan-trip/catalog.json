@@ -62,7 +62,12 @@
     "photography"
    ],
    "visit_minutes": 90,
-   "less_visited": false
+   "highlight": true,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
   },
   {
    "id": "roman-theatre",
@@ -73,7 +78,12 @@
     "history"
    ],
    "visit_minutes": 60,
-   "less_visited": false
+   "highlight": true,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
   },
   {
    "id": "rainbow-street",
@@ -86,7 +96,12 @@
     "hiddenGems"
    ],
    "visit_minutes": 90,
-   "less_visited": true
+   "highlight": false,
+   "less_visited": true,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
   },
   {
    "id": "ajloun-castle",
@@ -98,7 +113,12 @@
     "photography"
    ],
    "visit_minutes": 90,
-   "less_visited": false
+   "highlight": true,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
   },
   {
    "id": "ajloun-forest",
@@ -110,7 +130,12 @@
     "hiking"
    ],
    "visit_minutes": 180,
-   "less_visited": true
+   "highlight": false,
+   "less_visited": true,
+   "walk": "moderate",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
   },
   {
    "id": "oval-plaza",
@@ -122,7 +147,12 @@
     "photography"
    ],
    "visit_minutes": 120,
-   "less_visited": false
+   "highlight": true,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
   },
   {
    "id": "hadrians-arch",
@@ -133,7 +163,12 @@
     "history"
    ],
    "visit_minutes": 30,
-   "less_visited": false
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
   },
   {
    "id": "treasury",
@@ -145,7 +180,12 @@
     "photography"
    ],
    "visit_minutes": 180,
-   "less_visited": false
+   "highlight": true,
+   "less_visited": false,
+   "walk": "moderate",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
   },
   {
    "id": "monastery",
@@ -157,7 +197,12 @@
     "hiking"
    ],
    "visit_minutes": 240,
-   "less_visited": false
+   "highlight": true,
+   "less_visited": false,
+   "walk": "moderate",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
   },
   {
    "id": "petra-siq",
@@ -169,7 +214,12 @@
     "hiddenGems"
    ],
    "visit_minutes": 60,
-   "less_visited": false
+   "highlight": true,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
   },
   {
    "id": "royal-tombs",
@@ -180,7 +230,12 @@
     "history"
    ],
    "visit_minutes": 90,
-   "less_visited": false
+   "highlight": true,
+   "less_visited": false,
+   "walk": "moderate",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
   },
   {
    "id": "high-place",
@@ -192,7 +247,12 @@
     "nature"
    ],
    "visit_minutes": 150,
-   "less_visited": true
+   "highlight": false,
+   "less_visited": true,
+   "walk": "hard",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
   },
   {
    "id": "rum-camp",
@@ -204,7 +264,12 @@
     "relaxation"
    ],
    "visit_minutes": 180,
-   "less_visited": false
+   "highlight": true,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
   },
   {
    "id": "um-fruth",
@@ -217,7 +282,12 @@
     "photography"
    ],
    "visit_minutes": 90,
-   "less_visited": false
+   "highlight": true,
+   "less_visited": false,
+   "walk": "moderate",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
   },
   {
    "id": "aqaba-reef",
@@ -229,7 +299,12 @@
     "nature"
    ],
    "visit_minutes": 180,
-   "less_visited": false
+   "highlight": true,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
   },
   {
    "id": "aqaba-gulf",
@@ -241,7 +316,12 @@
     "relaxation"
    ],
    "visit_minutes": 120,
-   "less_visited": false
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
   },
   {
    "id": "deadsea-shore",
@@ -253,7 +333,12 @@
     "nature"
    ],
    "visit_minutes": 180,
-   "less_visited": false
+   "highlight": true,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
   },
   {
    "id": "mujib-siq",
@@ -265,7 +350,18 @@
     "nature"
    ],
    "visit_minutes": 180,
-   "less_visited": true
+   "highlight": false,
+   "less_visited": true,
+   "walk": "hard",
+   "guide_needed": false,
+   "closed_months": [
+    1,
+    2,
+    3,
+    11,
+    12
+   ],
+   "min_age": 18
   },
   {
    "id": "dana-village",
@@ -279,7 +375,831 @@
     "hiddenGems"
    ],
    "visit_minutes": 150,
-   "less_visited": true
+   "highlight": true,
+   "less_visited": true,
+   "walk": "moderate",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "jordan-museum",
+   "name": "The Jordan Museum",
+   "name_ar": "متحف الأردن",
+   "town": "amman",
+   "interests": [
+    "history",
+    "culture"
+   ],
+   "visit_minutes": 120,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "folklore-museum",
+   "name": "Jordan Folklore Museum",
+   "name_ar": "متحف الفلكلور الأردني",
+   "town": "amman",
+   "interests": [
+    "history",
+    "culture"
+   ],
+   "visit_minutes": 45,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "king-abdullah-mosque",
+   "name": "King Abdullah I Mosque",
+   "name_ar": "مسجد الملك عبدالله الأول",
+   "town": "amman",
+   "interests": [
+    "culture",
+    "photography"
+   ],
+   "visit_minutes": 45,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "downtown-amman",
+   "name": "Downtown Amman markets",
+   "name_ar": "أسواق وسط البلد",
+   "town": "amman",
+   "interests": [
+    "food",
+    "culture"
+   ],
+   "visit_minutes": 90,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "darat-al-funun",
+   "name": "Darat al Funun",
+   "name_ar": "دارة الفنون",
+   "town": "amman",
+   "interests": [
+    "culture",
+    "hiddenGems",
+    "relaxation"
+   ],
+   "visit_minutes": 60,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "national-gallery",
+   "name": "Jordan National Gallery of Fine Arts",
+   "name_ar": "المتحف الوطني الأردني للفنون الجميلة",
+   "town": "amman",
+   "interests": [
+    "culture"
+   ],
+   "visit_minutes": 60,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "automobile-museum",
+   "name": "Royal Automobile Museum",
+   "name_ar": "متحف السيارات الملكي",
+   "town": "amman",
+   "interests": [
+    "history",
+    "culture"
+   ],
+   "visit_minutes": 120,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "childrens-museum",
+   "name": "Children’s Museum Jordan",
+   "name_ar": "متحف الأطفال الأردن",
+   "town": "amman",
+   "interests": [
+    "culture"
+   ],
+   "visit_minutes": 165,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "hejaz-railway",
+   "name": "Hejaz Railway Museum",
+   "name_ar": "متحف سكة حديد الحجاز",
+   "town": "amman",
+   "interests": [
+    "history",
+    "hiddenGems"
+   ],
+   "visit_minutes": 90,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "iraq-al-amir",
+   "name": "Iraq al-Amir and Qasr al-Abd",
+   "name_ar": "عراق الأمير وقصر العبد",
+   "town": "amman",
+   "interests": [
+    "history",
+    "hiddenGems"
+   ],
+   "visit_minutes": 150,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "salt-old-town",
+   "name": "As-Salt Old Town",
+   "name_ar": "السلط القديمة",
+   "town": "amman",
+   "interests": [
+    "history",
+    "culture",
+    "food",
+    "hiddenGems"
+   ],
+   "visit_minutes": 225,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "qusayr-amra",
+   "name": "Qusayr Amra",
+   "name_ar": "قصير عمرة",
+   "town": "amman",
+   "interests": [
+    "history",
+    "desert",
+    "photography",
+    "hiddenGems"
+   ],
+   "visit_minutes": 210,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "qasr-kharana",
+   "name": "Qasr Kharana",
+   "name_ar": "قصر الخرانة",
+   "town": "amman",
+   "interests": [
+    "history",
+    "desert",
+    "photography"
+   ],
+   "visit_minutes": 180,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "madaba-map",
+   "name": "Madaba Mosaic Map · St George Church",
+   "name_ar": "خريطة مادبا الفسيفسائية · كنيسة القديس جورج",
+   "town": "madaba",
+   "interests": [
+    "history",
+    "culture",
+    "photography"
+   ],
+   "visit_minutes": 45,
+   "highlight": true,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "madaba-park",
+   "name": "Madaba Archaeological Park",
+   "name_ar": "متنزه مادبا الأثري",
+   "town": "madaba",
+   "interests": [
+    "history",
+    "culture"
+   ],
+   "visit_minutes": 60,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "madaba-museum",
+   "name": "Madaba Archaeological Museum",
+   "name_ar": "متحف آثار مادبا",
+   "town": "madaba",
+   "interests": [
+    "history"
+   ],
+   "visit_minutes": 45,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "mount-nebo",
+   "name": "Mount Nebo",
+   "name_ar": "جبل نيبو",
+   "town": "madaba",
+   "interests": [
+    "history",
+    "photography",
+    "relaxation"
+   ],
+   "visit_minutes": 105,
+   "highlight": true,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "mukawir",
+   "name": "Mukawir (Machaerus)",
+   "name_ar": "مكاور",
+   "town": "madaba",
+   "interests": [
+    "history",
+    "hiking",
+    "photography",
+    "hiddenGems"
+   ],
+   "visit_minutes": 180,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "moderate",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "umm-ar-rasas",
+   "name": "Umm ar-Rasas",
+   "name_ar": "أم الرصاص",
+   "town": "madaba",
+   "interests": [
+    "history",
+    "hiddenGems"
+   ],
+   "visit_minutes": 180,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "main-hot-springs",
+   "name": "Ma’in Hot Springs",
+   "name_ar": "حمامات ماعين",
+   "town": "madaba",
+   "interests": [
+    "relaxation",
+    "nature"
+   ],
+   "visit_minutes": 255,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [
+    1,
+    2,
+    3,
+    11,
+    12
+   ],
+   "min_age": 0
+  },
+  {
+   "id": "artemis-temple",
+   "name": "Jerash · Temple of Artemis",
+   "name_ar": "جرش · معبد أرتميس",
+   "town": "jerash",
+   "interests": [
+    "history",
+    "photography"
+   ],
+   "visit_minutes": 45,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "jerash-south-theatre",
+   "name": "Jerash · South Theatre",
+   "name_ar": "جرش · المسرح الجنوبي",
+   "town": "jerash",
+   "interests": [
+    "history",
+    "culture"
+   ],
+   "visit_minutes": 30,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "jerash-museum",
+   "name": "Jerash Archaeological Museum",
+   "name_ar": "متحف آثار جرش",
+   "town": "jerash",
+   "interests": [
+    "history"
+   ],
+   "visit_minutes": 30,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "dibbin-forest",
+   "name": "Dibbin Forest Reserve",
+   "name_ar": "محمية غابات دبين",
+   "town": "jerash",
+   "interests": [
+    "nature",
+    "hiking",
+    "relaxation",
+    "hiddenGems"
+   ],
+   "visit_minutes": 165,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "mar-elias",
+   "name": "Tell Mar Elias",
+   "name_ar": "تل مار إلياس",
+   "town": "ajloun",
+   "interests": [
+    "history",
+    "nature",
+    "hiddenGems"
+   ],
+   "visit_minutes": 60,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "rasoun-trail",
+   "name": "Rasoun Trail",
+   "name_ar": "مسار راسون",
+   "town": "ajloun",
+   "interests": [
+    "hiking",
+    "nature",
+    "hiddenGems"
+   ],
+   "visit_minutes": 210,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "moderate",
+   "guide_needed": true,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "orjan-trail",
+   "name": "Orjan Village Trail",
+   "name_ar": "مسار قرية عرجان",
+   "town": "ajloun",
+   "interests": [
+    "hiking",
+    "nature",
+    "food",
+    "culture"
+   ],
+   "visit_minutes": 390,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "moderate",
+   "guide_needed": true,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "baptism-site",
+   "name": "Baptism Site (Al-Maghtas)",
+   "name_ar": "موقع المعمودية (المغطس)",
+   "town": "deadSea",
+   "interests": [
+    "history",
+    "culture"
+   ],
+   "visit_minutes": 180,
+   "highlight": true,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": true,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "deadsea-panorama",
+   "name": "Dead Sea Panorama",
+   "name_ar": "بانوراما البحر الميت",
+   "town": "deadSea",
+   "interests": [
+    "photography",
+    "relaxation",
+    "nature"
+   ],
+   "visit_minutes": 105,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "karak-castle",
+   "name": "Karak Castle",
+   "name_ar": "قلعة الكرك",
+   "town": "karak",
+   "interests": [
+    "history",
+    "photography"
+   ],
+   "visit_minutes": 120,
+   "highlight": true,
+   "less_visited": false,
+   "walk": "moderate",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "lowest-point-museum",
+   "name": "Museum at the Lowest Place on Earth",
+   "name_ar": "متحف أخفض مكان على الأرض",
+   "town": "karak",
+   "interests": [
+    "history",
+    "culture",
+    "hiddenGems"
+   ],
+   "visit_minutes": 150,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "rummana-trail",
+   "name": "Dana · Rummana Mountain Trail",
+   "name_ar": "ضانا · مسار جبل الرمانة",
+   "town": "dana",
+   "interests": [
+    "hiking",
+    "nature",
+    "photography"
+   ],
+   "visit_minutes": 120,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "moderate",
+   "guide_needed": true,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "white-dome-trail",
+   "name": "Dana · White Dome Trail",
+   "name_ar": "ضانا · مسار القبة البيضاء",
+   "town": "dana",
+   "interests": [
+    "hiking",
+    "nature"
+   ],
+   "visit_minutes": 240,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "moderate",
+   "guide_needed": true,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "wadi-dana-trail",
+   "name": "Dana · Wadi Dana Trail",
+   "name_ar": "ضانا · مسار وادي ضانا",
+   "town": "dana",
+   "interests": [
+    "hiking",
+    "nature"
+   ],
+   "visit_minutes": 420,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "hard",
+   "guide_needed": true,
+   "closed_months": [
+    1,
+    2,
+    3,
+    11,
+    12
+   ],
+   "min_age": 0
+  },
+  {
+   "id": "shobak-castle",
+   "name": "Shobak Castle",
+   "name_ar": "قلعة الشوبك",
+   "town": "dana",
+   "interests": [
+    "history",
+    "photography",
+    "hiddenGems"
+   ],
+   "visit_minutes": 150,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "moderate",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "petra-museum",
+   "name": "Petra Museum",
+   "name_ar": "متحف البترا",
+   "town": "wadiMusa",
+   "interests": [
+    "history",
+    "culture"
+   ],
+   "visit_minutes": 60,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "little-petra",
+   "name": "Little Petra",
+   "name_ar": "البترا الصغيرة",
+   "town": "wadiMusa",
+   "interests": [
+    "history",
+    "photography",
+    "hiddenGems"
+   ],
+   "visit_minutes": 90,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "lawrence-spring",
+   "name": "Lawrence’s Spring",
+   "name_ar": "عين لورنس",
+   "town": "wadiRum",
+   "interests": [
+    "desert",
+    "history",
+    "hiking"
+   ],
+   "visit_minutes": 60,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "moderate",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "khazali-canyon",
+   "name": "Khazali Canyon",
+   "name_ar": "سيق خزعلي",
+   "town": "wadiRum",
+   "interests": [
+    "desert",
+    "history",
+    "photography"
+   ],
+   "visit_minutes": 75,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [
+    1,
+    2,
+    3,
+    11,
+    12
+   ],
+   "min_age": 0
+  },
+  {
+   "id": "little-bridge",
+   "name": "Little Rock Bridge",
+   "name_ar": "الجسر الصخري الصغير",
+   "town": "wadiRum",
+   "interests": [
+    "desert",
+    "photography"
+   ],
+   "visit_minutes": 75,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "moderate",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "burdah-bridge",
+   "name": "Burdah Rock Bridge",
+   "name_ar": "جسر بردة الصخري",
+   "town": "wadiRum",
+   "interests": [
+    "desert",
+    "hiking",
+    "photography"
+   ],
+   "visit_minutes": 300,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "hard",
+   "guide_needed": true,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "aqaba-castle",
+   "name": "Aqaba Castle",
+   "name_ar": "قلعة العقبة",
+   "town": "aqaba",
+   "interests": [
+    "history"
+   ],
+   "visit_minutes": 45,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "aqaba-museum",
+   "name": "Aqaba Archaeological Museum",
+   "name_ar": "متحف آثار العقبة",
+   "town": "aqaba",
+   "interests": [
+    "history",
+    "culture"
+   ],
+   "visit_minutes": 45,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "ayla-ruins",
+   "name": "Islamic Ayla ruins",
+   "name_ar": "آثار أيلة الإسلامية",
+   "town": "aqaba",
+   "interests": [
+    "history",
+    "hiddenGems"
+   ],
+   "visit_minutes": 30,
+   "highlight": false,
+   "less_visited": true,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "sharif-hussein-mosque",
+   "name": "Sharif Hussein bin Ali Mosque",
+   "name_ar": "مسجد الشريف الحسين بن علي",
+   "town": "aqaba",
+   "interests": [
+    "culture",
+    "photography"
+   ],
+   "visit_minutes": 30,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
+  },
+  {
+   "id": "aqaba-aquarium",
+   "name": "Aqaba Aquarium",
+   "name_ar": "أكواريوم العقبة",
+   "town": "aqaba",
+   "interests": [
+    "nature",
+    "culture"
+   ],
+   "visit_minutes": 105,
+   "highlight": false,
+   "less_visited": false,
+   "walk": "easy",
+   "guide_needed": false,
+   "closed_months": [],
+   "min_age": 0
   }
  ],
  "drive_minutes": {

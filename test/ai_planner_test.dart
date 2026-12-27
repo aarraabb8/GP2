@@ -27,7 +27,12 @@ Map<String, Object> _catalog() => {
             'town': p.town.name,
             'interests': [for (final i in p.interests) i.name],
             'visit_minutes': p.visitMinutesEstimate,
+            'highlight': p.highlight,
             'less_visited': p.lessVisited,
+            'walk': p.walk.name,
+            'guide_needed': p.guideNeeded,
+            'closed_months': [...p.closedMonths],
+            'min_age': p.minAge,
           },
       ],
       'drive_minutes': {

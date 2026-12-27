@@ -9,13 +9,15 @@
 // may read it. Before a public launch the key needs a project with billing.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import catalog from "./catalog.json" with { type: "json" };
-import { answerSchema, type Catalog, makePlan, readRequest, systemPrompt } from "./core.ts";
+import { answerSchema, type Catalog, forRequest, makePlan, readPlaces, readRequest, systemPrompt } from "./core.ts";
 import { askGemini, GeminiError } from "./gemini.ts";
 
-const cat = catalog as Catalog;
-const SYSTEM = systemPrompt(cat);
-const SCHEMA = answerSchema(cat);
-const MODEL = Deno.env.get("PLANNER_MODEL") || "gemini-3.8-flash";
+const bundled = catalog as Catalog;
+const MODEL = Deno.env.get("PLANNER_MODEL") || "gemini-3.5-flash-lite";
+// Asked in this order when the one before is busy, over its limit or too slow.
+// On 26 Dec 2026 the free plan answered in seconds on flash-lite, and not
+// within 35 seconds on the other two.
+const MODELS = [...new Set([MODEL, "gemini-3.8-flash", "gemini-3.6-flash"])];
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -24,6 +26,17 @@ const cors = {
 };
 const send = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+// The admin's list of places, or the copy above when it cannot be read.
+// deno-lint-ignore no-explicit-any
+async function places(db: any): Promise<Catalog> {
+  const { data, error } = await db.from("planner_places")
+    .select("id, name:name_en, name_ar, town, interests, visit_minutes, highlight, less_visited, walk, guide_needed, closed_months, min_age")
+    .eq("is_active", true).order("position");
+  if (error) console.error("planner_places", error.code);
+  const list = readPlaces(data, bundled);
+  return list.length ? { ...bundled, places: list } : bundled;
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -39,8 +52,11 @@ Deno.serve(async (req) => {
   try {
     if (raw.length <= 8000) body = JSON.parse(raw);
   } catch { /* refused below */ }
-  const request = readRequest(body, cat);
+  const all = await places(db);
+  const today = new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10); // Amman
+  const request = readRequest(body, all, today);
   if (!request) return send(400, { error: "bad_request" });
+  const cat = forRequest(request, all);
 
   const key = Deno.env.get("GEMINI_API_KEY");
   if (!key) return send(503, { error: "not_ready" });
@@ -52,10 +68,16 @@ Deno.serve(async (req) => {
   }
   if (!claim.data.allowed) return send(429, { error: "limit", reason: claim.data.reason });
 
-  let input = 0, output = 0, done = false;
+  let input = 0, output = 0, done = false, model = MODEL;
+  // The app waits 130 seconds.
+  const deadline = Date.now() + 115_000;
   try {
     const out = await makePlan(request, cat, async (user) => {
-      const reply = await askGemini({ key, model: MODEL, system: SYSTEM, schema: SCHEMA, user });
+      const reply = await askGemini({
+        key, models: MODELS, system: systemPrompt(cat), schema: answerSchema(cat), user, deadline,
+        failed: (m, status) => console.error("gemini", m, status || "no answer"),
+      });
+      model = reply.model;
       input += reply.input;
       output += reply.output;
       return reply;
@@ -66,11 +88,11 @@ Deno.serve(async (req) => {
   } catch (e) {
     // Only the kind of error: never the request, the traveller's text or a key.
     const status = e instanceof GeminiError ? e.status : 0;
-    console.error("gemini", status || "no answer");
+    if (!(e instanceof GeminiError)) console.error("plan-trip", e instanceof Error ? e.name : "error");
     // Google's own limit for this key: same message as our daily total.
     if (status === 429) return send(429, { error: "limit", reason: "total" });
     return send(502, { error: "failed" });
   } finally {
-    await db.rpc("finish_ai_plan", { p_id: claim.data.id, p_ok: done, p_model: MODEL, p_input: input, p_output: output });
+    await db.rpc("finish_ai_plan", { p_id: claim.data.id, p_ok: done, p_model: model, p_input: input, p_output: output });
   }
 });

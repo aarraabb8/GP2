@@ -410,7 +410,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
 
     if (step == lastStep) {
       final required = guide
-          ? ['National ID', 'Portfolio photos or videos']
+          ? ['National ID', 'Tourist guide licence', 'Portfolio photos or videos']
           : (draft.partnerKind == PartnerKind.independentDriver
                 ? [
                     'National ID',

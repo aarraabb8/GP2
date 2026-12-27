@@ -48,6 +48,7 @@ class SupabasePassportRepository implements PassportRepository {
   static CheckInMethod _method(Object? name) => switch (name) {
         'location' => CheckInMethod.location,
         'staff_code' => CheckInMethod.staffCode,
+        'photo_mission' => CheckInMethod.photoMission,
         _ => CheckInMethod.venueQr,
       };
 

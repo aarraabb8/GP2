@@ -28,6 +28,9 @@ class Cost {
   Cost times(int n) => isKnown ? Cost(minJod! * n, maxJod! * n, basis) : this;
 }
 
+/// How much walking a place asks for. Our reading of the sources.
+enum Walk { easy, moderate, hard }
+
 /// A place a traveller can visit independently.
 @immutable
 class PlannerPlace {
@@ -40,6 +43,12 @@ class PlannerPlace {
     required this.visitMinutesEstimate,
     this.fee = const Cost.unknown(),
     this.lessVisited = false,
+    this.highlight = false,
+    this.roadMinutes = 0,
+    this.walk = Walk.easy,
+    this.guideNeeded = false,
+    this.closedMonths = const {},
+    this.minAge = 0,
   });
 
   final String id, nameEn, nameAr;
@@ -48,12 +57,33 @@ class PlannerPlace {
   /// Editorial classification (not a factual claim) used for matching.
   final Set<Interest> interests;
 
-  /// Estimated time on site. Always labelled as an estimate in the UI.
+  /// Estimated time on site, with [roadMinutes] for the way there and back
+  /// when it is outside its town. Always labelled as an estimate in the UI.
   final int visitMinutesEstimate;
 
   /// Entry fee. Unknown unless a source is recorded.
   final Cost fee;
   final bool lessVisited;
+
+  /// One of the sites most visitors come for. Editorial, never paid for.
+  final bool highlight;
+  final int roadMinutes;
+  final Walk walk;
+
+  /// The place is visited only with a guide of the site or the reserve.
+  final bool guideNeeded;
+
+  /// Months (1 to 12) when the planner leaves it out, such as the flood season
+  /// in the water valleys.
+  final Set<int> closedMonths;
+  final int minAge;
+
+  /// Children under this age are not sent on hard walks.
+  static const hardWalkAge = 10;
+
+  /// Whether this place is a safe choice on [day] for these children.
+  bool suits(DateTime day, List<int> childAges) =>
+      !closedMonths.contains(day.month) && childAges.every((a) => a >= minAge && (walk != Walk.hard || a >= hardWalkAge));
 }
 
 enum ListingType { groupTrip, privateTour, experience }

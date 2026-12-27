@@ -19,7 +19,7 @@ abstract final class Ranker {
 
   static double place(PlannerPlace p, TripRequest r) {
     final novelty = r.interests.contains(Interest.hiddenGems) && p.lessVisited ? 1.0 : 0.0;
-    return 0.40 * interestMatch(r.interests, p.interests) + 0.20 + 0.15 + 0.10 + 0.10 * 0.5 + 0.05 * novelty;
+    return 0.40 * interestMatch(r.interests, p.interests) + 0.20 + 0.15 + 0.10 + 0.10 * 0.5 + 0.05 * novelty + (p.highlight ? 0.15 : 0);
   }
 
   static double listing(ListingFeatures f, TripRequest r, {double? remainingBudgetJod}) {
@@ -81,17 +81,24 @@ class TripPlannerEngine {
     final unverified = <String>{'Accommodation is not planned or priced'};
     final days = math.max(1, r.days);
 
+    final start = DateTime(r.startDate.year, r.startDate.month, r.startDate.day);
+    // Closed months and age limits: [day] null means on any day of the trip.
+    List<PlannerPlace> open(JordanTown t, [DateTime? day]) => [
+          for (final p in PlannerCatalog.inTown(t))
+            if (day != null ? p.suits(day, r.childAges) : [for (var i = 0; i < days; i++) start.add(Duration(days: i))].any((d) => p.suits(d, r.childAges))) p,
+        ];
+
     // 1. Town scores from places (and listing interest, never commission).
     final eligibleListings = [for (final l in _listings) if (Eligibility.reasonExcluded(l, r) == null) l];
     final townScore = <JordanTown, double>{};
     for (final t in PlannerCatalog.route) {
-      final ps = PlannerCatalog.inTown(t).map((p) => Ranker.place(p, r)).toList()..sort((a, b) => b.compareTo(a));
+      final ps = open(t).map((p) => Ranker.place(p, r)).toList()..sort((a, b) => b.compareTo(a));
       final ls = eligibleListings.where((l) => l.town == t).map((l) => Ranker.listing(ListingFeatures.of(l), r));
       final placePart = ps.take(r.pace.stopsPerDay).fold<double>(0, (s, v) => s + v);
       final listingPart = ls.isEmpty ? 0.0 : ls.reduce(math.max);
       if (ps.isEmpty && ls.isEmpty) continue;
       // Interest-weighted: a town with no matching interest scores low.
-      final relevance = PlannerCatalog.inTown(t).any((p) => Ranker.interestMatch(r.interests, p.interests) > 0) || ls.isNotEmpty;
+      final relevance = open(t).any((p) => Ranker.interestMatch(r.interests, p.interests) > 0) || ls.isNotEmpty;
       townScore[t] = (placePart + listingPart) * (relevance ? 1 : 0.3);
     }
 
@@ -155,8 +162,8 @@ class TripPlannerEngine {
     while (left > 0 && guard++ < 100) {
       for (final t in byScore) {
         if (left == 0) break;
-        final cap = (PlannerCatalog.inTown(t).length / r.pace.stopsPerDay).ceil() + 1;
-        if (alloc[t]! < cap || byScore.every((x) => alloc[x]! >= (PlannerCatalog.inTown(x).length / r.pace.stopsPerDay).ceil() + 1)) {
+        final cap = (open(t).length / r.pace.stopsPerDay).ceil() + 1;
+        if (alloc[t]! < cap || byScore.every((x) => alloc[x]! >= (open(x).length / r.pace.stopsPerDay).ceil() + 1)) {
           alloc[t] = alloc[t]! + 1;
           left--;
         }
@@ -171,7 +178,6 @@ class TripPlannerEngine {
     var knownMin = 0.0, knownMax = 0.0;
     var where = r.arrival;
     var dayIndex = 0;
-    final start = DateTime(r.startDate.year, r.startDate.month, r.startDate.day);
 
     final towns = choice != null ? [for (final d in choice) d.town] : [for (final t in route) for (var n = 0; n < alloc[t]!; n++) t];
     if (choice != null) warnings.clear(); // They were about the engine's own route.
@@ -197,7 +203,7 @@ class TripPlannerEngine {
       }
 
       // Candidate places ranked for this traveller.
-      final places = (picked ?? PlannerCatalog.inTown(t)).where((p) => !usedPlaces.contains(p.id)).toList();
+      final places = (picked ?? open(t, date)).where((p) => !usedPlaces.contains(p.id)).toList();
       if (picked == null) places.sort((a, b) => Ranker.place(b, r).compareTo(Ranker.place(a, r)));
       final bestPlace = places.isEmpty ? 0.0 : Ranker.place(places.first, r);
 
@@ -251,8 +257,11 @@ class TripPlannerEngine {
       void place(int s, int e, PlanItem it) => items.add(PlanItem(kind: it.kind, refId: it.refId, titleEn: it.titleEn, startMinute: s, endMinute: e, cost: it.cost, note: it.note));
       bool overlapsFixed(int s, int e) => fx != null && s < fx.end && e > fx.start;
 
+      var guided = false;
       for (final p in places) {
         if (count >= stops) break;
+        // One guided visit a day is enough to arrange, unless the AI chose more.
+        if (picked == null && p.guideNeeded && guided) continue;
         // No walking back: a Petra site before one already on this day.
         final walk = PlannerCatalog.petraWalk.indexOf(p.id);
         if (walk >= 0 && items.any((i) => PlannerCatalog.petraWalk.indexOf(i.refId) > walk)) continue;
@@ -271,9 +280,14 @@ class TripPlannerEngine {
           e = s + p.visitMinutesEstimate;
         }
         if (e > _dayEnd) continue;
-        items.add(PlanItem(kind: ItemKind.place, refId: p.id, titleEn: p.nameEn, startMinute: s, endMinute: e, cost: p.fee.times(r.people), note: 'Visit time is an estimate'));
+        items.add(PlanItem(kind: ItemKind.place, refId: p.id, titleEn: p.nameEn, startMinute: s, endMinute: e, cost: p.fee.times(r.people), note: [
+          if (p.guideNeeded) 'Only with a guide: ask the site before you go',
+          p.roadMinutes > 0 ? 'Time is an estimate, with the road there and back' : 'Visit time is an estimate',
+        ].join(' · ')));
         if (!p.fee.isKnown) unverified.add('Entry fee for ${p.nameEn}');
+        if (p.roadMinutes > 0) unverified.add('Transport to ${p.nameEn}');
         usedPlaces.add(p.id);
+        guided |= p.guideNeeded;
         cursor = e + _buffer;
         count++;
       }
@@ -366,7 +380,9 @@ abstract final class PlanChecker {
         if (it.endMinute > 22 * 60) v.add('day $i ends too late: ${it.refId}');
         switch (it.kind) {
           case ItemKind.place:
-            if (PlannerCatalog.byId(it.refId) == null) v.add('unknown place ${it.refId}');
+            final p = PlannerCatalog.byId(it.refId);
+            if (p == null) v.add('unknown place ${it.refId}');
+            if (p != null && !p.suits(d.date, r.childAges)) v.add('day $i place not suitable: ${it.refId}');
           case ItemKind.meal:
             final rest = RestaurantCatalog.byId(it.refId);
             if (rest == null) v.add('unknown restaurant ${it.refId}');

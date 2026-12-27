@@ -10,8 +10,11 @@ import 'package:jordan_side/core/widgets/js_back_button.dart';
 import 'package:jordan_side/features/discover/screens/search_screen.dart';
 import 'package:jordan_side/features/discover/screens/home_screen.dart';
 import 'package:jordan_side/features/passport/data/passport_catalog.dart';
+import 'package:jordan_side/features/missions/screens/mission_camera_screen.dart';
 import 'package:jordan_side/features/passport/data/passport_repository.dart';
+import 'package:jordan_side/features/passport/data/supabase_passport_repository.dart';
 import 'package:jordan_side/features/passport/models/passport_models.dart';
+import 'package:jordan_side/features/passport/screens/passport_detail_screens.dart';
 import 'package:jordan_side/features/passport/screens/passport_screen.dart';
 import 'package:jordan_side/features/passport/widgets/stamp_art.dart';
 import 'package:jordan_side/features/planner/screens/plan_screen.dart';
@@ -340,6 +343,53 @@ void main() {
       await tester.tap(find.byType(JsAnimatedLogo));
       await tester.pump();
       expect(done, 1);
+    });
+  });
+
+  group('photo check-in replaces the QR', () {
+    for (final (dir, photo, none, noGallery) in [
+      (TextDirection.ltr, 'Take a photo here', 'Not available yet', 'gallery don’t count'),
+      (TextDirection.rtl, 'التقط صورة هنا', 'غير متاح بعد', 'الصور من المعرض لا تُحتسب'),
+    ]) {
+      testWidgets('camera instead of QR, ${dir.name}', (tester) async {
+        PassportStore.debugRepository = FakePassportRepository();
+        await pumpAt(tester, const CheckInScreen(stampId: 'treasury'), direction: dir);
+        expect(find.text(photo), findsOneWidget);
+        expect(find.text(none), findsNothing);
+        expect(find.textContaining(noGallery), findsOneWidget);
+        expect(find.textContaining('QR'), findsNothing);
+        await tester.tap(find.text(photo));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byType(MissionCameraScreen), findsOneWidget);
+      });
+
+      testWidgets('a place without a capture point says so, ${dir.name}', (tester) async {
+        final repo = FakePassportRepository();
+        PassportStore.debugRepository = repo;
+        await pumpAt(tester, const CheckInScreen(stampId: 'oval-plaza'), direction: dir);
+        expect(find.text(none), findsOneWidget);
+        await tester.tap(find.text(photo));
+        await tester.pump();
+        expect(find.byType(MissionCameraScreen), findsNothing);
+        expect(repo.stamps, isEmpty);
+      });
+    }
+
+    testWidgets('a guest is asked to sign in and gets nothing', (tester) async {
+      await pumpAt(tester, const CheckInScreen(stampId: 'treasury'));
+      await tester.tap(find.text('Take a photo here'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Sign in to check in'), findsOneWidget);
+      expect(find.byType(MissionCameraScreen), findsNothing);
+    });
+
+    test('a stamp from a photo is labelled as a photo', () {
+      final list = SupabasePassportRepository.stampsFromRows([
+        {'stamp_id': 'treasury', 'collected_at': '2026-12-10T06:00:00Z', 'memory': null, 'passport_check_ins': {'method': 'photo_mission'}},
+      ]);
+      expect(list.single.method, CheckInMethod.photoMission);
     });
   });
 }

@@ -347,7 +347,7 @@ class _EmptyPassport extends StatelessWidget {
     final c = context.js;
     final steps = [
       context.tr('Pick a place — each one says what counts as a visit.', 'اختر مكاناً — لكل مكان شرح لما يُحتسب زيارة.'),
-      context.tr('On site, scan the venue QR or check in with your location.', 'في الموقع، امسح رمز QR أو سجّل وصولك بموقعك.'),
+      context.tr('On site, take a photo with the app’s camera.', 'في الموقع، التقط صورة بكاميرا التطبيق.'),
       context.tr('Your stamp is added with the date. Add a memory if you like.', 'يُضاف ختمك مع التاريخ، وأضف ذكرى إن أحببت.'),
     ];
     return Column(children: [

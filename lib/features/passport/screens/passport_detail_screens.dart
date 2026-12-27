@@ -11,11 +11,14 @@ import '../../../core/widgets/v5_kit.dart';
 import '../../discover/models/place_data.dart';
 import '../../discover/screens/place_details_screen.dart';
 import '../../missions/data/mission_catalog.dart';
+import '../../missions/models/discovery_point.dart';
 import '../../missions/models/mission_visit.dart';
 import '../../missions/screens/discovery_map_screen.dart';
+import '../../missions/screens/mission_camera_screen.dart';
 import '../../missions/screens/mission_visit_screen.dart';
 import '../../missions/screens/sync_status_screen.dart';
 import '../../missions/services/mission_visit_store.dart';
+import '../../missions/widgets/mission_widgets.dart';
 import '../data/passport_catalog.dart';
 import '../data/passport_repository.dart';
 import '../data/supabase_passport_repository.dart';
@@ -166,10 +169,15 @@ class RegionScreen extends StatelessWidget {
 }
 
 /// "What counts as a visit" for a stamp.
-String eligibility(BuildContext context, PassportStamp s) => context.tr(
-      'Being on site at ${s.nameEn}: scan the JordanSide QR at the venue, or check in within 300 m. Opening this page or saving the place does not add the stamp.',
-      'أن تكون في موقع ${s.nameAr}: امسح رمز JordanSide في المكان، أو سجّل وصولك ضمن 300 م. فتح هذه الصفحة أو حفظ المكان لا يضيف الختم.',
-    );
+String eligibility(BuildContext context, PassportStamp s) => MissionCatalog.pointForStamp(s.id) == null
+    ? context.tr(
+        'Being on site at ${s.nameEn}, confirmed with your location or a staff code. Opening this page or saving the place does not add the stamp.',
+        'أن تكون في موقع ${s.nameAr}، ونتأكد من ذلك بموقعك أو برمز من الموظف. فتح هذه الصفحة أو حفظ المكان لا يضيف الختم.',
+      )
+    : context.tr(
+        'Being on site at ${s.nameEn}: take a photo there with the app’s camera, within 150 m. Photos from your gallery don’t count. Opening this page or saving the place does not add the stamp.',
+        'أن تكون في موقع ${s.nameAr}: التقط صورة هناك بكاميرا التطبيق، ضمن 150 م. الصور من المعرض لا تُحتسب. فتح هذه الصفحة أو حفظ المكان لا يضيف الختم.',
+      );
 
 // ─────────────────────────────────────────────────────────────── Stamp detail
 /// Stamp detail: collected (Figma P3) or how to collect (Figma P4).
@@ -495,26 +503,25 @@ class _CheckInScreenState extends State<CheckInScreen> {
     if (code != null && code.isNotEmpty) await _run(CheckInMethod.staffCode, code: code);
   }
 
-  Future<void> _qr() async {
-    if (DemoMode.isActive) return _run(CheckInMethod.venueQr);
-    // No camera scanner is built yet, so say so instead of pretending to scan.
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(ctx.tr('QR scanning isn’t ready yet', 'مسح الرمز غير جاهز بعد')),
-        content: Text(ctx.tr(
-          'The app can’t scan venue codes yet. Use your location or a staff code instead. Nothing was added.',
-          'لا يستطيع التطبيق مسح رموز الأماكن بعد. استخدم موقعك أو رمز الموظف بدلًا من ذلك. لم يُضَف شيء.',
-        )),
-        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.tr('OK', 'حسناً')))],
-      ),
-    );
+  /// Camera only: the capture screen has no gallery and checks the location
+  /// when the photo is taken. The server decides about the stamp.
+  Future<void> _photo(DiscoveryPoint? point) async {
+    if (point == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(context.tr('Photo check-in is not set up for this place yet.', 'التسجيل بالصورة غير مُعدّ لهذا المكان بعد.')),
+      ));
+      return;
+    }
+    // Demo: simulated on the device. Guests: asked to sign in.
+    if (DemoMode.isActive || !PassportStore.instance.canVerify) return _run(CheckInMethod.photoMission);
+    pushMission(context, MissionCameraScreen(pointId: point.id));
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.js;
     final stamp = PassportCatalog.stamp(widget.stampId)!;
+    final point = MissionCatalog.pointForStamp(widget.stampId);
     Widget method(IconData icon, String title, String body, VoidCallback onTap, {String? tag}) => InkWell(
           onTap: _busy ? null : onTap,
           child: Padding(
@@ -565,10 +572,9 @@ class _CheckInScreenState extends State<CheckInScreen> {
             context,
             padding: EdgeInsets.zero,
             Column(children: [
-              method(Icons.qr_code_scanner, context.tr('Scan the venue QR', 'امسح رمز المكان'),
-                  context.tr('At the ticket office or partner kiosk.', 'عند شباك التذاكر أو كشك الشريك.'), _qr,
-                  // There is no scanner in the app yet (_qr explains that).
-                  tag: context.tr('Not available yet', 'غير متاح بعد')),
+              method(Icons.photo_camera_outlined, context.tr('Take a photo here', 'التقط صورة هنا'),
+                  context.tr('With the camera, at the place. No gallery uploads.', 'بالكاميرا وأنت في المكان. بدون رفع من المعرض.'), () => _photo(point),
+                  tag: point == null ? context.tr('Not available yet', 'غير متاح بعد') : null),
               Divider(height: 1, color: c.border),
               method(Icons.near_me_outlined, context.tr('Check in with location', 'سجّل الوصول بموقعك'),
                   context.tr('Once, within 300 m. Never in the background.', 'مرة واحدة ضمن 300 م. ولا يعمل في الخلفية أبداً.'),
