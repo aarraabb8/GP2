@@ -577,7 +577,7 @@ class _ManageActivityScreenState extends State<ManageActivityScreen> {
                   else if (people.isEmpty)
                     StateNotice(icon: Icons.group_outlined, title: context.tr('Nobody has joined yet', 'لسا ما حدا انضم')),
                   if (people.isNotEmpty) ...[
-                    if (!canMark && !started) ...[
+                    if (!canMark && !started && a.state == ReviewState.approved) ...[
                       JsLabel(context.tr('Once it starts, mark who came.', 'لما تبدأ، سجّل مين أجا.'), role: JsText.bodyS, color: c.textSecondary),
                       const SizedBox(height: 8),
                     ],
