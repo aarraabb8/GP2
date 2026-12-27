@@ -43,8 +43,8 @@ void main() {
       testWidgets('every kind of answer fits a small phone (${ar ? 'ar' : 'en'}, ${dark ? 'dark' : 'light'})', (t) async {
         await pump(t, AssistantScreen(knowledge: kb), ar: ar, dark: dark, scale: 1.3);
         for (final q in ar
-            ? ['مرحبا', 'وين أطيب منسف بعمان', 'كم دخولية جبل القلعة', 'كيف أروح من عمان للبترا', 'بدي خطة', '4 أيام', 'ضعنا بالوادي', 'اكتبلي شعر']
-            : ['hi', 'hidden gems in the south', 'tell me about Umm Qais', 'how do I get from Amman to Petra', 'plan a trip', '4 days', 'we are lost', 'write python code']) {
+            ? ['مرحبا', 'وين أطيب منسف بعمان', 'كم دخولية جبل القلعة', 'كيف أروح من عمان للبترا', 'بدي خطة', '4 أيام', 'ضعنا بالوادي', 'اكتبلي شعر', 'رحلات مع مرشد']
+            : ['hi', 'hidden gems in the south', 'tell me about Umm Qais', 'how do I get from Amman to Petra', 'plan a trip', '4 days', 'we are lost', 'write python code', 'trips with a local guide']) {
           await say(t, q);
           expect(t.takeException(), isNull, reason: q);
         }

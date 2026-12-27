@@ -22,12 +22,25 @@ const _asked = [
 ];
 
 void main() {
+  test('famous sights are not hidden gems', () {
+    final kb = KnowledgeBase.parse(File('assets/ai/knowledge.json').readAsStringSync(), File('assets/ai/search_model.bin').readAsBytesSync().buffer.asByteData());
+    for (final q in ['hidden gems in the south', 'hidden gems near Petra', 'أماكن مش معروفة بالجنوب']) {
+      final r = AssistantEngine(kb).answer(q);
+      expect(r.records, isNotEmpty, reason: q);
+      for (final k in r.records) {
+        expect(k.tags, contains('hiddenGems'), reason: '$q: ${k.id}');
+        expect(k.id, isNot('petra-siq'));
+      }
+    }
+  });
+
   test('trips from one message are possible in real days', () {
     final kb = KnowledgeBase.parse(File('assets/ai/knowledge.json').readAsStringSync(), File('assets/ai/search_model.bin').readAsBytesSync().buffer.asByteData());
     final out = <Map<String, Object?>>[];
     for (final q in _asked) {
       final r = AssistantEngine(kb, now: () => DateTime(2027, 1, 5)).answer(q);
       expect(r.kind, ReplyKind.plan, reason: q);
+      if (q.contains('بشهر 10')) expect(r.request!.startDate.month, 10);
       final plan = r.plan!, seen = <String>{}, served = <Interest>{};
       expect(plan.days.length, r.request!.days, reason: q);
       for (final d in plan.days) {

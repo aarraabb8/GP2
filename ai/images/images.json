@@ -996,6 +996,18 @@
   "shows_area_only": false
  },
  {
+  "place_id": "sela",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Sela.JPG",
+  "file_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Sela.JPG/960px-Sela.JPG",
+  "creator": "Uri~commonswiki (Uri Juda).",
+  "license": "Public domain",
+  "attribution": "Uri~commonswiki (Uri Juda)., Public domain, via Wikimedia Commons",
+  "accessed": "2026-12-27",
+  "alt_text_en": "Sela",
+  "alt_text_ar": "السلع",
+  "shows_area_only": false
+ },
+ {
   "place_id": "jabal-haroun",
   "source_url": "https://commons.wikimedia.org/wiki/File:Jabal_H%C4%81r%C5%ABn.jpg",
   "file_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Jabal_H%C4%81r%C5%ABn.jpg/960px-Jabal_H%C4%81r%C5%ABn.jpg",
@@ -1041,6 +1053,18 @@
   "accessed": "2026-12-27",
   "alt_text_en": "Red sand dunes",
   "alt_text_ar": "الكثبان الحمرا",
+  "shows_area_only": false
+ },
+ {
+  "place_id": "rum-camel",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Jo-wadirum-beduinen.jpg",
+  "file_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Jo-wadirum-beduinen.jpg/960px-Jo-wadirum-beduinen.jpg",
+  "creator": "Bgabel",
+  "license": "CC BY-SA 3.0",
+  "attribution": "Bgabel, CC BY-SA 3.0, via Wikimedia Commons",
+  "accessed": "2026-12-27",
+  "alt_text_en": "Camel ride at sunset, Wadi Rum",
+  "alt_text_ar": "ركوب جمال وقت الغروب بوادي رم",
   "shows_area_only": false
  }
 ]

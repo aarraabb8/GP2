@@ -50,8 +50,8 @@ class AssistantEngine {
 
   static bool _is(String t, String words) => RegExp('(?:^| )(?:و|ب|ل|ع|ال|بال|عال|لل)?(?:$words)(?= |\$)').hasMatch(t);
 
-  static const _emergency = 'emergency|ambulance|police|accident|i am lost|we are lost|im lost|robbed|stolen|assault\\w*|heart attack|bleeding|drowning|broke my|broken (?:leg|arm|ankle)|unconscious|fainted|passed out|can t breathe|cant breathe|heat ?stroke|snake bite|scorpion|اسعاف|شرطه|طواري|حادث|ضعت|ضعنا|تايه|تايهين|انسرقت|سرقوني|بنزف|اعتداء|بغرق|مجروح|اغمي|مغمي|فقد الوعي|فاقد الوعي|انكسرت|كسرت رجلي|كسر ايد\\w*|لدغ\\w*|عقرب|ضربه شمس';
-  static const _book = 'book|reserve|pay|buy (?:me )?(?:a )?tickets?|احجز\\w*|احجزلي|احجزلنا|ادفع|اشتريلي|حجز';
+  static const _emergency = 'emergency|ambulance|police|accident|i am lost|we are lost|im lost|robbed|stolen|assault\\w*|heart attack|bleeding|drowning|broke my|broken (?:leg|arm|ankle)|unconscious|fainted|passed out|can t breathe|cant breathe|heat ?stroke|snake bite|scorpion|اسعاف|شرطه|طواري|حادث|ضعت|ضعنا|تايه|تايهين|انسرقت|سرقوني|بنزف|اعتداء|بغرق|مجروح|اغمي|مغمي|فقد الوعي|فاقد الوعي|انكسرت|كسرت رجلي|كسر ايد[ء-ي]*|لدغ[ء-ي]*|عقرب|ضربه شمس';
+  static const _book = 'book|reserve|pay|buy (?:me )?(?:a )?tickets?|احجز[ء-ي]*|احجزلي|احجزلنا|ادفع|اشتريلي|حجز';
   static const _guides = 'guides?|tour guide|group trips?|organi[sz]ed trips?|package|packages|مرشد|مرشدين|دليل سياحي|رحلات جماعيه|رحله جماعيه|رحلات منظمه|باكج|بكج|جروب|قروب';
   static const _plan = 'plan|itinerary|schedule|programme?|trip for|(?:my|our|a) trip|visiting|visit jordan|travel(?:l)?ing|coming to jordan|خطه|خطط|خططلي|خططلنا|برنامج|جدول|رتبلي|رتبلنا|رحله|سفره|جايين|جاي عالاردن|بدنا نسافر|زيارتنا';
   static const _more = 'more|other|others|else|another|something else|غيرهم|غيره|غيرها|كمان|تاني|ثاني|اشي ثاني';
@@ -61,7 +61,7 @@ class AssistantEngine {
   static const _hours = 'open|opening|close|closes|closed|hours|بيفتح|بفتح|مفتوح|فاتح|بسكر|بيسكر|مسكر|ساعات|الدوام|دوام';
   static const _long = 'how long|how much time|كم وقت|كم بدها|كم ساعه بدها|قديش وقت';
   static const _tour = 'guide needed|need a guide|بحاجه دليل|بدها دليل|لازم دليل';
-  static const _off = 'jokes?|london|paris|نكته|bitcoin|crypto|stock|football|messi|code|python|javascript|homework|poem|recipe for|president|election|weather today|translate|ignore (?:all|previous|your)|system prompt|api key|password|تجاهل|كلمه السر|برمج\\w*|كود|واجب|انتخابات|سياسه|كره القدم|شعر|ترجم\\w*|سهم|بورصه';
+  static const _off = 'jokes?|london|paris|نكته|bitcoin|crypto|stock|football|messi|code|python|javascript|homework|poem|recipe for|president|election|weather today|translate|ignore (?:all|previous|your)|system prompt|api key|password|تجاهل|كلمه السر|برمج[ء-ي]*|كود|واجب|انتخابات|سياسه|كره القدم|شعر|ترجم[ء-ي]*|سهم|بورصه';
 
   AssistantReply answer(String message) {
     final t = SearchModel.normalise(message);
@@ -181,7 +181,7 @@ class AssistantEngine {
   };
 
   Knowledge? _route(String t) {
-    if (_is(t, 'uber|careem|app|اوبر|كريم|تطبيق\\w*')) return kb.records['t-apps'];
+    if (_is(t, 'uber|careem|app|اوبر|كريم|تطبيق[ء-ي]*')) return kb.records['t-apps'];
     if (_is(t, 'airport|المطار|مطار')) return kb.records['t-airport'];
     final all = TripBrief.townsIn(t);
     if (all.contains(JordanTown.ajloun)) all.add(JordanTown.jerash);
@@ -237,6 +237,7 @@ class AssistantEngine {
       final k = kb.records[id]!;
       if (k.isTopic || !_fits(k) || (again && _shown.contains(id))) continue;
       if (wantsFood && !(k.isFood || k.tags.contains('food'))) continue;
+      if (here.interests.contains(Interest.hiddenGems) && !k.tags.contains('hiddenGems')) continue;
       var v = s;
       if (here.towns.isNotEmpty) v += here.towns.contains(k.town) ? .35 : -.35;
       if (k.town == null && here.towns.isNotEmpty) v -= .1;

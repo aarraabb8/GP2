@@ -10,7 +10,7 @@
 5. Test with about 10 real tourists and keep the sentences it did not understand.
 
 ## Can be done next
-6. Photos for the 73 records without one.
+6. Photos for the 71 records without one.
 7. More records in Mafraq, Zarqa and Karak.
 8. Open the full pages of the 106 sources that were read as a search summary.
 9. Restaurants link only to the 22 in the app.

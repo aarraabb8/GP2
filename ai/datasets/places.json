@@ -925,8 +925,7 @@
   "category": "historical",
   "subcategory": "history",
   "tags": [
-   "history",
-   "hiddenGems"
+   "history"
   ],
   "governorate": "Ma’an",
   "governorate_ar": "معان",
@@ -10280,7 +10279,12 @@
   "last_verified": "2026-12-27",
   "confidence": "medium",
   "in_planner": false,
-  "photo": null,
+  "photo": {
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Sela.JPG/960px-Sela.JPG",
+   "author": "Uri~commonswiki (Uri Juda).",
+   "license": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Sela.JPG"
+  },
   "queries": [
    "nabataean fortress without tourists",
    "السلع الطفيلة",
@@ -11286,7 +11290,12 @@
   "last_verified": "2026-12-27",
   "confidence": "medium",
   "in_planner": false,
-  "photo": null,
+  "photo": {
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Jo-wadirum-beduinen.jpg/960px-Jo-wadirum-beduinen.jpg",
+   "author": "Bgabel",
+   "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Jo-wadirum-beduinen.jpg"
+  },
   "queries": [
    "ride a camel",
    "ركوب جمل",

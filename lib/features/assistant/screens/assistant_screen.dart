@@ -5,9 +5,11 @@ import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
+import '../../activities/screens/activity_screens.dart' show ActivitiesScreen;
 import '../../bookings/data/booking_store.dart';
 import '../../bookings/models/group_trip.dart';
 import '../../bookings/screens/group_trips_screen.dart' show GroupTripCard, GroupTripDetailScreen;
+import '../../cooks/screens/cook_screens.dart' show HomeCooksScreen;
 import '../../food/data/restaurant_catalog.dart' show RestaurantCatalog;
 import '../../food/screens/restaurants_screen.dart' show RestaurantDetailScreen;
 import '../../planner/engine/planner_catalog.dart';
@@ -226,7 +228,14 @@ class _TurnView extends StatelessWidget {
       if (r.kind == ReplyKind.places || r.kind == ReplyKind.fact)
         for (final k in r.records) Padding(padding: const EdgeInsets.only(top: 10), child: _PlaceCard(record: k)),
       if (r.plan != null) _Outline(plan: r.plan!, request: r.request!, onPlan: () => onPlan(r.request!)),
-      if (r.askTrips) _trips(context),
+      if (r.askTrips) ...[
+        _trips(context),
+        const SizedBox(height: 10),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          OutlinedButton(onPressed: () => _open(context, const ActivitiesScreen()), child: Text(context.tr('Activities by local groups', 'فعاليات المجموعات المحلية'))),
+          OutlinedButton(onPressed: () => _open(context, const HomeCooksScreen()), child: Text(context.tr('Home cooking', 'أكل بيتي'))),
+        ]),
+      ],
       if (last && r.chips.isNotEmpty) ...[
         const SizedBox(height: 14),
         Wrap(spacing: 8, runSpacing: 8, children: [
@@ -236,6 +245,8 @@ class _TurnView extends StatelessWidget {
       const SizedBox(height: 6),
     ]);
   }
+
+  void _open(BuildContext context, Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 
   Widget _trips(BuildContext context) {
     final trips = turn.trips;

@@ -589,9 +589,9 @@
    "got": "places",
    "records": [
     "wadi-numeira",
-    "petra-siq",
     "afra-springs",
-    "ayla-ruins"
+    "ayla-ruins",
+    "little-petra"
    ],
    "text": "These fit what you asked for:"
   },
@@ -905,9 +905,7 @@
    "got": "places",
    "records": [
     "sela",
-    "food-sajiat-al-janoob",
-    "al-janoub-sweets",
-    "food-red-cave"
+    "wadi-numeira"
    ],
    "text": "هدول بيناسبوا طلبك:"
   },

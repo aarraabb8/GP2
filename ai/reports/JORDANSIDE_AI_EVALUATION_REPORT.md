@@ -22,6 +22,9 @@ Results: `ai/evaluation/results_round1.json`, `results.json`, `results_fresh_rou
 - A joke request returned places.
 - The planner put the Wadi Rum evening in the morning, sights after sunset, and left out the sea when a trip asked for beaches. Fixed in the planner itself.
 - "بحر" (sea) was not understood as beaches.
+- A month given as a number ("بشهر 10") was ignored. Found in the browser check.
+- The Petra Siq was offered as a hidden gem. Found in the browser check.
+- Some Arabic word endings were not recognised ("أماكن مش معروفة"), because `\w` does not match Arabic letters.
 - Arabic answers contained English prices, seasons and safety notes. All now have Arabic.
 
 ## Trips

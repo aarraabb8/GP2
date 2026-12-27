@@ -37,7 +37,7 @@ const arNames = { hashem: 'مطعم هاشم', sufra: 'مطعم سفرة', 'fala
 const raw = [];
 for (const p of read('tool/planner/places.json')) {
   const d = planner[p.id]; if (!d) throw new Error('No text for ' + p.id);
-  raw.push({ id: p.id, planner: true, category: p.interests.includes('beaches') ? 'beach' : p.interests[0] === 'history' ? 'historical' : p.interests[0] === 'food' ? 'food' : ['nature', 'hiking', 'desert'].includes(p.interests[0]) ? 'nature' : 'experience', gov: p.id === 'as-salt' || /salt|baptism/.test(p.id) ? 'Balqa' : towns[p.town][0], town: p.town, lat: p.latitude, lng: p.longitude, en: p.name_en, ar: p.name_ar, tags: [...p.interests, ...words(d.tags)], min: d.m ?? p.visit_minutes, d, p });
+  raw.push({ id: p.id, planner: true, category: p.interests.includes('beaches') ? 'beach' : p.interests[0] === 'history' ? 'historical' : p.interests[0] === 'food' ? 'food' : ['nature', 'hiking', 'desert'].includes(p.interests[0]) ? 'nature' : 'experience', gov: p.id === 'as-salt' || /salt|baptism/.test(p.id) ? 'Balqa' : towns[p.town][0], town: p.town, lat: p.latitude, lng: p.longitude, en: p.name_en, ar: p.name_ar, tags: [...p.interests.filter((i) => i !== 'hiddenGems' || p.less_visited), ...words(d.tags)], min: d.m ?? p.visit_minutes, d, p });
 }
 for (const [id, category, gov, town, lat, lng, en, ar, tags, min, d] of extra) raw.push({ id, category, gov, town, lat, lng, en, ar, tags: [...words(tags), ...words(d.tags)], min, d });
 

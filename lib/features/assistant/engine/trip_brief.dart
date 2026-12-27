@@ -45,16 +45,16 @@ class TripBrief {
     JordanTown.aqaba: 'aqaba|red sea|العقبه|عقبه',
   };
   static const _interests = {
-    Interest.history: 'histor\\w*|ruins?|archaeolog\\w*|roman|ancient|castles?|تاريخ|تاريخيه|اثار|اثري|اثريه|قلاع|قلعه|روماني\\w*',
+    Interest.history: 'histor\\w*|ruins?|archaeolog\\w*|roman|ancient|castles?|تاريخ|تاريخيه|اثار|اثري|اثريه|قلاع|قلعه|روماني[ء-ي]*',
     Interest.nature: 'nature|forests?|green|wildlife|طبيعه|الطبيعه|غابه|غابات|اشجار',
     Interest.hiking: 'hik\\w+|trek\\w*|trails?|adventur\\w*|canyon\\w*|هايكنج|هايكينج|مسير|مسارات|مغامره|مغامرات|المشي بالطبيعه',
     Interest.food: 'food|foodie|eat\\w*|restaurants?|cuisine|cooking|dishes|اكل|الاكل|طعام|مطاعم|طبخ|ناكل|اكلات',
     Interest.culture: 'cultur\\w*|traditions?|locals?|crafts?|museums?|ثقافه|تراث|عادات|متاحف|حرف|اهل البلد',
     Interest.desert: 'desert|bedouins?|dunes?|camels?|صحرا|الصحرا|صحراء|بدو|كثبان|جمال',
-    Interest.hiddenGems: 'hidden|off the beaten|unknown|less known|secret|undiscovered|مش معروف\\w*|غير معروف\\w*|مخفي\\w*|جواهر',
+    Interest.hiddenGems: 'hidden|off the beaten|unknown|less known|secret|undiscovered|مش معروف[ء-ي]*|غير معروف[ء-ي]*|مخفي[ء-ي]*|جواهر',
     Interest.beaches: 'beach\\w*|(?<!dead )(?<!the dead )sea(?! level)|snorkel\\w*|div(?:e|ing)|swim\\w*|شاطي|شواطي|و?(?:ال)?بحر(?! ?(?:ال)?ميت)|سباحه|غوص|سنوركل',
     Interest.photography: 'photo\\w*|instagram|تصوير|صور|نتصور',
-    Interest.relaxation: 'relax\\w*|spa|calm|chill|unwind|استرخاء|راحه|نرتاح|هدوء|رايق\\w*|استجمام',
+    Interest.relaxation: 'relax\\w*|spa|calm|chill|unwind|استرخاء|راحه|نرتاح|هدوء|رايق[ء-ي]*|استجمام',
   };
   static const _months = [
     'january|jan|كانون الثاني|يناير', 'february|feb|شباط|فبراير', 'march|اذار|مارس', 'april|نيسان|ابريل', 'in may|ايار|مايو', 'june|حزيران|يونيو',
@@ -113,6 +113,9 @@ class TripBrief {
     for (var i = 0; i < 12; i++) {
       if (_has(t, _months[i])) month = i + 1;
     }
+    // "بشهر 10", "month 10".
+    final number = RegExp(r'(?:شهر|month) (1[0-2]|[1-9])(?= |$)').firstMatch(t);
+    if (number != null) month ??= int.parse(number[1]!);
     if (_has(t, 'ramadan|رمضان')) month ??= 2;
 
     final towns = {for (final e in _towns.entries) if (_has(t, e.value)) e.key};
@@ -130,7 +133,7 @@ class TripBrief {
     interests.removeAll(dislikes);
 
     final quiet = _has(t, 'crowds?|crowded|quiet|زحمه|زحمة|ازدحام|هادي|هاديه|رايق');
-    final littleWalking = _has(t, 'wheelchair|little walking|not walk|cant walk|cannot walk|can t walk|less walking|elderly|old parents|bad knee|knees?|seniors?|grandm\\w+|grandp\\w+|pregnant|كرسي متحرك|مشي قليل|ما بقدر امشي|ما بتقدر تمشي|ما بمشي|ما بتمشي|كبار بالعمر|كبير بالعمر|كبيره بالعمر|كبار السن|ستي|سيدي|حامل|ركب\\w*|بدون مشي');
+    final littleWalking = _has(t, 'wheelchair|little walking|not walk|cant walk|cannot walk|can t walk|less walking|elderly|old parents|bad knee|knees?|seniors?|grandm\\w+|grandp\\w+|pregnant|كرسي متحرك|مشي قليل|ما بقدر امشي|ما بتقدر تمشي|ما بمشي|ما بتمشي|كبار بالعمر|كبير بالعمر|كبيره بالعمر|كبار السن|ستي|سيدي|حامل|ركب[ء-ي]*|بدون مشي');
 
     return TripBrief(
       days: days?.clamp(1, 30) ?? before.days,

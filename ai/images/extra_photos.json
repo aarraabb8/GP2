@@ -130,5 +130,17 @@
   "author": "Bashar Tabbah",
   "license": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Humeima_(Arch).jpg"
+ },
+ "rum-camel": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Jo-wadirum-beduinen.jpg/960px-Jo-wadirum-beduinen.jpg",
+  "author": "Bgabel",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Jo-wadirum-beduinen.jpg"
+ },
+ "sela": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Sela.JPG/960px-Sela.JPG",
+  "author": "Uri~commonswiki (Uri Juda).",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Sela.JPG"
  }
 }
