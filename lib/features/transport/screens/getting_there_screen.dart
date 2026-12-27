@@ -213,7 +213,8 @@ class _CompareWaysScreenState extends State<CompareWaysScreen> {
   List<_Way> _ways(RideStore store) {
     final estimates = TransportEstimator.estimate(from, to);
     final offers = [
-      for (final o in store.offersBetween(from, to))
+      // Sample offers never compete with the checked estimates outside the demo.
+      for (final o in store.available ? store.offersBetween(from, to) : const <RideOffer>[])
         if (store.seatsLeft(o, date) >= people) o,
     ]..sort((a, b) => a.price.compareTo(b.price));
     final private = offers.where((o) => !o.perPerson).firstOrNull;
@@ -270,16 +271,19 @@ class _CompareWaysScreenState extends State<CompareWaysScreen> {
                   child: _WayCard(way: w, people: people, cheapest: identical(w, cheapest), onTap: () => _open(context, w)),
                 ),
               const SizedBox(height: 6),
-              if (store.available)
-                OutlinedButton.icon(
+              if (!store.available) ...[
+                JsNotice(
+                  title: context.tr('Booking a ride in the app is not active yet', 'حجز المشاوير من التطبيق لسا مش مفعّل'),
+                  text: context.tr('You can compare prices here and book with the operator.', 'بتقدر تقارن الأسعار هون وتحجز من الشركة نفسها.'),
+                ),
+                const SizedBox(height: 10),
+              ],
+              OutlinedButton.icon(
                   onPressed: () => _push(context, RideOffersScreen(from: from, to: to, date: date, people: people)),
                   icon: const Icon(Icons.directions_car_outlined, size: 18),
-                  label: Text(context.tr('All ride offers', 'كل عروض المشاوير')),
-                )
-              else
-                JsNotice(
-                  title: context.tr('Booking a ride in the app is not open yet', 'حجز المشاوير من التطبيق لسا ما فتح'),
-                  text: context.tr('You can compare prices here and book with the operator.', 'بتقدر تقارن الأسعار هون وتحجز من الشركة نفسها.'),
+                  label: Text(store.available
+                      ? context.tr('All ride offers', 'كل عروض المشاوير')
+                      : context.tr('See how booking a ride will work', 'شوف كيف رح يكون حجز المشوار')),
                 ),
               const SizedBox(height: 14),
               JsLabel(
@@ -336,7 +340,7 @@ class _WayCard extends StatelessWidget {
               Wrap(spacing: 6, runSpacing: 6, children: [
                 if (way.kind == _WayKind.ride) JsBadge(context.tr('Easiest', 'الأسهل'), tone: JsTone.brand),
                 if (cheapest) JsBadge(context.tr('Cheapest', 'الأرخص'), tone: JsTone.success),
-                if (way.offer != null) JsBadge(context.tr('Sample offer', 'عرض تجريبي'), tone: JsTone.info),
+                if (way.offer?.sample ?? false) JsBadge(context.tr('Sample offer', 'عرض تجريبي'), tone: JsTone.info),
               ]),
             ],
           ]),

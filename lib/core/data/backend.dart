@@ -5,7 +5,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../demo/demo_mode.dart';
 
 /// Why the JordanSide server could not answer.
-enum BackendIssue { signedOut, offline, notAllowed, refused, failed }
+/// [missing]: the server does not have this function or table yet.
+enum BackendIssue { signedOut, offline, notAllowed, refused, missing, failed }
 
 /// A failed server call. [message] is set only for rules the server explains
 /// in a plain English sentence (e.g. "This trip was already reviewed").
@@ -76,6 +77,7 @@ abstract final class Backend {
   /// text is safe to show. Other database errors are not shown to users.
   static BackendFailure failureFor(PostgrestException e) => switch (e.code) {
         '42501' || 'PGRST301' => const BackendFailure(BackendIssue.notAllowed),
+        'PGRST202' || 'PGRST205' || '42883' || '42P01' => const BackendFailure(BackendIssue.missing),
         '22023' || 'P0001' => BackendFailure(BackendIssue.refused, e.message),
         _ => const BackendFailure(BackendIssue.failed),
       };

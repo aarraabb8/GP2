@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/demo/demo_clock.dart';
+import '../../../core/data/live_service.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/not_active.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../bookings/data/booking_support.dart';
 import '../../bookings/models/booking.dart';
@@ -57,16 +60,29 @@ class _NotOpenYet extends StatelessWidget {
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(20), children: [
         JsNotice(
           icon: Icons.card_giftcard_outlined,
-          title: context.tr('Rewards are not open yet', 'المكافآت لسا ما فتحت'),
-          text: context.tr(
-            'Your stamps and trips stay saved. Your balance and rewards will show here when they open.',
-            'أختامك ورحلاتك محفوظة. رصيدك ومكافآتك بيظهروا هون لما تفتح.',
-          ),
+          title: RewardsStore.instance.live ? context.tr('Sign in to see your points', 'سجّل دخولك عشان تشوف نقاطك') : context.tr('Rewards are not open yet', 'المكافآت لسا ما فتحت'),
+          text: RewardsStore.instance.live
+              ? null
+              : context.tr(
+                  'Your stamps and trips stay saved. Your balance and rewards will show here when they open.',
+                  'أختامك ورحلاتك محفوظة. رصيدك ومكافآتك بيظهروا هون لما تفتح.',
+                ),
         ),
       ]);
 }
 
 // ─────────────────────────────────────────────── R6 / R7 Points and rewards
+
+Widget _notActive(BuildContext context) => NotActiveStrip(
+      text: context.tr('The rewards and partners here are samples. Your stamps and trips stay saved.', 'المكافآت والشركاء هون تجريبيين. أختامك ورحلاتك محفوظة.'),
+    );
+
+/// The list is empty until an admin adds a reward a partner agreed to.
+Widget _noPartners(BuildContext context) => JsNotice(
+      icon: Icons.handshake_outlined,
+      title: context.tr('No rewards to choose from yet', 'لسا ما في مكافآت تختار منها'),
+      text: context.tr('Rewards appear here when a partner agrees with JordanSide. Your points stay yours.', 'المكافآت بتظهر هون لما نتفق مع شركاء. نقاطك بتضل إلك.'),
+    );
 
 class PointsRewardsScreen extends StatelessWidget {
   const PointsRewardsScreen({super.key});
@@ -78,10 +94,57 @@ class PointsRewardsScreen extends StatelessWidget {
         body: _WithRewards(builder: _body),
       );
 
+  List<Widget> _categories(BuildContext context) => [
+        for (final (cat, en, ar) in const [
+          (RewardCategory.restaurants, 'Vouchers and discounts', 'قسائم وخصومات'),
+          (RewardCategory.rides, 'Codes for other apps', 'أكواد لتطبيقات ثانية'),
+          (RewardCategory.trips, 'Less on your next trip', 'خصم على رحلتك الجاية'),
+          (RewardCategory.gifts, 'Souvenirs and covers', 'تذكارات وأغلفة'),
+        ])
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: MenuRow(
+              icon: cat.icon,
+              title: context.tr(cat.nameEn, cat.nameAr),
+              subtitle: context.tr(en, ar),
+              onTap: () => _push(context, RewardsCatalogScreen(category: cat)),
+            ),
+          ),
+      ];
+
   Widget _body(BuildContext context, RewardsStore store) {
-    if (!store.available) return const _NotOpenYet();
     final c = context.js;
-    if (store.entries.isEmpty) {
+    if (!store.available) {
+      return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
+        ServiceLoadState(store: store, retry: store.ensureLoaded),
+        if (store.live) ...[
+          JsNotice(
+            tone: JsTone.brand,
+            icon: Icons.login,
+            title: context.tr('Sign in to see your points', 'سجّل دخولك عشان تشوف نقاطك'),
+            text: context.tr('Finished trips, rides and activities and your stamps are kept in your account.', 'رحلاتك ومشاويرك وفعالياتك المكتملة وأختامك محفوظة بحسابك.'),
+          ),
+          const SizedBox(height: 14),
+        ] else if (store.phase == ServicePhase.preview)
+          _notActive(context),
+        JsSectionHeader(title: context.tr('Levels', 'المستويات')),
+        const SizedBox(height: 8),
+        JsCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Column(children: [
+            for (final (i, l) in ExplorerLevels.all.indexed)
+              JsKeyValue(context.tr(l.nameEn, l.nameAr), context.tr('from ${l.minPoints}', 'من ${l.minPoints}'), divider: i < ExplorerLevels.all.length - 1),
+          ]),
+        ),
+        if (!store.live) ...[
+          const SizedBox(height: 24),
+          JsSectionHeader(title: context.tr('Where to spend your points', 'وين تصرف نقاطك')),
+          const SizedBox(height: 8),
+          ..._categories(context),
+        ],
+      ]);
+    }
+    if (store.entries.isEmpty && !store.live) {
       return ListView(padding: const EdgeInsets.all(20), children: [
         StateNotice(
           icon: Icons.card_giftcard_outlined,
@@ -95,28 +158,14 @@ class PointsRewardsScreen extends StatelessWidget {
         ),
       ]);
     }
-    final covered = [for (final r in RewardCatalog.all) if (store.blocker(r) == null) r];
+    final covered = [for (final r in store.catalog) if (store.blocker(r) == null) r];
     final ready = store.ready.length;
     return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
       BalanceCard(store: store),
       const SizedBox(height: 24),
       JsSectionHeader(title: context.tr('Where to spend your points', 'وين تصرف نقاطك')),
       const SizedBox(height: 8),
-      for (final (cat, en, ar) in const [
-        (RewardCategory.restaurants, 'Vouchers and discounts', 'قسائم وخصومات'),
-        (RewardCategory.rides, 'Codes for other apps', 'أكواد لتطبيقات ثانية'),
-        (RewardCategory.trips, 'Less on your next trip', 'خصم على رحلتك الجاية'),
-        (RewardCategory.gifts, 'Souvenirs and covers', 'تذكارات وأغلفة'),
-      ])
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: MenuRow(
-            icon: cat.icon,
-            title: context.tr(cat.nameEn, cat.nameAr),
-            subtitle: context.tr(en, ar),
-            onTap: () => _push(context, RewardsCatalogScreen(category: cat)),
-          ),
-        ),
+      if (store.live && store.catalog.isEmpty) _noPartners(context) else ..._categories(context),
       if (covered.isNotEmpty) ...[
         const SizedBox(height: 16),
         JsSectionHeader(
@@ -145,7 +194,7 @@ class PointsRewardsScreen extends StatelessWidget {
         onTap: () => _push(context, const LedgerScreen()),
       ),
       const SizedBox(height: 16),
-      JsLabel(context.tr('Sample points in the demo. They have no value outside it.', 'نقاط تجريبية. ما إلها قيمة خارج نسخة التجربة.'),
+      if (!store.live) JsLabel(context.tr('Sample points in the demo. They have no value outside it.', 'نقاط تجريبية. ما إلها قيمة خارج نسخة التجربة.'),
           role: JsText.bodyS, color: c.textTertiary),
     ]);
   }
@@ -218,11 +267,10 @@ class _RewardsCatalogScreenState extends State<RewardsCatalogScreen> {
       );
 
   Widget _body(BuildContext context, RewardsStore store) {
-    if (!store.available) return const _NotOpenYet();
-    final list = [for (final r in RewardCatalog.all) if (_category == null || r.category == _category) r];
+    final list = [for (final r in store.catalog) if (_category == null || r.category == _category) r];
     return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
-      BalanceLine(store: store),
-      const SizedBox(height: 12),
+      if (store.available) ...[BalanceLine(store: store), const SizedBox(height: 12)] else if (store.phase == ServicePhase.preview) _notActive(context),
+      ServiceLoadState(store: store, retry: store.ensureLoaded),
       SizedBox(
         height: 48,
         child: ListView(scrollDirection: Axis.horizontal, children: [
@@ -235,10 +283,13 @@ class _RewardsCatalogScreenState extends State<RewardsCatalogScreen> {
         ]),
       ),
       const SizedBox(height: 12),
-      JsNotice(
-        title: context.tr('Sample partners', 'شركاء تجريبيون'),
-        text: context.tr('Real partners appear here after they agree with us.', 'الشركاء الحقيقيون بيظهروا هون بعد ما نتفق معهم.'),
-      ),
+      if (store.live) ...[
+        if (list.isEmpty) _noPartners(context),
+      ] else
+        JsNotice(
+          title: context.tr('Sample partners', 'شركاء تجريبيون'),
+          text: context.tr('Real partners appear here after they agree with us.', 'الشركاء الحقيقيون بيظهروا هون بعد ما نتفق معهم.'),
+        ),
       const SizedBox(height: 12),
       for (final r in list) Padding(padding: const EdgeInsets.only(bottom: 8), child: RewardTile(reward: r, store: store)),
     ]);
@@ -291,15 +342,18 @@ class _RewardDetailScreenState extends State<RewardDetailScreen> {
     );
     if (yes != true || !mounted) return;
     setState(() => _busy = true);
-    final (result, voucher) = await store.take(_r);
+    TakeResult? result;
+    Voucher? voucher;
+    final ok = await tryServer(context, () async => (result, voucher) = await store.take(_r));
     if (!mounted) return;
     setState(() => _busy = false);
+    if (!ok) return;
     if (voucher != null) {
-      await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => VoucherScreen(voucherId: voucher.id)));
+      await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => VoucherScreen(voucherId: voucher!.id)));
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('${blockerText(context, _r, store, result)}. ${context.tr('Nothing was taken from your balance.', 'ما انخصم إشي من رصيدك.')}'),
+      content: Text('${blockerText(context, _r, store, result!)}. ${context.tr('Nothing was taken from your balance.', 'ما انخصم إشي من رصيدك.')}'),
     ));
   }
 
@@ -313,6 +367,16 @@ class _RewardDetailScreenState extends State<RewardDetailScreen> {
         listenable: RewardsStore.instance,
         builder: (context, _) {
           final store = RewardsStore.instance;
+          if (!store.available && store.phase != ServicePhase.preview) return const SizedBox.shrink();
+          if (!store.available) {
+            return JsCtaBar(children: [
+              FilledButton(
+                onPressed: () => showNotActive(context,
+                    text: context.tr('Rewards do not work yet. Nothing was taken and no code was made.', 'المكافآت لسا ما بتشتغل. ما انخصم إشي وما طلع أي كود.')),
+                child: Text(context.tr('Take for ${_r.cost} points', 'خذها بـ ${_r.cost} نقطة')),
+              ),
+            ]);
+          }
           if (!store.isLoaded) return const SizedBox.shrink();
           final no = store.blocker(_r);
           return JsCtaBar(children: [
@@ -326,9 +390,9 @@ class _RewardDetailScreenState extends State<RewardDetailScreen> {
         },
       ),
       body: _WithRewards(builder: (context, store) {
-        if (!store.available) return const _NotOpenYet();
         final after = store.balance - _r.cost;
         return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
+          if (!store.available) _notActive(context),
           Row(children: [
             Container(
               width: 56,
@@ -340,7 +404,7 @@ class _RewardDetailScreenState extends State<RewardDetailScreen> {
             Expanded(
               child: Wrap(spacing: 6, runSpacing: 6, children: [
                 JsBadge(context.tr(_r.kind.nameEn, _r.kind.nameAr), tone: JsTone.brand),
-                JsBadge(context.tr('Sample content', 'محتوى تجريبي'), tone: JsTone.info),
+                if (_r.sample) JsBadge(context.tr('Sample content', 'محتوى تجريبي'), tone: JsTone.info),
               ]),
             ),
           ]),
@@ -371,6 +435,21 @@ class VoucherScreen extends StatelessWidget {
   const VoucherScreen({super.key, required this.voucherId});
   final String voucherId;
 
+  Future<void> _use(BuildContext context, Voucher v) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(ctx.tr('Mark it as used?', 'بدك تسجّلها كمستخدمة؟')),
+        content: Text(ctx.tr('It cannot be used again after this.', 'بعدها ما بتقدر تستخدمها مرة ثانية.')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.tr('Not now', 'مش هلأ'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(ctx.tr('Yes, used', 'نعم، استخدمتها'))),
+        ],
+      ),
+    );
+    if (yes == true && context.mounted) await tryServer(context, () => RewardsStore.instance.markUsed(v.id));
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.js;
@@ -379,7 +458,7 @@ class VoucherScreen extends StatelessWidget {
       listenable: store,
       builder: (context, _) {
         final v = store.vouchers.where((x) => x.id == voucherId).firstOrNull;
-        final r = v == null ? null : RewardCatalog.byId(v.rewardId);
+        final r = v == null ? null : store.reward(v.rewardId);
         if (v == null || r == null) {
           return Scaffold(
             backgroundColor: c.canvas,
@@ -417,7 +496,7 @@ class VoucherScreen extends StatelessWidget {
                             textDirection: TextDirection.ltr, style: JsType.of(context, JsText.h1, color: c.textBrand).copyWith(letterSpacing: 2)),
                       ),
                       const SizedBox(height: 8),
-                      JsLabel(
+                      if (r.sample) JsLabel(
                         isCode
                             ? context.tr('Sample code. It does not work in any real app.', 'كود تجريبي. ما بشتغل بأي تطبيق حقيقي.')
                             : context.tr('Sample code. It has no value outside this demo.', 'رمز تجريبي. ليس له قيمة خارج نسخة التجربة.'),
@@ -463,8 +542,8 @@ class VoucherScreen extends StatelessWidget {
                   ),
                 const SizedBox(height: 8),
                 TextButton(
-                  onPressed: () => store.markUsed(v.id),
-                  child: Text(context.tr('Demo: mark as used', 'تجربة: سجّلها كمستخدمة')),
+                  onPressed: () => store.live ? _use(context, v) : store.markUsed(v.id),
+                  child: Text(store.live ? context.tr('I used it', 'استخدمتها') : context.tr('Demo: mark as used', 'تجربة: سجّلها كمستخدمة')),
                 ),
               ],
             ]),
@@ -511,7 +590,7 @@ class _VouchersScreenState extends State<VouchersScreen> {
       if (groups[_tab].isEmpty)
         StateNotice(icon: Icons.confirmation_number_outlined, title: context.tr('Nothing here yet', 'لسا ما في إشي هون')),
       for (final v in groups[_tab])
-        if (RewardCatalog.byId(v.rewardId) case final r?)
+        if (store.reward(v.rewardId) case final r?)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: MenuRow(
@@ -609,6 +688,7 @@ String ledgerTitle(BuildContext context, PointKind k) => switch (k) {
       PointKind.groupTrip => context.tr('Trip completed', 'الرحلة اكتملت'),
       PointKind.privateGuide => context.tr('Private trip completed', 'الرحلة الخاصة اكتملت'),
       PointKind.ride => context.tr('Ride completed', 'المشوار اكتمل'),
+      PointKind.activity => context.tr('Activity attended', 'حضرت الفعالية'),
       PointKind.stamp => context.tr('Passport visit checked', 'تم التحقق من الزيارة'),
       PointKind.firstInRegion => context.tr('First stamp in a region', 'أول ختم بالمنطقة'),
       PointKind.regionComplete => context.tr('Region completed', 'اكتملت المنطقة'),

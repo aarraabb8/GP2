@@ -9,6 +9,7 @@ import '../../../core/theme/app_settings.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../activities/screens/group_screens.dart';
 import '../../authentication/screens/welcome_screen.dart';
 import '../../bookings/screens/my_bookings_screen.dart';
 import '../../discover/widgets/discover_widgets.dart';
@@ -224,6 +225,10 @@ class ProfileScreen extends StatelessWidget {
                 if (!me.demo)
                   _row(context, Icons.handshake_outlined, context.tr('Join as a guide, cook or driver', 'انضم كمرشد أو طبّاخ أو سائق'),
                       () => openProviderSignup(context)),
+                if (!me.demo)
+                  _row(context, Icons.groups_2_outlined, context.tr('My group and its activities', 'قروبي وفعالياته'),
+                      () => gpOpen(context, const MyGroupScreen()),
+                      subtitle: context.tr('For hiking, cycling and camping groups', 'لقروبات الهايكنج والبسكليتات والتخييم')),
                 _row(context, Icons.cloud_sync_outlined, context.tr('Offline & sync', 'دون اتصال والمزامنة'),
                     () => gpOpen(context, const SyncStatusScreen()),
                     subtitle: missionsSummary(context)),

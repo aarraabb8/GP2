@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart';
 
 /// Why a line is in the points history.
-enum PointKind { groupTrip, privateGuide, ride, stamp, firstInRegion, regionComplete, challenge, experience, spent, correction }
+enum PointKind { groupTrip, privateGuide, ride, activity, stamp, firstInRegion, regionComplete, challenge, experience, spent, correction }
 
 /// Points for finished and checked activities (approved 22 Dec 2026). Stamp,
 /// region and challenge values are in `PointRules` and `PassportChallenges`.
 ///
 /// Screens never show these numbers before the activity is completed.
 abstract final class CompletionPoints {
-  static const int groupTrip = 100, privateGuide = 150, ride = 50, experience = 30;
+  static const int groupTrip = 100, privateGuide = 150, ride = 50, activity = 50, experience = 30;
 }
 
 /// One line of the points history. Lines are only ever added: a mistake is

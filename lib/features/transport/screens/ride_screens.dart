@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/data/live_service.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/not_active.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../bookings/widgets/booking_widgets.dart' show CountStepper, jod;
 import '../../food/data/restaurant_catalog.dart' show JordanTown;
@@ -13,8 +16,9 @@ import '../data/ride_store.dart';
 import '../models/ride.dart';
 import 'getting_there_screen.dart';
 
-// Booking a ride (Figma V2 · page 52, X5–X13). DEMO ONLY: providers, prices
-// and drivers are samples and labelled so. Nothing is sent to anyone.
+// Booking a ride (Figma V2 · page 52, X5–X13). With the server functions the
+// offers and requests are real and the driver is paid on the day. Without them
+// everything is a sample, labelled so, and no request is made.
 
 void _push(BuildContext context, Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
@@ -58,6 +62,12 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
   late DateTime _date = widget.date;
   final _store = RideStore.instance;
 
+  @override
+  void initState() {
+    super.initState();
+    _store.ensureLoaded();
+  }
+
   Future<void> _pickDate() async {
     final today = DateUtils.dateOnly(_store.now());
     final d = await showDatePicker(
@@ -86,17 +96,32 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
                 TextButton(onPressed: _pickDate, child: Text(context.tr('Other dates', 'تواريخ ثانية'))),
               ]),
               const SizedBox(height: 8),
-              JsNotice(
-                title: context.tr('Sample providers', 'مزوّدون تجريبيون'),
-                text: context.tr('These are not real companies or prices.', 'هاي مش شركات ولا أسعار حقيقية.'),
-              ),
-              const SizedBox(height: 12),
-              if (offers.isEmpty)
+              if (!_store.available && _store.phase == ServicePhase.preview) const NotActiveStrip(),
+              if (!_store.live && _store.shown.isNotEmpty) ...[
+                JsNotice(
+                  title: context.tr('Sample providers', 'مزوّدون تجريبيون'),
+                  text: context.tr('These are not real companies or prices.', 'هاي مش شركات ولا أسعار حقيقية.'),
+                ),
+                const SizedBox(height: 12),
+              ],
+              ServiceLoadState(store: _store, retry: _store.ensureLoaded),
+              if (offers.isEmpty && (_store.available || _store.shown.isNotEmpty))
                 StateNotice(
                   icon: Icons.directions_car_outlined,
                   title: context.tr('No rides on this route yet', 'لسا ما في مشاوير على هالطريق'),
                   text: context.tr('Compare the other ways to get there.', 'قارن طرق الوصول الثانية.'),
                 ),
+              if (offers.isEmpty && !_store.available && _store.shown.isNotEmpty) ...[
+                JsSectionHeader(title: context.tr('Samples on other routes', 'أمثلة على طرق ثانية')),
+                const SizedBox(height: 8),
+                for (final o in _store.shown)
+                  if (o.state == OfferState.on && o.takenSeats < o.seats) ...[
+                    JsLabel(routeName(context, o.from, o.to), role: JsText.labelL, color: c.textSecondary),
+                    const SizedBox(height: 6),
+                    _OfferCard(offer: o, date: _date, people: widget.people),
+                    const SizedBox(height: 12),
+                  ],
+              ],
               for (final o in offers) Padding(padding: const EdgeInsets.only(bottom: 10), child: _OfferCard(offer: o, date: _date, people: widget.people)),
             ]);
           },
@@ -160,6 +185,7 @@ class _RideOfferScreenState extends State<RideOfferScreen> {
   final _store = RideStore.instance;
   final _pickup = TextEditingController();
   final _notes = TextEditingController();
+  final _phone = TextEditingController();
   late int _people = widget.people;
   bool _busy = false;
   String? _error;
@@ -168,6 +194,7 @@ class _RideOfferScreenState extends State<RideOfferScreen> {
   void dispose() {
     _pickup.dispose();
     _notes.dispose();
+    _phone.dispose();
     super.dispose();
   }
 
@@ -176,20 +203,40 @@ class _RideOfferScreenState extends State<RideOfferScreen> {
       setState(() => _error = context.tr('Write where the driver should pick you up.', 'اكتب من وين ياخذك السائق.'));
       return;
     }
+    if (!_store.available) {
+      setState(() => _error = null);
+      return showNotActive(context,
+          text: context.tr('Booking a ride does not work yet. No request was sent and nothing was booked.', 'حجز المشاوير لسا ما بيشتغل. ما انبعث أي طلب وما انحجز إشي.'));
+    }
+    if (_store.live && !phoneLooksRight(_phone.text)) {
+      setState(() => _error = context.tr('Check the phone number.', 'تأكد من رقم التلفون.'));
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
     });
-    final (issue, ride) = await _store.request(
-      offer: o,
-      date: widget.date,
-      people: _people,
-      pickup: o.perPerson ? context.tr(o.pickupEn, o.pickupAr) : _pickup.text,
-      notes: _notes.text,
-    );
+    RideIssue? issue;
+    Ride? ride;
+    try {
+      (issue, ride) = await _store.request(
+        offer: o,
+        date: widget.date,
+        people: _people,
+        pickup: o.perPerson ? context.tr(o.pickupEn, o.pickupAr) : _pickup.text,
+        phone: _phone.text,
+        notes: _notes.text,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      return setState(() {
+        _busy = false;
+        _error = backendMessage(context, e);
+      });
+    }
     if (!mounted) return;
     if (ride != null) {
-      await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => RideStatusScreen(rideId: ride.id)));
+      await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => RideStatusScreen(rideId: ride!.id)));
       return;
     }
     setState(() {
@@ -214,19 +261,27 @@ class _RideOfferScreenState extends State<RideOfferScreen> {
         }
         final left = _store.seatsLeft(o, widget.date);
         final tooMany = _people > left;
+        final guest = _store.live && !_store.signedIn;
         return Scaffold(
           backgroundColor: c.canvas,
           appBar: JsTopBar(title: context.tr('Ride detail', 'تفاصيل المشوار')),
           bottomNavigationBar: JsCtaBar(children: [
             FilledButton(
-              onPressed: _busy || tooMany ? null : () => _send(o),
+              onPressed: _busy || tooMany || guest ? null : () => _send(o),
               child: Text(context.tr('Send request · ${jod(context, o.totalFor(_people))}', 'ابعث الطلب · ${jod(context, o.totalFor(_people))}')),
             ),
           ]),
           body: JsReadableWidth(
             child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 24), children: [
+              if (!_store.available) const NotActiveStrip(),
+              if (guest) ...[const SignInToUse(), const SizedBox(height: 14)],
               JsLabel(routeName(context, o.from, o.to), role: JsText.h2),
-              JsLabel(context.tr('${o.providerEn} · sample provider', '${o.providerAr} · مزوّد تجريبي'), color: c.textSecondary),
+              JsLabel(
+                o.sample
+                    ? context.tr('${o.providerEn} · sample provider', '${o.providerAr} · مزوّد تجريبي')
+                    : context.tr('${o.providerEn} · checked by JordanSide', '${bidi(o.providerAr)} · JordanSide راجع أوراقه'),
+                color: c.textSecondary,
+              ),
               const SizedBox(height: 14),
               JsCard(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -264,6 +319,10 @@ class _RideOfferScreenState extends State<RideOfferScreen> {
               if (!o.perPerson) ...[
                 const SizedBox(height: 14),
                 TextField(controller: _pickup, maxLength: 120, decoration: InputDecoration(labelText: context.tr('Pickup address', 'عنوان الانطلاق'))),
+              ],
+              if (_store.live) ...[
+                const SizedBox(height: 6),
+                PhoneField(controller: _phone, helper: context.tr('The driver sees it only after accepting.', 'السائق بشوفه بس بعد ما يقبل.')),
               ],
               const SizedBox(height: 6),
               TextField(
@@ -305,7 +364,7 @@ class RideStatusScreen extends StatelessWidget {
         ],
       ),
     );
-    if (yes == true) await RideStore.instance.cancel(r.id);
+    if (yes == true && context.mounted) await tryServer(context, () => RideStore.instance.cancel(r.id));
   }
 
   @override
@@ -368,12 +427,12 @@ class RideStatusScreen extends StatelessWidget {
               if (r.status == RideStatus.confirmed)
                 JsCard(
                   child: Row(children: [
-                    JsAvatar(context.tr('Sami K.', 'سامي خ.')),
+                    JsAvatar(store.live ? r.driver ?? '' : context.tr('Sami K.', 'سامي خ.')),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        JsLabel(context.tr('Sami K., driver', 'سامي خ.، السائق'), role: JsText.labelL),
-                        JsLabel(context.tr('Sample driver and plate', 'سائق ولوحة تجريبية'), role: JsText.bodyS, color: c.textSecondary),
+                        JsLabel(store.live ? bidi(r.driver ?? '') : context.tr('Sami K., driver', 'سامي خ.، السائق'), role: JsText.labelL),
+                        JsLabel(store.live ? context.tr('Driver and plate, from the provider', 'السائق واللوحة، من المزوّد') : context.tr('Sample driver and plate', 'سائق ولوحة تجريبية'), role: JsText.bodyS, color: c.textSecondary),
                       ]),
                     ),
                   ]),
@@ -382,7 +441,7 @@ class RideStatusScreen extends StatelessWidget {
               JsCard(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: Column(children: [
-                  JsKeyValue(context.tr('Provider', 'المزوّد'), context.tr('${r.providerEn} · sample', '${r.providerAr} · تجريبي')),
+                  JsKeyValue(context.tr('Provider', 'المزوّد'), store.live ? bidi(r.providerEn) : context.tr('${r.providerEn} · sample', '${r.providerAr} · تجريبي')),
                   JsKeyValue(context.tr('People', 'عدد الأشخاص'), '${r.people}'),
                   if (r.pickup.isNotEmpty) JsKeyValue(context.tr('Pickup', 'الانطلاق'), bidi(r.pickup)),
                   JsKeyValue(context.tr('Price', 'السعر'), jod(context, r.price)),
@@ -419,9 +478,11 @@ class RideStatusScreen extends StatelessWidget {
 Future<void> reportRideProblem(BuildContext context, Ride r) async {
   final text = await showDialog<String>(context: context, builder: (_) => const _ProblemDialog());
   if (text == null || text.trim().isEmpty) return;
-  await RideStore.instance.reportProblem(r.id, text);
+  if (!context.mounted || !await tryServer(context, () => RideStore.instance.reportProblem(r.id, text))) return;
   if (!context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Your report was saved on this device.', 'بلاغك انحفظ على هالجهاز.'))));
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(RideStore.instance.live
+      ? context.tr('Your report was sent to JordanSide.', 'بلاغك وصل لـ JordanSide.')
+      : context.tr('Your report was saved on this device.', 'بلاغك انحفظ على هالجهاز.'))));
 }
 
 class _ProblemDialog extends StatefulWidget {
@@ -467,7 +528,9 @@ class _ConfirmRideScreenState extends State<ConfirmRideScreen> {
     final navigator = Navigator.of(context);
     final title = routeName(context, r.from, r.to);
     await RewardsStore.instance.ensureLoaded();
-    final ok = await RideStore.instance.confirmDone(r.id);
+    if (!mounted) return;
+    var ok = false;
+    await tryServer(context, () async => ok = await RideStore.instance.confirmDone(r.id));
     await RewardsStore.instance.sync();
     if (!mounted) return;
     if (!ok) {

@@ -5,6 +5,7 @@ import '../../core/demo/demo_mode.dart';
 import '../../core/theme/js_colors.dart';
 import '../../core/theme/js_typography.dart';
 import '../../core/widgets/js_components.dart';
+import '../../core/widgets/not_active.dart';
 import '../../core/widgets/v5_kit.dart';
 import '../bookings/models/money.dart';
 import '../bookings/widgets/booking_widgets.dart' show jod;
@@ -37,15 +38,15 @@ abstract final class TestCards {
 String cardLabel(BuildContext context, String last4) => context.tr('Card •••• $last4', 'بطاقة ${bidi('•••• $last4')}');
 
 /// Opens the test payment. Returns the last four digits of the test card once
-/// "paid", or null. DEMO ONLY: nothing is charged, nothing is sent, and the
-/// card number is never stored.
+/// "paid", or null. Nothing is charged, nothing is sent, and the card number is
+/// never stored. Outside the demo the screen opens, its last step says that card
+/// payment is not active, and the answer is always null.
 Future<String?> openTestPayment(
   BuildContext context, {
   required String title,
   required List<PayLine> lines,
   String? note,
 }) async {
-  if (!DemoMode.isActive) return null;
   return Navigator.of(context).push(MaterialPageRoute<String>(
     builder: (_) => TestPaymentScreen(title: title, lines: lines, note: note),
   ));
@@ -104,6 +105,10 @@ class _TestPaymentScreenState extends State<TestPaymentScreen> {
   Future<void> _pay() async {
     if (!_form.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
+    if (!DemoMode.isActive) {
+      return showNotActive(context,
+          text: context.tr('Paying by card does not work yet. Nothing was charged and nothing was booked.', 'الدفع بالبطاقة لسا ما بيشتغل. ما اندفع إشي وما انحجز إشي.'));
+    }
     final digits = TestCards.digits(_number.text);
     setState(() => _step = _Step.processing);
     await Future<void>.delayed(const Duration(milliseconds: 900));
@@ -169,6 +174,8 @@ class _TestPaymentScreenState extends State<TestPaymentScreen> {
     return Form(
       key: _form,
       child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 24), children: [
+        if (!DemoMode.isActive)
+          NotActiveStrip(text: context.tr('This shows how paying by card will work.', 'هاي بتفرجيك كيف رح يكون الدفع بالبطاقة.')),
         const TestModeStrip(),
         const SizedBox(height: 16),
         JsLabel(widget.title, role: JsText.h2),

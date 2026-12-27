@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/brand/js_logo.dart';
+import '../../../core/data/live_service.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../../../core/navigation/root_shell.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
+import '../../activities/data/activity_store.dart';
+import '../../activities/screens/activity_screens.dart';
 import '../../authentication/screens/login_screen.dart';
 import '../../bookings/data/booking_store.dart';
 import '../../bookings/models/booking.dart';
@@ -15,6 +18,8 @@ import '../../bookings/models/group_trip.dart';
 import '../../bookings/screens/group_trips_screen.dart';
 import '../../bookings/screens/my_bookings_screen.dart';
 import '../../bookings/widgets/booking_widgets.dart' show jod;
+import '../../cooks/data/cook_store.dart';
+import '../../cooks/screens/cook_screens.dart';
 import '../../guides_providers/screens/guides_screen.dart';
 import '../../guides_providers/screens/locals_screen.dart';
 import '../../map/screens/explore_map_screen.dart';
@@ -27,7 +32,9 @@ import '../../passport/screens/passport_screen.dart';
 import '../../planner/plan_change.dart';
 import '../../planner/screens/plan_screen.dart';
 import '../../profile/screens/profile_screen.dart';
-import '../../rewards/widgets/reward_widgets.dart' show MenuRow;
+import '../../rewards/data/rewards_store.dart';
+import '../../rewards/screens/rewards_screens.dart' show PointsRewardsScreen;
+import '../../rewards/widgets/reward_widgets.dart' show MenuRow, pointsText;
 import '../../transport/screens/getting_there_screen.dart';
 import '../../trips/data/trip_plan_store.dart';
 import '../../trips/models/trip_plan.dart';
@@ -81,7 +88,10 @@ class _HomeScreenState extends State<HomeScreen> {
     _shellTab = tab;
   }
 
-  Future<void> _refresh() => Future.wait([BookingStore.instance.reload(), _loadTrips()]);
+  Future<void> _refresh() {
+    _loadServices();
+    return Future.wait([BookingStore.instance.reload(), _loadTrips()]);
+  }
 
   void _selectCategory(DiscoverCategory? c) {
     setState(() => _category = c);
@@ -106,6 +116,19 @@ class _HomeScreenState extends State<HomeScreen> {
     // A trip a guide publishes, or a seat that goes, shows here at once.
     if (DemoMode.isActive) BookingStore.instance.addListener(_loadTrips);
     _loadTrips();
+    _loadServices();
+  }
+
+  final _cooks = CookStore.instance;
+  final _points = RewardsStore.instance;
+  final _activities = ActivityStore.instance;
+
+  /// Home does not wait for these: their parts appear when they answer.
+  void _loadServices() {
+    if (ServerCalls.source == null) return;
+    _cooks.ensureLoaded();
+    _points.ensureLoaded();
+    _activities.ensureLoaded();
   }
 
   /// Approved trips from the server. Sample trips are shown in the demo only.
@@ -273,8 +296,23 @@ class _HomeScreenState extends State<HomeScreen> {
                   ]),
                 ],
               ],
+              ListenableBuilder(
+                listenable: _activities,
+                builder: (context, _) => !_activities.live || _activities.open.isEmpty
+                    ? const SizedBox.shrink()
+                    : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        gap,
+                        JsSectionHeader(
+                          title: context.tr('Activities with local groups', 'فعاليات مع قروبات محلية'),
+                          action: context.tr('See all', 'عرض الكل'),
+                          onAction: () => _open(const ActivitiesScreen()),
+                        ),
+                        const SizedBox(height: 8),
+                        for (final a in _activities.open.take(3)) Padding(padding: const EdgeInsets.only(bottom: 10), child: ActivityTile(activity: a)),
+                      ]),
+              ),
               gap,
-              _FeatureTiles(items: [
+              ListenableBuilder(listenable: Listenable.merge([_cooks, _points]), builder: (context, _) => _FeatureTiles(items: [
                 (Icons.route_outlined, context.tr('Plan a trip', 'خطّط رحلة'), _planHint(context), () => _tab(RootTab.plan, const TripPlannerScreen())),
                 (Icons.directions_bus_outlined, context.tr('Getting there', 'كيف أوصل'), context.tr('Compare ways and prices', 'قارن الطرق والأسعار'), () => _open(const GettingThereScreen())),
                 (Icons.map_outlined, context.tr('Offline maps', 'خرائط بدون نت'), context.tr('Use them with no signal', 'استخدمها بدون شبكة'), () => _open(const OfflineMapsScreen())),
@@ -284,7 +322,27 @@ class _HomeScreenState extends State<HomeScreen> {
                   DemoMode.isActive ? context.tr('Guides and home cooks', 'مرشدين وطبخ بيتي') : context.tr('Local guides', 'المرشدون المحليون'),
                   () => _open(DemoMode.isActive ? const LocalsScreen() : const GuidesScreen())
                 ),
-              ]),
+                (Icons.hiking, context.tr('Activities', 'الفعاليات'), context.tr('Hikes, trails, camping', 'هايكنج ومسيرات وتخييم'), () => _open(const ActivitiesScreen())),
+                // Without their server side these open with samples and say so.
+                if (!DemoMode.isActive) ...[
+                  (
+                    Icons.soup_kitchen_outlined,
+                    context.tr('Home cooks', 'طبخ بيتي'),
+                    _cooks.phase == ServicePhase.preview ? context.tr('Not active yet', 'لسا مش مفعّل') : context.tr('Jordanian food, delivered', 'أكل أردني بيوصلك'),
+                    () => _open(const HomeCooksScreen())
+                  ),
+                  (
+                    Icons.card_giftcard_outlined,
+                    context.tr('Points and rewards', 'النقاط والمكافآت'),
+                    _points.phase == ServicePhase.preview
+                        ? context.tr('Not active yet', 'لسا مش مفعّلة')
+                        : _points.available
+                            ? pointsText(context, _points.balance)
+                            : context.tr('From trips you finished', 'من رحلاتك المكتملة'),
+                    () => _open(const PointsRewardsScreen())
+                  ),
+                ],
+              ])),
               if (!signedIn) ...[
                 gap,
                 JsSectionHeader(
@@ -587,8 +645,10 @@ class _FeatureTiles extends StatelessWidget {
           IntrinsicHeight(
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Expanded(child: _tile(context, items[i])),
-              const SizedBox(width: 12),
-              Expanded(child: _tile(context, items[i + 1])),
+              if (i + 1 < items.length) ...[
+                const SizedBox(width: 12),
+                Expanded(child: _tile(context, items[i + 1])),
+              ],
             ]),
           ),
         ],

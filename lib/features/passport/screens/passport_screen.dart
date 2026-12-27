@@ -86,6 +86,7 @@ class _PassportScreenState extends State<PassportScreen> {
   @override
   void initState() {
     super.initState();
+    RewardsStore.instance.ensureLoaded();
     store.ensureLoaded().then((_) {
       if (mounted) ProgressCelebrations.check(context, store);
     });
@@ -109,7 +110,8 @@ class _PassportScreenState extends State<PassportScreen> {
           const SizedBox(height: 10),
           PendingVisitsStrip(count: pending),
         ],
-        if (RewardsStore.instance.isLoaded) ...[
+        // Documenting an experience has no server side.
+        if (RewardsStore.instance.isLoaded && !RewardsStore.instance.live) ...[
           const SizedBox(height: 14),
           MenuRow(
             icon: Icons.add_a_photo_outlined,
@@ -175,6 +177,17 @@ class _PassportScreenState extends State<PassportScreen> {
                   const SizedBox(height: 14),
                   _PointsCard(store: RewardsStore.instance, onOpen: () => _open(const PointsRewardsScreen())),
                 ],
+                if (!empty && !RewardsStore.instance.available) ...[
+                  const SizedBox(height: 14),
+                  MenuRow(
+                    icon: Icons.card_giftcard_outlined,
+                    title: context.tr('Points and rewards', 'النقاط والمكافآت'),
+                    subtitle: RewardsStore.instance.live
+                        ? context.tr('Sign in to see your balance', 'سجّل دخولك عشان تشوف رصيدك')
+                        : context.tr('Not active yet. See how it will work', 'لسا مش مفعّلة. شوف كيف رح تشتغل'),
+                    onTap: () => _open(const PointsRewardsScreen()),
+                  ),
+                ],
                 if (!store.canVerify) ...[
                   const SizedBox(height: 12),
                   _Notice(
@@ -201,6 +214,17 @@ class _PassportScreenState extends State<PassportScreen> {
                 if (empty) ...[
                   const SizedBox(height: 24),
                   _EmptyPassport(onFind: _findDestination),
+                  if (!RewardsStore.instance.available) ...[
+                    const SizedBox(height: 14),
+                    MenuRow(
+                      icon: Icons.card_giftcard_outlined,
+                      title: context.tr('Points and rewards', 'النقاط والمكافآت'),
+                      subtitle: RewardsStore.instance.live
+                        ? context.tr('Sign in to see your balance', 'سجّل دخولك عشان تشوف رصيدك')
+                        : context.tr('Not active yet. See how it will work', 'لسا مش مفعّلة. شوف كيف رح تشتغل'),
+                      onTap: () => _open(const PointsRewardsScreen()),
+                    ),
+                  ],
                   if (store.canUseDemoTools) ...[
                     const SizedBox(height: 16),
                     const DemoProgressTools(),

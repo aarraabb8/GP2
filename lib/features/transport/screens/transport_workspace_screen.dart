@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/data/live_service.dart';
 import '../../../core/demo/demo_data.dart' show demoPickup;
+import '../../../core/demo/demo_mode.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../bookings/models/money.dart';
@@ -14,8 +17,9 @@ import '../models/ride.dart';
 import 'getting_there_screen.dart' show peopleText, routeName, townName;
 import 'ride_screens.dart' show hoursText, rideBadge, vehicleText;
 
-// Transport provider workspace (Figma V2 · page 53, V1–V8). DEMO ONLY: the
-// visitor plays the sample provider "Rose Road Rides".
+// Transport provider workspace (Figma V2 · page 53, V1–V8). In the demo the
+// visitor plays the sample provider "Rose Road Rides". With the server an
+// approved transport provider works with real offers and requests.
 
 void _push(BuildContext context, Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
@@ -36,8 +40,10 @@ class _TransportWorkspaceScreenState extends State<TransportWorkspaceScreen> {
   @override
   void initState() {
     super.initState();
-    _store.ensureLoaded();
+    _load();
   }
+
+  Future<void> _load() => ServerCalls.source == null ? _store.ensureLoaded() : _store.loadWork();
 
   @override
   Widget build(BuildContext context) {
@@ -56,18 +62,27 @@ class _TransportWorkspaceScreenState extends State<TransportWorkspaceScreen> {
         child: ListenableBuilder(
           listenable: _store,
           builder: (context, _) {
-            // The demo provider's rides only.
-            final rides = [
-              for (final r in _store.rides)
-                if (_store.offer(r.offerId)?.mine ?? false) r,
-            ];
-            return switch (_tab) {
+            if (_store.phase == ServicePhase.preview && !DemoMode.isActive) {
+              return ListView(padding: const EdgeInsets.all(20), children: [
+                JsNotice(
+                  tone: JsTone.info,
+                  icon: Icons.storefront_outlined,
+                  title: context.tr('Your tools are not open yet', 'أدواتك لسا ما فتحت'),
+                  text: context.tr('You are approved. Your tools open here as soon as JordanSide turns this service on.', 'أنت معتمد. أدواتك بتفتح هون أول ما JordanSide يشغّل هالخدمة.'),
+                ),
+              ]);
+            }
+            if (ServerCalls.source != null && !(_store.live && _store.workLoaded)) {
+              return ListView(padding: const EdgeInsets.all(20), children: [ServiceLoadState(store: _store, retry: _load, waiting: true)]);
+            }
+            final rides = _store.providerRides;
+            return RefreshIndicator(onRefresh: _load, child: switch (_tab) {
               0 => _Today(rides: rides, store: _store, onRequests: () => setState(() => _tab = 1)),
               1 => _Requests(rides: rides, store: _store),
               2 => _Offers(store: _store),
               3 => _Calendar(rides: rides, store: _store),
               _ => _Earnings(rides: rides, store: _store),
-            };
+            });
           },
         ),
       ),
@@ -106,7 +121,7 @@ class _Today extends StatelessWidget {
     final hours = waiting.isEmpty ? 0 : waiting.map((r) => r.hoursLeft(now)).reduce((a, b) => a < b ? a : b);
     return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
       JsLabel(jsDate(context, now), role: JsText.h2),
-      JsLabel(context.tr('Provider mode · Rose Road Rides, sample', 'وضع المزوّد · روز رود، تجريبي'), role: JsText.bodyS, color: c.textTertiary),
+      JsLabel(store.live ? context.tr('Provider mode · Transport', 'وضع المزوّد · مواصلات') : context.tr('Provider mode · Rose Road Rides, sample', 'وضع المزوّد · روز رود، تجريبي'), role: JsText.bodyS, color: c.textTertiary),
       const SizedBox(height: 16),
       if (waiting.isNotEmpty) ...[
         JsNotice(
@@ -204,8 +219,8 @@ class _RequestsState extends State<_Requests> {
         JsNotice(
           tone: JsTone.brand,
           title: context.tr('Reply within 24 hours', 'الرد خلال 24 ساعة'),
-          text: context.tr('A request that is not answered in 24 hours ends on its own, and the tourist is told.',
-              'الطلب اللي ما بنرد عليه خلال 24 ساعة بنتهي لحاله، وبنخبّر السائح.'),
+          text: context.tr('A request that is not answered in 24 hours ends on its own, and the tourist sees that.',
+              'الطلب اللي ما بنرد عليه خلال 24 ساعة بنتهي لحاله، والسائح بيشوف هالإشي.'),
         ),
     ]);
   }
@@ -230,7 +245,7 @@ class ProviderRideScreen extends StatelessWidget {
         children: [for (final t in reasons) SimpleDialogOption(onPressed: () => Navigator.pop(ctx, t), child: Text(t))],
       ),
     );
-    if (reason != null) await RideStore.instance.decline(r.id, reason: reason);
+    if (reason != null && context.mounted) await tryServer(context, () => RideStore.instance.decline(r.id, reason: reason));
   }
 
   Future<void> _accept(BuildContext context, Ride r) async {
@@ -238,7 +253,14 @@ class ProviderRideScreen extends StatelessWidget {
     final conflict = context.tr('You already have a ride at this time.', 'عندك مشوار ثاني بنفس الوقت.');
     final gone = context.tr('This request is no longer open.', 'هالطلب ما عاد مفتوح.');
     final ok = context.tr('Accepted. The tourist is told.', 'انقبل. وبنخبّر السائح.');
-    final issue = await RideStore.instance.accept(r.id);
+    var driver = '';
+    if (RideStore.instance.live) {
+      final d = await showDialog<String>(context: context, builder: (_) => const _DriverDialog());
+      if (d == null || !context.mounted) return;
+      driver = d;
+    }
+    RideIssue? issue;
+    if (!await tryServer(context, () async => issue = await RideStore.instance.accept(r.id, driver: driver))) return;
     messenger.showSnackBar(SnackBar(content: Text(issue == null ? ok : (issue == RideIssue.conflict ? conflict : gone))));
   }
 
@@ -292,7 +314,11 @@ class ProviderRideScreen extends StatelessWidget {
                   JsKeyValue(context.tr('Tourist', 'السائح'), _passenger(context, r)),
                   JsKeyValue(context.tr('Date and time', 'التاريخ والوقت'), jsDate(context, r.start, time: true)),
                   JsKeyValue(context.tr('People', 'عدد الأشخاص'), '${r.people}'),
-                  JsKeyValue(context.tr('Pickup', 'الانطلاق'), bidi(demoPickup(r, arabic: context.isRtl))),
+                  JsKeyValue(context.tr('Pickup', 'الانطلاق'), store.live
+                      ? (r.pickup.isEmpty ? (waiting ? context.tr('Shown after you accept', 'بيظهر بعد ما تقبل') : context.tr('Removed', 'انحذف')) : bidi(r.pickup))
+                      : bidi(demoPickup(r, arabic: context.isRtl))),
+                  if (r.phone != null && r.phone!.isNotEmpty) JsKeyValue(context.tr('Phone', 'التلفون'), bidi(r.phone!)),
+                  if (r.driver != null && r.driver!.isNotEmpty) JsKeyValue(context.tr('Driver', 'السائق'), bidi(r.driver!)),
                   JsKeyValue(context.tr('Paid to you on the day', 'بتستلمه يوم المشوار'), jod(context, r.price), divider: false),
                 ]),
               ),
@@ -330,6 +356,41 @@ class ProviderRideScreen extends StatelessWidget {
   }
 }
 
+/// Who drives and the plate number, so the traveller knows the right car.
+class _DriverDialog extends StatefulWidget {
+  const _DriverDialog();
+
+  @override
+  State<_DriverDialog> createState() => _DriverDialogState();
+}
+
+class _DriverDialogState extends State<_DriverDialog> {
+  final _name = TextEditingController(), _plate = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _plate.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = _name.text.trim().length >= 2 && _plate.text.trim().length >= 3;
+    return AlertDialog(
+      title: Text(context.tr('Who drives?', 'مين السائق؟')),
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        TextField(controller: _name, autofocus: true, maxLength: 50, onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: context.tr('Driver’s name', 'اسم السائق'))),
+        TextField(controller: _plate, maxLength: 20, onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: context.tr('Plate number', 'رقم اللوحة'))),
+      ]),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.tr('Cancel', 'إلغاء'))),
+        FilledButton(onPressed: ready ? () => Navigator.pop(context, '${_name.text.trim()} · ${_plate.text.trim()}') : null, child: Text(context.tr('Accept', 'قبول'))),
+      ],
+    );
+  }
+}
+
 /// V8.
 class FinishRideScreen extends StatefulWidget {
   const FinishRideScreen({super.key, required this.rideId});
@@ -347,7 +408,8 @@ class _FinishRideScreenState extends State<FinishRideScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final done = context.tr('Saved', 'انحفظ');
     final early = context.tr('You can do this after the ride time.', 'بتقدر تعملها بعد وقت المشوار.');
-    final issue = await RideStore.instance.finish(widget.rideId, _outcome!);
+    RideIssue? issue;
+    if (!await tryServer(context, () async => issue = await RideStore.instance.finish(widget.rideId, _outcome!))) return;
     messenger.showSnackBar(SnackBar(content: Text(issue == null ? done : early)));
     if (issue == null) navigator.pop();
   }
@@ -437,16 +499,18 @@ class _Offers extends StatelessWidget {
                       OfferState.on => JsBadge(context.tr('On', 'شغّال'), tone: JsTone.success),
                       OfferState.paused => JsBadge(context.tr('Paused', 'موقوف')),
                       OfferState.review => JsBadge(context.tr('Being reviewed', 'قيد المراجعة'), tone: JsTone.warning),
+                      OfferState.rejected => JsBadge(context.tr('Not approved', 'ما انقبل'), tone: JsTone.danger),
                     },
                   ]),
                 ),
-                if (o.state != OfferState.review)
+                if (o.state == OfferState.on || o.state == OfferState.paused)
                   Semantics(
                     label: context.tr('Offer on', 'العرض شغّال'),
-                    child: Switch(value: o.state == OfferState.on, onChanged: (v) => store.setOfferOn(o.id, v)),
+                    child: Switch(value: o.state == OfferState.on, onChanged: (v) => tryServer(context, () => store.setOfferOn(o.id, v))),
                   ),
               ]),
-              if (o.state == OfferState.review)
+              if (o.state == OfferState.rejected && (o.reviewNote ?? '').isNotEmpty) JsLabel(bidi(o.reviewNote!), role: JsText.bodyS, color: c.danger),
+              if (o.state == OfferState.review && !store.live)
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: TextButton(
@@ -481,6 +545,9 @@ class _NewOfferScreenState extends State<NewOfferScreen> {
   final _days = <int>{1, 2, 3, 4, 5, 6, 7};
   final _price = TextEditingController();
   final _includes = TextEditingController();
+  final _pickup = TextEditingController();
+  int _hour = 8;
+  bool _perPerson = false;
   String? _priceError;
   bool _busy = false;
 
@@ -490,6 +557,7 @@ class _NewOfferScreenState extends State<NewOfferScreen> {
   void dispose() {
     _price.dispose();
     _includes.dispose();
+    _pickup.dispose();
     super.dispose();
   }
 
@@ -501,8 +569,13 @@ class _NewOfferScreenState extends State<NewOfferScreen> {
     }
     setState(() => _busy = true);
     final navigator = Navigator.of(context);
-    await RideStore.instance.addOffer(from: _from, to: _to, vehicle: _vehicle, seats: _seats, price: Jod.dinars(price), days: {..._days}, includes: _includes.text);
-    navigator.pop();
+    final ok = await tryServer(
+        context,
+        () => RideStore.instance.addOffer(
+            from: _from, to: _to, vehicle: _vehicle, seats: _seats, price: Jod.dinars(price), days: {..._days}, includes: _includes.text,
+            hour: _hour, perPerson: _perPerson, pickup: _pickup.text));
+    if (ok) return navigator.pop();
+    if (mounted) setState(() => _busy = false);
   }
 
   Widget _town(String label, JordanTown value, ValueChanged<JordanTown> set) => DropdownButtonFormField<JordanTown>(
@@ -526,7 +599,7 @@ class _NewOfferScreenState extends State<NewOfferScreen> {
       backgroundColor: c.canvas,
       appBar: JsTopBar(title: context.tr('New offer', 'عرض جديد')),
       bottomNavigationBar: JsCtaBar(children: [
-        FilledButton(onPressed: _busy || _from == _to || _days.isEmpty ? null : _send, child: Text(context.tr('Send for review', 'أرسل للمراجعة'))),
+        FilledButton(onPressed: _busy || _from == _to || _days.isEmpty || (_perPerson && _pickup.text.trim().length < 3) ? null : _send, child: Text(context.tr('Send for review', 'أرسل للمراجعة'))),
       ]),
       body: JsReadableWidth(
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 24), children: [
@@ -559,11 +632,32 @@ class _NewOfferScreenState extends State<NewOfferScreen> {
             ]),
           ),
           const SizedBox(height: 14),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            JsChip(label: context.tr('Whole car', 'السيارة كاملة'), selected: !_perPerson, onTap: () => setState(() => _perPerson = false)),
+            JsChip(label: context.tr('Shared, per person', 'مشترك، للشخص'), selected: _perPerson, onTap: () => setState(() => _perPerson = true)),
+          ]),
+          const SizedBox(height: 14),
+          DropdownButtonFormField<int>(
+            initialValue: _hour,
+            decoration: InputDecoration(labelText: context.tr('Leaves at', 'وقت الانطلاق')),
+            items: [for (var h = 5; h <= 22; h++) DropdownMenuItem(value: h, child: Text('${h.toString().padLeft(2, '0')}:00'))],
+            onChanged: (h) => setState(() => _hour = h ?? _hour),
+          ),
+          if (_perPerson) ...[
+            const SizedBox(height: 12),
+            TextField(
+              controller: _pickup,
+              maxLength: 80,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(labelText: context.tr('Meeting point', 'نقطة التجمّع')),
+            ),
+          ],
+          const SizedBox(height: 14),
           TextField(
             controller: _price,
             keyboardType: TextInputType.number,
             onChanged: (_) => setState(() => _priceError = null),
-            decoration: InputDecoration(labelText: context.tr('Price for the car (JOD)', 'سعر السيارة (د.أ)'), errorText: _priceError),
+            decoration: InputDecoration(labelText: _perPerson ? context.tr('Price per person (JOD)', 'السعر للشخص (د.أ)') : context.tr('Price for the car (JOD)', 'سعر السيارة (د.أ)'), errorText: _priceError),
           ),
           const SizedBox(height: 18),
           JsLabel(context.tr('Days you drive', 'أيام العمل'), role: JsText.title),
@@ -635,7 +729,7 @@ class _CalendarState extends State<_Calendar> {
                   label: '${jsDate(context, d)}${ride ? ', ${context.tr('Ride', 'مشوار')}' : ''}${request ? ', ${context.tr('Request', 'طلب')}' : ''}${off ? ', ${context.tr('Day off', 'عطلة')}' : ''}',
                   excludeSemantics: true,
                   child: InkWell(
-                    onTap: canMark ? () => widget.store.toggleDayOff(d) : null,
+                    onTap: canMark ? () => tryServer(context, () => widget.store.toggleDayOff(d)) : null,
                     child: Container(
                       height: 48,
                       margin: const EdgeInsets.all(2),
@@ -705,7 +799,7 @@ class _Earnings extends StatelessWidget {
       JsCard(
         padding: const EdgeInsets.all(18),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          JsLabel(context.tr('Paid to you directly in the last 30 days · sample', 'استلمته مباشرة آخر 30 يوم · تجريبي'), role: JsText.bodyS, color: c.textSecondary),
+          JsLabel(store.live ? context.tr('Paid to you directly in the last 30 days', 'استلمته مباشرة آخر 30 يوم') : context.tr('Paid to you directly in the last 30 days · sample', 'استلمته مباشرة آخر 30 يوم · تجريبي'), role: JsText.bodyS, color: c.textSecondary),
           JsLabel(jod(context, total), role: JsText.h1),
         ]),
       ),
