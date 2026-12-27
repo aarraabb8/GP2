@@ -223,7 +223,10 @@ class _TripMapScreenState extends State<TripMapScreen> {
             ClipRRect(
               borderRadius: BorderRadius.circular(JsRadius.xl),
               child: SizedBox(
-                height: 380,
+                // Shorter when the phone is sideways, so the page can still be
+                // scrolled past the map to the download button.
+                height: (MediaQuery.sizeOf(context).height * 0.55)
+                    .clamp(160.0, 380.0),
                 child: Stack(children: [
                   Positioned.fill(
                     child: JsMap(
