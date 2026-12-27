@@ -21,6 +21,15 @@ export interface AppSetting {
   min?: number; max?: number; isInteger: boolean; updatedAt: string;
 }
 
+/** Rows of the newer services, as the server has them, with people's names by id. */
+export interface ServicesData {
+  groups: Record<string, any>[]; activities: Record<string, any>[]; joins: Record<string, any>[]; reports: Record<string, any>[];
+  kitchens: Record<string, any>[]; dishes: Record<string, any>[]; foodOrders: Record<string, any>[];
+  rideOffers: Record<string, any>[]; rideRequests: Record<string, any>[];
+  rewards: Record<string, any>[]; vouchers: Record<string, any>[];
+  names: Record<string, string>;
+}
+
 export interface AdminState {
   providers: Provider[];
   listings: Listing[];
@@ -49,6 +58,8 @@ export interface AdminState {
   loadedAt?: string;
   /** Live only: app_settings rows (key, value, category, range); changed through update_setting. */
   appSettings?: AppSetting[];
+  /** Live only. 'missing' until the four migrations of 27 Dec 2026 are on the server. */
+  services?: ServicesData | 'missing';
 }
 
 export type Decision = 'approve' | 'request_changes' | 'reject';
@@ -81,6 +92,8 @@ export interface AdminApi {
   flagPlaceRecheck(id: string): Act;
   /** Live mode: answer a traveller's place suggestion. */
   reviewSuggestion?(id: string, status: SuggestionStatus, note?: string): Promise<void>;
+  /** Live only: an admin function of the newer services, then a reload. */
+  callService?(fn: string, args: Record<string, unknown>): Promise<void>;
   setCommissionRate(scope: CommissionRule['scope'], key: string | undefined, rateBps: number): Act;
   publishPolicy(tiers: CancellationTier[], note: string): Act;
   sendExpiryReminder(providerId: string): Act;

@@ -5,6 +5,7 @@ import { ApplicationReview, VerificationQueue } from './pages/Verification';
 import { Admins, AuditLog, BookingDetail, Bookings, Listings, Overview, ProviderDetail, Providers } from './pages/Other';
 import { AiEvaluation, Disputes, FeedbackPage, Notifications, Places, Reviews, Settings } from './pages/More';
 import { setLang, t, useLang } from './i18n';
+import { Activities, FoodAndRides, Reports, Rewards } from './pages/Services';
 import { SignIn } from './pages/SignIn';
 
 /** Sidebar, grouped by job. `id` is the URL hash (#providers). */
@@ -17,7 +18,11 @@ const GROUPS: { title: string; items: { id: string; label: string; icon: string 
   { title: 'Marketplace', items: [
     { id: 'listings', label: 'Listings', icon: 'map' },
     { id: 'bookings', label: 'Bookings', icon: 'ticket' },
+    { id: 'activities', label: 'Groups & activities', icon: 'users' },
+    { id: 'services', label: 'Cooks & rides', icon: 'ticket' },
+    { id: 'rewards', label: 'Rewards', icon: 'star' },
     { id: 'disputes', label: 'Disputes', icon: 'scale' },
+    { id: 'reports', label: 'Problem reports', icon: 'chat' },
     { id: 'reviews', label: 'Reviews', icon: 'star' },
   ] },
   { title: 'Content', items: [
@@ -75,7 +80,12 @@ export default function App() {
     }
   }
 
+  const services = s.services && s.services !== 'missing' ? s.services : undefined;
+  const waiting = (rows: Record<string, any>[] | undefined, key: string, value: string) => (rows ?? []).filter((r) => r[key] === value).length;
   const badge: Record<string, number> = {
+    activities: waiting(services?.groups, 'status', 'pending') + waiting(services?.activities, 'status', 'pending'),
+    services: waiting(services?.rideOffers, 'review_status', 'pending'),
+    reports: waiting(services?.reports, 'status', 'open'),
     verification: s.providers.filter((p) => p.status === 'pending').length,
     disputes: s.disputes.filter((d) => d.status === 'open').length,
     reviews: s.reviews.filter((r) => r.reported).length,
@@ -148,6 +158,10 @@ export default function App() {
           {section === 'providers' && (detailId ? <ProviderDetail key={detailId} id={detailId} /> : <Providers />)}
           {section === 'bookings' && (detailId ? <BookingDetail key={detailId} id={detailId} /> : <Bookings />)}
           {section === 'listings' && <Listings />}
+          {section === 'activities' && <Activities />}
+          {section === 'services' && <FoodAndRides />}
+          {section === 'reports' && <Reports />}
+          {section === 'rewards' && <Rewards />}
           {section === 'disputes' && <Disputes />}
           {section === 'reviews' && <Reviews />}
           {section === 'places' && <Places />}

@@ -232,3 +232,7 @@ a.tile:focus-visible { outline: none; box-shadow: var(--focus); }
 .signin-card h1 { margin: 4px 0 0; font-size: 22px; }
 .signin-card input { width: 100%; }
 .signin-card .brand { color: var(--text); padding: 0; }
+
+/* Forms with several short fields (rewards) */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.form-grid .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
