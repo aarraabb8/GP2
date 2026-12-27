@@ -14,7 +14,9 @@ import '../bookings/screens/booking_support_screens.dart';
 import '../bookings/screens/guide_trips_screen.dart';
 import '../bookings/screens/trip_day_screens.dart';
 import '../bookings/models/booking.dart';
+import '../cooks/screens/cook_workspace_screen.dart';
 import '../rewards/widgets/reward_widgets.dart' show MenuRow;
+import '../transport/screens/transport_workspace_screen.dart';
 import '../authentication/screens/welcome_screen.dart' show openProviderSignup;
 import '../map/data/map_points.dart';
 import '../map/widgets/meeting_point_picker.dart';
@@ -99,21 +101,35 @@ class _ProviderWorkspaceScreenState extends State<ProviderWorkspaceScreen> {
             action: context.tr('Open the application', 'افتح الطلب'),
             onAction: () => openProviderSignup(context),
           ),
-        ProviderAccess.partner => JsNotice(
-            tone: JsTone.info,
-            icon: Icons.storefront_outlined,
-            title: context.tr('Transport and food tools are not open yet', 'أدوات النقل والطعام غير متاحة بعد'),
-            text: context.tr('JordanSide has your provider account. Offering rides or meals to travellers is not available in the app yet.',
-                'حسابك كمزوّد محفوظ لدى JordanSide. عرض خدمات النقل أو الطعام للمسافرين غير متاح في التطبيق بعد.'),
+        ProviderAccess.partnerPending => JsNotice(
+            tone: JsTone.warning,
+            icon: Icons.schedule,
+            title: context.tr('Your application is under review', 'طلبك قيد المراجعة'),
+            text: context.tr('An admin checks your documents. You get a notification with the decision, then your tools open here.',
+                'تراجع الإدارة وثائقك. يصلك إشعار بالقرار، وبعدها تفتح أدواتك هنا.'),
             action: context.tr('See my application', 'عرض طلبي'),
             onAction: () => openProviderSignup(context),
+          ),
+        ProviderAccess.partnerRejected => JsNotice(
+            tone: JsTone.danger,
+            icon: Icons.priority_high,
+            title: context.tr('Your application was not approved', 'لم تتم الموافقة على طلبك'),
+            text: context.tr('Open the application to read the reason and send new documents.', 'افتح الطلب لقراءة السبب وإرسال وثائق جديدة.'),
+            action: context.tr('Open the application', 'افتح الطلب'),
+            onAction: () => openProviderSignup(context),
+          ),
+        ProviderAccess.partnerSuspended => JsNotice(
+            tone: JsTone.danger,
+            icon: Icons.block,
+            title: context.tr('Your provider account is suspended', 'حساب المزوّد موقوف'),
+            text: context.tr('Travellers can’t see your offers. Contact JordanSide support.', 'لا يرى المسافرون عروضك. تواصل مع دعم JordanSide.'),
           ),
         _ => JsNotice(
             tone: JsTone.brand,
             icon: Icons.badge_outlined,
-            title: context.tr('Provider mode is for approved guides', 'وضع المزوّد للمرشدين المعتمدين'),
-            text: context.tr('Apply once with your documents. After an admin approves you, you publish trips and answer requests here.',
-                'قدّم طلبك مع وثائقك مرة واحدة. بعد موافقة الإدارة تنشر رحلاتك وترد على الطلبات من هنا.'),
+            title: context.tr('Provider mode is for approved providers', 'وضع المزوّد للمزوّدين المعتمدين'),
+            text: context.tr('For guides, home cooks and drivers. Apply once with your documents. After an admin approves you, you work from here.',
+                'للمرشدين والطبّاخين والسائقين. قدّم طلبك مع وثائقك مرة واحدة، وبعد موافقة الإدارة تعمل من هنا.'),
             action: context.tr('Join as a provider', 'انضم كمزوّد'),
             onAction: () => openProviderSignup(context),
           ),
@@ -121,6 +137,9 @@ class _ProviderWorkspaceScreenState extends State<ProviderWorkspaceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Approved cooks and drivers have their own tools.
+    if (_access == ProviderAccess.foodApproved) return const CookWorkspaceScreen();
+    if (_access == ProviderAccess.transportApproved) return const TransportWorkspaceScreen();
     final c = context.js;
     final titles = [
       context.tr('Today', 'اليوم'),

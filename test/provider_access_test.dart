@@ -71,10 +71,15 @@ void main() {
   }
 
   for (final (access, title) in [
-    (ProviderAccess.none, 'Provider mode is for approved guides'),
+    (ProviderAccess.none, 'Provider mode is for approved providers'),
     (ProviderAccess.guidePending, 'Your guide application is under review'),
     (ProviderAccess.guideRejected, 'Your guide application was not approved'),
-    (ProviderAccess.partner, 'Transport and food tools are not open yet'),
+    (ProviderAccess.partnerPending, 'Your application is under review'),
+    (ProviderAccess.partnerRejected, 'Your application was not approved'),
+    (ProviderAccess.partnerSuspended, 'Your provider account is suspended'),
+    // Approved, but this build has no server functions to work with.
+    (ProviderAccess.foodApproved, 'Your tools are not open yet'),
+    (ProviderAccess.transportApproved, 'Your tools are not open yet'),
   ]) {
     testWidgets('$access: a notice instead of the guide tools', (tester) async {
       await open(tester, access);

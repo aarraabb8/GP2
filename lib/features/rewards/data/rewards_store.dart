@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/data/backend.dart';
+import '../../../core/data/live_service.dart';
 import '../../../core/demo/demo_box.dart';
 import '../../../core/demo/demo_clock.dart';
 import '../../../core/demo/demo_mode.dart';
@@ -19,13 +21,13 @@ enum TakeResult { taken, notEnough, levelTooLow, unavailable }
 
 /// Points, balance and vouchers.
 ///
-/// DEMO ONLY today. A real balance must be calculated and stored on the
-/// server, so for real accounts and guests [available] is false, everything
-/// is empty and the screens say that rewards are not open yet.
+/// For a signed-in user the server calculates every line ([live]) and checks
+/// the balance before a reward is taken. Guests have no points. Without the
+/// server function [available] is false and there are samples to look at.
 ///
 /// In the demo nothing can hand out points directly: [sync] looks for
 /// activities that are completed AND checked and adds one line for each.
-class RewardsStore extends ChangeNotifier {
+class RewardsStore extends ChangeNotifier with LiveService {
   RewardsStore._() {
     BookingStore.instance.addListener(_onSourceChanged);
     RideStore.instance.addListener(_onSourceChanged);
@@ -40,8 +42,17 @@ class RewardsStore extends ChangeNotifier {
   List<Voucher> _vouchers = const [];
   bool _loaded = false;
 
-  bool get available => DemoMode.isActive;
-  bool get isLoaded => _loaded && available;
+  // From the server.
+  List<Reward> _rewards = const [];
+  Map<String, Reward> _taken = const {};
+
+  /// True when this person has a balance: the demo, or a signed-in account.
+  bool get available => DemoMode.isActive || (live && signedIn && isOwner);
+  bool get isLoaded => available && (live || _loaded);
+
+  /// The rewards that can be taken now, or the samples when nothing is real.
+  List<Reward> get catalog => live ? _rewards : (DemoMode.isActive || phase == ServicePhase.preview ? RewardCatalog.all : const []);
+  Reward? reward(String id) => live ? _taken[id] ?? _rewards.where((r) => r.id == id).firstOrNull : RewardCatalog.byId(id);
 
   /// Newest first.
   List<LedgerEntry> get entries =>
@@ -58,7 +69,38 @@ class RewardsStore extends ChangeNotifier {
   bool owns(String rewardId) => vouchers.any((v) => v.rewardId == rewardId);
   List<Voucher> get ready => [for (final v in vouchers) if (v.isReady(DemoClock.now())) v];
 
+  Future<void> _again() => loadLive(_read, fresh: true);
+
+  Future<void> _read() async {
+    // A guest has no balance. The answer still tells whether points work.
+    if (!signedIn) {
+      try {
+        await callServer('my_points');
+      } on BackendFailure catch (e) {
+        if (e.issue != BackendIssue.notAllowed && e.issue != BackendIssue.signedOut) rethrow;
+      }
+      _entries = const [];
+      _vouchers = const [];
+      _rewards = const [];
+      return;
+    }
+    final j = Map<String, Object?>.from(await callServer('my_points') as Map);
+    final taken = <String, Reward>{};
+    _vouchers = [
+      for (final v in jsonRows(j['vouchers']))
+        () {
+          final r = Reward.fromServer(Map<String, Object?>.from(v['reward']! as Map));
+          taken[r.id] = r;
+          return Voucher.fromJson({...v, 'reward': r.id});
+        }(),
+    ];
+    _entries = [for (final e in jsonRows(j['entries'])) LedgerEntry.fromJson(e)];
+    _rewards = [for (final r in jsonRows(j['rewards'])) Reward.fromServer(r)];
+    _taken = taken;
+  }
+
   Future<void> ensureLoaded() async {
+    if (ServerCalls.source != null) return loadLive(_read);
     if (!available || _loaded) return;
     // Points follow these, so they come first.
     await Future.wait([
@@ -87,11 +129,12 @@ class RewardsStore extends ChangeNotifier {
       });
 
   void _onSourceChanged() {
-    if (isLoaded) sync();
+    if (DemoMode.isActive && isLoaded) sync();
   }
 
   /// Adds a line for every completed and checked activity that has none yet.
   Future<void> sync() async {
+    if (live) return _again();
     if (!isLoaded) return;
     final known = {for (final e in _entries) e.id};
     final fresh = [for (final e in _completed()) if (known.add(e.id)) e];
@@ -167,6 +210,11 @@ class RewardsStore extends ChangeNotifier {
   Future<(TakeResult, Voucher?)> take(Reward reward) async {
     final no = blocker(reward);
     if (no != null) return (no, null);
+    if (live) {
+      final id = await callServer('take_reward', {'p_reward': reward.id});
+      await _again();
+      return (TakeResult.taken, vouchers.where((v) => v.id == id).firstOrNull);
+    }
     final now = DemoClock.now();
     final n = _vouchers.length + 1;
     final voucher = Voucher(
@@ -189,6 +237,10 @@ class RewardsStore extends ChangeNotifier {
 
   /// The partner used the code. In the demo the visitor plays that part.
   Future<void> markUsed(String voucherId) async {
+    if (live) {
+      await callServer('use_voucher', {'p_voucher': voucherId});
+      return _again();
+    }
     final now = DemoClock.now();
     if (!vouchers.any((v) => v.id == voucherId && v.isReady(now))) return;
     _vouchers = [for (final v in _vouchers) v.id == voucherId ? v.used(now) : v];
@@ -218,6 +270,9 @@ class RewardsStore extends ChangeNotifier {
   }
 
   void clear() {
+    forgetLive();
+    _rewards = const [];
+    _taken = const {};
     _entries = const [];
     _vouchers = const [];
     _loaded = false;

@@ -52,3 +52,6 @@ maps.local.json
 tool/test_results.txt
 tool/analyze_results.txt
 tool/run_demo_web.log
+
+# Answers of the routing server (tool/maps/build_routes.js)
+tool/maps/.routes_cache.json

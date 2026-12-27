@@ -14,9 +14,12 @@ enum ProviderAccess {
   guideRejected,
   guideSuspended,
 
-  /// Transport or food provider, in any state. Their services are not on
-  /// the server yet, so there is nothing to manage.
-  partner,
+  /// Transport or food provider.
+  partnerPending,
+  partnerRejected,
+  partnerSuspended,
+  foodApproved,
+  transportApproved,
 }
 
 abstract interface class ProviderAccessSource {
@@ -38,8 +41,14 @@ class SupabaseProviderAccessSource implements ProviderAccessSource {
             _ => ProviderAccess.guidePending,
           };
         }
-        final partner = await db.from('service_providers').select('id').eq('id', uid).maybeSingle();
-        return partner == null ? ProviderAccess.none : ProviderAccess.partner;
+        final partner = await db.from('service_providers').select('provider_type, approval_status').eq('id', uid).maybeSingle();
+        if (partner == null) return ProviderAccess.none;
+        return switch (partner['approval_status']) {
+          'approved' => partner['provider_type'] == 'food' ? ProviderAccess.foodApproved : ProviderAccess.transportApproved,
+          'rejected' => ProviderAccess.partnerRejected,
+          'suspended' => ProviderAccess.partnerSuspended,
+          _ => ProviderAccess.partnerPending,
+        };
       });
 }
 

@@ -668,6 +668,29 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
         ),
         const SizedBox(height: 8),
         PriceBreakdown(quote),
+        if (!DemoMode.isActive) ...[
+          const SizedBox(height: 16),
+          JsSectionHeader(title: context.tr('How you pay', 'طريقة الدفع')),
+          const SizedBox(height: 8),
+          MenuRow(
+            icon: Icons.payments_outlined,
+            title: context.tr('To the guide, on the day', 'للمرشد يوم الرحلة'),
+            subtitle: context.tr('This is how you pay now', 'هيك الدفع حاليًا'),
+            trailing: Icon(Icons.check_circle, color: c.success),
+            onTap: null,
+          ),
+          const SizedBox(height: 8),
+          MenuRow(
+            icon: Icons.credit_card,
+            title: context.tr('By card in the app', 'بالبطاقة من التطبيق'),
+            subtitle: context.tr('Not active yet. See how it will work', 'لسا مش مفعّل. شوف كيف رح يشتغل'),
+            onTap: () => openTestPayment(
+              context,
+              title: context.tr(t.titleEn, t.titleAr),
+              lines: [for (final l in quote.lines) (context.tr(l.labelEn, l.labelAr), l.amount ?? Jod.zero)],
+            ),
+          ),
+        ],
         if (DemoMode.isActive) ...[
           const SizedBox(height: 12),
           JsNotice(

@@ -176,8 +176,8 @@ class RewardTile extends StatelessWidget {
     return MenuRow(
       icon: no == TakeResult.levelTooLow ? Icons.lock_outline : reward.category.icon,
       title: context.tr(reward.titleEn, reward.titleAr),
-      subtitle: '${context.tr(reward.kind.nameEn, reward.kind.nameAr)} · ${no == null ? levelRequirement(context, reward) : blockerText(context, reward, store, no)}',
-      trailing: JsLabel('${reward.cost}', role: JsText.labelL, color: no == null ? c.textAccent : c.textTertiary),
+      subtitle: '${context.tr(reward.kind.nameEn, reward.kind.nameAr)} · ${no == null || !store.available ? levelRequirement(context, reward) : blockerText(context, reward, store, no)}',
+      trailing: JsLabel('${reward.cost}', role: JsText.labelL, color: no == null || !store.available ? c.textAccent : c.textTertiary),
       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RewardDetailScreen(reward: reward))),
     );
   }

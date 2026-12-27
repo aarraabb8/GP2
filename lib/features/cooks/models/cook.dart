@@ -92,6 +92,9 @@ class Cook {
     this.delivers = true,
     this.deliveryFee = const Jod.dinars(2),
     this.daysBefore = 1,
+    this.sample = true,
+    this.daysOff = const {},
+    this.promised = const {},
   });
 
   final String id, nameEn, nameAr, wordsEn, wordsAr;
@@ -102,6 +105,15 @@ class Cook {
 
   /// How many days before the meal an order must be made.
   final int daysBefore;
+
+  /// False for a cook JordanSide approved, true for the invented ones.
+  final bool sample;
+
+  /// Days (yyyy-mm-dd) the cook does not work, from the server.
+  final Set<String> daysOff;
+
+  /// Portions the cook has promised: '<dish id> <yyyy-mm-dd>' to a count.
+  final Map<String, int> promised;
 
   /// The cook the demo visitor plays.
   bool get mine => id == Cook.mineId;
@@ -121,6 +133,39 @@ class Cook {
         delivers: delivers ?? this.delivers,
         deliveryFee: deliveryFee ?? this.deliveryFee,
         daysBefore: daysBefore ?? this.daysBefore,
+        sample: sample,
+        daysOff: daysOff,
+        promised: promised,
+      );
+
+  /// A kitchen as the server sends it. Names have one language there.
+  factory Cook.fromServer(Map<String, Object?> j) => Cook(
+        id: j['id']! as String,
+        nameEn: j['name'] as String? ?? '',
+        nameAr: j['name'] as String? ?? '',
+        town: JordanTown.values.byName(j['town']! as String),
+        wordsEn: j['words'] as String? ?? '',
+        wordsAr: j['words'] as String? ?? '',
+        delivers: j['delivers'] == true,
+        deliveryFee: Jod.fils((j['fee']! as num).toInt()),
+        daysBefore: (j['days_before']! as num).toInt(),
+        sample: false,
+        daysOff: {for (final d in (j['days_off'] as List? ?? const [])) d as String},
+        promised: {for (final p in (j['promised'] as List? ?? const [])) '${(p as Map)['dish']} ${p['day']}': (p['n'] as num).toInt()},
+        dishes: [
+          for (final d in (j['dishes'] as List? ?? const []).cast<Map<Object?, Object?>>())
+            CookDish(
+              id: d['id']! as String,
+              nameEn: d['name']! as String,
+              nameAr: d['name']! as String,
+              aboutEn: d['about'] as String? ?? '',
+              aboutAr: d['about'] as String? ?? '',
+              price: Jod.fils((d['price']! as num).toInt()),
+              facts: {for (final f in (d['facts'] as List? ?? const [])) DishFact.values.byName(f as String)},
+              maxPerDay: (d['max']! as num).toInt(),
+              available: d['on'] == true,
+            ),
+        ],
       );
 
   factory Cook.fromJson(Map<String, Object?> j) => Cook(
@@ -197,6 +242,9 @@ class FoodOrder {
     this.card,
     this.reason,
     this.problem,
+    this.serverNumber,
+    this.cookName = '',
+    this.phone = '',
   });
 
   final String id, cookId;
@@ -223,13 +271,18 @@ class FoodOrder {
   final String? card;
   final String? reason, problem;
 
+  /// Set by the server. [phone] is of the person who ordered, and the cook
+  /// gets it only after accepting.
+  final String? serverNumber;
+  final String cookName, phone;
+
   static const answerHours = 24;
 
   bool get forTrip => tripId != null;
   Jod get food => lines.fold(Jod.zero, (sum, l) => sum + l.total);
   Jod get total => food + delivery;
   int get portions => lines.fold(0, (n, l) => n + l.count);
-  String get number => 'F-${(id.hashCode.abs() % 900) + 100}';
+  String get number => serverNumber ?? 'F-${(id.hashCode.abs() % 900) + 100}';
 
   bool isWaiting(DateTime now) => status == FoodStatus.waiting && deadline.isAfter(now);
   bool isEnded(DateTime now) => status == FoodStatus.waiting && !deadline.isAfter(now);
@@ -264,6 +317,38 @@ class FoodOrder {
         card: card,
         reason: reason ?? this.reason,
         problem: problem ?? this.problem,
+        serverNumber: serverNumber,
+        cookName: cookName,
+        phone: phone,
+      );
+
+  /// [mine] is true for the orders the signed-in user made.
+  factory FoodOrder.fromServer(Map<String, Object?> j, {required bool mine}) => FoodOrder(
+        id: j['id']! as String,
+        cookId: j['cook_id']! as String,
+        serverNumber: j['number'] as String?,
+        cookName: j['cook_name'] as String? ?? '',
+        lines: [
+          for (final l in (j['lines']! as List).cast<Map<Object?, Object?>>())
+            FoodLine(
+              dishId: l['id']! as String,
+              nameEn: l['name']! as String,
+              nameAr: l['name']! as String,
+              count: (l['n']! as num).toInt(),
+              price: Jod.fils((l['price']! as num).toInt()),
+            ),
+        ],
+        when: DateTime.parse(j['when']! as String).toLocal(),
+        createdAt: DateTime.parse(j['created_at']! as String).toLocal(),
+        status: FoodStatus.values.byName(j['status']! as String),
+        delivery: Jod.fils((j['delivery']! as num).toInt()),
+        person: j['person'] as String? ?? '',
+        byVisitor: mine,
+        place: j['place'] as String? ?? '',
+        phone: j['phone'] as String? ?? '',
+        notes: j['notes'] as String? ?? '',
+        reason: j['reason'] as String?,
+        problem: j['problem'] as String?,
       );
 
   factory FoodOrder.fromJson(Map<String, Object?> j) => FoodOrder(

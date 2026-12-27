@@ -27,8 +27,8 @@ enum RewardKind {
 
 /// Something points can be exchanged for.
 ///
-/// SAMPLE CONTENT: no partner has agreed to any of these. The screens say so
-/// and every code starts with "DEMO".
+/// [RewardCatalog] is SAMPLE CONTENT: no partner has agreed to any of these.
+/// The screens say so and every code starts with "DEMO".
 @immutable
 class Reward {
   const Reward({
@@ -46,7 +46,30 @@ class Reward {
     required this.useEn,
     required this.useAr,
     this.days = 30,
+    this.sample = true,
   });
+
+  /// A reward an admin added after a partner agreed.
+  factory Reward.fromServer(Map<String, Object?> j) {
+    final kind = RewardKind.values.byName(j['kind']! as String);
+    return Reward(
+      id: j['id']! as String,
+      category: RewardCategory.values.byName(j['category']! as String),
+      kind: kind,
+      cost: (j['cost']! as num).toInt(),
+      level: (j['level']! as num).toInt(),
+      titleEn: j['title_en']! as String,
+      titleAr: j['title_ar']! as String,
+      whereEn: j['partner_en']! as String,
+      whereAr: j['partner_ar']! as String,
+      getEn: kind.nameEn,
+      getAr: kind.nameAr,
+      useEn: j['use_en']! as String,
+      useAr: j['use_ar']! as String,
+      days: (j['days']! as num).toInt(),
+      sample: false,
+    );
+  }
 
   final String id;
   final RewardCategory category;
@@ -60,6 +83,9 @@ class Reward {
   /// How to use it, one sentence.
   final String useEn, useAr;
   final int days;
+
+  /// False when it comes from the server.
+  final bool sample;
 }
 
 abstract final class RewardCatalog {

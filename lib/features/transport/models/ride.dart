@@ -13,7 +13,8 @@ enum VehicleKind {
 }
 
 /// [review]: a new offer that JordanSide has not checked yet.
-enum OfferState { on, paused, review }
+/// [rejected]: JordanSide did not approve it.
+enum OfferState { on, paused, review, rejected }
 
 /// A ride a transport provider offers between two towns. The offers in this
 /// app are SAMPLES used by the demo; no provider has agreed to them.
@@ -38,6 +39,10 @@ class RideOffer {
     this.days = const {1, 2, 3, 4, 5, 6, 7},
     this.state = OfferState.on,
     this.mine = false,
+    this.sample = true,
+    this.daysOff = const {},
+    this.takenOn = const {},
+    this.reviewNote,
   });
 
   final String id, providerEn, providerAr, pickupEn, pickupAr, includesEn, includesAr;
@@ -59,8 +64,18 @@ class RideOffer {
   final Set<int> days;
   final OfferState state;
 
-  /// Belongs to the provider the demo visitor plays.
+  /// Belongs to the provider the demo visitor plays, or to the signed-in one.
   final bool mine;
+
+  /// False for an offer of a provider JordanSide approved.
+  final bool sample;
+
+  /// Days (yyyy-mm-dd) without a ride and seats taken per day, from the server.
+  final Set<String> daysOff;
+  final Map<String, int> takenOn;
+
+  /// Why JordanSide did not approve it.
+  final String? reviewNote;
 
   Jod totalFor(int people) => perPerson ? Jod.fils(price.fils * people) : price;
 
@@ -68,7 +83,36 @@ class RideOffer {
         id: id, providerEn: providerEn, providerAr: providerAr, from: from, to: to, vehicle: vehicle, seats: seats,
         price: price, hour: hour, pickupEn: pickupEn, pickupAr: pickupAr, perPerson: perPerson, includesEn: includesEn,
         includesAr: includesAr, takenSeats: takenSeats, days: days, state: s, mine: mine,
+        sample: sample, daysOff: daysOff, takenOn: takenOn, reviewNote: reviewNote,
       );
+
+  /// An offer as the server sends it. Texts have one language there.
+  factory RideOffer.fromServer(Map<String, Object?> j, {bool mine = false}) {
+    final pickup = j['pickup'] as String? ?? '';
+    return RideOffer(
+      id: j['id']! as String,
+      providerEn: j['provider'] as String? ?? '',
+      providerAr: j['provider'] as String? ?? '',
+      from: JordanTown.values.byName(j['from']! as String),
+      to: JordanTown.values.byName(j['to']! as String),
+      vehicle: VehicleKind.values.byName(j['vehicle']! as String),
+      seats: (j['seats']! as num).toInt(),
+      price: Jod.fils((j['price_fils']! as num).toInt()),
+      perPerson: j['per_person'] == true,
+      hour: (j['hour']! as num).toInt(),
+      pickupEn: pickup.isEmpty ? 'At your address' : pickup,
+      pickupAr: pickup.isEmpty ? 'بياخذك من عنوانك' : pickup,
+      includesEn: j['includes'] as String? ?? '',
+      includesAr: j['includes'] as String? ?? '',
+      days: {for (final d in j['days']! as List) (d as num).toInt()},
+      state: j['review_status'] == 'rejected' ? OfferState.rejected : OfferState.values.byName(j['state']! as String),
+      mine: mine,
+      sample: false,
+      daysOff: {for (final d in (j['days_off'] as List? ?? const [])) d as String},
+      takenOn: {for (final t in (j['taken'] as List? ?? const [])) (t as Map)['day'] as String: (t['n'] as num).toInt()},
+      reviewNote: j['review_note'] as String?,
+    );
+  }
 
   Map<String, Object?> toJson() => {
         'id': id, 'provider_en': providerEn, 'provider_ar': providerAr, 'from': from.name, 'to': to.name,
@@ -129,6 +173,8 @@ class Ride {
     this.notes,
     this.declineReason,
     this.problem,
+    this.driver,
+    this.phone,
   });
 
   final String id, offerId, providerEn, providerAr, pickup;
@@ -146,6 +192,10 @@ class Ride {
   final bool byVisitor;
   final String? notes, declineReason, problem;
 
+  /// From the server: the driver and plate the provider gave when accepting,
+  /// and the phone number of the traveller.
+  final String? driver, phone;
+
   static const answerWithin = Duration(hours: 24);
 
   /// An unanswered request ends after 24 hours, or when the ride time comes.
@@ -160,7 +210,32 @@ class Ride {
         id: id, offerId: offerId, providerEn: providerEn, providerAr: providerAr, from: from, to: to, start: start,
         people: people, seats: seats, pickup: pickup, price: price, perPerson: perPerson, status: status ?? this.status,
         createdAt: createdAt, passenger: passenger, byVisitor: byVisitor, notes: notes,
-        declineReason: declineReason ?? this.declineReason, problem: problem ?? this.problem,
+        declineReason: declineReason ?? this.declineReason, problem: problem ?? this.problem, driver: driver, phone: phone,
+      );
+
+  /// [mine] is true for the rides the signed-in user asked for.
+  factory Ride.fromServer(Map<String, Object?> j, {required bool mine}) => Ride(
+        id: j['id']! as String,
+        offerId: j['offer']! as String,
+        providerEn: j['provider'] as String? ?? '',
+        providerAr: j['provider'] as String? ?? '',
+        from: JordanTown.values.byName(j['from']! as String),
+        to: JordanTown.values.byName(j['to']! as String),
+        start: DateTime.parse(j['start']! as String).toLocal(),
+        people: (j['people']! as num).toInt(),
+        seats: (j['seats']! as num).toInt(),
+        pickup: j['pickup'] as String? ?? '',
+        price: Jod.fils((j['price_fils']! as num).toInt()),
+        perPerson: j['per_person'] == true,
+        status: RideStatus.values.byName(j['status']! as String),
+        createdAt: DateTime.parse(j['created_at']! as String).toLocal(),
+        passenger: j['passenger'] as String? ?? '',
+        byVisitor: mine,
+        notes: j['notes'] as String?,
+        declineReason: j['decline_reason'] as String?,
+        problem: j['problem'] as String?,
+        driver: j['driver'] as String?,
+        phone: j['phone'] as String?,
       );
 
   Map<String, Object?> toJson() => {

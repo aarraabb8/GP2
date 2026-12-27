@@ -7,6 +7,14 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/v5_kit.dart' show bidi;
+import '../../bookings/data/booking_store.dart';
+import '../../planner/demo_listing_text.dart' show listingText;
+import '../../map/data/trip_map_store.dart';
+import '../../map/data/trip_route.dart';
+import '../../map/widgets/trip_map_card.dart';
+import '../../trips/data/trip_plan_store.dart';
+import '../../trips/trip_actions.dart' show planTitle;
 import '../data/mission_catalog.dart';
 import '../services/mission_visit_store.dart';
 import '../services/offline_map_store.dart';
@@ -29,6 +37,9 @@ class _OfflineMapsScreenState extends State<OfflineMapsScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(TripMapStore.instance.ensureLoaded());
+    unawaited(TripPlanStore.instance.ensureLoaded());
+    unawaited(BookingStore.instance.ensureLoaded());
     // A browser has no device storage for maps, and asking for it throws.
     if (!kIsWeb) unawaited(_load());
   }
@@ -84,7 +95,7 @@ class _OfflineMapsScreenState extends State<OfflineMapsScreen> {
         ),
       ),
       body: ListenableBuilder(
-        listenable: maps,
+        listenable: Listenable.merge([maps, TripMapStore.instance, TripPlanStore.instance, BookingStore.instance]),
         builder: (context, _) {
           final onPhone = <OfflineRegion>[];
           final available = <OfflineRegion>[];
@@ -98,36 +109,21 @@ class _OfflineMapsScreenState extends State<OfflineMapsScreen> {
               JsLabel(context.tr('Explore without a signal', 'استكشف بلا تغطية'),
                   role: JsText.bodyM, color: c.textSecondary, align: TextAlign.center),
               const SizedBox(height: 16),
-              _StorageCard(mapBytes: maps.mapBytes, photoBytes: _photoBytes),
-              if (!maps.hosted) ...[
-                const SizedBox(height: 12),
-                MissionCard(
-                  color: c.warningBg,
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Icon(Icons.info_outline, color: c.warning),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: JsLabel(
-                        context.tr(
-                          'Offline maps will be available in a future update. Discovery points, photo missions and your passport already work.',
-                          'ستتوفر الخرائط دون إنترنت في تحديث قادم. نقاط الاستكشاف ومهام التصوير وجوازك تعمل من الآن.',
-                        ),
-                        role: JsText.bodyS,
-                      ),
-                    ),
-                  ]),
-                ),
-              ],
+              _StorageCard(mapBytes: maps.mapBytes + TripMapStore.instance.bytes, photoBytes: _photoBytes),
               if (onPhone.isNotEmpty) ...[
                 const SizedBox(height: 20),
                 JsLabel(context.tr('On this phone', 'على هذا الهاتف'), role: JsText.h3),
                 const SizedBox(height: 10),
                 for (final r in onPhone) _RegionRow(region: r, onDownload: () => _download(r)),
               ],
-              const SizedBox(height: 20),
-              JsLabel(context.tr('Available to download', 'متاحة للتنزيل'), role: JsText.h3),
-              const SizedBox(height: 10),
-              for (final r in available) _RegionRow(region: r, onDownload: () => _download(r)),
+              // Without map files of our own, trips and regions are downloaded
+              // from the map provider.
+              if (!maps.hosted) ..._tripMaps(context) else ...[
+                const SizedBox(height: 20),
+                JsLabel(context.tr('Available to download', 'متاحة للتنزيل'), role: JsText.h3),
+                const SizedBox(height: 10),
+                for (final r in available) _RegionRow(region: r, onDownload: () => _download(r)),
+              ],
               const SizedBox(height: 12),
               MissionCard(
                 color: c.oliveTint,
@@ -158,6 +154,46 @@ class _OfflineMapsScreenState extends State<OfflineMapsScreen> {
       ),
     );
   }
+}
+
+/// The traveller's trips and the regions, each with its download.
+List<Widget> _tripMaps(BuildContext context) {
+  final now = BookingStore.instance.now();
+  final bookings = [
+    for (final b in BookingStore.instance.bookings)
+      if (b.isUpcoming && !b.isExpiredUnconfirmed(now)) b,
+  ];
+  final plans = TripPlanStore.instance.plans;
+  final listed = {for (final b in bookings) 'booking:${b.id}', for (final p in plans) 'plan:${p.id}'};
+  // Trips that are over, or that cannot be read without internet.
+  final others = [
+    for (final m in TripMapStore.instance.all)
+      if (m.route.area == null && !listed.contains(m.route.id)) m,
+  ];
+  Widget card(String id, String title, TripRouteBuilder route) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: TripMapCard(key: ValueKey(id), tripId: id, title: title, route: route, showTitle: true),
+      );
+  return [
+    const SizedBox(height: 20),
+    JsLabel(context.tr('Your trips', 'رحلاتك'), role: JsText.h3),
+    const SizedBox(height: 10),
+    if (listed.isEmpty && others.isEmpty)
+      MissionCard(
+        child: JsLabel(
+          context.tr('Save a plan or book a trip and its map will be here. You can also download a region below.',
+              'احفظ خطة أو احجز رحلة وبتلاقي خريطتها هون. وبتقدر كمان تنزّل منطقة من تحت.'),
+          role: JsText.bodyM,
+        ),
+      ),
+    for (final b in bookings) card('booking:${b.id}', listingText(context, context.tr(b.titleEn, b.titleAr)), (towns) => TripRoute.ofBooking(b, towns: towns)),
+    for (final p in plans) card('plan:${p.id}', planTitle(context, p.title), (towns) => TripRoute.ofPlan(p, towns: towns)),
+    for (final m in others) card(m.route.id, m.route.title(context), (_) => m.route),
+    const SizedBox(height: 12),
+    JsLabel(context.tr('Regions', 'المناطق'), role: JsText.h3),
+    const SizedBox(height: 10),
+    for (final r in MissionCatalog.regions) card('region:${r.id}', r.name(context), (_) => TripRoute.ofRegion(r)),
+  ];
 }
 
 class _StorageCard extends StatelessWidget {
@@ -426,16 +462,39 @@ class ManageDownloadsScreen extends StatelessWidget {
       backgroundColor: c.canvas,
       appBar: JsTopBar(title: context.tr('Downloaded maps', 'الخرائط المنزّلة')),
       body: ListenableBuilder(
-        listenable: maps,
+        listenable: Listenable.merge([maps, TripMapStore.instance]),
         builder: (context, _) {
+          final tripMaps = TripMapStore.instance.all;
+          final total = maps.mapBytes + TripMapStore.instance.bytes;
           final installed = MissionCatalog.regions.where((r) => maps.stateOf(r.id).isOnPhone).toList();
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
             children: [
-              JsLabel(context.tr('${sizeLabel(context, maps.mapBytes)} on this phone', '${sizeLabel(context, maps.mapBytes)} على هذا الهاتف'),
+              JsLabel(context.tr('${sizeLabel(context, total)} on this phone', '${sizeLabel(context, total)} على هذا الهاتف'),
                   role: JsText.bodyM, color: c.textSecondary, align: TextAlign.center),
               const SizedBox(height: 16),
-              if (installed.isEmpty)
+              for (final m in tripMaps)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: MissionCard(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+                    child: Row(children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          JsLabel(bidi(m.route.title(context)), role: JsText.title),
+                          const SizedBox(height: 2),
+                          JsLabel(tripMapStatus(context, m), role: JsText.bodyS, color: c.textSecondary),
+                        ]),
+                      ),
+                      IconButton(
+                        tooltip: context.tr('Remove', 'حذف'),
+                        icon: Icon(Icons.delete_outline, color: c.danger),
+                        onPressed: () => TripMapStore.instance.remove(m.route.id),
+                      ),
+                    ]),
+                  ),
+                ),
+              if (installed.isEmpty && tripMaps.isEmpty)
                 MissionCard(child: JsLabel(context.tr('No maps on this phone yet.', 'لا توجد خرائط على هذا الهاتف بعد.'))),
               for (final r in installed)
                 Padding(

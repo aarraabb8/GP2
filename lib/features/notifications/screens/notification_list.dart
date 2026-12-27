@@ -4,6 +4,7 @@ import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/server_messages.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../bookings/screens/booking_messages_screens.dart';
 import '../../bookings/screens/my_bookings_screen.dart';
@@ -117,7 +118,7 @@ class _NotificationListState extends State<NotificationList> {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              JsLabel(bidi(n.title), role: JsText.labelL),
+              JsLabel(context.tr(n.title, notificationTitleAr(n.title)), role: JsText.labelL),
               if (n.body.isNotEmpty) JsLabel(bidi(n.body), role: JsText.bodyM, color: c.textSecondary),
               const SizedBox(height: 4),
               JsLabel(jsDate(context, n.createdAt, time: true), role: JsText.bodyS, color: c.textTertiary),

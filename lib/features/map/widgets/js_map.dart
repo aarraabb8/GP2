@@ -58,6 +58,8 @@ class JsMap extends StatefulWidget {
     this.interactive = true,
     this.config,
     this.fitPoints = const [],
+    this.ways = const [],
+    this.savedOnly = false,
   });
 
   final List<MapPoint> points;
@@ -93,6 +95,12 @@ class JsMap extends StatefulWidget {
   /// When two or more points are given, the camera starts fitted to them.
   final List<LatLng> fitPoints;
 
+  /// Thinner lines next to the [route]: the way from a town to a place.
+  final List<List<LatLng>> ways;
+
+  /// Draws only from the maps downloaded to this device.
+  final bool savedOnly;
+
   @override
   State<JsMap> createState() => _JsMapState();
 }
@@ -125,7 +133,7 @@ class _JsMapState extends State<JsMap> {
   @override
   Widget build(BuildContext context) {
     final cfg = _config;
-    if (!cfg.isAvailable) {
+    if (!cfg.isAvailable && !widget.savedOnly) {
       return MapUnavailable(
         title: context.tr('Map isn’t available in this build', 'الخريطة غير متاحة في هذه النسخة'),
         message: context.tr('The map provider key is not configured. Places are still available as a list.',
@@ -164,10 +172,11 @@ class _JsMapState extends State<JsMap> {
           onTap: widget.onMapTap == null ? null : (_, p) => widget.onMapTap!(p),
         ),
         children: [
-          if (cfg.vectorStyleUrl(style) case final String url)
+          if (widget.savedOnly ? MapConfig.openMapStyleUrl(style) : cfg.vectorStyleUrl(style) case final String url)
             OpenMapLayer(
               // A new theme or language needs a new style.
-              key: ValueKey('$url|${context.isRtl}'),
+              key: ValueKey('$url|${context.isRtl}|${widget.savedOnly}'),
+              savedOnly: widget.savedOnly,
               styleUrl: url,
               language: context.isRtl ? 'ar' : 'en',
               onFailed: _onStyleFailed,
@@ -182,8 +191,8 @@ class _JsMapState extends State<JsMap> {
           // flutter_map 8.3's PolylineLayer/CircleLayer hit a debug
           // assertion ("Infinite loop going beyond 30 for world width") on
           // the web build and drew nothing.
-          if (widget.areas.isNotEmpty || widget.route.length > 1)
-            _OverlayLayer(route: widget.route, areas: widget.areas, color: c.primary),
+          if (widget.areas.isNotEmpty || widget.route.length > 1 || widget.ways.isNotEmpty)
+            _OverlayLayer(route: widget.route, ways: widget.ways, areas: widget.areas, color: c.primary),
           MarkerLayer(markers: [
             for (final p in widget.points)
               Marker(
@@ -226,7 +235,7 @@ class _JsMapState extends State<JsMap> {
           RichAttributionWidget(
             alignment: context.isRtl ? AttributionAlignment.bottomLeft : AttributionAlignment.bottomRight,
             attributions: [
-              for (final a in cfg.attributions)
+              for (final a in widget.savedOnly ? MapConfig.openMapAttributions : cfg.attributions)
                 TextSourceAttribution(
                   a,
                   prependCopyright: false, // the names carry their own ©
@@ -241,7 +250,7 @@ class _JsMapState extends State<JsMap> {
           ),
         ],
       ),
-      if (cfg.isDevelopmentOnly)
+      if (cfg.isDevelopmentOnly && !widget.savedOnly)
         PositionedDirectional(
           start: 8,
           bottom: 8,
@@ -273,7 +282,7 @@ class _MarkerDot extends StatelessWidget {
         child: _Bubble(
           color: s.color,
           ring: selected ? 4 : 2.5,
-          child: Icon(point.destination != null ? Icons.place : s.icon, size: selected ? 22 : 17, color: Colors.white),
+          child: Icon(point.icon ?? (point.destination != null ? Icons.place : s.icon), size: selected ? 22 : 17, color: Colors.white),
         ),
       ),
     );
@@ -337,8 +346,9 @@ class MapUnavailable extends StatelessWidget {
 /// Paints the route polyline and approximate-area circles in screen space
 /// (independent of flutter_map's multi-world feature layers).
 class _OverlayLayer extends StatelessWidget {
-  const _OverlayLayer({required this.route, required this.areas, required this.color});
+  const _OverlayLayer({required this.route, required this.ways, required this.areas, required this.color});
   final List<LatLng> route;
+  final List<List<LatLng>> ways;
   final List<(LatLng, double)> areas;
   final Color color;
 
@@ -358,15 +368,16 @@ class _OverlayLayer extends StatelessWidget {
     return IgnorePointer(
       child: CustomPaint(
         size: Size.infinite,
-        painter: _OverlayPainter(points: [for (final p in route) px(p)], circles: circles, color: color),
+        painter: _OverlayPainter(points: [for (final p in route) px(p)], ways: [for (final w in ways) [for (final p in w) px(p)]], circles: circles, color: color),
       ),
     );
   }
 }
 
 class _OverlayPainter extends CustomPainter {
-  _OverlayPainter({required this.points, required this.circles, required this.color});
+  _OverlayPainter({required this.points, required this.ways, required this.circles, required this.color});
   final List<Offset> points;
+  final List<List<Offset>> ways;
   final List<(Offset, double)> circles;
   final Color color;
 
@@ -379,15 +390,16 @@ class _OverlayPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5);
     }
-    if (points.length > 1) {
-      final path = Path()..moveTo(points.first.dx, points.first.dy);
-      for (final p in points.skip(1)) {
+    for (final (line, width) in [for (final w in ways) (w, 2.5), (points, 4.0)]) {
+      if (line.length < 2) continue;
+      final path = Path()..moveTo(line.first.dx, line.first.dy);
+      for (final p in line.skip(1)) {
         path.lineTo(p.dx, p.dy);
       }
       canvas.drawPath(path, Paint()
         ..color = color
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 4
+        ..strokeWidth = width
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round);
     }

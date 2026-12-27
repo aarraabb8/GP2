@@ -1,20 +1,25 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/data/live_service.dart';
+import '../../../core/demo/demo_mode.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../bookings/models/money.dart';
 import '../../bookings/widgets/booking_widgets.dart' show CountStepper, jod;
 import '../../planner/demo_listing_text.dart' show listingText;
 import '../../rewards/widgets/reward_widgets.dart' show MenuRow, StateNotice;
+import '../../food/data/restaurant_catalog.dart' show JordanTown;
 import '../data/cook_store.dart';
 import '../models/cook.dart';
 import '../widgets.dart';
 import 'cook_screens.dart';
 
-// Home cook workspace (Figma V5 · C1 to C7). DEMO ONLY: the visitor plays the
-// sample cook "Umm Saeed".
+// Home cook workspace (Figma V5 · C1 to C7). In the demo the visitor plays the
+// sample cook "Umm Saeed". With the server an approved food provider opens a
+// kitchen page first, then works with real orders.
 
 String _from(BuildContext context, FoodOrder o) =>
     o.forTrip ? (o.byVisitor ? context.tr('Demo guide', 'مرشد تجريبي') : listingText(context, o.person)) : (o.byVisitor ? context.tr('Demo tourist', 'سائح تجريبي') : bidi(o.person));
@@ -42,8 +47,10 @@ class _CookWorkspaceScreenState extends State<CookWorkspaceScreen> {
   @override
   void initState() {
     super.initState();
-    _store.ensureLoaded();
+    _load();
   }
+
+  Future<void> _load() => ServerCalls.source == null ? _store.ensureLoaded() : _store.loadKitchen();
 
   @override
   Widget build(BuildContext context) {
@@ -62,15 +69,26 @@ class _CookWorkspaceScreenState extends State<CookWorkspaceScreen> {
         child: ListenableBuilder(
           listenable: _store,
           builder: (context, _) {
+            if (_store.phase == ServicePhase.preview && !DemoMode.isActive) {
+              return ListView(padding: const EdgeInsets.all(20), children: [
+                JsNotice(
+                  tone: JsTone.info,
+                  icon: Icons.storefront_outlined,
+                  title: context.tr('Your tools are not open yet', 'أدواتك لسا ما فتحت'),
+                  text: context.tr('You are approved. Your tools open here as soon as JordanSide turns this service on.', 'أنت معتمد. أدواتك بتفتح هون أول ما JordanSide يشغّل هالخدمة.'),
+                ),
+              ]);
+            }
             final cook = _store.mine;
-            if (cook == null) return const Center(child: CircularProgressIndicator());
-            return switch (_tab) {
+            if (cook == null && _store.live && _store.kitchenLoaded) return const _OpenKitchen();
+            if (cook == null) return ListView(padding: const EdgeInsets.all(20), children: [ServiceLoadState(store: _store, retry: _load, waiting: true)]);
+            return RefreshIndicator(onRefresh: _load, child: switch (_tab) {
               0 => _Today(cook: cook, onRequests: () => setState(() => _tab = 1)),
               1 => const _Requests(),
               2 => _Dishes(cook: cook),
               3 => _Calendar(cook: cook),
               _ => const _Earnings(),
-            };
+            });
           },
         ),
       ),
@@ -128,7 +146,7 @@ class _NextStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FilledButton(
-        onPressed: () => CookStore.instance.advance(order.id),
+        onPressed: () => tryServer(context, () => CookStore.instance.advance(order.id)),
         child: Text(switch (CookStore.nextStep(order)) {
           FoodStatus.cooked => context.tr('Mark as ready', 'صار جاهز'),
           FoodStatus.onWay => context.tr('It left with the driver', 'طلع مع السائق'),
@@ -156,7 +174,11 @@ class _Today extends StatelessWidget {
     final hours = waiting.isEmpty ? 0 : waiting.map((o) => o.hoursLeft(now)).reduce((a, b) => a < b ? a : b);
     return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
       JsLabel(jsDate(context, now), role: JsText.h2),
-      JsLabel(context.tr('Home cook · ${cook.nameEn}, sample', 'طبخ بيتي · ${cook.nameAr}، تجريبي'), role: JsText.bodyS, color: c.textTertiary),
+      JsLabel(
+          store.live
+              ? context.tr('Home cook · ${cook.nameEn}', 'طبخ بيتي · ${bidi(cook.nameAr)}')
+              : context.tr('Home cook · ${cook.nameEn}, sample', 'طبخ بيتي · ${cook.nameAr}، تجريبي'),
+           role: JsText.bodyS, color: c.textTertiary),
       const SizedBox(height: 16),
       if (waiting.isNotEmpty) ...[
         JsNotice(
@@ -209,10 +231,13 @@ class _RequestsState extends State<_Requests> {
     final rest = [for (final o in all.reversed) if (!o.isWaiting(now)) o];
     final labels = [context.tr('All', 'الكل'), context.tr('From guides', 'من المرشدين'), context.tr('From people', 'من الناس')];
     return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
-      Wrap(spacing: 8, runSpacing: 8, children: [
-        for (var i = 0; i < 3; i++) JsChip(label: labels[i], selected: _filter == i, onTap: () => setState(() => _filter = i)),
-      ]),
-      const SizedBox(height: 14),
+      // Orders for a guide's trip exist in the demo only.
+      if (!store.live) ...[
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (var i = 0; i < 3; i++) JsChip(label: labels[i], selected: _filter == i, onTap: () => setState(() => _filter = i)),
+        ]),
+        const SizedBox(height: 14),
+      ],
       if (waiting.isEmpty) StateNotice(icon: Icons.inbox_outlined, title: context.tr('No orders waiting', 'ما في طلبات بالانتظار')),
       for (final o in waiting) Padding(padding: const EdgeInsets.only(bottom: 10), child: _OrderCard(order: o)),
       if (rest.isNotEmpty) ...[
@@ -244,7 +269,7 @@ class CookOrderScreen extends StatelessWidget {
         children: [for (final t in reasons) SimpleDialogOption(onPressed: () => Navigator.pop(ctx, t), child: Text(t))],
       ),
     );
-    if (reason != null) await CookStore.instance.decline(o.id, reason: reason);
+    if (reason != null && context.mounted) await tryServer(context, () => CookStore.instance.decline(o.id, reason: reason));
   }
 
   @override
@@ -265,7 +290,7 @@ class CookOrderScreen extends StatelessWidget {
                   Row(children: [
                     Expanded(child: OutlinedButton(onPressed: () => _decline(context, o), child: Text(context.tr('Decline', 'رفض')))),
                     const SizedBox(width: 10),
-                    Expanded(child: FilledButton(onPressed: () => store.accept(o.id), child: Text(context.tr('Accept', 'قبول')))),
+                    Expanded(child: FilledButton(onPressed: () => tryServer(context, () => store.accept(o.id)), child: Text(context.tr('Accept', 'قبول')))),
                   ]),
                 ])
               : store.canAdvance(o)
@@ -286,8 +311,10 @@ class CookOrderScreen extends StatelessWidget {
                   JsKeyValue(context.tr('From', 'من'), _from(context, o)),
                   if (o.forTrip) JsKeyValue(context.tr('Trip', 'الرحلة'), bidi(context.tr(o.tripEn!, o.tripAr))),
                   JsKeyValue(context.tr('Ready by', 'يكون جاهز'), jsDate(context, o.when, time: true)),
-                  JsKeyValue(o.forTrip ? context.tr('Eaten at', 'وين بنوكل') : context.tr('Deliver to', 'التوصيل على'), bidi(o.place)),
-                  JsKeyValue(context.tr('You earn', 'بتاخذ'), jod(context, o.total), divider: false),
+                  JsKeyValue(o.forTrip ? context.tr('Eaten at', 'وين بنوكل') : context.tr('Deliver to', 'التوصيل على'),
+                      o.place.isNotEmpty || !store.live ? bidi(o.place) : (waiting ? context.tr('Shown after you accept', 'بيظهر بعد ما تقبلي') : context.tr('Removed', 'انحذف'))),
+                  if (o.phone.isNotEmpty) JsKeyValue(context.tr('Phone', 'التلفون'), bidi(o.phone)),
+                  JsKeyValue(store.live ? context.tr('You collect on delivery', 'بتستلمي عند التوصيل') : context.tr('You earn', 'بتاخذ'), jod(context, o.total), divider: false),
                 ]),
               ),
               if (o.notes.isNotEmpty) ...[
@@ -320,7 +347,7 @@ class _Dishes extends StatelessWidget {
 
   Future<void> _editPrice(BuildContext context, String title, Jod now, Future<void> Function(Jod) save) async {
     final v = await showDialog<Jod>(context: context, builder: (_) => _PriceDialog(title: title, initial: now));
-    if (v != null) await save(v);
+    if (v != null && context.mounted) await tryServer(context, () => save(v));
   }
 
   @override
@@ -342,7 +369,7 @@ class _Dishes extends StatelessWidget {
               ),
               Semantics(
                 label: context.tr('${d.nameEn} available', '${d.nameAr} متاح'),
-                child: Switch(value: d.available, onChanged: (v) => store.setDish(d.copyWith(available: v))),
+                child: Switch(value: d.available, onChanged: (v) => tryServer(context, () => store.setDish(d.copyWith(available: v)))),
               ),
             ]),
           ),
@@ -359,13 +386,13 @@ class _Dishes extends StatelessWidget {
         child: Column(children: [
           Row(children: [
             Expanded(child: JsLabel(context.tr('Take delivery orders', 'استقبال طلبات توصيل'), role: JsText.labelL)),
-            Semantics(label: context.tr('Take delivery orders', 'استقبال طلبات توصيل'), child: Switch(value: cook.delivers, onChanged: (v) => store.setDelivery(delivers: v))),
+            Semantics(label: context.tr('Take delivery orders', 'استقبال طلبات توصيل'), child: Switch(value: cook.delivers, onChanged: (v) => tryServer(context, () => store.setDelivery(delivers: v)))),
           ]),
           if (cook.delivers) ...[
             JsKeyValue(context.tr('Area', 'المنطقة'), townOf(context, cook)),
             Row(children: [
               Expanded(child: JsLabel(context.tr('Order before (days)', 'الطلب قبل (أيام)'))),
-              CountStepper(value: cook.daysBefore, min: 1, max: 7, onChanged: (v) => store.setDelivery(daysBefore: v)),
+              CountStepper(value: cook.daysBefore, min: 1, max: 7, onChanged: (v) => tryServer(context, () => store.setDelivery(daysBefore: v))),
             ]),
           ],
         ]),
@@ -463,8 +490,9 @@ class _AddDishScreenState extends State<AddDishScreen> {
   Future<void> _save(Jod price) async {
     setState(() => _busy = true);
     final navigator = Navigator.of(context);
-    await CookStore.instance.addDish(name: _name.text, about: _about.text, price: price, facts: {..._facts}, maxPerDay: _max);
-    navigator.pop();
+    final ok = await tryServer(context, () => CookStore.instance.addDish(name: _name.text, about: _about.text, price: price, facts: {..._facts}, maxPerDay: _max));
+    if (ok) return navigator.pop();
+    if (mounted) setState(() => _busy = false);
   }
 
   @override
@@ -557,7 +585,7 @@ class _CalendarState extends State<_Calendar> {
                   label: '${jsDate(context, d)}${order ? ', ${context.tr('Order', 'طلب مقبول')}' : ''}${request ? ', ${context.tr('Waiting', 'بالانتظار')}' : ''}${off ? ', ${context.tr('Day off', 'عطلة')}' : ''}',
                   excludeSemantics: true,
                   child: InkWell(
-                    onTap: canMark ? () => store.toggleDayOff(d) : null,
+                    onTap: canMark ? () => tryServer(context, () => store.toggleDayOff(d)) : null,
                     child: Container(
                       height: 48,
                       margin: const EdgeInsets.all(2),
@@ -623,6 +651,14 @@ class _Earnings extends StatelessWidget {
     Jod sum(Iterable<FoodOrder> list) => list.fold(Jod.zero, (s, o) => s + o.total);
     final month = [for (final o in done) if (o.when.year == now.year && o.when.month == now.month) o];
     return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
+      if (store.live)
+        JsNotice(
+          tone: JsTone.brand,
+          icon: Icons.payments_outlined,
+          title: context.tr('People pay you directly', 'الناس بتدفعلك مباشرة'),
+          text: context.tr('JordanSide takes nothing. This is the total of the orders you marked as delivered.', 'JordanSide ما بياخذ إشي. هاد مجموع الطلبات اللي سجّلتيها كموصّلة.'),
+        )
+      else
       JsNotice(
         tone: JsTone.warning,
         icon: Icons.science_outlined,
@@ -638,6 +674,85 @@ class _Earnings extends StatelessWidget {
       const SizedBox(height: 8),
       if (done.isEmpty) StateNotice(icon: Icons.account_balance_wallet_outlined, title: context.tr('No finished orders yet', 'لسا ما في طلبات منتهية')),
       for (final o in done) Padding(padding: const EdgeInsets.only(bottom: 10), child: _OrderCard(order: o)),
+    ]);
+  }
+}
+
+/// First visit of an approved cook: the kitchen page, before any dish.
+class _OpenKitchen extends StatefulWidget {
+  const _OpenKitchen();
+
+  @override
+  State<_OpenKitchen> createState() => _OpenKitchenState();
+}
+
+class _OpenKitchenState extends State<_OpenKitchen> {
+  final _words = TextEditingController();
+  final _fee = TextEditingController(text: '2');
+  JordanTown _town = JordanTown.amman;
+  int _days = 1;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _words.dispose();
+    _fee.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save(Jod fee) async {
+    setState(() => _busy = true);
+    await tryServer(context, () => CookStore.instance.saveKitchen(town: _town, words: _words.text, delivers: true, fee: fee, daysBefore: _days));
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fee = _parsePrice(_fee.text);
+    return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
+      JsLabel(context.tr('Open your kitchen page', 'افتحي صفحة مطبخك'), role: JsText.h2),
+      const SizedBox(height: 6),
+      JsLabel(
+        context.tr('People see your name, town and dishes. Your address is never asked for or shown.', 'الناس بتشوف اسمك ومدينتك وأطباقك. عنوانك ما بنطلبه ولا بنعرضه.'),
+        color: context.js.textSecondary,
+      ),
+      const SizedBox(height: 18),
+      DropdownButtonFormField<JordanTown>(
+        initialValue: _town,
+        isExpanded: true,
+        decoration: InputDecoration(labelText: context.tr('You deliver in', 'بتوصّلي داخل')),
+        items: [for (final t in JordanTown.values) DropdownMenuItem(value: t, child: Text(context.tr(t.nameEn, t.nameAr)))],
+        onChanged: (t) => setState(() => _town = t ?? _town),
+      ),
+      const SizedBox(height: 12),
+      TextField(
+        controller: _words,
+        maxLines: 3,
+        maxLength: 300,
+        decoration: InputDecoration(labelText: context.tr('A few words about your cooking', 'كم كلمة عن طبخك')),
+      ),
+      const SizedBox(height: 8),
+      TextField(
+        controller: _fee,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          labelText: context.tr('Delivery price (JOD)', 'سعر التوصيل (د.أ)'),
+          errorText: fee == null ? context.tr('From 0.5 to 100', 'من 0.5 إلى 100') : null,
+        ),
+      ),
+      const SizedBox(height: 12),
+      JsCard(
+        child: Row(children: [
+          Expanded(child: JsLabel(context.tr('Order before (days)', 'الطلب قبل (أيام)'), role: JsText.labelL)),
+          CountStepper(value: _days, min: 1, max: 7, onChanged: (v) => setState(() => _days = v)),
+        ]),
+      ),
+      const SizedBox(height: 20),
+      FilledButton(
+        onPressed: fee == null || _busy ? null : () => _save(fee),
+        child: Text(context.tr('Open my kitchen', 'افتحي مطبخي')),
+      ),
     ]);
   }
 }

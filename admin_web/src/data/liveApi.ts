@@ -8,7 +8,7 @@
 // admin updates on guides and restaurants. Everything else answers plainly that
 // the server does not support it yet. Nothing here invents a value.
 
-import type { AdminApi, AdminState, AppSetting, Decision } from './api';
+import type { AdminApi, AdminState, AppSetting, Decision, ServicesData } from './api';
 import { DecisionError, todayIso } from './api';
 import type {
   Booking, BookingEvent, BookingStatus, CancellationTier, CommissionRule, Dispute, DisputeOutcome, Feedback, Listing,
@@ -170,6 +170,8 @@ export class LiveAdminApi implements AdminApi {
       load('Booking notes', 'booking_admin_notes', 'select=*&order=created_at.asc'),
       load('Suggested places', 'place_suggestions', 'select=*&order=created_at.desc'),
     ]);
+
+    const serviceRows = await this.loadServices(errors);
 
     const userById = new Map(users.map((u) => [str(u.id), u]));
     const tripById = new Map(trips.map((t) => [str(t.id), t]));
@@ -387,6 +389,11 @@ export class LiveAdminApi implements AdminApi {
       };
     });
 
+    const services: AdminState['services'] = serviceRows === 'missing' ? 'missing' : {
+      ...serviceRows,
+      names: Object.fromEntries([...users.map((u) => [str(u.id), person(str(u.id))]), ...businesses.map((b) => [str(b.id), str(b.business_name) || person(str(b.id))])]),
+    };
+
     this.bookingUser = new Map(bookings.map((b) => [str(b.id), str(b.user_id)]));
     // Messages an admin sent (admin_send_notification saves type admin_message; the audit log keeps the text).
     const providerIds = new Set(providers.map((p) => p.id));
@@ -415,9 +422,34 @@ export class LiveAdminApi implements AdminApi {
 
     this.set({
       providers, listings, bookings: bookingList, reviews: reviewList, disputes, feedback: feedbackList, places,
-      audit, admins, actorNames, suggestions, appSettings: settingsList, notices,
+      audit, admins, actorNames, suggestions, appSettings: settingsList, notices, services,
       policies: [policyFrom(settings[0])], loadErrors: errors, loading: false, loadedAt: new Date().toISOString(),
     });
+  }
+
+  /** 'missing' when the server does not have these tables yet; that is not an error to show. */
+  private async loadServices(errors: string[]): Promise<Omit<ServicesData, 'names'> | 'missing'> {
+    // Orders and rides: the server keeps the address and phone of the traveller from admins, so the columns are named.
+    const columns: Record<string, string> = {
+      food_orders: 'id,number,cook_id,user_id,food_fils,delivery_fils,deliver_at,status,reason,created_at',
+      ride_requests: 'id,offer_id,provider_id,user_id,from_town,to_town,starts_at,people,price_fils,status,reason,created_at',
+    };
+    const tables: [keyof Omit<ServicesData, 'names'>, string, string][] = [
+      ['groups', 'activity_groups', 'created_at.desc'], ['activities', 'activities', 'starts_at.desc'], ['joins', 'activity_joins', 'created_at.desc'],
+      ['reports', 'service_reports', 'created_at.desc'], ['kitchens', 'cook_kitchens', 'created_at.desc'], ['dishes', 'cook_dishes', 'created_at.desc'],
+      ['foodOrders', 'food_orders', 'created_at.desc'], ['rideOffers', 'ride_offers', 'created_at.desc'], ['rideRequests', 'ride_requests', 'created_at.desc'],
+      ['rewards', 'rewards', 'created_at.desc'], ['vouchers', 'reward_vouchers', 'taken_at.desc'],
+    ];
+    let missing = 0;
+    const rows = await Promise.all(tables.map(async ([, table, order]) => {
+      try { return await select(table, `select=${columns[table] ?? '*'}&order=${order}`); } catch (e) {
+        if (e instanceof ServerError && (e.code === 'PGRST205' || e.code === '42P01')) missing++;
+        else errors.push(`${table}: ${e instanceof Error ? e.message : String(e)}`);
+        return [] as Row[];
+      }
+    }));
+    if (missing === tables.length) return 'missing';
+    return Object.fromEntries(tables.map(([key], i) => [key, rows[i]])) as unknown as Omit<ServicesData, 'names'>;
   }
 
   /* ───────── actions the server supports ───────── */
@@ -466,6 +498,10 @@ export class LiveAdminApi implements AdminApi {
 
   async restoreProvider(providerId: string) {
     await this.after(rpc('set_account_status', { p_user_id: providerId, p_status: 'approved' }));
+  }
+
+  async callService(fn: string, args: Record<string, unknown>) {
+    await this.after(rpc(fn, args));
   }
 
   /** booking id → the tourist's user id, for messages about a booking. */
