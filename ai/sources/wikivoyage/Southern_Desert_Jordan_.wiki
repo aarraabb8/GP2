@@ -1,0 +1,75 @@
+{{pagebanner|Petra (Jordan) banner 2.jpg|desert near Petra}}
+The '''Southern Desert''' is a region of [[Jordan]].
+
+==Cities==
+
+* {{listing | type=city
+| name=[[Aqaba]] | alt= | url= | email=
+| address= | lat=29.516667 | long=35 | directions=
+| phone= | tollfree=
+| hours= | price=
+| image=AQABA 2.png | wikidata=Q180522
+| lastedit=2021-05-04
+| content=On the Gulf of Aqaba/Eilat, with links to the Sinai and the Red Sea; crossing the border into Israel is possible here. It has nice beaches and is a magnet for divers due to its coral reefs. It also includes several resorts.
+}}
+* {{listing | type=city
+| name=Ma'an | alt= | url=http://www.maan.gov.jo | email=
+| address= | lat=30.193333 | long=35.733333 | directions=
+| phone= | tollfree= | fax=
+| hours= | price= | image=Petra-Locomotive.jpg | wikidata=Q31616
+| content=Major city along the desert highway.
+}}
+* {{listing| type=city
+| name=[[Tala Bay]] | alt= | url= | email=
+| address= | lat=29.40842 | long=34.97918 | directions=
+| phone= | tollfree=
+| hours= | price= | image=
+| wikidata=Q27126068
+| lastedit=2021-10-04
+| content=Resort town south of Aqaba on the Red Sea.
+}}
+
+==Other destinations==
+
+* {{marker|type=vicinity
+| name=[[Petra]] | alt= | url= | email=
+| address= | lat=30.328889 | long=35.440278 | directions=
+| phone= | tollfree= | fax=
+| hours= | price= | image=Treasury, Petra.jpg | wikidata=Q5788
+| content=}} – Jordan's top attraction, an ancient city carved out of sandstone and one of the new 7 Wonders.
+* {{marker|type=vicinity
+| name=[[Wadi Rum]] | alt= | url= | email=
+| address= | lat=29.5765 | long=35.419928 | directions=
+| phone= | tollfree= | fax=
+| hours= | price= | image=Wadi-rum-woestijn.jpg | wikidata=Q40729
+| content=}} – Barren, isolated and beautiful, granite cliffs contrasting with desert sand.
+*{{marker|type=vicinity|name=Al Jafr Pan|lastedit=2021-05-04|content=}} – This temporary lake is an expanse dry, solid land without obstructions, such as scrubs, when the water is gone, which is the case most of the time. The openness and monotony of the landscape fascinates the viewer. Be aware of scorpions.
+* {{marker|type=vicinity|name=Aqaba Marine Reserve|wikidata=Q31866622}} – a {{unesco}}
+
+==Understand==
+
+==Get in==
+===By plane===
+* {{go
+| name=King Hussein International Airport | alt={{IATA|AQJ}} | url=http://www.aac.jo | email=
+| address= | lat=29.611619 | long=35.018067 | directions={{km|9}} north of Aqaba
+| phone= | tollfree= | fax=
+| hours= | price= | wikidata=Q1430839
+| content=
+}}
+You can also fly into Israel via Ramon International Airport Eilat ({{IATA|ETM}}) and then cross the border. While Jordan and Israel have enjoyed peaceful and at times even amiable relations since the 1990s, there is the possibility of [[visa trouble]] if you intend to visit other Arab countries. It's also wise to not mention your plans to visit Jordan to Israeli border officials unless specifically asked.
+
+==Get around==
+{{mapframe}}
+
+==See==
+
+==Do==
+
+==Stay safe==
+
+==Go next==
+
+{{IsPartOf|Jordan}}
+{{outlineregion}}
+{{geo|30.17|36.25|zoom=8}}

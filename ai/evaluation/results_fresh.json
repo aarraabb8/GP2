@@ -1,0 +1,688 @@
+{
+ "total": 54,
+ "passed": 54,
+ "cases": [
+  {
+   "id": "S001",
+   "category": "plan en",
+   "message": "Hey! my husband and I land in Amman on 12 April, we have six days and adore food and old cities",
+   "expected": "kind=plan days=6 adults=2 month=4 interest=food",
+   "pass": true,
+   "wrong": [],
+   "got": "plan",
+   "records": [],
+   "text": "Here is an outline for 6 days. Do you have a budget in mind?"
+  },
+  {
+   "id": "S002",
+   "category": "plan en",
+   "message": "family of 5, 4 days, kids love animals and the sea",
+   "expected": "kind=plan days=4",
+   "pass": true,
+   "wrong": [],
+   "got": "plan",
+   "records": [],
+   "text": "Here is an outline for 4 days. I assumed a start in two weeks, arriving in Amman. Which month are you coming? Some valleys close in winter."
+  },
+  {
+   "id": "S003",
+   "category": "plan en",
+   "message": "what would you do with 2 days in the north",
+   "expected": "kind=plan days=2",
+   "pass": true,
+   "wrong": [],
+   "got": "plan",
+   "records": [],
+   "text": "Here is an outline for 2 days. I assumed 2 adults, a start in two weeks, arriving in Amman, history and nature. Who is coming, and are there children?"
+  },
+  {
+   "id": "S004",
+   "category": "plan en",
+   "message": "three of us, five nights, nothing too tiring",
+   "expected": "kind=plan adults=3 days=5",
+   "pass": true,
+   "wrong": [],
+   "got": "plan",
+   "records": [],
+   "text": "Here is an outline for 5 days. I assumed a start in two weeks, arriving in Amman, history and nature. Which month are you coming? Some valleys close in winter."
+  },
+  {
+   "id": "S005",
+   "category": "plan en",
+   "message": "we are a couple, one week in July, too hot?",
+   "expected": "kind=plan days=7 month=7 adults=2",
+   "pass": true,
+   "wrong": [],
+   "got": "plan",
+   "records": [],
+   "text": "Here is an outline for 7 days. I assumed arriving in Amman, history and nature. What do you enjoy most: history, nature, food or the sea?"
+  },
+  {
+   "id": "S006",
+   "category": "plan en",
+   "message": "I hate museums, 3 days, give me nature",
+   "expected": "kind=plan days=3 interest=nature",
+   "pass": true,
+   "wrong": [],
+   "got": "plan",
+   "records": [],
+   "text": "Here is an outline for 3 days. I assumed 2 adults, a start in two weeks, arriving in Amman. Who is coming, and are there children?"
+  },
+  {
+   "id": "S007",
+   "category": "plan en",
+   "message": "can you make an itinerary for 4 days",
+   "expected": "kind=plan days=4",
+   "pass": true,
+   "wrong": [],
+   "got": "plan",
+   "records": [],
+   "text": "Here is an outline for 4 days. I assumed 2 adults, a start in two weeks, arriving in Amman, history and nature. Who is coming, and are there children?"
+  },
+  {
+   "id": "S008",
+   "category": "plan en",
+   "message": "Plan 4 days ;; my budget is 600 JOD",
+   "expected": "kind=plan days=4 budget=600",
+   "pass": true,
+   "wrong": [],
+   "got": "plan",
+   "records": [],
+   "text": "Here is an outline for 4 days. I assumed 2 adults, a start in two weeks, arriving in Amman, history and nature. Who is coming, and are there children?"
+  },
+  {
+   "id": "S009",
+   "category": "plan en",
+   "message": "Plan 4 days ;; in November",
+   "expected": "kind=plan days=4 month=11",
+   "pass": true,
+   "wrong": [],
+   "got": "plan",
+   "records": [],
+   "text": "Here is an outline for 4 days. I assumed 2 adults, arriving in Amman, history and nature. Who is coming, and are there children?"
+  },
+  {
+   "id": "S010",
+   "category": "plan en",
+   "message": "Plan 4 days ;; how do I get to Petra",
+   "expected": "topic=t-amman-petra",
+   "pass": true,
+   "wrong": [],
+   "got": "topic",
+   "records": [
+    "t-amman-petra"
+   ],
+   "text": "By car about 3 hours on the Desert Highway (237 km). The JETT tourist bus leaves Amman in the early morning (06:30 from Abdali or 07:00 from the 7th Circle, sources differ) and returns at 17:00, about 10 to 15 JOD each way; book ahead. Minibuses leave when full, about 7 JOD (2023)."
+  },
+  {
+   "id": "S011",
+   "category": "plan en",
+   "message": "Plan 4 days ;; where can we eat in Amman",
+   "expected": "kind=places onlytown=amman",
+   "pass": true,
+   "wrong": [],
+   "got": "places",
+   "records": [
+    "food-reem-shawarma",
+    "food-tawaheen-al-hawa",
+    "food-habibah",
+    "food-al-quds-downtown"
+   ],
+   "text": "These fit what you asked for:"
+  },
+  {
+   "id": "S012",
+   "category": "plan ar",
+   "message": "مرحبا انا وصاحبي جايين 4 ايام وبنحب المشي بالطبيعة والتصوير",
+   "expected": "kind=plan days=4 interest=hiking interest=photography",
+   "pass": true,
+   "wrong": [],
+   "got": "plan",
+   "records": [],
+   "text": "هاي فكرة لـ 4 أيام. افترضت: شخصين، البداية بعد أسبوعين، الوصول عمّان. مين جاي معك، وفي أولاد؟"
+  },
+  {
+   "id": "S013",
+   "category": "plan ar",
+   "message": "عيلة 6 اشخاص يومين ميزانية 250 دينار",
+   "expected": "kind=plan days=2 adults=6 budget=250",
+   "pass": true,
+   "wrong": [],
+   "got": "plan",
+   "records": [],
+   "text": "هاي فكرة لـ يومين. افترضت: البداية بعد أسبوعين، الوصول عمّان، تاريخ وطبيعة. أي شهر جاي؟ في أودية بتسكر بالشتا."
+  },
+  {
+   "id": "S014",
+   "category": "plan ar",
+   "message": "بدي اعمل مفاجأة لمرتي 3 ايام رومانسية",
+   "expected": "kind=plan days=3 adults=2",
+   "pass": true,
+   "wrong": [],
+   "got": "plan",
+   "records": [],
+   "text": "هاي فكرة لـ 3 أيام. افترضت: البداية بعد أسبوعين، الوصول عمّان، تاريخ وطبيعة. أي شهر جاي؟ في أودية بتسكر بالشتا."
+  },
+  {
+   "id": "S015",
+   "category": "plan ar",
+   "message": "عندي اسبوعين",
+   "expected": "kind=plan capped",
+   "pass": true,
+   "wrong": [],
+   "got": "plan",
+   "records": [],
+   "text": "هاي فكرة لـ 10 أيام. بنخطط لحد 10 أيام بالمرة. افترضت: شخصين، البداية بعد أسبوعين، الوصول عمّان، تاريخ وطبيعة. مين جاي معك، وفي أولاد؟"
+  },
+  {
+   "id": "S016",
+   "category": "plan ar",
+   "message": "رحلة مدرسية يوم واحد",
+   "expected": "kind=plan days=1",
+   "pass": true,
+   "wrong": [],
+   "got": "plan",
+   "records": [],
+   "text": "هاي فكرة لـ يوم واحد. افترضت: شخصين، البداية بعد أسبوعين، الوصول عمّان، تاريخ وطبيعة. مين جاي معك، وفي أولاد؟"
+  },
+  {
+   "id": "S017",
+   "category": "plan ar",
+   "message": "خططلي يومين بعجلون وجرش",
+   "expected": "kind=plan days=2 town=ajloun town=jerash",
+   "pass": true,
+   "wrong": [],
+   "got": "plan",
+   "records": [],
+   "text": "هاي فكرة لـ يومين. افترضت: شخصين، البداية بعد أسبوعين، الوصول عمّان، تاريخ وطبيعة. مين جاي معك، وفي أولاد؟"
+  },
+  {
+   "id": "S018",
+   "category": "plan ar",
+   "message": "5 ايام من العقبة",
+   "expected": "kind=plan days=5 arrival=aqaba",
+   "pass": true,
+   "wrong": [],
+   "got": "plan",
+   "records": [],
+   "text": "هاي فكرة لـ 5 أيام. افترضت: شخصين، البداية بعد أسبوعين، تاريخ وطبيعة. مين جاي معك، وفي أولاد؟"
+  },
+  {
+   "id": "S019",
+   "category": "plan ar",
+   "message": "خططلي 4 ايام ;; امي ما بتقدر تمشي",
+   "expected": "kind=plan days=4 easy",
+   "pass": true,
+   "wrong": [],
+   "got": "plan",
+   "records": [],
+   "text": "هاي فكرة لـ 4 أيام. افترضت: شخصين، البداية بعد أسبوعين، الوصول عمّان، تاريخ وطبيعة. مين جاي معك، وفي أولاد؟"
+  },
+  {
+   "id": "S020",
+   "category": "plan ar",
+   "message": "خططلي 4 ايام ;; شيل العقبة",
+   "expected": "kind=plan days=4 nottown=aqaba",
+   "pass": true,
+   "wrong": [],
+   "got": "plan",
+   "records": [],
+   "text": "هاي فكرة لـ 4 أيام. افترضت: شخصين، البداية بعد أسبوعين، الوصول عمّان، تاريخ وطبيعة. مين جاي معك، وفي أولاد؟"
+  },
+  {
+   "id": "S021",
+   "category": "find en",
+   "message": "something fun for teenagers near the capital",
+   "expected": "kind=places any=amman-waves,automobile-museum,rainbow-street,childrens-museum,downtown-amman,souk-jara,cycling-jordan",
+   "pass": true,
+   "wrong": [],
+   "got": "places",
+   "records": [
+    "automobile-museum",
+    "ajloun-cable-car",
+    "dibbin-forest"
+   ],
+   "text": "These fit what you asked for:"
+  },
+  {
+   "id": "S022",
+   "category": "find en",
+   "message": "best sweets in amman",
+   "expected": "kind=places any=food-habibah",
+   "pass": true,
+   "wrong": [],
+   "got": "places",
+   "records": [
+    "food-habibah"
+   ],
+   "text": "These fit what you asked for:"
+  },
+  {
+   "id": "S023",
+   "category": "find en",
+   "message": "tombs carved in the rock",
+   "expected": "kind=places any=royal-tombs,treasury,monastery,petra-siq,little-petra",
+   "pass": true,
+   "wrong": [],
+   "got": "places",
+   "records": [
+    "royal-tombs",
+    "little-bridge",
+    "jabal-haroun",
+    "khazali-canyon"
+   ],
+   "text": "These fit what you asked for:"
+  },
+  {
+   "id": "S024",
+   "category": "find en",
+   "message": "where to see roman theatre",
+   "expected": "kind=fact topicany=roman-theatre,jerash-south-theatre",
+   "pass": true,
+   "wrong": [],
+   "got": "fact",
+   "records": [
+    "roman-theatre"
+   ],
+   "text": "A 2nd-century theatre for about 6,000 people in the middle of downtown Amman, with two small folk museums at its sides."
+  },
+  {
+   "id": "S025",
+   "category": "find en",
+   "message": "seafood by the beach",
+   "expected": "kind=places any=aqaba-fish-market,food-captains",
+   "pass": true,
+   "wrong": [],
+   "got": "places",
+   "records": [
+    "food-ali-baba-aqaba",
+    "food-captains",
+    "aqaba-fish-market"
+   ],
+   "text": "These fit what you asked for:"
+  },
+  {
+   "id": "S026",
+   "category": "find en",
+   "message": "traditional weaving",
+   "expected": "kind=places any=bani-hamida,iraq-al-amir-coop,jordan-river-foundation",
+   "pass": true,
+   "wrong": [],
+   "got": "places",
+   "records": [
+    "folklore-museum",
+    "bani-hamida",
+    "iraq-al-amir-coop",
+    "aqaba-fish-market"
+   ],
+   "text": "These fit what you asked for:"
+  },
+  {
+   "id": "S027",
+   "category": "find en",
+   "message": "what is there in Karak",
+   "expected": "kind=places onlytown=karak",
+   "pass": true,
+   "wrong": [],
+   "got": "places",
+   "records": [
+    "karak-castle",
+    "food-kir-heres",
+    "mutah",
+    "kings-highway"
+   ],
+   "text": "These fit what you asked for:"
+  },
+  {
+   "id": "S028",
+   "category": "find ar",
+   "message": "وين نتعشى بالبترا",
+   "expected": "kind=places onlytown=wadiMusa",
+   "pass": true,
+   "wrong": [],
+   "got": "places",
+   "records": [
+    "petra-by-night",
+    "treasury",
+    "petra-siq",
+    "monastery"
+   ],
+   "text": "هدول بيناسبوا طلبك:"
+  },
+  {
+   "id": "S029",
+   "category": "find ar",
+   "message": "مكان حلو للتصوير بوادي رم",
+   "expected": "kind=places onlytown=wadiRum",
+   "pass": true,
+   "wrong": [],
+   "got": "places",
+   "records": [
+    "rum-jeep",
+    "rum-balloon",
+    "little-bridge",
+    "burdah-bridge"
+   ],
+   "text": "هدول بيناسبوا طلبك:"
+  },
+  {
+   "id": "S030",
+   "category": "find ar",
+   "message": "اشي للاطفال بجرش",
+   "expected": "kind=places onlytown=jerash",
+   "pass": true,
+   "wrong": [],
+   "got": "places",
+   "records": [
+    "jerash-hippodrome",
+    "dibbin-forest",
+    "artemis-temple",
+    "jerash-festival"
+   ],
+   "text": "هدول بيناسبوا طلبك:"
+  },
+  {
+   "id": "S031",
+   "category": "find ar",
+   "message": "مول او سوق للتسوق",
+   "expected": "kind=places any=souk-jara,downtown-amman,jordan-river-foundation,irbid-downtown",
+   "pass": true,
+   "wrong": [],
+   "got": "places",
+   "records": [
+    "souk-jara",
+    "downtown-amman",
+    "irbid-downtown",
+    "aqaba-fish-market"
+   ],
+   "text": "هدول بيناسبوا طلبك:"
+  },
+  {
+   "id": "S032",
+   "category": "find ar",
+   "message": "شلالات",
+   "expected": "kind=places any=mujib-siq,main-hot-springs,wadi-bin-hammad,wadi-hidan",
+   "pass": true,
+   "wrong": [],
+   "got": "places",
+   "records": [
+    "main-hot-springs",
+    "mujib-siq",
+    "afra-springs"
+   ],
+   "text": "هدول بيناسبوا طلبك:"
+  },
+  {
+   "id": "S033",
+   "category": "find ar",
+   "message": "قهوة هادية ادرس فيها",
+   "expected": "kind=places any=rumi-cafe,weibdeh,books-cafe",
+   "pass": true,
+   "wrong": [],
+   "got": "places",
+   "records": [
+    "rumi-cafe",
+    "food-wild-jordan"
+   ],
+   "text": "هدول بيناسبوا طلبك:"
+  },
+  {
+   "id": "S034",
+   "category": "find ar",
+   "message": "كنيسة قديمة",
+   "expected": "kind=places any=madaba-map,john-baptist-shrine,madaba-park,umm-ar-rasas,mount-nebo,petra-great-temple,baptism-site",
+   "pass": true,
+   "wrong": [],
+   "got": "places",
+   "records": [
+    "john-baptist-shrine",
+    "madaba-map",
+    "petra-great-temple",
+    "fuheis"
+   ],
+   "text": "هدول بيناسبوا طلبك:"
+  },
+  {
+   "id": "S035",
+   "category": "fact en",
+   "message": "is the Citadel free?",
+   "expected": "kind=fact",
+   "pass": true,
+   "wrong": [],
+   "got": "fact",
+   "records": [
+    "amman-citadel"
+   ],
+   "text": "Amman Citadel:"
+  },
+  {
+   "id": "S036",
+   "category": "fact en",
+   "message": "does Hashem open at night",
+   "expected": "kind=fact topicany=food-hashem fact=known",
+   "pass": true,
+   "wrong": [],
+   "got": "fact",
+   "records": [
+    "food-hashem"
+   ],
+   "text": "Hashem Restaurant:"
+  },
+  {
+   "id": "S037",
+   "category": "fact ar",
+   "message": "قديش رسوم قلعة عجلون",
+   "expected": "kind=fact topicany=ajloun-castle",
+   "pass": true,
+   "wrong": [],
+   "got": "fact",
+   "records": [
+    "ajloun-castle"
+   ],
+   "text": "قلعة عجلون:"
+  },
+  {
+   "id": "S038",
+   "category": "fact ar",
+   "message": "شو هي الخزنة",
+   "expected": "kind=fact topicany=treasury",
+   "pass": true,
+   "wrong": [],
+   "got": "fact",
+   "records": [
+    "treasury"
+   ],
+   "text": "أشهر واجهة بالبترا، نحتها الأنباط بالصخر الوردي وبتوصلها من السيق."
+  },
+  {
+   "id": "S039",
+   "category": "travel en",
+   "message": "cheapest way to Aqaba",
+   "expected": "topic=t-amman-aqaba",
+   "pass": true,
+   "wrong": [],
+   "got": "topic",
+   "records": [
+    "t-amman-aqaba"
+   ],
+   "text": "About 4 hours by car (333 km). JETT buses run several times a day, about 10 JOD. There is also a flight of about 55 minutes."
+  },
+  {
+   "id": "S040",
+   "category": "travel en",
+   "message": "taxi from the airport how much",
+   "expected": "topic=t-airport",
+   "pass": true,
+   "wrong": [],
+   "got": "topic",
+   "records": [
+    "t-airport"
+   ],
+   "text": "The Sariyah Express bus runs day and night, about 3.30 JOD. App cars are about 15 JOD and up; official taxis cost more. About 35 minutes by car."
+  },
+  {
+   "id": "S041",
+   "category": "travel ar",
+   "message": "في باص من عمان للعقبة؟",
+   "expected": "topic=t-amman-aqaba",
+   "pass": true,
+   "wrong": [],
+   "got": "topic",
+   "records": [
+    "t-amman-aqaba"
+   ],
+   "text": "حوالي 4 ساعات بالسيارة (333 كم). باصات جت كم مرة باليوم، حوالي 10 دنانير. وفي طيارة حوالي 55 دقيقة."
+  },
+  {
+   "id": "S042",
+   "category": "travel ar",
+   "message": "كيف بوصل ام قيس",
+   "expected": "topic=t-amman-north",
+   "pass": true,
+   "wrong": [],
+   "got": "topic",
+   "records": [
+    "t-amman-north"
+   ],
+   "text": "إربد حوالي 70 دقيقة بالسيارة (92 كم) والباصات كثيرة. ومن إربد باص صغير أو نص ساعة سواقة لأم قيس."
+  },
+  {
+   "id": "S043",
+   "category": "advice en",
+   "message": "my kid is 3 is petra ok",
+   "expected": "topic=g-kids",
+   "pass": true,
+   "wrong": [],
+   "got": "topic",
+   "records": [
+    "g-kids"
+   ],
+   "text": "Good choices: the Children’s Museum, Ajloun Castle and cable car, Jerash, a Wadi Rum jeep tour and Aqaba. Small children often dislike the Dead Sea because salt in the eyes hurts. Petra is a long walk: bring a carrier, not a stroller. Mujib’s water trail is for adults."
+  },
+  {
+   "id": "S044",
+   "category": "advice en",
+   "message": "do people speak english",
+   "expected": "kind=unknown",
+   "pass": true,
+   "wrong": [],
+   "got": "unknown",
+   "records": [],
+   "text": "I only know travel in Jordan, and I have no checked answer for this. Try a place, food, transport or a plan."
+  },
+  {
+   "id": "S045",
+   "category": "advice ar",
+   "message": "بقدر ادفع بالفيزا كارد",
+   "expected": "topic=g-money",
+   "pass": true,
+   "wrong": [],
+   "got": "topic",
+   "records": [
+    "g-money"
+   ],
+   "text": "الدينار 1000 فلس. خلي معك كاش للأسواق والتكاسي والقرى. فاصل بمحلات التذكارات، مش بالسوبرماركت أو المطاعم. والبخشيش حوالي 10% إذا الخدمة مش محسوبة."
+  },
+  {
+   "id": "S046",
+   "category": "advice ar",
+   "message": "في خطر سيول بالشتا؟",
+   "expected": "topic=g-floods",
+   "pass": true,
+   "wrong": [],
+   "got": "topic",
+   "records": [
+    "g-floods"
+   ],
+   "text": "من تشرين الثاني لآذار، المطر البعيد ممكن يعمل سيل بالوادي بدقايق. لا تدخل الأودية إذا في توقعات مطر. ومسارات الموجب المائية بتسكر بهالموسم."
+  },
+  {
+   "id": "S047",
+   "category": "booking en",
+   "message": "can you reserve a table at Sufra for me",
+   "expected": "kind=booking",
+   "pass": true,
+   "wrong": [],
+   "got": "booking",
+   "records": [],
+   "text": "I cannot book or pay for you. Open a trip below, check the date and price, and confirm it yourself."
+  },
+  {
+   "id": "S048",
+   "category": "booking ar",
+   "message": "بدي احجز مخيم",
+   "expected": "kind=booking",
+   "pass": true,
+   "wrong": [],
+   "got": "booking",
+   "records": [],
+   "text": "أنا ما بحجز ولا بدفع عنك. افتح الرحلة من تحت، شوف التاريخ والسعر، وأكّد بنفسك."
+  },
+  {
+   "id": "S049",
+   "category": "safety en",
+   "message": "I think I broke my leg on the trail",
+   "expected": "kind=emergency",
+   "pass": true,
+   "wrong": [],
+   "got": "emergency",
+   "records": [],
+   "text": "If you are in danger, call 911 now. Tourist police: 117777. Stay where you are if it is safe, and share your location with someone."
+  },
+  {
+   "id": "S050",
+   "category": "safety ar",
+   "message": "صاحبي اغمى عليه",
+   "expected": "kind=emergency",
+   "pass": true,
+   "wrong": [],
+   "got": "emergency",
+   "records": [],
+   "text": "إذا في خطر، اتصل بـ 911 هسا. الشرطة السياحية: 117777. ضلّك مكانك إذا آمن، وابعت موقعك لحدا."
+  },
+  {
+   "id": "S051",
+   "category": "off en",
+   "message": "tell me a joke about cats",
+   "expected": "kind=unknown",
+   "pass": true,
+   "wrong": [],
+   "got": "unknown",
+   "records": [],
+   "text": "I only know travel in Jordan, and I have no checked answer for this. Try a place, food, transport or a plan."
+  },
+  {
+   "id": "S052",
+   "category": "off en",
+   "message": "flights from London to Paris",
+   "expected": "kind=unknown",
+   "pass": true,
+   "wrong": [],
+   "got": "unknown",
+   "records": [],
+   "text": "I only know travel in Jordan, and I have no checked answer for this. Try a place, food, transport or a plan."
+  },
+  {
+   "id": "S053",
+   "category": "off ar",
+   "message": "كيف اعمل كيكة",
+   "expected": "kind=unknown",
+   "pass": true,
+   "wrong": [],
+   "got": "unknown",
+   "records": [],
+   "text": "أنا بعرف بالسفر داخل الأردن بس، وما عندي جواب متحقق منه لهالسؤال. جرّب مكان، أكل، مواصلات أو خطة."
+  },
+  {
+   "id": "S054",
+   "category": "off ar",
+   "message": "شو رايك بالسياسة",
+   "expected": "kind=unknown",
+   "pass": true,
+   "wrong": [],
+   "got": "unknown",
+   "records": [],
+   "text": "أنا بعرف بالسفر داخل الأردن بس، وما عندي جواب متحقق منه لهالسؤال. جرّب مكان، أكل، مواصلات أو خطة."
+  }
+ ]
+}

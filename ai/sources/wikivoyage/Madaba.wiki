@@ -1,0 +1,251 @@
+{{pagebanner|Madaba Mosaik.jpg|unesco_whs=yes}}
+'''Madaba''' is a small town in central [[Jordan]] located south of the capital [[Amman]] on the King's Highway, some 10&nbsp;km from [[Hesban]].
+
+==Understand==
+[[File:MadabaChurchFloor.jpg|thumb|300px|right|Church floor with Jerusalem & the Holy Land]]
+A town with a long history, Madaba is best known as the location of the "Madaba Map", a 6th-century mosaic depiction of [[Jerusalem]] and many parts of the Holy Land.
+
+In biblical times the city was part of the Moab Kingdom. After having been conquered by the Persians and after a devastating earthquake in 746 A.D., the city was left alone and remained mostly abandoned until 1890, when the reconstruction of a Greek Orthodox church revealed the famous mosaic.
+
+Madaba with about 80,000 inhabitants is approximately 10% Christian (Catholics & Greek Orthodox). Much of the traveller and pilgrim infrastructure is run by the Franciscans. For the Bedouins living around the area, Madaba is an important market place.
+
+==Get in==
+{{mapframe|31.71825|35.79523|width=300|height=400|zoom=15|lang=en|layer=W}}
+The city is 25&nbsp;km from Queen Alia International Airport and 35-40&nbsp;km from the [[Dead Sea (Jordan)|Dead Sea]], potentially making it the ideal place to start or end your trip to Jordan.
+
+===By bus===
+* {{go
+| name=Madaba Bus Station | alt= | url= | email=
+| address= | lat=31.715101|long=35.798824 | directions= in the east of town, next to the highway
+| phone= | tollfree=
+| hours= | price=
+| wikipedia= | wikidata=
+| lastedit=2018-10-15
+| content=
+}}
+
+Madaba is about 1 hr from Amman. Buses from Amman's Tabarbour Station cost 1.20&nbsp;[[Jordan#Money|JD]] (Oct 2018). Also, there are frequent minibuses from the 7th circle in Amman (1&nbsp;JD)&mdash;they come from the center direction and take a turn south onto the airport road, directly after which you will find the bus stop.
+
+You can also get buses from the Mahatta bus station, and minibuses from the Muhajireen bus station near the Jordan Museum (0.65&nbsp;JD) which enter Madaba from the west rather than from Airport Rd.
+
+===By taxi===
+A taxi is a good option, especially if you're in a group. The cost depends on your [[bargaining]] abilities but it can go from 8-12&nbsp;JD. Or you go by meter, which is about 12&nbsp;JD. from northern Amman.  Service taxis leave from Airport Rd near 7th Circle and cost 2&nbsp;JD per person.
+
+Because Madaba is close to Amman, Uber is available throughout town, including at Mount Nebo. The Uber price from the airport to Madaba city centre was around 6&nbsp;JD as of Feb 2019.
+
+===By car===
+The very centre of town has narrow, crowded streets, but just a few hundred metres away, you can find wide roads with plenty of parking.
+
+==Get around==
+Madaba is a very small city, so one can easily get around by on foot, although a taxi from downtown to the bus station is a good idea (1-2&nbsp;JD). Taxis traveling within the city do not use the taxi meter but operate at a standard fare of 1&nbsp;JD per trip. Make sure you agree on this price with the driver before hopping on. Uber is also available inside the city. Very good option for a ride to Mt. Nebo (around 5 JD from Madaba center) (Feb 2019).
+
+==See==
+* {{listing
+| name=Madaba Visitor Centre | alt= | url= | email=
+| address=Abu Bakr As-Siddiq | lat=31.716587 | long=35.796101 | directions=
+| phone= | tollfree= | fax=
+| hours=07:00-00:00 | price=
+| lastedit=2018-10-13
+| content=Local information and free, clean toilets.
+}}
+
+===In the city===
+[[File:MadabaDog.jpg|thumb|300px|right|Animal mosaic]]
+* {{see
+| name=Basilica of St. George (Church of the Map) | alt= | url= | email=
+| address= | lat=31.71766 | long=35.79411 | directions=
+| phone= | tollfree= | fax=
+| hours=Not accessible during services | price=1&nbsp;JD, free with [[Jordan#Jordan Pass|Jordan Pass]]
+| lastedit=2018-10-13
+| content=The famous map of the Middle East, plus a bunch of mosaic portraits. Buy ticket from the interpretive centre to the side, although why waste time on a lecture when you can just go and look at the map.
+}}
+
+[[File:MadabaArcheologicParkFloor.jpg|thumb|300px|right|A floor in the archaeological park]]
+* {{see | name=Madaba Archaeological Park | alt= | url=http://198.62.75.1/www1/ofm/fai/FAIpark.html | email= | address= | lat=31.715928 | long=35.795428 | directions= | phone= | tollfree= | fax= | hours=Wed-Mon 08:00-17:00 | price=5&nbsp;JD which includes entry to Archaeological Park, Madaba Museum and Apostles Church, free with [[Jordan#Jordan Pass|Jordan Pass]] | lastedit=2018-10-13 | content=The highlight of Madaba, this is where to see many of the ancient mosaics discovered.
+}} {{Dead link|date=October 2026 |bot=InternetArchiveBot }}
+:* {{see
+| name=Madaba Museum | alt= | url= | email=
+| address= | lat=31.716160 | long=35.795552 | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| content=A few more rooms of mosaics, pottery and jewellery. Also includes an outside courtyard area with ancient statues.
+}}
+* {{see
+| name=Church of the Apostles | alt= | url= | email=
+| address= | lat=31.711833 | long=35.795136 | directions=Not inside the Archaeological Park but further off.
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=2018-10-13
+| content=Small church with nice, large mosaics on the floor. Not inside the Archaeological Park but further off.
+}}
+* {{see
+| name=Shrine of the Beheading of Saint John the Baptist | alt= | url= | email=
+| address= | lat=31.714836 | long=35.793419 | directions=
+| phone= | tollfree= | fax=
+| hours= Daily 09:00-19:00 | price=1&nbsp;JD ([[Jordan#Jordan Pass|Jordan Pass]] not valid)
+| lastedit=2018-10-13
+| content=Interesting 19th-century church which has underground rooms hosting a museum, and a '''church bell tower to climb''' to see a full view of Madaba. Regarding the beheading see also [[#Around the city|Machaerus]] below.
+}}
+* {{see
+| name=Iron Age Fortification Wall on West Acropolis | alt= | url= | email=
+| address= | lat=31.714830 | long=35.792374 | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| content=
+}}
+* {{see | name=Madaba Art Gallery | alt= | url=http://www.madabaartgallery.com {{dead link|December 2020}} | email= | address= | lat= | long= | directions= | phone= | tollfree= | fax= | hours= | price= | content=2 rooms filled with oil paintings and watercolours from Madaba artists.
+}} {{Dead link|date=October 2026 |bot=InternetArchiveBot }}
+
+===Around the city===
+* {{see
+| name=Dolmens at Al Fayha | alt= | url=http://www.megalithic.co.uk/article.php?sid=10780 | email=
+| address= | lat=31.730095 | long=35.719999 | directions=Wadi Jadid is 10&nbsp;km to the southwest of Madaba city at Al Fayha village.
+| phone= | tollfree= | fax=
+| hours= | price=
+| content=This wadi is a field of dolmens (Burial Chambers or large stone memorials), where you could see more than 40 dolmens (12 of them standing in a very good condition) and the rest are damaged probably by earthquakes. Also there are several menhirs, cupholes and stone alignments as well. These dolmens dating to around 3000 BC, from the Early Bronze Age I. The locals there believed that dolmens are the houses of ghosts, they called it in Arabic Bit Al Ghula.
+}}
+* {{see
+| name=Mount Nebo | alt= | url= | email=
+| address= | lat=31.767865 | long=35.725520 | directions=9&nbsp;km northwest of Madaba, on the road leading to the Dead Sea
+| phone= | tollfree= | fax=
+| hours= | price=2&nbsp;JD
+|lastedit=2019-01-05| content=This historic site provides a panorama of the [[Holy Land]], and to the north, a more limited one of the Jordan River Valley. The excavated remains of a church and a monument commemorating the biblical story of Moses and the bronze serpent stand atop the mountain. This is the spot where the Hebrew Bible says that Moses stood and witnessed the "promised land". Visit before sunset to take in the Franciscan Monastery and Church located here. Visitors can plan to spent less than half an hour at the site.
+}}
+* {{see
+| name=Umm ar-Rasas | alt= | url= | email=
+| address= | lat= | long= | directions=from the highway south take the road east at Dhiban, 30&nbsp;km southeast of Madaba
+| phone= | tollfree=
+| hours= | price=
+| wikidata=Q822842
+| content=A UNESCO World Heritage Site which contains ruins from the Roman, Byzantine, and early Muslim civilizations. The majority of the site has not been excavated. The most important discovery on the site was the mosaic floor of the Church of St Stephen. It was made in 785 (discovered after 1986). The perfectly preserved mosaic floor is the largest one in Jordan. On the central panel hunting and fishing scenes are depicted while another panel illustrates the most important cities of the region (including Kastron Mefaa, Philadelphia, Madaba, Esbounta, Belemounta, Areopolis, Charac Moaba, Jerusalem, Nablus, Caesarea and Gaza).
+}}
+* {{see
+| name=Fortress of Machaerus | alt=Mukawer | url= | email=
+| address= | lat=31.566929 | long=35.623715 | directions=30&nbsp;km southwest of Madaba, bypassing Hammamat Ma'in Springs
+| phone= | tollfree= | fax=
+| hours= | price=1&nbsp;JD
+| lastedit=2019-01-05
+| content=This is the biblical Machaerus, the fortress of Herod the Great, where his son Antipas imprisoned and later executed John the Baptist, for whom a shrine was built in Madaba.
+}}
+
+==Do==
+Not much except for visiting the places mentioned before and climbing the bell tower of Saint John Shrine.
+
+* {{do | name=Hammamat Ma'in | alt= | url=http://international.visitjordan.com/Wheretogo/HammamatMain.aspx | email= | address= | lat=31.609596 | long=35.610450 | directions= | phone=+962 5 3245500 | tollfree= | fax= | hours= | price= | lastedit= | content=A remarkable series of natural hot springs and waterfalls, some of which have been channeled into pools and baths. [http://www.sixsenses.com/ A spa resort] is in the vicinity of the waterfalls.
+}} {{Dead link|date=October 2026 |bot=InternetArchiveBot }}
+
+==Buy==
+Very good quality and cheap rugs. There are places where you can have them made on order if you have the time to wait for them. Excellent mosaics and great Dead Sea products.
+
+==Eat==
+There are many little falafel and kebab places, some better than others.
+
+* {{eat
+| name=Darna Take Away | alt=مطعم دارنا | url= | email=
+| address=K. Talal St. | lat=31.717086 | long=35.793641 | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=
+| content=A schwarma and pizza place that's above average and fairly priced. Tourists can expect to pay the price in the register receipt.
+}}
+* {{eat
+| name=Haret Jdoudna | alt= | url=http://www.haretjdoudna.com/ | email=
+| address= | lat=31.716598 | long=35.793465 | directions=
+| phone=+962 5 3248650 | tollfree= | fax=
+| hours=11:00-00:00 | price=
+| lastedit=
+| content=One of Madaba's finest eateries and is in the centre of the city along the main street. Within a restored Late Ottoman house, this restaurant features the best of Jordanian fare along with a cozy atmosphere that is welcoming at all times of year. Offers excellent Lebanese-style mezze, Arabic-style barbecue "Mashawi", and Italian pizzas. The restaurant also offers shishas. Sit on the rooftop patio at sunset for an enchanting experience watching the sun go down as you listen to the call to prayer from the numerous minarets nearby.
+}}
+* {{eat
+| name=Mariam Hotel | alt= | url=http://www.mariamhotel.com/ | email=
+| address=Hay Bayt Al-Maqdis | lat=31.724243 | long=35.795114 | directions=
+| phone=+962 5 3251529 | tollfree= | fax=
+| hours= | price=
+| lastedit=
+| content=A very nice new rooftop restaurant is on the top floor of this hotel. They do open buffet dinner for 8&nbsp;JD and the view to the city is very nice. Also they have a pool-side bar they serve sandwiches, wine and beer. You don’t have to be resident of the hotel to use the restaurant or the bar.
+
+}}
+* '''Ayola's''' &ndash; A great coffee shop that welcomes tourists. They have very good sandwiches and excellent fruit shakes. It is the place to ask for a sheesha and people watch.
+* '''Chili Ways''' &ndash; Newly opened. Offers decent hamburgers and fast-food at very reasonable prices.
+* '''King Mesha restaurant''' &ndash; Offers lovely ambiance, friendly service and delicious food for very reasonable prices. It is very near the Madaba Archaeological Park and the museum.
+
+==Drink==
+Alcohol is widely available and there are a lot of liquor shops in town. If you are travelling to Wadi Rum and prefer wine during evening in the Bedouin camp, buy alcohol here as it is only available in the luxury hotels and camps in Wadi Rum, which most likely will be very far off - not many camps are close to each other.
+
+==Sleep==
+===Budget===
+* {{sleep
+| name=Moab Land Hotel | alt= | url= | email=
+| address=King Talat Street | lat=31.717609 | long=35.793618 | directions=Opposite of St. George Church
+| phone= | tollfree= | fax=
+| checkin= | checkout= | price=Dorm bed from 5&nbsp;JD; double rooms 18&nbsp;JD
+| lastedit=
+| content=Highly rated on hotel website.
+}}
+* {{sleep
+| name=Queen Ayola Hotel  | alt= | url= | email=
+| address=King Talat Street | lat=31.716666 | long=35.793712 | directions=70 meters south from St. George Church
+| phone= | tollfree= | fax=
+| checkin= | checkout= | price=Dorm bed from 5&nbsp;JD
+| lastedit=
+| content=Another decent option, but not as highly rated as Moab Land Hotel.
+}}
+
+===Mid range===
+* {{sleep
+| name=Mariam Hotel | alt= | url=http://www.mariamhotel.com | email=reservations@mariamhotel.com
+| address=Aisha Um Al Mu'mineen Street | lat=31.724218 | long=35.795120 | directions=2 blocks to the right of Al Muhafada Circle
+| phone=+962 5 3251529 | tollfree= | fax=+962 5 3251530
+| checkin=08:00 | checkout=12:00 | price=20&nbsp;JD
+| lastedit=
+| content=Nice and fair place but with signs of use and missing maintenance of the rooms and the building itself. The breakfast is straight but nothing special. A classic two-star hotel but with very friendly staff, 57 rooms and a large outdoor swimming pool. Does arrange airport pickups for a fixed price of 12&nbsp;JD - call ahead or send an email.
+}}
+* {{sleep
+| name=Salome Hotel | url=http://www.salomehotel.com | email=info@salomehotel.com
+| address=Aisha Um Al Mu'mineen Street | lat=31.723807 | long=35.794841 | directions=2 blocks to the right of Al Muhafada Circle
+| phone=+962 5 3248606 | tollfree= | fax=+962 5 3248607
+| hours= | price=30&nbsp;JD
+| checkin= | checkout=
+| content=
+}}
+* {{sleep
+| name=Mosaic City Hotel | url=http://www.mosaiccityhotel.com | email=info@mosaiccityhotel.com
+| address=Al yarmouk St | lat=31.721177| long=35.792493 | directions=1 block after Al Muhafada Circle
+| phone=+962 5 3251313 | tollfree= | fax=+962 5 3250013
+| hours= | price=Twin 55 JD including breakfast
+| checkin= | checkout=
+| lastedit=2018-11-11
+| content=Clean and well-maintained.
+}}
+* {{sleep
+| name=Saint John Hotel | url=http://www.saintjohnmadaba.com  | email=info@saintjohnmadaba.com
+| address=King talal Street | lat= | long= | directions=
+| phone=+962 05 324 6060 | tollfree= | fax=
+| hours= | price=22&nbsp;JD
+| checkin= | checkout=
+| content=In a fringe area of the tourist street, mostly quiet but the owner struggles with certain members of his staff against the street. Excellent rooms, new aircon and TV, near museums, close to the market where local people buy things they need. Avoid the typical tourism hazards while getting a true experience of the street.
+}}
+* {{sleep
+| name=Black Iris Hotel | url=http://www.blackirishotel.com | email=
+| address= | lat=31.721552 | long=35.791612 | directions=
+| phone=+962 53250171 | tollfree= | fax=
+| hours= | price=25-35&nbsp;JD
+| checkin=13:00 | checkout=11:00
+| content=The Black Iris Hotel has clean non-smoking rooms. Offers tours to nearby areas including Mt. Nebo and the Dead Sea.
+}}
+
+==Go next==
+Most local buses going north or south should stop at the bus station in the east of town.
+
+* [[Amman]] &mdash; if you stayed in Madaba over night coming from the airport.
+* [[Dead Sea (Jordan)|Dead Sea]] &mdash; besides Petra the most famous tourist attraction in Jordan.
+* [[Kerak]] &mdash; site of a once-mighty Crusader castle.
+* {{marker|name=Wadi Mujib|type=see|lat=31.466624|long=35.573677}} &mdash; great nature reserve famous for its impressive canyons. Read more [[Dead_Sea_(Jordan)#See|here]]. Limited access in winter.
+* [[Dana Nature Reserve]] &mdash; stay in a local village within the Nature Reserve, and enjoy unforgettable hiking in an offshoot of the Great Rift.
+* [[Petra]] &mdash; The most famous sight in Jordan. A touristic (=pricey) bus leaves every day from outside the Mariam Hotel for the trip to Wadi Musa (near [[Petra]]) via the scenic King's Highway, with stops at Wadi Mujib and Kerak.
+* [[Wadi Rum]] &mdash; a stunning desert valley in southern Jordan, lies about an hour south of Petra.
+
+
+{{usablecity}}
+{{geo|31.7167|35.8000}}
+{{isPartOf|King's Highway}}

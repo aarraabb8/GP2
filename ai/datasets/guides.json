@@ -1,0 +1,610 @@
+[
+ {
+  "id": "t-amman-petra",
+  "kind": "transport",
+  "name_en": "Amman to Petra",
+  "name_ar": "من عمان للبترا",
+  "description_en": "By car about 3 hours on the Desert Highway (237 km). The JETT tourist bus leaves Amman in the early morning (06:30 from Abdali or 07:00 from the 7th Circle, sources differ) and returns at 17:00, about 10 to 15 JOD each way; book ahead. Minibuses leave when full, about 7 JOD (2023).",
+  "description_ar": "بالسيارة حوالي 3 ساعات على الطريق الصحراوي (237 كم). باص جت السياحي بيطلع الصبح بكير (06:30 من العبدلي أو 07:00 من الدوار السابع، المصادر مختلفة) وبيرجع الساعة 17:00، حوالي 10 لـ 15 دينار للاتجاه؛ احجز قبل. الباصات الصغيرة بتطلع لما تمتلي، حوالي 7 دنانير (2023).",
+  "planner_town": "wadiMusa",
+  "sources": [
+   "osrm",
+   "jett",
+   "wv:Petra"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "how to get to petra from amman without a car",
+   "jett bus petra time price",
+   "كيف اروح عالبترا من عمان",
+   "باص البترا",
+   "كم سعر باص جت"
+  ]
+ },
+ {
+  "id": "t-petra-rum",
+  "kind": "transport",
+  "name_en": "Petra to Wadi Rum",
+  "name_ar": "من البترا لوادي رم",
+  "description_en": "About 1 hour 50 minutes by car (111 km). One minibus a day leaves Wadi Musa about 06:00 to 06:30 for 7 to 10 JOD; your hotel books it. A taxi was about 40 JOD (2018).",
+  "description_ar": "حوالي ساعة و50 دقيقة بالسيارة (111 كم). في باص صغير واحد باليوم من وادي موسى حوالي 06:00 لـ 06:30 بـ 7 لـ 10 دنانير، والفندق بيحجزه. التاكسي كان حوالي 40 دينار (2018).",
+  "planner_town": "wadiRum",
+  "sources": [
+   "osrm",
+   "wv:Wadi_Rum",
+   "wv:Petra"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "petra to wadi rum bus",
+   "من البترا لوادي رم مواصلات"
+  ]
+ },
+ {
+  "id": "t-amman-rum",
+  "kind": "transport",
+  "name_en": "Amman to Wadi Rum",
+  "name_ar": "من عمان لوادي رم",
+  "description_en": "About 4 hours by car (321 km). JETT lists a direct bus at 07:30 for 20 JOD each way; confirm before you travel. Otherwise bus to Aqaba, then taxi.",
+  "description_ar": "حوالي 4 ساعات بالسيارة (321 كم). جت كاتبة باص مباشر 07:30 بـ 20 دينار للاتجاه؛ تأكد قبل السفر. أو باص للعقبة وبعدها تاكسي.",
+  "planner_town": "wadiRum",
+  "sources": [
+   "osrm",
+   "jett"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "bus from amman to wadi rum",
+   "كيف اوصل وادي رم من عمان"
+  ]
+ },
+ {
+  "id": "t-amman-aqaba",
+  "kind": "transport",
+  "name_en": "Amman to Aqaba",
+  "name_ar": "من عمان للعقبة",
+  "description_en": "About 4 hours by car (333 km). JETT buses run several times a day, about 10 JOD. There is also a flight of about 55 minutes.",
+  "description_ar": "حوالي 4 ساعات بالسيارة (333 كم). باصات جت كم مرة باليوم، حوالي 10 دنانير. وفي طيارة حوالي 55 دقيقة.",
+  "planner_town": "aqaba",
+  "sources": [
+   "osrm",
+   "jett",
+   "wv:Aqaba",
+   "wv:Jordan"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "amman to aqaba bus or flight",
+   "باص العقبة",
+   "طيارة للعقبة"
+  ]
+ },
+ {
+  "id": "t-aqaba-rum",
+  "kind": "transport",
+  "name_en": "Aqaba to Wadi Rum",
+  "name_ar": "من العقبة لوادي رم",
+  "description_en": "About 70 minutes by car (70 km). Taxi about 25 to 35 JOD (undated); JETT lists a bus at 08:00 for 15 JOD; a village minibus is about 3 JOD (2018).",
+  "description_ar": "حوالي 70 دقيقة بالسيارة (70 كم). تاكسي حوالي 25 لـ 35 دينار؛ جت كاتبة باص 08:00 بـ 15 دينار؛ وباص القرية حوالي 3 دنانير (2018).",
+  "planner_town": "wadiRum",
+  "sources": [
+   "osrm",
+   "wv:Wadi_Rum",
+   "jett"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "aqaba to wadi rum taxi price",
+   "من العقبة لرم"
+  ]
+ },
+ {
+  "id": "t-amman-jerash",
+  "kind": "transport",
+  "name_en": "Amman to Jerash and Ajloun",
+  "name_ar": "من عمان لجرش وعجلون",
+  "description_en": "Jerash is about 40 minutes by car (49 km) and Ajloun 25 minutes more. Minibuses go from the northern (Tabarbour) station when full; the last ones back leave in the late afternoon.",
+  "description_ar": "جرش حوالي 40 دقيقة بالسيارة (49 كم)، وعجلون 25 دقيقة زيادة. باصات صغيرة من مجمع الشمال (طبربور) لما تمتلي، وآخر الباصات بترجع آخر العصر.",
+  "planner_town": "jerash",
+  "sources": [
+   "osrm",
+   "wv:Jerash"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "bus to jerash",
+   "jerash without a car",
+   "باص جرش",
+   "كيف اروح عجرش"
+  ]
+ },
+ {
+  "id": "t-amman-deadsea",
+  "kind": "transport",
+  "name_en": "Amman to the Dead Sea",
+  "name_ar": "من عمان للبحر الميت",
+  "description_en": "About 50 minutes by car (54 km). There is no reliable public bus back. A taxi with waiting time is about 40 to 60 JOD (2026); app cars go there, but the ride back is hard to find.",
+  "description_ar": "حوالي 50 دقيقة بالسيارة (54 كم). ما في باص رجعة مضمون. تاكسي مع انتظار حوالي 40 لـ 60 دينار (2026)؛ سيارات التطبيقات بتوصلك، بس الرجعة صعبة.",
+  "planner_town": "deadSea",
+  "sources": [
+   "osrm",
+   "ds:beach",
+   "ta:uber"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "how to get to the dead sea from amman",
+   "taxi dead sea price",
+   "مواصلات البحر الميت"
+  ]
+ },
+ {
+  "id": "t-amman-north",
+  "kind": "transport",
+  "name_en": "Amman to Irbid and Umm Qais",
+  "name_ar": "من عمان لإربد وأم قيس",
+  "description_en": "Irbid is about 70 minutes by car (92 km), with frequent buses. From Irbid, a minibus or a 30-minute drive reaches Umm Qais.",
+  "description_ar": "إربد حوالي 70 دقيقة بالسيارة (92 كم) والباصات كثيرة. ومن إربد باص صغير أو نص ساعة سواقة لأم قيس.",
+  "planner_town": "ajloun",
+  "sources": [
+   "osrm",
+   "wv:Umm_Qais"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "bus to irbid umm qais",
+   "كيف اروح ام قيس"
+  ]
+ },
+ {
+  "id": "t-east",
+  "kind": "transport",
+  "name_en": "Amman to Azraq and the desert castles",
+  "name_ar": "من عمان للأزرق والقصور الصحراوية",
+  "description_en": "About 80 minutes by car to Azraq (109 km). Buses do not stop at the castles, so visitors without a car take a tour or a taxi for the day.",
+  "description_ar": "حوالي 80 دقيقة بالسيارة للأزرق (109 كم). الباصات ما بتوقف عند القصور، فاللي ما معه سيارة بياخد جولة أو تاكسي لليوم.",
+  "planner_town": null,
+  "sources": [
+   "osrm",
+   "wv:Azraq"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "visit desert castles without a car",
+   "كيف اروح القصور الصحراوية"
+  ]
+ },
+ {
+  "id": "t-dana",
+  "kind": "transport",
+  "name_en": "Getting to Dana",
+  "name_ar": "الوصول لضانا",
+  "description_en": "About 2 hours 35 minutes from Amman (197 km) and 55 minutes from Petra by car. Public transport is rare; most visitors drive or arrange a taxi from Petra or Tafileh.",
+  "description_ar": "حوالي ساعتين و35 دقيقة من عمان (197 كم) و55 دقيقة من البترا بالسيارة. المواصلات العامة قليلة؛ الأغلب بيسوق أو بيرتب تاكسي من البترا أو الطفيلة.",
+  "planner_town": "dana",
+  "sources": [
+   "osrm",
+   "wv:Dana_Nature_Reserve"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "how to reach dana",
+   "كيف اوصل ضانا"
+  ]
+ },
+ {
+  "id": "t-apps",
+  "kind": "transport",
+  "name_en": "Uber and Careem",
+  "name_ar": "أوبر وكريم",
+  "description_en": "Both work well in Amman, 1 to 4 JOD for most city rides. Careem is also reported in Irbid. Do not count on either in Aqaba, Petra, Wadi Rum or Dana, or for a ride back from the Dead Sea.",
+  "description_ar": "الاثنين شغالين منيح بعمان، 1 لـ 4 دنانير لأغلب المشاوير. كريم مذكور بإربد كمان. لا تعتمد عليهم بالعقبة أو البترا أو وادي رم أو ضانا، ولا للرجعة من البحر الميت.",
+  "planner_town": "amman",
+  "sources": [
+   "wv:Amman",
+   "wv:Aqaba",
+   "ta:uber",
+   "ride"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "is there uber in petra",
+   "does careem work in aqaba",
+   "اوبر بالبترا",
+   "كريم شغال وين",
+   "تطبيقات توصيل"
+  ]
+ },
+ {
+  "id": "t-taxi",
+  "kind": "transport",
+  "name_en": "Taxis",
+  "name_ar": "التكاسي",
+  "description_en": "Yellow taxis have a meter: 10 km in the city is about 3 to 4 JOD by the current tariff. Outside Amman agree the full price for the car, not per person, before you get in.",
+  "description_ar": "التكسي الأصفر على العداد: 10 كم بالمدينة حوالي 3 لـ 4 دنانير حسب التعرفة. برا عمان اتفق على سعر السيارة كاملة، مش على الشخص، قبل ما تركب.",
+  "planner_town": "amman",
+  "sources": [
+   "wv:Jordan",
+   "ltrc"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "taxi scam avoid overpaying",
+   "taxi meter",
+   "عداد التكسي",
+   "كيف ما انغش بالتكسي"
+  ]
+ },
+ {
+  "id": "t-airport",
+  "kind": "transport",
+  "name_en": "Queen Alia Airport to Amman",
+  "name_ar": "من مطار الملكة علياء لعمان",
+  "description_en": "The Sariyah Express bus runs day and night, about 3.30 JOD. App cars are about 15 JOD and up; official taxis cost more. About 35 minutes by car.",
+  "description_ar": "باص سارية السريع ليل نهار، حوالي 3.30 دينار. سيارات التطبيقات من 15 دينار وفوق، والتكسي الرسمي أغلى. حوالي 35 دقيقة.",
+  "planner_town": "amman",
+  "sources": [
+   "wv:Amman",
+   "osrm"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "airport to city cheap",
+   "airport bus amman",
+   "من المطار لعمان",
+   "باص المطار"
+  ]
+ },
+ {
+  "id": "t-car",
+  "kind": "transport",
+  "name_en": "Renting a car",
+  "name_ar": "استئجار سيارة",
+  "description_en": "The easiest way to see several regions. Main roads are good. Watch for unmarked speed bumps and radar, fill up before the King’s Highway, and avoid driving outside cities after dark. Daily prices: not verified.",
+  "description_ar": "أسهل طريقة إذا بدك أكثر من منطقة. الطرق الرئيسية منيحة. انتبه للمطبات بدون إشارة والرادار، عبّي بنزين قبل الطريق الملوكي، وتجنب السواقة برا المدن بالليل. السعر اليومي: مش متحقق منه.",
+  "planner_town": null,
+  "sources": [
+   "wv:Jordan"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Partly verified",
+  "queries": [
+   "should i rent a car in jordan",
+   "is driving safe",
+   "استأجر سيارة",
+   "السواقة بالاردن"
+  ]
+ },
+ {
+  "id": "t-driver",
+  "kind": "transport",
+  "name_en": "Private driver",
+  "name_ar": "سائق خاص",
+  "description_en": "Good for groups, families and seniors who do not want to drive. Hotels and guides arrange one. Agree the route, waiting time and total price first. Prices: not verified.",
+  "description_ar": "منيح للمجموعات والعائلات وكبار السن اللي ما بدهم يسوقوا. الفنادق والأدلة بيرتبوه. اتفق على الطريق والانتظار والسعر الكامل قبل. السعر: مش متحقق منه.",
+  "planner_town": null,
+  "sources": [
+   "wv:Jordan"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Partly verified",
+  "queries": [
+   "hire a driver for a few days",
+   "سائق خاص كم يوم"
+  ]
+ },
+ {
+  "id": "g-pass",
+  "kind": "practical",
+  "name_en": "The Jordan Pass",
+  "name_ar": "الجوردان باس",
+  "description_en": "One ticket for Petra, Jerash, Wadi Rum and about 40 sites, about 70 to 80 JOD by the number of Petra days. It also covers the visa fee when you stay at least 3 nights; buy it on the official site before you arrive. Not included: Petra by Night, Mujib, the Baptism Site shuttle and Dead Sea beaches.",
+  "description_ar": "تذكرة وحدة للبترا وجرش ووادي رم وحوالي 40 موقع، حوالي 70 لـ 80 دينار حسب عدد أيام البترا. وبتغطي رسم الفيزا إذا بقيت 3 ليالي على الأقل؛ اشتريها من الموقع الرسمي قبل ما توصل. مش داخل فيها: البترا بالليل، الموجب، باص المغطس، وشواطئ البحر الميت.",
+  "planner_town": null,
+  "sources": [
+   "jp:guide",
+   "jp:official"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "is the jordan pass worth it",
+   "visa fee and entrance tickets",
+   "جوردان باس",
+   "كم تذكرة البترا",
+   "فيزا الاردن"
+  ]
+ },
+ {
+  "id": "g-season",
+  "kind": "practical",
+  "name_en": "When to visit",
+  "name_ar": "أحسن وقت للزيارة",
+  "description_en": "March to May and September to November suit the whole country. Summer is very hot in the Dead Sea, Aqaba and Wadi Rum; winter is mild in Aqaba and the Dead Sea, but cold, sometimes with snow, in Amman, Petra and Dana.",
+  "description_ar": "آذار لأيار وأيلول لتشرين الثاني بيناسبوا كل البلد. الصيف حر كثير بالبحر الميت والعقبة ورم؛ والشتا دافي بالعقبة والبحر الميت، بس بارد وأحياناً ثلج بعمان والبترا وضانا.",
+  "planner_town": null,
+  "sources": [
+   "wv:Jordan",
+   "wv:Petra"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "best month to travel",
+   "weather in january",
+   "متى احسن وقت",
+   "الجو بالشتا",
+   "حر بالصيف وين نروح"
+  ]
+ },
+ {
+  "id": "g-floods",
+  "kind": "practical",
+  "name_en": "Flash floods",
+  "name_ar": "السيول",
+  "description_en": "From November to March, rain far away can flood a dry valley in minutes. Do not enter canyons when rain is forecast. The water trails of Mujib close for this season.",
+  "description_ar": "من تشرين الثاني لآذار، المطر البعيد ممكن يعمل سيل بالوادي بدقايق. لا تدخل الأودية إذا في توقعات مطر. ومسارات الموجب المائية بتسكر بهالموسم.",
+  "planner_town": null,
+  "sources": [
+   "fcdo",
+   "rscn:mujib"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "is canyoning safe in winter",
+   "flood danger wadi",
+   "السيول بالاودية",
+   "وادي بالشتا خطر"
+  ]
+ },
+ {
+  "id": "g-ramadan",
+  "kind": "practical",
+  "name_en": "Travelling in Ramadan",
+  "name_ar": "السفر برمضان",
+  "description_en": "In 2027 Ramadan runs from about early February to early March. Main sites stay open with shorter hours and fewer people. Many restaurants close by day outside hotels; do not eat or smoke in the street. Evenings are lively.",
+  "description_ar": "رمضان 2027 تقريباً من بداية شباط لبداية آذار. المواقع الرئيسية بتضل فاتحة بساعات أقصر وناس أقل. مطاعم كثيرة بتسكر بالنهار غير الفنادق؛ وما بيصير تاكل أو تدخن بالشارع. والسهرات حلوة.",
+  "planner_town": null,
+  "sources": [
+   "lp:ramadan"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "visiting during ramadan",
+   "are restaurants open in ramadan",
+   "رمضان بالاردن للسياح",
+   "المطاعم برمضان"
+  ]
+ },
+ {
+  "id": "g-dress",
+  "kind": "practical",
+  "name_en": "What to wear and local manners",
+  "name_ar": "اللباس والعادات",
+  "description_en": "Shoulders and knees covered suits towns and religious sites. Swimwear is for hotel and private beaches. Ask before you photograph people. Accept tea if you have time: it is a welcome, not a sale.",
+  "description_ar": "لباس بيغطي الكتف والركبة مناسب للمدن والأماكن الدينية. لباس البحر للفنادق والشواطئ الخاصة. اسأل قبل ما تصور الناس. وإذا انعزمت على شاي فهي ضيافة مش بيعة.",
+  "planner_town": null,
+  "sources": [
+   "wv:Jordan",
+   "wn:women"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "what should i wear",
+   "local customs etiquette",
+   "شو البس",
+   "عادات وتقاليد"
+  ]
+ },
+ {
+  "id": "g-women",
+  "kind": "practical",
+  "name_en": "Women travelling alone",
+  "name_ar": "سفر البنات لحالهم",
+  "description_en": "Many women report good trips and warm hosts, with some staring and unwanted attention. In Petra and Wadi Rum be careful with private invitations from men you just met; book camps with real references and tell someone your plan.",
+  "description_ar": "بنات كثير حكوا عن رحلات حلوة وناس مضيافة، مع شوية نظرات ومضايقات. بالبترا ووادي رم انتبهي من العزايم الخاصة من ناس لسا عرفتيهم؛ احجزي مخيم إله تقييمات حقيقية وخبري حدا بخطتك.",
+  "planner_town": null,
+  "sources": [
+   "wn:women",
+   "intrepid:women",
+   "wv:Petra"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "solo female traveller safety",
+   "is jordan ok for women alone",
+   "بنت مسافرة لحالها",
+   "امان للبنات"
+  ]
+ },
+ {
+  "id": "g-kids",
+  "kind": "practical",
+  "name_en": "Travelling with children",
+  "name_ar": "السفر مع أولاد",
+  "description_en": "Good choices: the Children’s Museum, Ajloun Castle and cable car, Jerash, a Wadi Rum jeep tour and Aqaba. Small children often dislike the Dead Sea because salt in the eyes hurts. Petra is a long walk: bring a carrier, not a stroller. Mujib’s water trail is for adults.",
+  "description_ar": "خيارات منيحة: متحف الأطفال، قلعة وتلفريك عجلون، جرش، جيب بوادي رم، والعقبة. الصغار كثير ما بيحبوا البحر الميت لأن الملح بيحرق العيون. البترا مشيها طويل: حمّالة أحسن من عرباية. ومسار الموجب المائي للكبار بس.",
+  "planner_town": null,
+  "sources": [
+   "lp:kids",
+   "wv:Petra",
+   "rscn:mujib"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "jordan with a toddler",
+   "family trip with small kids",
+   "رحلة مع اولاد صغار",
+   "اطفال بالبترا"
+  ]
+ },
+ {
+  "id": "g-access",
+  "kind": "practical",
+  "name_en": "Wheelchairs and limited walking",
+  "name_ar": "الكراسي المتحركة وصعوبة المشي",
+  "description_en": "Petra’s museum is step-free. Electric carts run from the gate to the Treasury (about 15 JOD one way, 25 return), but wheelchairs do not fit on them. The Siq has sand and stones. The Jordan Museum, Madaba’s church and hotel beaches are easier. Ask each site first.",
+  "description_ar": "متحف البترا بدون درج. في عربات كهرباء من الباب للخزنة (حوالي 15 دينار رايح، 25 رايح جاي)، بس الكرسي المتحرك ما بيطلع عليها بسهولة. السيق فيه رمل وحجار. متحف الأردن وكنيسة مادبا وشواطئ الفنادق أسهل. اسأل كل موقع قبل.",
+  "planner_town": null,
+  "sources": [
+   "acc:petra",
+   "wv:Petra"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "wheelchair accessible places",
+   "my mother cannot walk much",
+   "petra golf cart",
+   "كرسي متحرك",
+   "امي ما بتقدر تمشي كثير",
+   "اماكن بدون مشي"
+  ]
+ },
+ {
+  "id": "g-money",
+  "kind": "practical",
+  "name_en": "Money, bargaining and tips",
+  "name_ar": "المصاري والمفاصلة",
+  "description_en": "The dinar has 1,000 fils. Carry cash for markets, taxis and small towns. Bargain in souvenir shops, not in supermarkets or restaurants. Tips of about 10% are common where service is not on the bill.",
+  "description_ar": "الدينار 1000 فلس. خلي معك كاش للأسواق والتكاسي والقرى. فاصل بمحلات التذكارات، مش بالسوبرماركت أو المطاعم. والبخشيش حوالي 10% إذا الخدمة مش محسوبة.",
+  "planner_town": null,
+  "sources": [
+   "wv:Jordan"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "can i pay by card",
+   "how much to tip",
+   "المفاصلة بالاسعار",
+   "كاش ولا بطاقة"
+  ]
+ },
+ {
+  "id": "g-food",
+  "kind": "practical",
+  "name_en": "What to eat",
+  "name_ar": "شو تاكل",
+  "description_en": "Mansaf (lamb, rice and dried-yoghurt sauce) is the national dish. Also try maqluba, zarb cooked under the sand in Wadi Rum, falafel and hummus, galayet bandora and warm knafeh. Prices in simple places start at a few dinars.",
+  "description_ar": "المنسف (لحمة ورز وجميد) هو الأكلة الوطنية. وجرب المقلوبة، والزرب تحت الرمل بوادي رم، والفلافل والحمص، وقلاية البندورة، والكنافة السخنة. الأسعار بالمحلات الشعبية بتبدأ بكم دينار.",
+  "planner_town": null,
+  "sources": [
+   "afar:dishes",
+   "wv:Jordan"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "national dish jordan",
+   "what food should i try",
+   "اكلات اردنية",
+   "شو اجرب اكل",
+   "كنافة ومنسف"
+  ]
+ },
+ {
+  "id": "g-veg",
+  "kind": "practical",
+  "name_en": "Vegetarian and vegan food",
+  "name_ar": "أكل نباتي",
+  "description_en": "Easy in Jordan: falafel, hummus, foul, mutabbal, salads, lentil soup and galayet bandora. Hashem in downtown Amman serves almost only this. Rice may be cooked in meat stock, so ask. For an allergy, always confirm with the kitchen: our data does not cover ingredients.",
+  "description_ar": "سهل بالأردن: فلافل وحمص وفول ومتبل وسلطات وشوربة عدس وقلاية بندورة. هاشم بوسط البلد أغلب أكله هيك. الرز أحياناً بمرقة لحمة، فاسأل. وللحساسية لازم تتأكد من المطبخ: بياناتنا ما فيها المكونات.",
+  "planner_town": null,
+  "sources": [
+   "wv:Amman"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "vegan options",
+   "vegetarian restaurants",
+   "nut allergy food",
+   "انا نباتي",
+   "اكل بدون لحمة",
+   "حساسية اكل"
+  ]
+ },
+ {
+  "id": "g-safety",
+  "kind": "practical",
+  "name_en": "Safety and emergency numbers",
+  "name_ar": "السلامة وأرقام الطوارئ",
+  "description_en": "Emergency number: 911. Tourist police: 117777. Most visits have no trouble; check your government’s travel advice, which warns about the area beside the Syrian border.",
+  "description_ar": "رقم الطوارئ: 911. الشرطة السياحية: 117777. أغلب الزيارات بدون مشاكل؛ شوف نصائح السفر من حكومتك، وبتحذر من المنطقة جنب حدود سوريا.",
+  "planner_town": null,
+  "sources": [
+   "fcdo",
+   "app:emergency"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "is jordan safe right now",
+   "emergency number police",
+   "هل الاردن امان",
+   "رقم الطوارئ",
+   "الشرطة السياحية"
+  ]
+ },
+ {
+  "id": "g-petra-tips",
+  "kind": "practical",
+  "name_en": "Petra: common tricks and animal rides",
+  "name_ar": "البترا: حيل شائعة وركوب الحيوانات",
+  "description_en": "The \"free\" horse ride in the ticket usually ends with a demand for a big tip. Some people say a guide is compulsory where it is not: ask at the visitor centre. Travellers and the site itself advise against donkeys on the steps because of cruelty.",
+  "description_ar": "ركوب الحصان \"المجاني\" مع التذكرة غالباً بينتهي بطلب بخشيش كبير. وفي ناس بيحكوا إن الدليل إجباري وهو مش هيك: اسأل مركز الزوار. والمسافرين والموقع نفسه بينصحوا ما تركب حمير على الدرج بسبب تعذيبها.",
+  "planner_town": "wadiMusa",
+  "sources": [
+   "wv:Petra"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "petra scams",
+   "donkey ride petra ethical",
+   "نصب بالبترا",
+   "ركوب حصان بالبترا"
+  ]
+ },
+ {
+  "id": "g-alcohol",
+  "kind": "practical",
+  "name_en": "Alcohol and nightlife",
+  "name_ar": "السهر والمشروب",
+  "description_en": "Alcohol is served in many hotels and bars in Amman and Aqaba, and rarely elsewhere. It is limited in Ramadan. For an evening without it: Rainbow Street, Weibdeh cafés or a desert camp.",
+  "description_ar": "المشروب موجود بفنادق وبارات كثيرة بعمان والعقبة، وقليل بغيرها، ومحدود برمضان. ولسهرة بدونه: الرينبو وقهاوي اللويبدة أو مخيم بالصحرا.",
+  "planner_town": null,
+  "sources": [
+   "wv:Amman",
+   "wv:Irbid",
+   "lp:ramadan"
+  ],
+  "last_verified": "2026-12-27",
+  "status": "Reported by the listed sources; confirm before travel",
+  "queries": [
+   "bars and nightlife",
+   "can i drink alcohol",
+   "سهرات بعمان",
+   "وين نسهر"
+  ]
+ }
+]

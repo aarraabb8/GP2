@@ -1,0 +1,60 @@
+{{pagebanner|Azraq Wetlands Banner.jpg}}
+
+'''Azraq''' (الأزرق) is a historic wetland in the Jordanian [[Eastern Desert]].
+
+==Understand==
+Azraq means "blue" in Arabic and referred to the shimmering lake that stood at the centre of extensive wetlands, which turned Azraq into an important stop for trade caravans coming across the desert. Now the wetlands are mostly drained but the remnants provide a fascinating look at oasis life and Azraq makes for a good base for visiting the [[Desert Castles]].
+
+==Get in==
+{{Mapframe|31.867765|36.822917|zoom=11|height=|width=|layer=|staticmap=|align=|name=}}
+
+Azraq is around 2 hours' drive from [[Amman]] and minibuses run via [[Zarqa]].
+
+If coming from Aqaba, Highway 5, which turns off the main highway near Ma'an and goes through the flat inland desert, is an alternative. It is a good road mostly used by trucks with a 100&nbsp;km/h speed limit, not much traffic, and few if any police check points &ndash; it takes 4&nbsp;hr from Aqaba to Azraq, which should be faster than the main highway. There is one town, Al Jafr, and two roadhouses, but it might be safer to fill up beforehand and take some snacks with you.
+
+==Get around==
+The wetlands are close to the main Azraq T-junction, but Azraq Castle is 5&nbsp;km north and the other Desert Castles are further away. You will need a taxi, car, or tour to visit them.
+
+==See==
+[[File:Azraq view.jpg|thumb|Wetlands]]
+[[File:20100922 qasralazrak42.JPG|thumb|Azraq Castle]]
+
+* {{see | name=Azraq Wetlands | alt= | url=http://www.wildjordan.com/eco-tourism-section/azraq-wetland-reserve | email= | address= | lat=31.834271 | long=36.820142 | directions=in the eastern part of Azraq, look for the side road just south of the T-junction | phone= | tollfree= | fax= | hours= | price=7&nbsp;JD | image=Azraq_view.jpg | wikidata=Q11202572 | lastedit=2019-02-23 | content=Royal Society for the Conservation of Nature (RSCN) facility that shows you how they are working to preserve the wetlands. You can follow the short, but expensive, Marsh Trail through the main wetlands section to get a glimpse of what they would have been like, complete with ruins of ancient dams.
+}} {{Dead link|date=November 2026 |bot=InternetArchiveBot }}
+* {{see
+| name=Qasr Al-Azraq | alt=Azraq Castle | url= | email=
+| address= | lat=31.879894 | long=36.827356 | directions=on the main road 5&nbsp;km north of the T-junction
+| phone= | tollfree=
+| hours= | price=1&nbsp;JD
+| wikipedia=Qasr al-Azraq | image=20100922_qasralazrak42.JPG | wikidata=Q2121495
+| lastedit=2019-02-23
+| content=A ruined Roman castle used as Lawrence of Arabia's base of operations. A large courtyard, lots of black rock from the desert, and a few places to explore.
+}}
+
+==Do==
+
+==Buy==
+
+==Eat==
+If you don't want the lavish meals at '''Azraq Lodge''', there are restaurants close to the t-junction with English signs. Hopefully they can all do decent Jordanian food. '''Azraq Palace Hotel''' is said to be the best of them.
+* {{eat
+| name=Mahran Restaurant | alt=مطعم مهران | url= | email=
+| address= | lat=31.882245 | long=36.831785 | directions=
+| phone=+962 790856910 | tollfree=
+| hours=09:00 - 01:00 | price=
+| lastedit=2024-06-01
+| content=Mahran Restaurant is just a stone's throw from Castle Al-Azraq. Their main menu item is shawarma(chicken and beef), and they also offer fried chicken, flatbreads, french fries, canned soft drinks, and a variety of pickled vegetables. The food is excellent and low priced. Parking can be an issue- if you're lucky you can find a spot on the street, or you can walk from Castle Al-Azraq or park at a grocery store two stores away. They only accept cash and staff speaks enough English for you to place your order and pay.
+}}
+
+==Drink==
+
+==Sleep==
+* {{sleep | name=Azraq Lodge | alt= | url=http://www.wildjordan.com/eco-tourism-section/azraq-wetland-reserve | email= | address= | lat=31.836078 | long=36.807648 | directions=just off the road heading into Azraq, close to the T-junction — look for the sign | phone= | tollfree= | fax= | checkin= | checkout= | price=From 70&nbsp;JD | lastedit= | content=Run by the RSCN, this is a converted concrete hospital. Functional rooms looking over Azraq, but expensive. Staff can arrange tours, guides and education sessions. Lavish meals can be ordered (in advance) along with lunch packs.
+}} {{Dead link|date=November 2026 |bot=InternetArchiveBot }}
+
+==Go next==
+The other [[Desert Castles]] can be reached from Azraq, particularly '''Qasr Ussaykhim''', 20&nbsp;km to the east.
+
+{{IsPartOf|Eastern Desert (Jordan)}}
+{{outlineruralarea}}
+{{geo|31.83|36.81}}

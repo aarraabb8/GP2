@@ -1,0 +1,90 @@
+[
+ {
+  "id": "R009",
+  "query": "castle built against the crusaders",
+  "top": [
+   "shobak-castle",
+   "karak-castle",
+   "aqaba-castle",
+   "ajloun-castle",
+   "hadrians-arch"
+  ],
+  "wanted": [
+   "ajloun-castle"
+  ]
+ },
+ {
+  "id": "R038",
+  "query": "old writing on canyon walls",
+  "top": [
+   "mujib-siq",
+   "g-floods",
+   "wadi-hasa",
+   "wadi-bin-hammad",
+   "khazali-canyon"
+  ],
+  "wanted": [
+   "khazali-canyon"
+  ]
+ },
+ {
+  "id": "R049",
+  "query": "biking with other people",
+  "top": [
+   "rainbow-street",
+   "mukawir",
+   "roman-theatre",
+   "cycling-jordan",
+   "wadi-dana-trail"
+  ],
+  "wanted": [
+   "cycling-jordan"
+  ]
+ },
+ {
+  "id": "R050",
+  "query": "walk the whole country",
+  "top": [
+   "jordan-museum",
+   "g-season",
+   "orjan-trail",
+   "rainbow-street",
+   "jordan-trail"
+  ],
+  "wanted": [
+   "jordan-trail"
+  ]
+ },
+ {
+  "id": "R051",
+  "query": "cheap lunch by the red sea",
+  "top": [
+   "tala-bay",
+   "umm-qais-resthouse",
+   "food-red-cave",
+   "salt-old-town",
+   "khubza-seneya"
+  ],
+  "wanted": [
+   "abu-rebhi",
+   "aqaba-fish-market",
+   "khubza-seneya",
+   "food-al-shami-aqaba"
+  ]
+ },
+ {
+  "id": "R090",
+  "query": "شوف سمك وشعاب بدون غطس",
+  "top": [
+   "aqaba-reef",
+   "aqaba-fish-market",
+   "food-al-shami-aqaba",
+   "glass-boat",
+   "cedar-pride"
+  ],
+  "wanted": [
+   "aqaba-aquarium",
+   "glass-boat"
+  ]
+ }
+]

@@ -1,0 +1,929 @@
+[
+ {
+  "place_id": "amman-citadel",
+  "recommended_for": "Visitors go for the wide view over the city, best near sunset when the calls to prayer sound together.",
+  "common_complaints": "Little shade in summer.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Amman",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "roman-theatre",
+  "recommended_for": "Easy to join with the downtown markets on foot; people like climbing to the top rows.",
+  "common_complaints": "Steep steps.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Amman",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "rainbow-street",
+  "recommended_for": "Recommended for an easy evening walk and for people-watching.",
+  "common_complaints": "Traffic and noise on weekend nights.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Amman",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "ajloun-castle",
+  "recommended_for": "Children enjoy the maze of rooms; many join it with Jerash in one day.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Ajlun",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "ajloun-forest",
+  "recommended_for": "Praised for a cool, green night away from Amman.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Ajlun",
+   "rscn",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "oval-plaza",
+  "recommended_for": "Coming first thing avoids most tour groups from Amman.",
+  "common_complaints": "Very little shade.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Jerash",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "treasury",
+  "recommended_for": "Travellers advise entering at opening time for a quiet view.",
+  "common_complaints": "Crowds from mid-morning; pushy offers of rides and climbs.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Petra",
+   "wego-kids",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "monastery",
+  "recommended_for": "Many call it the best part of Petra because fewer people reach it.",
+  "common_complaints": "A tiring climb; ask yourself before taking a donkey, travellers report cruelty.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Petra",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "high-place",
+  "recommended_for": "The quieter way down behind the hill has extra tombs.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Petra",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "rum-camp",
+  "recommended_for": "Many travellers call the night in the desert their best memory.",
+  "common_complaints": "Camps differ a lot; some are outside the protected area.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Wadi_Rum",
+   "wrn",
+   "wn:women",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "aqaba-reef",
+  "recommended_for": "Snorkellers name the South Beach and the Japanese Garden.",
+  "common_complaints": "Parts of the reef are damaged.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Aqaba",
+   "snk",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "aqaba-gulf",
+  "recommended_for": "Not verified",
+  "common_complaints": "Public beaches are busy at weekends.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Aqaba",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "deadsea-shore",
+  "recommended_for": "Floating and the mud are what people remember.",
+  "common_complaints": "Free spots have no showers; public Amman Beach is crowded on Friday and Saturday.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Dead_Sea_Jordan_",
+   "ds:beach",
+   "ta:uber",
+   "lp:kids",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "mujib-siq",
+  "recommended_for": "Often called the best adventure in Jordan.",
+  "common_complaints": "Queues at busy times; phones get wet.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "rscn:mujib",
+   "wv:Wadi_Mujib",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "dana-village",
+  "recommended_for": "Hikers stay for the silence, the sunset and simple guesthouses.",
+  "common_complaints": "Cold and windy in winter.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Dana_Nature_Reserve",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "jordan-museum",
+  "recommended_for": "Travellers call it a clear summary of the country’s history, good on a first day.",
+  "common_complaints": "The pedestrian entrance is hard to find.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Amman",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "king-abdullah-mosque",
+  "recommended_for": "Not verified",
+  "common_complaints": "Dress modestly; closed to visitors at prayer times.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Amman",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "downtown-amman",
+  "recommended_for": "Often named as the place to feel everyday Amman, eat cheaply and shop where locals do.",
+  "common_complaints": "Crowded, few pavements.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Amman",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "darat-al-funun",
+  "recommended_for": "Liked as a calm garden above the busy centre.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Amman",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "automobile-museum",
+  "recommended_for": "A favourite for families and car lovers.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Amman",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "childrens-museum",
+  "recommended_for": "Named by parents as the easiest indoor stop with small children.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "vj:Amman",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "hejaz-railway",
+  "recommended_for": "Not verified",
+  "common_complaints": "Train trips run only on some days; ask first.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Jordan",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "iraq-al-amir",
+  "recommended_for": "Recommended for a half day away from the city together with lunch or a workshop at the cooperative.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Amman",
+   "tr:iraq",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "salt-old-town",
+  "recommended_for": "Walkers like the Harmony Trail and lunch with a local family; it sees few tour buses.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Salt",
+   "civ:salt",
+   "ciee",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "qusayr-amra",
+  "recommended_for": "Visitors are surprised by the paintings of hunts, dancers and stars.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Qasr_Amra",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "madaba-map",
+  "recommended_for": "A short stop that most visitors join with Mount Nebo.",
+  "common_complaints": "Not open during services.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Madaba",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "mount-nebo",
+  "recommended_for": "Clear winter days give the longest view.",
+  "common_complaints": "Haze often hides Jerusalem.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Madaba",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "mukawir",
+  "recommended_for": "People who come praise the lonely setting above the Dead Sea.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Madaba",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "main-hot-springs",
+  "recommended_for": "Chosen for a warm soak in cool months.",
+  "common_complaints": "Entry and spa prices are often called high.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Dead_Sea_Jordan_",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "dibbin-forest",
+  "recommended_for": "Not verified",
+  "common_complaints": "Busy on Fridays in spring.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "rscn",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "orjan-trail",
+  "recommended_for": "Walkers like meeting the women who make olive oil soap.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "rscn",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "baptism-site",
+  "recommended_for": "Not verified",
+  "common_complaints": "Visits are only by shuttle with a guide.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Dead_Sea_Jordan_",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "deadsea-panorama",
+  "recommended_for": "Recommended for sunset.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Dead_Sea_Jordan_",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "karak-castle",
+  "recommended_for": "A good stop between Amman and Petra on the King’s Highway.",
+  "common_complaints": "Bring a phone light for the dark halls.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Kerak",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "wadi-dana-trail",
+  "recommended_for": "Called one of the best day hikes in Jordan; most people arrange a car back.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Dana_Nature_Reserve",
+   "rscn",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "shobak-castle",
+  "recommended_for": "Visitors like having it almost to themselves.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:King_s_Highway",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "little-petra",
+  "recommended_for": "Recommended as the calm version of Petra.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Petra",
+   "rt:petra",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "lawrence-spring",
+  "recommended_for": "Not verified",
+  "common_complaints": "The pool itself is small; the view is the reason.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Wadi_Rum",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "khazali-canyon",
+  "recommended_for": "Often named Wadi Rum’s best single stop.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Wadi_Rum",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "aqaba-castle",
+  "recommended_for": "Not verified",
+  "common_complaints": "Was under repair in past years; check it is open.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Aqaba",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "sharif-hussein-mosque",
+  "recommended_for": "Not verified",
+  "common_complaints": "Dress modestly.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Aqaba",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "aqaba-aquarium",
+  "recommended_for": "Not verified",
+  "common_complaints": "Travellers find it small for the price.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Aqaba",
+   "planner"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "umm-qais",
+  "recommended_for": "Travellers describe a peaceful visit, and stay over for the sunset and food cooked by local women.",
+  "common_complaints": "Far from Amman; hard to join with both Jerash and Ajloun in one day.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Umm_Qais",
+   "vj:Umm-Qais",
+   "baraka"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "pella",
+  "recommended_for": "Not verified",
+  "common_complaints": "Spread out and little explained; the rest house is reported closed.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Pella_Jordan_",
+   "vj:pella",
+   "lp:pella"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "irbid-downtown",
+  "recommended_for": "Guides call it real daily life without tourist polish.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Irbid",
+   "nat:irbid",
+   "ride"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "ajloun-cable-car",
+  "recommended_for": "One of Jordan’s most visited attractions since it opened.",
+  "common_complaints": "Long queues on Fridays and holidays.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "arabnews:cable",
+   "petra:cable"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "jerash-hippodrome",
+  "recommended_for": "Not verified",
+  "common_complaints": "A Roman show was held here in past years; ask if it still runs.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Jerash"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "umm-el-jimal",
+  "recommended_for": "Visitors enjoy walking alone through houses that still stand three floors high.",
+  "common_complaints": "No shade; the road is broken in places.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Mafraq",
+   "vj:Umm-El-Jimal",
+   "rg:east",
+   "nat:jimal"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "azraq-wetland",
+  "recommended_for": "Birdwatchers come in migration season.",
+  "common_complaints": "Much smaller than the old lake.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Azraq",
+   "lp:azraq"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "shaumari",
+  "recommended_for": "Not verified",
+  "common_complaints": "Safaris depend on weather; call first.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "airial:shaumari",
+   "rscn"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "weibdeh",
+  "recommended_for": "Recommended by young residents and travellers for a slow morning.",
+  "common_complaints": "Cafés fill up.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "arrival:rumi",
+   "wamda",
+   "sprudge"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "beit-sitti",
+  "recommended_for": "Reviewers praise the hosts and the garden; it gives work to local women.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wander:beitsitti",
+   "intrepid:beitsitti"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "cycling-jordan",
+  "recommended_for": "Not verified",
+  "common_complaints": "The listing is from 2017; contact the club first.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Amman"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "kings-highway",
+  "recommended_for": "Drivers call it the most beautiful road in Jordan.",
+  "common_complaints": "Slow, with unmarked speed bumps and few fuel stations; map apps choose the faster desert road.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:King_s_Highway"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "bani-hamida",
+  "recommended_for": "Not verified",
+  "common_complaints": "Opening times not verified.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "vj:trips"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "madaba-mosaic-shops",
+  "recommended_for": "Not verified",
+  "common_complaints": "Prices differ a lot; compare before you buy.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Madaba"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "wadi-bin-hammad",
+  "recommended_for": "Loved by local families; few foreign tourists come.",
+  "common_complaints": "The last part of the road is steep and partly unpaved.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Kerak",
+   "jitours",
+   "routard"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "zikra",
+  "recommended_for": "Visitors describe honest contact with a community tourists drive past.",
+  "common_complaints": "Most accounts are from the 2010s; confirm that it still runs.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "huff:zikra"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "feynan-ecolodge",
+  "recommended_for": "Guests remember the dark sky and tea with Bedouin neighbours.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "eco:feynan",
+   "lp:feynan"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "sela",
+  "recommended_for": "A visitor praised it as a Nabataean site away from the crowds.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "osm"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "afra-springs",
+  "recommended_for": "Not verified",
+  "common_complaints": "Basic facilities.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "pvt:afra"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "petra-by-night",
+  "recommended_for": "Not verified",
+  "common_complaints": "Opinions differ: some find it magical, others crowded.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Petra",
+   "jp:guide"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "khubtha-trail",
+  "recommended_for": "Photographers name it for the Treasury from above without touts.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Petra"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "petra-back-trail",
+  "recommended_for": "Hikers choose it to avoid the crowds and the 800 steps up.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "expj:beyond"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "petra-great-temple",
+  "recommended_for": "Quieter than the Treasury because groups turn back early.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Petra"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "rum-jeep",
+  "recommended_for": "Half a day is enough for the main stops; a full day is calmer.",
+  "common_complaints": "Taxi drivers may sell tours outside the reserve: check that the stops are inside it.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Wadi_Rum",
+   "wrn"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "rum-balloon",
+  "recommended_for": "Not verified",
+  "common_complaints": "Often cancelled for wind.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "jj:balloon"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "berenice",
+  "recommended_for": "Women often prefer the private beaches to the public ones.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "snk",
+   "osm"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "glass-boat",
+  "recommended_for": "Not verified",
+  "common_complaints": "Agree the price and time first.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Tala_Bay"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "tala-bay",
+  "recommended_for": "Not verified",
+  "common_complaints": "Expensive by Jordanian standards.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Tala_Bay"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "aqaba-fish-market",
+  "recommended_for": "Known to locals as the traditional place for fish.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Aqaba"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "rumi-cafe",
+  "recommended_for": "Not verified",
+  "common_complaints": "Often full.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "arrival:rumi"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "fakhreldin",
+  "recommended_for": "Not verified",
+  "common_complaints": "Book ahead.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "wv:Amman"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "jabri",
+  "recommended_for": "Food writers list it among the restaurants Jordanians grew up with.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "tabiji:mansaf"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "umm-qais-local-cooking",
+  "recommended_for": "Travel writers praise breakfasts cooked by village women.",
+  "common_complaints": "Guest reviews of the price differ.",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "vj:trips",
+   "afar:local",
+   "baraka"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "iraq-al-amir-coop",
+  "recommended_for": "Often recommended as money that stays in the village.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "tr:iraq",
+   "jt:iraq"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ },
+ {
+  "place_id": "jordan-trail",
+  "recommended_for": "Dana to Petra is the section walkers praise most.",
+  "common_complaints": "Not verified",
+  "note": "Opinion gathered from travellers, guides and forums. Not a JordanSide rating.",
+  "sources": [
+   "expj:beyond"
+  ],
+  "original": false,
+  "transformation": "Summarised in our own words; no review text copied"
+ }
+]

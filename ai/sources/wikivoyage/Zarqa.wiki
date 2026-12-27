@@ -1,0 +1,50 @@
+{{pagebanner|A panorama of 36 street in Zarqa.jpg}}
+[[File:Central_Zarqa,_October_2012.jpg|thumb|right|Central Zarqa]]
+'''Zarqa''' is a city of 635,000 people (2015) in the Kingdom of [[Jordan]].
+
+==Understand==
+Zarqa is regarded as Jordan's third largest urban settlement but now part of the ever-growing urban sprawl of [[Amman]].
+
+Zarqa is Jordan's industrial centre. It is home to over 50% of Jordanian factories. The growth of industry in the city is the result of low real estate costs and proximity to the capital Amman.
+
+There are three universities in Zarqa, the largest of which is Hashemite University. The other two are Al-Balqa` Applied University and Zarqa University. Other community colleges and research centres are based in Zarqa such as the Al-Zarqa Educational & Investment Centre. 
+
+In September 2020, massive explosions occurred at an army munitions depot for mortars near Zarqa, caused by an electric short circuit.
+
+==Get in==
+Bus rapid transit is the most convenient and cheapest way to reach Zarqa from Amman.
+
+Zarqa is connected by the Hejaz Railway to Amman to the south and to Syria to the north. A new railway is under construction to connect Amman with Zarqa.
+
+Zarqa lies on the international highway that connects Saudi Arabia with Syria and on the international Amman-Baghdad highway.
+
+==Get around==
+
+==See==
+[[File:Buildingengineering.JPG|thumb|right|The Faculty of Engineering in the Zarqa University]]
+* {{see
+| name=The global village of the animal | alt=القرية العالمية للحيوان | url=https://www.facebook.com/jgavillage/ | email=
+| address= | lat=32.01226 | long=36.05183 | directions=
+| phone=+962 7 9997 4889 | tollfree=
+| hours= | price=
+| lastedit=2020-10-03
+| content=Another kind of sad zoo for the animals who live in confined spaces with little to no landscaping or stimulation. But maybe the zoo means well, or the animals like watching the people anyway. Pretty lions and lots of monkeys.
+}}
+
+==Do==
+
+==Buy==
+
+==Eat==
+
+==Drink==
+
+==Sleep==
+
+==Connect==
+
+==Go next==
+
+{{IsPartOf|Northern Jordan}}
+{{outlinecity}}
+{{geo|32.083333|36.1|zoom=13}}

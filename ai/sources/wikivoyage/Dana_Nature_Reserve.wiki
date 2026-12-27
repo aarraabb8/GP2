@@ -1,0 +1,124 @@
+{{pagebanner|Dana Nature Reserve Banner.jpg}}
+'''Dana Nature Reserve''' is in [[Jordan]], 88&nbsp;km south of [[Kerak]]. It is the largest nature reserve in Jordan, covering over 300 km² and all four different bio-geographical zones of the Kingdom.
+
+==Understand==
+"Dana" is pronounced in Arabic as "thana" with the "th" as in "the". In the east, elevations reach 1,500&nbsp;m before descending through canyons and gorges to the low elevations of Wadi Araba (Wadi Dana).
+
+The reserve has been managed by the [http://www.rscn.org.jo/protected-areas Royal Society for the Conservation of Nature]{{Dead link|date=February 2023 |bot=InternetArchiveBot }} (RSCN) since 1989.
+
+The village of Dana lies on the eastern edge of the reserve at a height of 1400&nbsp;m, making it cold and foggy in winter sometimes. It is perched spectacularly on a cliff overlooking the reserve. The village is partly in ruin and is being rebuilt in part with USAID funds. There are several small hotels and the big government (RSCN) run Dana Hotel in town, and a few options inside the reserve.
+
+Built in Ottoman times, the village used to be abandoned. Two families live there now, and the rest has been converted to housing for tourists. Also many police men live in Dana Village, making it very safe.
+
+===Fees and permits===
+Access to the hiking trail of Wadi Araba and the village is free of charge. Some visitors have paid a conservation fee of 8.50&nbsp;JD for trips into Dana Nature Reserve, but this cannot be verified from the associated website.
+
+The nature reserve track down to Feynan Ecolodge can be done without a guide, but for anything else it is required to use one. Your hotel and host will most likely be very happy to organise a trek for you.
+
+===Stay safe===
+Care should be taken on walks. Ask the locals for advice or acquire a guide.
+
+Also, dogs can be a problem in this area. If they get too close, (pretend to) pick up a stone. They will remember this gesture from the last painful "experience".
+
+==Get in==
+If driving, {{marker|name=Dana Village|type=around|lat=30.674813|long=35.610701}} is well-signposted from the Kings Highway just north of Al-Qadisiyah. It is down a short, steep road and there is parking at various points around the village.
+
+The village is about 3&nbsp;km from the highway junction in Qadisiyyeh and can be difficult to get to by public transport. However, either you just walk, hope for someone to pick you up on the way down/up, or you could contact the hotels to see if you can get a pick up.
+
+Hitchhiking to Dana is easy when the weather is fine.
+
+==Get around==
+You can walk to a few places from Dana Village - down the main track for a bit (but then you have to get back up), or over to the springs and some rocks with good vantage points. Hotels can drive you to the start of other hikes, and provide guides.
+
+==See==
+* Dana Village
+* {{marker|name=Canyons of Wadi Araba|type=see|lat=30.672682|long=35.588117}}
+* Feynan Ecolodge (see [[#In the Reserve|below]])
+
+==Do==
+[[File:Dana Nature Reserve, May 2010.jpg|alt=Dana Nature Reserve|thumb|400px|Dana Nature Reserve]]
+Hiking is the best thing to do in the reserve. There are half day to even two day treks. Some treks involve the use of 4x4 to get there or away. Most of the treks can only be done with a guide.
+
+If you want skip the guide but still want a challenging track, try '''Dana Village to Feynan Ecolodge'''. You either walk back from there or continue on to the highway. Allow 3-5&nbsp;hr to the lodge and 2-3&nbsp;hr to the villages and 1&nbsp;hr more to the highway &ndash; double check with other websites. Make sure to have a good map and even GPS with you, and also know how to get on from the highway - hitchhiking can be an option.
+
+==Buy==
+Since not many of the original inhabitants are left, most of the things for sale are not from the village, even though it is communicated that it does support Jordanian handicraft.
+
+==Eat==
+Each of the hotels offer meals and you can visit other hotels. There is also the Feynan Ecolodge restaurant offering similar fare. In low season, restaurants may often be closed in the middle of the day and should be prepared with snacks (hotels can do lunch packs). However, if the owner is around, he might just open his restaurant for you, so ask.
+
+It is a good idea to eat and stay at different places, to spread what you spend more fairly in the village. You might not want to stay with a hotel of a lower comfort, but that doesn't prevent you to enjoy their food, which is similar in most places in Dana Village. This way you can support everyone in the village and not just the bigger hotels.
+
+Dinner is about 5-8&nbsp;JD and includes vegetarian and mutton options.
+
+==Drink==
+The supply of tea is unlimited, and you do not need to go looking for it, as it will be offered frequently by anyone you're doing business with.  Alcohol is prohibited in the reserve.
+
+==Sleep==
+
+====In the village====
+Try Dana Moon Hotel or Dana Tower Hotel, which are not run by RSCN, and thus supposedly do more to the local people than the other hotels claim.
+
+* {{sleep | name=Dana Tower Hotel | alt= | url=http://dana-tower-hotel.com/en/index.html | email=info@dana-tower-hotel.com | address= | lat=30.675673 | long=35.609319 | directions=at the right end going down the village road | phone=+962 79 5688853, +962 77 7514804 | tollfree= | checkin= | checkout= | price=8/12/22&nbsp;JD simple/single/double +3&nbsp;JD breakfast, also have dorm beds and mattresses outside for 2 or 1&nbsp;JD, respectively | content=Offers exceptional service, wonderful buffet meals. It's a comfortable atmosphere, with plenty of sitting space up on the roof, with meals served inside a Bedouin-style common area, which is great in the cold winter. The hotel is a grouping of mud-built houses, typical of the town.
+}} {{Dead link|date=November 2026 |bot=InternetArchiveBot }}
+* {{sleep
+| name=Dana Moon Hotel | alt= | url=https://www.facebook.com/Dana-Moon-Hotel-232804757122069/ | email=
+| address= | lat=30.674736 | long=35.610545 | directions=right where the village road splits at the beginning
+| phone= | tollfree= | fax=
+| checkin= | checkout= | price=From 10&nbsp;JD for a double in low-season
+| content=Very nice and friendly host. The rooms are basic but probably a good bargain.
+}}
+* {{sleep
+| name=Dana Hotel | alt= | url=https://www.facebook.com/Dana.Hotel.Jordan | email=dana.hotel@yahoo.com
+| address= | lat=30.675148 | long=35.610112 | directions=
+| phone=+962 3227 0537, +962 795 597 307 | tollfree= | fax=
+| checkin= | checkout= | price=From 10-15&nbsp;JD
+| content=Run by the local collective supported by the RSCN, has a mix of rooms, a rooftop and good food (6&nbsp;JD for dinner).
+}}
+* {{sleep | name=Dana Guest House | alt= | url=http://rscn.org.jo/orgsite/Reserves/DANABIOSPHERERESERVE/Wheretostay/tabid/201/Default.aspx {{dead link|December 2020}} | email=dhana@rscn.org.jo | address= | lat=30.674280 | long=35.608223 | directions=going down to the left end of the village | phone= | tollfree= | fax= | checkin= | checkout= | price=From 55-85&nbsp;JD | content=The higher end option in town. Most rooms have balconies with spectacular views over the reserve and canyon.
+}} {{Dead link|date=October 2026 |bot=InternetArchiveBot }}
+
+====Nearby====
+* {{sleep
+| name=Al-Nawatef Bedouin Camp | alt= | url=https://www.facebook.com/pages/Al-Nawatef-Bedouin-Camp/371758136183595 | email=nawatefcamp@hotmail.com
+| address= | lat=30.619401 | long=35.626424 | directions=free shuttle to Dana
+| phone=+962 7 9639 2079, +962 77 7240378, +962 2270413 | tollfree= | fax=
+| checkin= | checkout= | price=Beds from 15&nbsp;JD with dinner & breakfast. Campsite from 10&nbsp;JD
+| content=Located 3&nbsp;km from town with views into the canyon.
+}}
+
+====In the reserve====
+* {{sleep
+| name=Rummana Campsite | alt= | url= | email=
+| address= | lat=30.633527 | long=35.624318 | directions=
+| phone= | tollfree= | fax=
+| checkin= | checkout= | price=From 100&nbsp;JD
+| content=The location of the campsite used to be a favored Bedouin camping area, occupied every summer season for goat grazing. The campsite has 20 large tents that can house up to 60 people, bathrooms, and barbecue grills for visitor use. Each tent comes equipped with mattresses, blankets and pillows. Traditional Arabic meals are also provided upon request. Open from 15 March to 31 October. However, there have been complaints about the management, price and authenticity of this site.
+}}
+* {{sleep
+| name=Feynan Ecolodge | alt= | url=http://ecohotels.me/feynan | email=
+| address= | lat=30.639432 | long=35.509216 | directions=
+| phone=+962 6 464 5580 | tollfree= | fax=
+| checkin= | checkout= | price=From 133/160&nbsp;JD single/double
+| content=
+}}
+
+==Go next==
+From north to south:
+* [[Madaba]] &mdash; known as the 'City of Mosaics' for its Byzantine and Umayyad mosaics, especially a large Byzantine-era mosaic map of Palestine and the Nile delta at St. George Church.
+* {{marker|name=Wadi Mujib|type=see|lat=31.466624|long=35.573677}} &mdash; great nature reserve famous for its impressive canyons. Read more [[Dead_Sea_(Jordan)#See|here]]. Limited access in winter.
+* [[Kerak]] &mdash; site of a once-mighty Crusader castle.
+* {{marker|name=Tafila|type=city|lat=30.834962|long=35.616836|wikidata=Q2550996}} &mdash; a village on the way to Dana Reserve or Petra, respective, might be worth a visit for its authenticity.
+* {{see
+| name=Shoubak Castle | alt=Al-Shobak / Shawbak | url= | email=
+| address= | lat=30.531449 | long=35.560836 | directions=south of Kerek and Dana Reserve, from the highway (fuel station) it is a 20&nbsp;min direct hike (not along the road)
+| phone= | tollfree=
+| hours= | price=1&nbsp;JD
+| content=It is on a hill with spectacular views and a great for a stop when going south to Petra. Most of the castle is a pile of rubble but there are underground rooms to explore, including the staircase (through a metal door that should be open) that goes down 375 steps to the old wells. Take a torch; at the bottom, you can climb up metal rungs to a hatch next to the road below the castle, then walk back up the road. Along a side road to the castle, you can also find {{marker|name=The smallest hotel in the world|type=sleep|lat=30.529255|long=35.565059}} with a steep price of 25&nbsp;JD, but maybe it can be gotten down to 15&nbsp;JD, considering there is only space for one. Nearby, the owner of it has regular rooms with dinner and breakfast.
+}}
+* [[Petra]] &mdash; The most famous site in Jordan.
+
+
+{{usablepark}}
+{{isPartOf|King's Highway}}
+{{geo|30.6836|35.6169}}

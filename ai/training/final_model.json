@@ -1,0 +1,75 @@
+{
+ "exported int8 model + keywords": {
+  "dev": {
+   "hit1": 0.769,
+   "hit3": 0.923,
+   "hit5": 1.0,
+   "mrr": 0.851,
+   "n": 39
+  },
+  "test": {
+   "hit1": 0.85,
+   "hit3": 0.963,
+   "hit5": 1.0,
+   "mrr": 0.91,
+   "n": 80
+  },
+  "test_ar": {
+   "hit1": 0.868,
+   "hit3": 1.0,
+   "hit5": 1.0,
+   "mrr": 0.934,
+   "n": 38
+  },
+  "test_en": {
+   "hit1": 0.833,
+   "hit3": 0.929,
+   "hit5": 1.0,
+   "mrr": 0.888,
+   "n": 42
+  }
+ },
+ "exported int8 model alone": {
+  "dev": {
+   "hit1": 0.744,
+   "hit3": 0.897,
+   "hit5": 0.949,
+   "mrr": 0.837,
+   "n": 39
+  },
+  "test": {
+   "hit1": 0.8,
+   "hit3": 0.938,
+   "hit5": 0.988,
+   "mrr": 0.881,
+   "n": 80
+  },
+  "test_ar": {
+   "hit1": 0.789,
+   "hit3": 0.974,
+   "hit5": 1.0,
+   "mrr": 0.888,
+   "n": 38
+  },
+  "test_en": {
+   "hit1": 0.81,
+   "hit3": 0.905,
+   "hit5": 0.976,
+   "mrr": 0.874,
+   "n": 42
+  }
+ },
+ "config": {
+  "epochs": 40,
+  "lr": 0.01,
+  "keep": 0.0,
+  "tau": 0.07,
+  "rs": 1,
+  "keyword_weight": 0.8,
+  "dim": 128,
+  "tokens": 37026,
+  "passages": 1829,
+  "training_texts": 1829,
+  "final_loss": 0.032
+ }
+}

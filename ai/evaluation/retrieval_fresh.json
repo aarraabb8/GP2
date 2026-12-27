@@ -1,0 +1,358 @@
+[
+ {
+  "id": "F001",
+  "query": "i want to see where lawrence of arabia lived",
+  "lang": "en",
+  "relevant": [
+   "azraq-castle",
+   "lawrence-spring",
+   "aqaba-castle",
+   "shobak-castle"
+  ]
+ },
+ {
+  "id": "F002",
+  "query": "colonnaded street from the romans",
+  "lang": "en",
+  "relevant": [
+   "oval-plaza",
+   "artemis-temple",
+   "hadrians-arch",
+   "umm-qais",
+   "jerash-hippodrome"
+  ]
+ },
+ {
+  "id": "F003",
+  "query": "where did salome dance",
+  "lang": "en",
+  "relevant": [
+   "mukawir"
+  ]
+ },
+ {
+  "id": "F004",
+  "query": "breakfast like the locals in amman",
+  "lang": "en",
+  "relevant": [
+   "food-hashem",
+   "shams-el-balad",
+   "downtown-amman",
+   "food-al-quds-downtown",
+   "food-falafel-al-quds"
+  ]
+ },
+ {
+  "id": "F005",
+  "query": "ibex and mountains hiking dana",
+  "lang": "en",
+  "relevant": [
+   "dana-village",
+   "wadi-dana-trail",
+   "rummana-trail",
+   "white-dome-trail"
+  ]
+ },
+ {
+  "id": "F006",
+  "query": "hotel in the wilderness lit by candles",
+  "lang": "en",
+  "relevant": [
+   "feynan-ecolodge"
+  ]
+ },
+ {
+  "id": "F007",
+  "query": "glass bottom boat",
+  "lang": "en",
+  "relevant": [
+   "glass-boat"
+  ]
+ },
+ {
+  "id": "F008",
+  "query": "kayak or parasailing",
+  "lang": "en",
+  "relevant": [
+   "tala-bay"
+  ]
+ },
+ {
+  "id": "F009",
+  "query": "pottery class",
+  "lang": "en",
+  "relevant": [
+   "gilgamesh-arts",
+   "petra-pottery",
+   "iraq-al-amir-coop"
+  ]
+ },
+ {
+  "id": "F010",
+  "query": "which place has the best view of palestine",
+  "lang": "en",
+  "relevant": [
+   "mount-nebo",
+   "umm-qais",
+   "deadsea-panorama",
+   "salt-old-town",
+   "mukawir"
+  ]
+ },
+ {
+  "id": "F011",
+  "query": "gift made of olive oil",
+  "lang": "en",
+  "relevant": [
+   "soap-house",
+   "iraq-al-amir-coop"
+  ]
+ },
+ {
+  "id": "F012",
+  "query": "desert in one day from aqaba",
+  "lang": "en",
+  "relevant": [
+   "rum-jeep",
+   "t-aqaba-rum"
+  ]
+ },
+ {
+  "id": "F013",
+  "query": "is tap to pay common or bring cash",
+  "lang": "en",
+  "relevant": [
+   "g-money"
+  ]
+ },
+ {
+  "id": "F014",
+  "query": "we are two girls is it ok",
+  "lang": "en",
+  "relevant": [
+   "g-women",
+   "g-safety"
+  ]
+ },
+ {
+  "id": "F015",
+  "query": "heavy rain tomorrow can we do mujib",
+  "lang": "en",
+  "relevant": [
+   "g-floods",
+   "mujib-siq"
+  ]
+ },
+ {
+  "id": "F016",
+  "query": "last bus back from jerash",
+  "lang": "en",
+  "relevant": [
+   "t-amman-jerash"
+  ]
+ },
+ {
+  "id": "F017",
+  "query": "shrine of aaron",
+  "lang": "en",
+  "relevant": [
+   "jabal-haroun"
+  ]
+ },
+ {
+  "id": "F018",
+  "query": "petra when it is dark",
+  "lang": "en",
+  "relevant": [
+   "petra-by-night"
+  ]
+ },
+ {
+  "id": "F019",
+  "query": "desert lake castle far east",
+  "lang": "en",
+  "relevant": [
+   "qasr-burqu"
+  ]
+ },
+ {
+  "id": "F020",
+  "query": "art and coffee neighbourhood",
+  "lang": "en",
+  "relevant": [
+   "weibdeh",
+   "darat-al-funun",
+   "rumi-cafe"
+  ]
+ },
+ {
+  "id": "F021",
+  "query": "سوق للحرف يوم الجمعة",
+  "lang": "ar",
+  "relevant": [
+   "souk-jara"
+  ]
+ },
+ {
+  "id": "F022",
+  "query": "وين اشوف حيوان المها",
+  "lang": "ar",
+  "relevant": [
+   "shaumari"
+  ]
+ },
+ {
+  "id": "F023",
+  "query": "كيف بصير السفر من البترا لرم",
+  "lang": "ar",
+  "relevant": [
+   "t-petra-rum"
+  ]
+ },
+ {
+  "id": "F024",
+  "query": "قطار الحجاز القديم",
+  "lang": "ar",
+  "relevant": [
+   "hejaz-railway"
+  ]
+ },
+ {
+  "id": "F025",
+  "query": "اشي للاولاد بالشمال غير الاثار",
+  "lang": "ar",
+  "relevant": [
+   "ajloun-cable-car",
+   "ajloun-forest",
+   "orjan-trail"
+  ]
+ },
+ {
+  "id": "F026",
+  "query": "مكان بطل على فلسطين",
+  "lang": "ar",
+  "relevant": [
+   "mount-nebo",
+   "umm-qais",
+   "deadsea-panorama",
+   "salt-old-town",
+   "mukawir"
+  ]
+ },
+ {
+  "id": "F027",
+  "query": "وين قصر النبي سليمان او هرقل بعمان",
+  "lang": "ar",
+  "relevant": [
+   "amman-citadel"
+  ]
+ },
+ {
+  "id": "F028",
+  "query": "حمام تركي او مي معدنية",
+  "lang": "ar",
+  "relevant": [
+   "main-hot-springs",
+   "afra-springs"
+  ]
+ },
+ {
+  "id": "F029",
+  "query": "بدي اغوص واخد شهادة",
+  "lang": "ar",
+  "relevant": [
+   "cedar-pride"
+  ]
+ },
+ {
+  "id": "F030",
+  "query": "فندق بيئي بعيد عن الكهربا",
+  "lang": "ar",
+  "relevant": [
+   "feynan-ecolodge"
+  ]
+ },
+ {
+  "id": "F031",
+  "query": "وادي ملون قريب من البحر الميت",
+  "lang": "ar",
+  "relevant": [
+   "wadi-numeira",
+   "mujib-siq"
+  ]
+ },
+ {
+  "id": "F032",
+  "query": "الاردن برمضان شو الوضع",
+  "lang": "ar",
+  "relevant": [
+   "g-ramadan"
+  ]
+ },
+ {
+  "id": "F033",
+  "query": "معي كرسي متحرك",
+  "lang": "ar",
+  "relevant": [
+   "g-access"
+  ]
+ },
+ {
+  "id": "F034",
+  "query": "مطعم باطلالة بالشمال",
+  "lang": "ar",
+  "relevant": [
+   "umm-qais-resthouse",
+   "food-ajloun-reserve-rooftop"
+  ]
+ },
+ {
+  "id": "F035",
+  "query": "كيف اروح عالقصور الصحراوية",
+  "lang": "ar",
+  "relevant": [
+   "t-east"
+  ]
+ },
+ {
+  "id": "F036",
+  "query": "سمك مشوي وصيادية",
+  "lang": "ar",
+  "relevant": [
+   "aqaba-fish-market",
+   "food-captains"
+  ]
+ },
+ {
+  "id": "F037",
+  "query": "كهف اصحاب الكهف",
+  "lang": "ar",
+  "relevant": [
+   "seven-sleepers"
+  ]
+ },
+ {
+  "id": "F038",
+  "query": "احلى طريق سياحي بالسيارة",
+  "lang": "ar",
+  "relevant": [
+   "kings-highway"
+  ]
+ },
+ {
+  "id": "F039",
+  "query": "متحف فيه مخطوطات",
+  "lang": "ar",
+  "relevant": [
+   "jordan-museum"
+  ]
+ },
+ {
+  "id": "F040",
+  "query": "عيد ميلاد وكنايس قرب عمان",
+  "lang": "ar",
+  "relevant": [
+   "fuheis"
+  ]
+ }
+]

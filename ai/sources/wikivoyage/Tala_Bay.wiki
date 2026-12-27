@@ -1,0 +1,151 @@
+{{pagebanner|Aqaba WV banner.jpg|unesco_whs=yes}}
+
+'''Tala Bay''' is a resort town on the [[Red Sea]] in [[Jordan]], 15km south of [[Aqaba]]. The waters make up the {{UNESCO}} Aqaba Marine Reserve.
+
+==Understand==
+Tala Bay is a fairly new development and consists entirely of holiday apartments and upscale hotels, built around a large marina. It's too expensive for most locals, so occupants tend to be foreign tourists.
+
+Compared to Aqaba, a stay in Tala Bay is likely to be quieter and more relaxing. The flip side is that you'll pay tourist prices for everything and miss out on some of the local flavor.
+
+==Get in==
+{{seealso|Aqaba#Get in}}
+===By taxi===
+From the centre of Aqaba, a taxi will cost around 10-15JD, from the airport expect to pay 25JD. Per kilometre this is expensive for Jordan, but taxi drivers will assume (probably correctly) that you can afford to pay the "tourist price".
+
+===By boat===
+If you happen to own a yacht, you're in luck: the {{marker|type=go|name=Tala Bay Marina|lat=29.408993601002965|long=34.97899201795539}} is fully equipped for border formalities. If not, you'll have to go to Aqaba, as there are no ferry services.
+
+==Get around==
+Tala Bay is around 1km end-to-end, so on foot.
+
+If you're walking to or from the Mövenpick hotel at the southern end of Tala Bay, Google Maps will send you along the highway. This isn't necessary; just cross on the beach instead. When heading into the Mövenpick, a security guard stationed on the beach might check that you're staying at the hotel and not smuggling in any alcohol.
+
+==See==
+
+==Do==
+===Go diving===
+{{seealso|Aqaba#Scuba diving}} for details of other dive centers in the area.
+
+====Within Tala Bay====
+* {{do
+| name=Sinai Divers Aqaba | alt= | url=http://sinaidiversaqaba.com | email=sdaqaba@sinaidivers.com
+| address= | lat=29.40541158662778 | long=34.976361866293935 | directions=located within the Mövenpick resort
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=
+| content=Dive center with shore dives to a coral reef, as well as daily boat dives to sites along the coast towards Aqaba. Full range of courses available including technical diving. Very convenient if staying at the Mövenpick as it's located on the hotel's beach.
+}}
+* {{do | name=Deep Blue Dive Center | alt= | url=http://deepbluedivecenter.com | email= | address= | lat=29.412042659950718 | long=34.97840652177371 | directions= | phone= | tollfree= | fax= | hours= | price= | lastedit= | content=
+}} {{Dead link|date=November 2026 |bot=InternetArchiveBot }}
+====Outside Tala Bay====
+These dive centers are nearby but not within walking distance of Tala Bay. Some dive centers offer pick up from your hotel, if not then you'll need to take a taxi.
+* {{do
+| name=Arab Divers | alt= | url=https://www.arabdivers.jo/ | email=go@arabdivers.jo
+| address=South Beach Road | lat=29.427558 | long=34.981636 | directions=South Of Aqaba
+| phone=+962 7964 120 32 | tollfree=
+| hours=24/7 | price=1/2 day shore (1 dive) 30 JD;  1 day shore (2 dives) 40 JD;  2 days shore (4 dives) 76 JD;  3 days shore (6 dives) 108 JD;  4 days shore (8 dives) 136 JD; 5 days shore (10 dives) 160 JD
+| lastedit=2019-05-11
+| content=Established and well known dive centre, with air conditioned bungalow accommodation on site (40/50/65 JD for Single/Double/Triple, good discounts on offer when taking a dive package as well). Breakfast included, free wifi in public areas, on site pool and shuttle bus down to the beach (5 min). Many dives on offer, including technical dives to the Taiyong and some deeper reefs, as well as beginner-friendly coral garden dives. Also run an active litter clean up programme on the reefs. PADI training available from Open Water to Divemaster and technical courses. Dive packages include air fills, tanks and weights. Nitrox and Trimix available. Full kit hire and boat dives available, though almost all dives can be done from shore.
+}}
+
+* {{do | name=Red Sea Dive Center | url=http://www.aqabascubadiving.com | email=info@aqabascubadiving.com | address=South Beach Road | lat=29.426999 | long=34.982048 | directions=south of Aqaba | phone=+962 3 2022323 | tollfree= | fax=+962 (3) 202 2323 | hours=24 | price=40&nbsp;JD for introduction dive, 50&nbsp;JD for 2 dives | content=}} {{Dead link|date=November 2026 |bot=InternetArchiveBot }}
+
+===Watersports===
+* {{do
+| name=Sea Jet Water Sports | alt= | url=https://www.facebook.com/Sea-jet-water-sport-1471367896498938/ | email=
+| address= | lat=29.406891393850238 | long=34.97667162939822 | directions=located on the jetty just north of the Movenpick hotel
+| phone= | tollfree=
+| hours= | price=
+| wikidata=
+| lastedit=2021-10-03
+| content=Jet skis, parasailing, inflatables and other similar activities. Good for kids, a little expensive.
+}}
+
+===Boat rides===
+* {{do | name=Neptune Submarine Boat | alt= | url=https://neptune-submarine-boat.business.site/ | email= | address= | lat=29.408446812120154 | long=34.97935903139899 | directions=trips leave from the southern end of the Marina | phone= | tollfree= | hours= | price= | wikidata= | lastedit=2021-10-03 | content=Semi-submerged boat with windows looking out underwater. Good if you want to see the wonders of the Red Sea but don't fancy diving.
+}} {{Dead link|date=November 2026 |bot=InternetArchiveBot }}
+
+==Buy==
+* {{buy
+| name=Marina Market | alt= | url= | email=
+| address= | lat=29.408027693207103 | long=34.978785261361196 | directions=
+| phone= | tollfree=
+| hours= | price=
+| wikidata=
+| lastedit=2021-10-03
+| content=Tala Bay's only supermarket. Small but well-stocked. Expensive by Jordanian standards. Has an ATM outside.
+}}
+
+==Eat==
+===Around the Marina===
+Along the southern edge of the Marina there are 3 restaurants, all with fairly similar menus. Expect to pay around 8-12JD for a main course, and 6JD for a cocktail.
+* {{eat
+| name=DeSoto | alt= | url= | email=
+| address= | lat=29.408359957886123 | long=34.978607342595396 | directions=
+| phone= | tollfree=
+| hours= | price=
+| wikidata=
+| lastedit=2021-10-03
+| content=Pizza, pasta, grills and local specialties, plus a wide range of reasonably-priced cocktails. Generous portions, service can be a little slow.
+}}
+* {{eat
+| name=Suzana | alt= | url= | email=
+| address= | lat=29.40841010522547 | long=34.97841025094104 | directions=
+| phone= | tollfree=
+| hours= | price=
+| wikidata=
+| lastedit=2021-10-03
+| content=Sandwiches and grills, as well as pizza and pasta.
+}}
+* {{eat
+| name=Sea Bass Resto Bar | alt= | url= | email=
+| address= | lat=29.40822856977529 | long=34.97955839543285 | directions=
+| phone= | tollfree=
+| hours= | price=
+| wikidata=
+| lastedit=2021-10-03
+| content=Nautical-themed restaurant. Specializes in fish, but also serves a similar range of dishes to the above restaurants.
+}}
+
+===In the hotels===
+* {{eat | name=Casalingo | alt= | url=https://www.movenpick.com/en/middle-east/jordan/aqaba/resort-aqaba-tala-bay/restaurants/restaurants/casalingo-restaurant/ | email= | address= | lat=29.405687839118244 | long=34.977838163851985 | directions=located in the Mövenpick hotel | phone= | tollfree= | hours= | price= | wikidata= | lastedit=2021-10-03 | content=High-class Italian dining. Expensive but worth the money. Featuresa live cooking counter and wood-fired pizza oven. Guests can dine on the terrace or in the air-conditioned restaurant.
+}} {{Dead link|date=November 2026 |bot=InternetArchiveBot }}
+
+==Drink==
+All the hotels have bars, expect to pay fairly high prices.
+
+* {{drink | name=C4 Shots | alt= | url=https://talabay.net/c4-shots-sports-lounge/ | email= | address= | lat=29.410379978506114 | long=34.97888543890997 | directions=northern side of the Marina | phone= | tollfree= | hours= | price= | wikidata= | lastedit=2021-10-03 | content=Sports bar, also serves some food.
+}} {{Dead link|date=November 2026 |bot=InternetArchiveBot }}
+
+==Sleep==
+* {{sleep
+| name=Arab Divers Bed & Breakfast | alt= | url=https://www.arabdivers.jo | email=go@arabdivers.jo
+| address= | lat=29.427558 | long=34.981636 | directions=11 km from Aqaba city centre along South Beach. A few km north of Tala Bay itself.
+| phone=+962 3 203 1808 | tollfree= | fax=+962 3 203 1808
+| checkin=14:00-22:00  | checkout=08:00-12:00  | price=
+| content=TVs in rooms, free Wi-Fi, deep and shallow pool, full diving equipment available including PADI courses. Extremely relaxed, chill out spaces and loungers by pool, 800 m from the beach and chilled atmosphere. Extremely good value for money, but expect basic room provisions. It is a drive out of town, really quiet, great escape from bustle of Aqaba city. Shipwreck to dive at and corals.
+}}
+* {{sleep
+| name=Mövenpick Resort & Spa Tala Bay Aqaba | url=http://www.movenpick.com/en/middle-east/jordan/aqaba/resort-aqaba-tala-bay/overview/ | email=resort.aqaba.talabay@moevenpick.com
+| address=South Beach Road - Tala Bay Area |  lat=29.405386 | long=34.978438 | directions=
+| phone=+962 3 209 0300 | tollfree= | fax=+962 3 209 0301
+| hours= | price=From 150&nbsp;JD
+| checkin=15:00 | checkout=12:00
+| content=302 rooms, including 145 family rooms, various suites and two Grand Suites all share a modern design and light-coloured furnishings. All rooms have air-conditioning, TV, coffee and tea making facilities, direct dial phone/voice-mail, wireless LAN throughout the resort as well as hairdryer, 24-hour room service, in-room safe box. Superior rooms and suites allow for added comfort. Non-smoking rooms and rooms for the physically challenged are also available upon request. A special benefit is the free minibar, available in all rooms. It has a contemporary Mediterranean decoration, with [http://www.moevenpick-hotels.com/en/pub/your_hotels/worldmap/tala_bay_aqaba/sports__leisure/zaraspa.cfm Zara Spa] offers a sauna, steam room, hydro pool with skylight and spa facilities. Included is an "ice fountain" designed to stimulate circulation and tighten the skin. A variety of fragrances and coloured lighting effects are available for showers and also supposedly designed to increase blood circulation. A hair salon, a nail studio and a shop with a variety of beauty care products are also on premises. Casalingo Italian restaurant (see ''Eat'' above) is worth a visit, the other restaurants on site serve standard hotel fare.}}
+
+==Connect==
+Free wifi is available throughout Tala Bay, but is often slow. Cellular coverage is very good.
+
+==Stay safe==
+Watch out for '''venomous fish''' if swimming or snorkelling. The sea around Tala Bay is home to stonefish, lionfish and various other creatures that are best viewed from a distance. Consider wearing sandals when you go in the water.
+
+==Go next==
+[[Aqaba]] is worth a visit, although you can easily see all the sights in a day.
+
+[[Wadi Rum]] is a spectacularly scenic desert valley that is around 1h15 from Tala Bay. In summer, trips tend to depart around 3pm to avoid the worst of the desert heat; this leaves the morning free to lounge on the beach.
+
+[[Petra]] is around 2 hours' drive. A pre-booked taxi will cost around 120JD return, perhaps slightly higher if booked through your hotel.
+
+{{IsPartOf|Southern Desert (Jordan)}}
+{{outlinecity}}
+{{geo|29.40842|34.97918|zoom=13}}

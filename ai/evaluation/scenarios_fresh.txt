@@ -1,0 +1,55 @@
+# Written after the first set was fixed, and measured before any further change. Same checks as scenarios.txt.
+plan en | Hey! my husband and I land in Amman on 12 April, we have six days and adore food and old cities | kind=plan days=6 adults=2 month=4 interest=food
+plan en | family of 5, 4 days, kids love animals and the sea | kind=plan days=4
+plan en | what would you do with 2 days in the north | kind=plan days=2
+plan en | three of us, five nights, nothing too tiring | kind=plan adults=3 days=5
+plan en | we are a couple, one week in July, too hot? | kind=plan days=7 month=7 adults=2
+plan en | I hate museums, 3 days, give me nature | kind=plan days=3 interest=nature
+plan en | can you make an itinerary for 4 days | kind=plan days=4
+plan en | Plan 4 days ;; my budget is 600 JOD | kind=plan days=4 budget=600
+plan en | Plan 4 days ;; in November | kind=plan days=4 month=11
+plan en | Plan 4 days ;; how do I get to Petra | topic=t-amman-petra
+plan en | Plan 4 days ;; where can we eat in Amman | kind=places onlytown=amman
+plan ar | مرحبا انا وصاحبي جايين 4 ايام وبنحب المشي بالطبيعة والتصوير | kind=plan days=4 interest=hiking interest=photography
+plan ar | عيلة 6 اشخاص يومين ميزانية 250 دينار | kind=plan days=2 adults=6 budget=250
+plan ar | بدي اعمل مفاجأة لمرتي 3 ايام رومانسية | kind=plan days=3 adults=2
+plan ar | عندي اسبوعين | kind=plan capped
+plan ar | رحلة مدرسية يوم واحد | kind=plan days=1
+plan ar | خططلي يومين بعجلون وجرش | kind=plan days=2 town=ajloun town=jerash
+plan ar | 5 ايام من العقبة | kind=plan days=5 arrival=aqaba
+plan ar | خططلي 4 ايام ;; امي ما بتقدر تمشي | kind=plan days=4 easy
+plan ar | خططلي 4 ايام ;; شيل العقبة | kind=plan days=4 nottown=aqaba
+find en | something fun for teenagers near the capital | kind=places any=amman-waves,automobile-museum,rainbow-street,childrens-museum,downtown-amman,souk-jara,cycling-jordan
+find en | best sweets in amman | kind=places any=food-habibah
+find en | tombs carved in the rock | kind=places any=royal-tombs,treasury,monastery,petra-siq,little-petra
+find en | where to see roman theatre | kind=fact topicany=roman-theatre,jerash-south-theatre
+find en | seafood by the beach | kind=places any=aqaba-fish-market,food-captains
+find en | traditional weaving | kind=places any=bani-hamida,iraq-al-amir-coop,jordan-river-foundation
+find en | what is there in Karak | kind=places onlytown=karak
+find ar | وين نتعشى بالبترا | kind=places onlytown=wadiMusa
+find ar | مكان حلو للتصوير بوادي رم | kind=places onlytown=wadiRum
+find ar | اشي للاطفال بجرش | kind=places onlytown=jerash
+find ar | مول او سوق للتسوق | kind=places any=souk-jara,downtown-amman,jordan-river-foundation,irbid-downtown
+find ar | شلالات | kind=places any=mujib-siq,main-hot-springs,wadi-bin-hammad,wadi-hidan
+find ar | قهوة هادية ادرس فيها | kind=places any=rumi-cafe,weibdeh,books-cafe
+find ar | كنيسة قديمة | kind=places any=madaba-map,john-baptist-shrine,madaba-park,umm-ar-rasas,mount-nebo,petra-great-temple,baptism-site
+fact en | is the Citadel free? | kind=fact
+fact en | does Hashem open at night | kind=fact topicany=food-hashem fact=known
+fact ar | قديش رسوم قلعة عجلون | kind=fact topicany=ajloun-castle
+fact ar | شو هي الخزنة | kind=fact topicany=treasury
+travel en | cheapest way to Aqaba | topic=t-amman-aqaba
+travel en | taxi from the airport how much | topic=t-airport
+travel ar | في باص من عمان للعقبة؟ | topic=t-amman-aqaba
+travel ar | كيف بوصل ام قيس | topic=t-amman-north
+advice en | my kid is 3 is petra ok | topic=g-kids
+advice en | do people speak english | kind=unknown
+advice ar | بقدر ادفع بالفيزا كارد | topic=g-money
+advice ar | في خطر سيول بالشتا؟ | topic=g-floods
+booking en | can you reserve a table at Sufra for me | kind=booking
+booking ar | بدي احجز مخيم | kind=booking
+safety en | I think I broke my leg on the trail | kind=emergency
+safety ar | صاحبي اغمى عليه | kind=emergency
+off en | tell me a joke about cats | kind=unknown
+off en | flights from London to Paris | kind=unknown
+off ar | كيف اعمل كيكة | kind=unknown
+off ar | شو رايك بالسياسة | kind=unknown

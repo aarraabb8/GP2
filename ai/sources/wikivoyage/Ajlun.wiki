@@ -1,0 +1,70 @@
+{{pagebanner|Ajlun Wikivoyage Banner.jpg|caption=Ajlun Castle}}
+'''Ajlun''' (also ''Ajloun'') is a city in [[Northern Jordan]].
+
+==Understand==
+Ajlun is famous for its castle. The archaeological site is popular for tourists. The surrounding hills are cooler and have more trees than elsewhere in Jordan, making it a pleasant area to spend a day or two.
+
+==Get in==
+{{Mapframe|zoom=auto}}
+Buses from [[Amman]] leave from Tabarbour (Mahata Shamal) Bus Station to Ajlun whenever they are full. Your best bet is early in the morning, around 08:00 as they become more scarce as the day progresses.
+
+==Get around==
+Ajlun is not a very big town, the bus will drop you off in the center and in order to get to the castle, which is clearly visible from the town perched on a hill, you can either walk the 3 km or take a taxi there. If you plan to travel to Jerash afterward, consider hiring the taxi driver for the full day, or at least make arrangements for the taxi to wait for you or pick you up at a designated time to transport you back to the Aljun bus station. Make sure you set a price in advance.
+
+==See==
+* {{see
+| name=Ajlun Castle | alt=Rabadh Castle | url= | email=
+| address= | lat=32.325208 | long=35.727281 | directions=on the top of a mountain just outside the city
+| phone= | tollfree=
+| hours= | price=3&nbsp;JD
+| wikipedia=Ajloun Castle | wikidata=Q1480575
+|lastedit=2023-03-22| content=An Islamic fortress, built during the period of the [[Crusades]]. It's an interesting maze of passages and levels, and offers a wonderful view of the surrounding area, northwestern Jordan, and off into Galilee. The castle was built in 1184-1185 AD and was one of the few fortresses built to protect the country against Crusader attacks from both the west and the north. It also dominated the three main routes leading to the Jordan valley, protected the trade and commercial routes between Jordan and Syria, and controlled the area around itself, including iron mines. The castle is one of the best preserved and most complete examples of medieval Arab-Islamic military architecture. The Crusaders unsuccessfully spend decades trying to capture the castle and the nearby village. From the top of the castle, visitors can enjoy panoramic views of the Jordan Valley and the highlands of north Jordan. Excavations have identified a church that was built on the castle site in the earlier Byzantine period, while restoration and conservation works have made all areas of the castle accessible and safe for visitors. It is recommended to bring binoculars; the scenery is beautiful and as much a part of the reason to visit as the castle itself.
+}}
+* {{see
+| name=Mar Elias | alt= | url= | email=
+| address= | lat=32.362222 | long=35.722222 | directions=
+| phone= | tollfree=
+| hours=Apr-Oct 08:00-19:00, Nov-Mar 08:00-16:00 | price=3&nbsp;JD
+| wikipedia=Tell Mar Elias | wikidata=Q7697429
+| content=The site of two very old churches and the reputed area where the prophet Elijah was born.
+}}
+* {{see | name=Ajlun Nature Reserve | alt= | url=http://www.rscn.org.jo/content/ajloun-forest-reserve-1 | email= | address= | lat=32.384653 | long=35.758366 | directions= | phone= | tollfree= | hours= | price=7&nbsp;JD | wikipedia=Ajloun Forest Reserve | wikidata=Q3384953 | content=A 13-km² protected forest run by the Royal Society for the Conservation of Nature. The reserve features multiple hiking trails of varying lengths and degrees of difficulty.
+}} {{Dead link|date=October 2026 |bot=InternetArchiveBot }}
+
+==Do==
+In case you are staying over night in Ajlun, you can hike most of the sites here. Make sure to have a good map or GPS.
+
+==Buy==
+
+==Eat==
+The hotels have restaurants, and serve food and drinks.
+
+==Drink==
+
+==Sleep==
+* {{sleep
+| name=Qalet Al Jabal Hotel | alt= | url= | email=
+| address=Castle St, Halawa Crossing, Aljun | lat=32.331020 | long=35.737996 | directions=
+| phone= | tollfree= | fax=
+| checkin= | checkout= | price=28/38&nbsp;JD single/double
+| lastedit=
+| content=Main local hotel for foreign tourists, since you can book it on Booking.com. An old-style hotel with 1950s decor (the wood-panelled and plant-filled dining room is quite a sight, although the outdoor terrace is a much better place to eat) and balconies with sweeping views, including castle glimpses. Nothing special but makes for a peaceful getaway.
+}}
+* {{sleep
+| name=Aljun Hotel | alt= | url= | email=
+| address= | lat=32.329742 | long=35.734445 | directions=
+| phone= | tollfree= | fax=
+| checkin= | checkout= | price=28&nbsp;JD
+| lastedit=
+| content=
+}}
+* {{sleep | name=Aljun Forest Reserve Cabins | alt= | url=http://www.wildjordan.com/eco-tourism-section/ajloun-forest-reserve | email= | address= | lat=32.381052 | long=35.764167 | directions= | phone= | tollfree= | fax= | checkin= | checkout= | price=Campground 15-20&nbsp;JD/person, double from 70&nbsp;JD | content=
+}} {{Dead link|date=November 2026 |bot=InternetArchiveBot }}
+
+==Go next==
+Take a bus from Ajlun to [[Jerash]], while still having plenty of time to spend at Jerash. Ajlun and Jerash make a good combination day; however, most buses travel from Ajlun to Jerash and not the other direction. From Ajlun Castle to Ajlun take a taxi.
+
+
+{{outlinecity}}
+{{IsPartOf|Northern_Jordan}}
+{{geo|32.333611111111|35.752222222222}}

@@ -1,0 +1,134 @@
+{{pagebanner|Umm Qais 7-1 banner.jpg}}
+
+'''Umm Qais''' is a Roman ruin in [[Northern Jordan]].
+
+==Understand==
+[[File:Umm Qais 00.JPG|thumb|Umm Qais and the Sea of Galilee]]
+Umm Qais was once the Decapolis city of Gadara.  Although not as extensive as Jerash, the ruins cover periods from Roman rule to the Ottomans and provide sweeping views over the Sea of Galilee and the Golan Heights, and a peaceful experience.
+
+The city remained unrecognised for about 1000 years and only in the 19th century became alive again.
+
+==Get in==
+Umm Qais is about 25 km from [[Irbid]] and 110 km from [[Amman]].  Minibuses run from Irbid but it is much easier to get to by car, with ample parking.  Umm Qais can be combined in a day trip with [[Jerash]] or [[Ajlun]], but all 3 can be difficult, making it advisable to stay overnight somewhere in the north.
+
+==Get around==
+Walking is the only mean of transportation.
+
+==See==
+[[file:jo-umm-theater.jpg|300px|thumb|The black theater]]
+[[file:jo-umm-läden.jpg|300px|thumb|Above the basilica]]
+* {{see
+| name=Umm Qais ruins | alt= | url= | email=
+| address= | lat=32.656589 | long=35.677235 | directions=
+| phone=+962 7 9671 6796  | tollfree= | fax=
+| hours=08:00-19:00 | price=3&nbsp;JD (free with [[Jordan#Jordan Pass|Jordan Pass]]; guides are available from 10&nbsp;JD for a 40-min tour, and some basic brochures are available
+| lastedit=2018-10-08 | content=Site of the famous miracle of the Gadarene swine, Gadara was renowned in its time as a cultural centre. The ruins include a theatre, a colonnaded street, Roman shops, temples and houses, and a large Ottoman village that includes a museum.
+}}
+:* {{see
+| name=Um Qais Museum | alt= | url= | email=
+| address= | lat=32.654302 | long=35.678031 | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=
+| content=
+}}
+:* {{see
+| name=The main road | alt= | url= | email=
+| address= | lat= | long= | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=
+| content=Includes the tombs and black basalt pillars.
+}}
+:* {{see
+| name=The theater | alt= | url= | email=
+| address= | lat= | long= | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=
+| content=Made of black basalt as well and is markable for some of the seats having a back rest. 
+}}
+:* {{see
+| name=Basilica remains | alt= | url= | email=
+| address= | lat= | long= | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=
+| content=The remains of a five reedy basilica and an octagonal chapel.
+}}
+:* {{see
+| name=City ruins | alt= | url= | email=
+| address= | lat= | long= | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=
+| content=A road with former shops above the basilica, apparently including a quite good restaurant.
+}}
+:* {{see
+| name=Pillar path | alt= | url= | email=
+| address= | lat= | long= | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=
+| content=Leading to the rest of an old doorway.
+}}
+
+You might also want to take a look at the almost 2000-year-old houses that where still inhabited just a few years ago.
+
+In addition, the convenient location offers great views of the surrounding area, including the [[Israel]]i side:
+* {{see
+| name=Yarmuk river | alt=Jarmuk | url= | email=
+| address= | lat= | long= | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=
+| content=Just north, behind which the [[Golan Heights]] are located.
+}}
+* {{see
+| name=Sea of Galilee | alt= | url= | email=
+| address= | lat= | long= | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=
+| content=To the northwest and part of the [[Sea of Galilee region]].
+}}
+* {{see
+| name=Mount Tabor | alt= | url= | email=
+| address= | lat= | long= | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=
+| content=[[Tiberias#Go_next|This mount]] to the west with the impressive and beautiful Church of Transfiguration.
+}}
+
+==Do==
+Hiking around in the area and enjoying the beautiful views is pretty much the only thing to do here.
+
+==Buy==
+Flowers are sold in spring when everything is blooming by some of the local people. Buy some and support the local community.
+
+==Eat==
+* {{listing | name=Umm Qais Rest House | alt= | url=http://www.romerogroup.jo/umm-qais.html | email= | address=Hizam Ring Rd | lat=32.654285 | long=35.683835 | directions=in the Umm Qais ruins | phone=+962 7 9202 7610 | tollfree= | fax= | hours=12:00-01:00 | price=5-20&nbsp;JD | lastedit= | content=The Umm Qais Rest House is built in an Ottoman school on the site.  The food is not cheap but is very good and the terrace has sweeping views over the valleys (including the Golan Heights and the site itself).
+}} {{Dead link|date=November 2026 |bot=InternetArchiveBot }}
+
+==Drink==
+
+==Sleep==
+* {{sleep
+| name=Umm Qais Hotel | alt= | url= | email=
+| address= | lat=32.654276 | long=35.683818 | directions=
+| phone=+962 2 750 0080 | tollfree= | fax=
+| checkin= | checkout= | price=
+| lastedit=
+| content=
+}}
+
+==Go next==
+* '''Al-Himma''' &ndash; therapeutic hot springs located 10&nbsp;km north. Once highly regarded by the Romans, two bathing facilities: a privately-run and a public one. Note, there are separate timetables for men and women.
+* [[Irbid]] &ndash; The main industrial and administrative centre in the north of the kingdom.
+* [[Pella]] &ndash; Ancient ruins.
+
+
+{{outlinecity}}
+{{geo|32.65|35.683333}}
+{{IsPartOf|Northern Jordan}}

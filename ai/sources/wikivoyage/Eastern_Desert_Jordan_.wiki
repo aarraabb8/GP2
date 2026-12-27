@@ -1,0 +1,51 @@
+{{pagebanner|Qasr amra banner.JPG|unesco=yes}}
+
+: ''For the Eastern Desert of Egypt, see [[Red Sea Coast]]''
+
+The '''Eastern Desert''' is a region of [[Jordan]], mostly visited for the '''Desert Castles''' scattered over the territory.
+
+== Cities ==
+{{Mapframe|31.83|36.81|zoom=7}}
+* {{Marker|type=city|name=[[Azraq]]|wikidata=Q2426928}} &mdash; oasis in the desert, an illustration of how water brings life even at places like a desert
+* {{Marker|type=city|name=[[Al Ruwayshid]]| wikidata=Q4117067}} &mdash; the eastern-most settlement in the country survives on agriculture and cross-border smuggling 
+* {{Marker|type=city|name=[[Safawi]] | wikidata=Q7398417}} &mdash; nearby are many ancient monasteries, including the monk's hermitage in Bahira
+* {{Marker|type=city|name=[[Mafraq]]|wikidata=Q2426928}} &mdash; a city 60 km north of Amman, close to the Syrian border
+
+== Other destinations ==
+[[File:Wadi_Dahek.jpg|thumb|This shows some stone formations in Wadi Dahek. It is a bit like Wadi Rum in white.]]
+* {{Marker|type=vicinity|name=[[Qasr Amra]]|wikidata=Q499517}} &mdash; archaeological site and [[UNESCO world heritage site]]
+*{{marker|type=vicinity|name=Wadi Dahek (The White Desert)|lat=31.58883|long=37.11751}} &mdash; A stunning, small part of the desert that is made of white stones. Shark teeth can be found here in a gray stripe in the rock. It has impressive stone formations.
+* {{Marker|type=vicinity|name=Umm Al-Jimāl |wikidata=Q3107493}} &mdash; Ruins of several cities from different periods including Byzantine and Roman, listed as a {{UNESCO}}
+
+==Understand==
+
+Badiya, the desert, is the largest part of Jordan's land area, and positioned on a 900-meter-high plateau. The ground is mostly stoney, with black lava in the north eastern part with chalk and flint in the south. The valley of the Wadi Sirhan is a sand desert that begins east of [[Amman]] and continues in the direction of [[Saudi Arabia]]. Here you will also find the oasis of [[Azraq|Qa'a al Azraq]] about 150km east from Amman. In the surroundings of this oasis is the most interesting part of the desert for tourists.
+
+Very much part of Roman history, the '''Limes Arabicus''' bordered their Syrian province. On the Roman side agriculture was possible and on the desert side the nomadic people grazed their animals. The walls were built from stone and clay and secured by soldiers and castles.
+
+With the advent of Islamic-Arabian culture around 650 AD, the ruins of the Roman castles become hunting lodges for the local Umayyad people. One hundred years later the Umayyads relocated to Baghdad, the capital of [[Iraq]] today, and the cities and castles of Jordan were largely abandoned to the nomadic Bedouins who remained (they were so named after this region). Rainfall failed the following years and the lush irrigated lands became desert.
+
+==Get in==
+
+==Get around==
+
+==See==
+[[File:20100922 umaljamal44.jpg|thumb|Umm Al-Jimāl ]]
+===Itineraries===
+
+* The Jordanian [[Desert Castles]] are 5 castles spanning the [[Eastern Desert]]. These castles once acted as getaways for Kaliffs during the Omayyad Period
+
+==Do==
+
+==Eat==
+
+==Drink==
+
+==Stay safe==
+
+==Go next==
+
+{{IsPartOf|Jordan}}
+{{outlineregion}}
+
+{{geo|31.83|36.81|zoom=8}}

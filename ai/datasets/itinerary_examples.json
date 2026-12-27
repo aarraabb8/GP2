@@ -1,0 +1,1133 @@
+[
+ {
+  "message": "Plan 1 day in Amman for 2 adults who love history and food",
+  "days": [
+   {
+    "town": "Amman",
+    "drive_minutes": 0,
+    "items": [
+     {
+      "kind": "place",
+      "id": "amman-citadel",
+      "title": "Amman Citadel",
+      "start": "09:00",
+      "end": "10:30"
+     },
+     {
+      "kind": "place",
+      "id": "roman-theatre",
+      "title": "Roman Theatre",
+      "start": "11:00",
+      "end": "12:00"
+     },
+     {
+      "kind": "meal",
+      "id": "sufra",
+      "title": "Lunch · Sufra Restaurant",
+      "start": "12:30",
+      "end": "13:30"
+     },
+     {
+      "kind": "place",
+      "id": "salt-old-town",
+      "title": "As-Salt Old Town",
+      "start": "14:00",
+      "end": "17:45"
+     }
+    ]
+   }
+  ],
+  "warnings": [
+   "No bookable local trip matched your dates and needs; this plan is fully independent."
+  ]
+ },
+ {
+  "message": "Plan 3 days for a couple, history and photography",
+  "days": [
+   {
+    "town": "Amman",
+    "drive_minutes": 0,
+    "items": [
+     {
+      "kind": "place",
+      "id": "amman-citadel",
+      "title": "Amman Citadel",
+      "start": "09:00",
+      "end": "10:30"
+     },
+     {
+      "kind": "place",
+      "id": "roman-theatre",
+      "title": "Roman Theatre",
+      "start": "11:00",
+      "end": "12:00"
+     },
+     {
+      "kind": "meal",
+      "id": "sufra",
+      "title": "Lunch · Sufra Restaurant",
+      "start": "12:30",
+      "end": "13:30"
+     },
+     {
+      "kind": "place",
+      "id": "qusayr-amra",
+      "title": "Qusayr Amra",
+      "start": "14:00",
+      "end": "17:30"
+     }
+    ]
+   },
+   {
+    "town": "Madaba",
+    "drive_minutes": 32,
+    "items": [
+     {
+      "kind": "leg",
+      "id": "leg:amman>madaba",
+      "title": "Amman → Madaba",
+      "start": "08:00",
+      "end": "08:32"
+     },
+     {
+      "kind": "place",
+      "id": "madaba-map",
+      "title": "Madaba Mosaic Map · St George Church",
+      "start": "09:00",
+      "end": "09:45"
+     },
+     {
+      "kind": "place",
+      "id": "mount-nebo",
+      "title": "Mount Nebo",
+      "start": "10:15",
+      "end": "12:00"
+     },
+     {
+      "kind": "meal",
+      "id": "haret-jdoudna",
+      "title": "Lunch · Haret Jdoudna",
+      "start": "12:30",
+      "end": "13:30"
+     },
+     {
+      "kind": "place",
+      "id": "mukawir",
+      "title": "Mukawir (Machaerus)",
+      "start": "14:00",
+      "end": "17:00"
+     }
+    ]
+   },
+   {
+    "town": "Madaba",
+    "drive_minutes": 0,
+    "items": [
+     {
+      "kind": "place",
+      "id": "madaba-park",
+      "title": "Madaba Archaeological Park",
+      "start": "09:00",
+      "end": "10:00"
+     },
+     {
+      "kind": "place",
+      "id": "madaba-museum",
+      "title": "Madaba Archaeological Museum",
+      "start": "10:30",
+      "end": "11:15"
+     },
+     {
+      "kind": "place",
+      "id": "umm-ar-rasas",
+      "title": "Umm ar-Rasas",
+      "start": "11:45",
+      "end": "14:45"
+     },
+     {
+      "kind": "meal",
+      "id": "haret-jdoudna",
+      "title": "Lunch · Haret Jdoudna",
+      "start": "15:15",
+      "end": "16:15"
+     }
+    ]
+   }
+  ],
+  "warnings": [
+   "No bookable local trip matched your dates and needs; this plan is fully independent."
+  ]
+ },
+ {
+  "message": "Plan 5 days for 2 adults, we love hiking and nature, in April",
+  "days": [
+   {
+    "town": "Amman",
+    "drive_minutes": 0,
+    "items": [
+     {
+      "kind": "place",
+      "id": "amman-citadel",
+      "title": "Amman Citadel",
+      "start": "09:00",
+      "end": "10:30"
+     },
+     {
+      "kind": "place",
+      "id": "roman-theatre",
+      "title": "Roman Theatre",
+      "start": "11:00",
+      "end": "12:00"
+     },
+     {
+      "kind": "meal",
+      "id": "sufra",
+      "title": "Lunch · Sufra Restaurant",
+      "start": "12:30",
+      "end": "13:30"
+     },
+     {
+      "kind": "place",
+      "id": "rainbow-street",
+      "title": "Rainbow Street",
+      "start": "14:00",
+      "end": "15:30"
+     }
+    ]
+   },
+   {
+    "town": "Dead Sea (Sweimeh)",
+    "drive_minutes": 44,
+    "items": [
+     {
+      "kind": "leg",
+      "id": "leg:amman>deadSea",
+      "title": "Amman → Dead Sea (Sweimeh)",
+      "start": "08:00",
+      "end": "08:44"
+     },
+     {
+      "kind": "place",
+      "id": "deadsea-shore",
+      "title": "Dead Sea shore",
+      "start": "09:00",
+      "end": "12:00"
+     },
+     {
+      "kind": "place",
+      "id": "mujib-siq",
+      "title": "Wadi Mujib Siq",
+      "start": "12:30",
+      "end": "15:30"
+     },
+     {
+      "kind": "place",
+      "id": "deadsea-panorama",
+      "title": "Dead Sea Panorama",
+      "start": "16:00",
+      "end": "17:45"
+     }
+    ]
+   },
+   {
+    "town": "Ajloun",
+    "drive_minutes": 78,
+    "items": [
+     {
+      "kind": "leg",
+      "id": "leg:deadSea>ajloun",
+      "title": "Dead Sea (Sweimeh) → Ajloun",
+      "start": "08:00",
+      "end": "09:18"
+     },
+     {
+      "kind": "place",
+      "id": "ajloun-forest",
+      "title": "Ajloun Forest Reserve",
+      "start": "09:33",
+      "end": "12:33"
+     },
+     {
+      "kind": "meal",
+      "id": "ajloun-reserve-rooftop",
+      "title": "Lunch · Ajloun Forest Reserve rooftop restaurant (RSCN)",
+      "start": "13:03",
+      "end": "14:03"
+     },
+     {
+      "kind": "place",
+      "id": "rasoun-trail",
+      "title": "Rasoun Trail",
+      "start": "14:33",
+      "end": "18:03"
+     }
+    ]
+   },
+   {
+    "town": "Dana",
+    "drive_minutes": 206,
+    "items": [
+     {
+      "kind": "leg",
+      "id": "leg:ajloun>dana",
+      "title": "Ajloun → Dana",
+      "start": "08:00",
+      "end": "11:26"
+     },
+     {
+      "kind": "place",
+      "id": "dana-village",
+      "title": "Dana Village",
+      "start": "11:41",
+      "end": "14:11"
+     },
+     {
+      "kind": "meal",
+      "id": "dana-al-salam",
+      "title": "Lunch · Al Salam Restaurant",
+      "start": "14:41",
+      "end": "15:41"
+     },
+     {
+      "kind": "place",
+      "id": "rummana-trail",
+      "title": "Dana · Rummana Mountain Trail",
+      "start": "16:11",
+      "end": "18:11"
+     }
+    ]
+   },
+   {
+    "town": "Dana",
+    "drive_minutes": 0,
+    "items": [
+     {
+      "kind": "place",
+      "id": "white-dome-trail",
+      "title": "Dana · White Dome Trail",
+      "start": "09:00",
+      "end": "13:00"
+     },
+     {
+      "kind": "meal",
+      "id": "dana-al-salam",
+      "title": "Lunch · Al Salam Restaurant",
+      "start": "13:30",
+      "end": "14:30"
+     },
+     {
+      "kind": "place",
+      "id": "shobak-castle",
+      "title": "Shobak Castle",
+      "start": "15:00",
+      "end": "17:30"
+     }
+    ]
+   }
+  ],
+  "warnings": [
+   "No bookable local trip matched your dates and needs; this plan is fully independent."
+  ]
+ },
+ {
+  "message": "Plan 7 days for 2 adults with history, desert and beaches, budget 1200 JOD",
+  "days": [
+   {
+    "town": "Amman",
+    "drive_minutes": 0,
+    "items": [
+     {
+      "kind": "place",
+      "id": "amman-citadel",
+      "title": "Amman Citadel",
+      "start": "09:00",
+      "end": "10:30"
+     },
+     {
+      "kind": "place",
+      "id": "roman-theatre",
+      "title": "Roman Theatre",
+      "start": "11:00",
+      "end": "12:00"
+     },
+     {
+      "kind": "meal",
+      "id": "sufra",
+      "title": "Lunch · Sufra Restaurant",
+      "start": "12:30",
+      "end": "13:30"
+     },
+     {
+      "kind": "place",
+      "id": "qusayr-amra",
+      "title": "Qusayr Amra",
+      "start": "14:00",
+      "end": "17:30"
+     }
+    ]
+   },
+   {
+    "town": "Amman",
+    "drive_minutes": 0,
+    "items": [
+     {
+      "kind": "place",
+      "id": "qasr-kharana",
+      "title": "Qasr Kharana",
+      "start": "09:00",
+      "end": "12:00"
+     },
+     {
+      "kind": "meal",
+      "id": "habibah",
+      "title": "Lunch · Habibah Sweets (downtown)",
+      "start": "12:30",
+      "end": "13:30"
+     },
+     {
+      "kind": "place",
+      "id": "jordan-museum",
+      "title": "The Jordan Museum",
+      "start": "14:00",
+      "end": "16:00"
+     },
+     {
+      "kind": "place",
+      "id": "folklore-museum",
+      "title": "Jordan Folklore Museum",
+      "start": "16:30",
+      "end": "17:15"
+     }
+    ]
+   },
+   {
+    "town": "Madaba",
+    "drive_minutes": 32,
+    "items": [
+     {
+      "kind": "leg",
+      "id": "leg:amman>madaba",
+      "title": "Amman → Madaba",
+      "start": "08:00",
+      "end": "08:32"
+     },
+     {
+      "kind": "place",
+      "id": "madaba-map",
+      "title": "Madaba Mosaic Map · St George Church",
+      "start": "09:00",
+      "end": "09:45"
+     },
+     {
+      "kind": "place",
+      "id": "mount-nebo",
+      "title": "Mount Nebo",
+      "start": "10:15",
+      "end": "12:00"
+     },
+     {
+      "kind": "meal",
+      "id": "haret-jdoudna",
+      "title": "Lunch · Haret Jdoudna",
+      "start": "12:30",
+      "end": "13:30"
+     },
+     {
+      "kind": "place",
+      "id": "madaba-park",
+      "title": "Madaba Archaeological Park",
+      "start": "14:00",
+      "end": "15:00"
+     }
+    ]
+   },
+   {
+    "town": "Petra (Wadi Musa)",
+    "drive_minutes": 176,
+    "items": [
+     {
+      "kind": "leg",
+      "id": "leg:madaba>wadiMusa",
+      "title": "Madaba → Petra (Wadi Musa)",
+      "start": "08:00",
+      "end": "10:56"
+     },
+     {
+      "kind": "place",
+      "id": "petra-siq",
+      "title": "Petra · The Siq",
+      "start": "11:11",
+      "end": "12:11"
+     },
+     {
+      "kind": "meal",
+      "id": "sajiat-al-janoob",
+      "title": "Lunch · Sajiat Al Janoob",
+      "start": "12:41",
+      "end": "13:41"
+     },
+     {
+      "kind": "place",
+      "id": "treasury",
+      "title": "Petra · The Treasury",
+      "start": "14:11",
+      "end": "17:11"
+     }
+    ]
+   },
+   {
+    "town": "Petra (Wadi Musa)",
+    "drive_minutes": 0,
+    "items": [
+     {
+      "kind": "place",
+      "id": "royal-tombs",
+      "title": "Petra · Royal Tombs",
+      "start": "09:00",
+      "end": "10:30"
+     },
+     {
+      "kind": "place",
+      "id": "monastery",
+      "title": "Petra · The Monastery",
+      "start": "11:00",
+      "end": "15:00"
+     },
+     {
+      "kind": "meal",
+      "id": "petra-kitchen",
+      "title": "Lunch · Petra Kitchen",
+      "start": "15:30",
+      "end": "16:30"
+     }
+    ]
+   },
+   {
+    "town": "Wadi Rum Village",
+    "drive_minutes": 93,
+    "items": [
+     {
+      "kind": "leg",
+      "id": "leg:wadiMusa>wadiRum",
+      "title": "Petra (Wadi Musa) → Wadi Rum Village",
+      "start": "08:00",
+      "end": "09:33"
+     },
+     {
+      "kind": "place",
+      "id": "um-fruth",
+      "title": "Um Fruth Arch",
+      "start": "09:48",
+      "end": "11:18"
+     },
+     {
+      "kind": "place",
+      "id": "lawrence-spring",
+      "title": "Lawrence’s Spring",
+      "start": "11:48",
+      "end": "12:48"
+     },
+     {
+      "kind": "place",
+      "id": "rum-camp",
+      "title": "Wadi Rum desert evening",
+      "start": "17:00",
+      "end": "20:00"
+     }
+    ]
+   },
+   {
+    "town": "Aqaba",
+    "drive_minutes": 45,
+    "items": [
+     {
+      "kind": "leg",
+      "id": "leg:wadiRum>aqaba",
+      "title": "Wadi Rum Village → Aqaba",
+      "start": "08:00",
+      "end": "08:45"
+     },
+     {
+      "kind": "place",
+      "id": "aqaba-reef",
+      "title": "Aqaba coral reef",
+      "start": "09:00",
+      "end": "12:00"
+     },
+     {
+      "kind": "meal",
+      "id": "ali-baba-aqaba",
+      "title": "Lunch · Ali Baba Restaurant",
+      "start": "12:30",
+      "end": "13:30"
+     },
+     {
+      "kind": "place",
+      "id": "aqaba-gulf",
+      "title": "Aqaba Gulf shore",
+      "start": "14:00",
+      "end": "16:00"
+     },
+     {
+      "kind": "place",
+      "id": "aqaba-castle",
+      "title": "Aqaba Castle",
+      "start": "16:30",
+      "end": "17:15"
+     }
+    ]
+   }
+  ],
+  "warnings": [
+   "No bookable local trip matched your dates and needs; this plan is fully independent."
+  ]
+ },
+ {
+  "message": "Plan 4 days with 2 kids aged 6 and 9, relaxed",
+  "days": [
+   {
+    "town": "Amman",
+    "drive_minutes": 0,
+    "items": [
+     {
+      "kind": "place",
+      "id": "darat-al-funun",
+      "title": "Darat al Funun",
+      "start": "09:00",
+      "end": "10:00"
+     },
+     {
+      "kind": "place",
+      "id": "amman-citadel",
+      "title": "Amman Citadel",
+      "start": "10:30",
+      "end": "12:00"
+     },
+     {
+      "kind": "meal",
+      "id": "sufra",
+      "title": "Lunch · Sufra Restaurant",
+      "start": "13:00",
+      "end": "14:00"
+     }
+    ]
+   },
+   {
+    "town": "Amman",
+    "drive_minutes": 0,
+    "items": [
+     {
+      "kind": "place",
+      "id": "roman-theatre",
+      "title": "Roman Theatre",
+      "start": "09:00",
+      "end": "10:00"
+     },
+     {
+      "kind": "place",
+      "id": "rainbow-street",
+      "title": "Rainbow Street",
+      "start": "10:30",
+      "end": "12:00"
+     },
+     {
+      "kind": "meal",
+      "id": "habibah",
+      "title": "Lunch · Habibah Sweets (downtown)",
+      "start": "13:00",
+      "end": "14:00"
+     }
+    ]
+   },
+   {
+    "town": "Dead Sea (Sweimeh)",
+    "drive_minutes": 44,
+    "items": [
+     {
+      "kind": "leg",
+      "id": "leg:amman>deadSea",
+      "title": "Amman → Dead Sea (Sweimeh)",
+      "start": "08:00",
+      "end": "08:44"
+     },
+     {
+      "kind": "place",
+      "id": "deadsea-shore",
+      "title": "Dead Sea shore",
+      "start": "09:00",
+      "end": "12:00"
+     },
+     {
+      "kind": "place",
+      "id": "deadsea-panorama",
+      "title": "Dead Sea Panorama",
+      "start": "12:30",
+      "end": "14:15"
+     }
+    ]
+   },
+   {
+    "town": "Dead Sea (Sweimeh)",
+    "drive_minutes": 0,
+    "items": [
+     {
+      "kind": "place",
+      "id": "baptism-site",
+      "title": "Baptism Site (Al-Maghtas)",
+      "start": "09:00",
+      "end": "12:00"
+     }
+    ]
+   }
+  ],
+  "warnings": [
+   "No bookable local trip matched your dates and needs; this plan is fully independent."
+  ]
+ },
+ {
+  "message": "Plan 3 days starting in Aqaba, beaches and desert",
+  "days": [
+   {
+    "town": "Aqaba",
+    "drive_minutes": 0,
+    "items": [
+     {
+      "kind": "place",
+      "id": "aqaba-reef",
+      "title": "Aqaba coral reef",
+      "start": "09:00",
+      "end": "12:00"
+     },
+     {
+      "kind": "meal",
+      "id": "ali-baba-aqaba",
+      "title": "Lunch · Ali Baba Restaurant",
+      "start": "12:30",
+      "end": "13:30"
+     },
+     {
+      "kind": "place",
+      "id": "aqaba-gulf",
+      "title": "Aqaba Gulf shore",
+      "start": "14:00",
+      "end": "16:00"
+     },
+     {
+      "kind": "place",
+      "id": "aqaba-castle",
+      "title": "Aqaba Castle",
+      "start": "16:30",
+      "end": "17:15"
+     }
+    ]
+   },
+   {
+    "town": "Wadi Rum Village",
+    "drive_minutes": 45,
+    "items": [
+     {
+      "kind": "leg",
+      "id": "leg:aqaba>wadiRum",
+      "title": "Aqaba → Wadi Rum Village",
+      "start": "08:00",
+      "end": "08:45"
+     },
+     {
+      "kind": "place",
+      "id": "um-fruth",
+      "title": "Um Fruth Arch",
+      "start": "09:00",
+      "end": "10:30"
+     },
+     {
+      "kind": "place",
+      "id": "lawrence-spring",
+      "title": "Lawrence’s Spring",
+      "start": "11:00",
+      "end": "12:00"
+     },
+     {
+      "kind": "place",
+      "id": "rum-camp",
+      "title": "Wadi Rum desert evening",
+      "start": "17:00",
+      "end": "20:00"
+     }
+    ]
+   },
+   {
+    "town": "Wadi Rum Village",
+    "drive_minutes": 0,
+    "items": [
+     {
+      "kind": "place",
+      "id": "little-bridge",
+      "title": "Little Rock Bridge",
+      "start": "09:00",
+      "end": "10:15"
+     },
+     {
+      "kind": "place",
+      "id": "burdah-bridge",
+      "title": "Burdah Rock Bridge",
+      "start": "10:45",
+      "end": "15:45"
+     }
+    ]
+   }
+  ],
+  "warnings": [
+   "No bookable local trip matched your dates and needs; this plan is fully independent."
+  ]
+ },
+ {
+  "message": "بدنا خطة 3 أيام لشخصين بنحب التاريخ والأكل",
+  "days": [
+   {
+    "town": "Amman",
+    "drive_minutes": 0,
+    "items": [
+     {
+      "kind": "place",
+      "id": "amman-citadel",
+      "title": "Amman Citadel",
+      "start": "09:00",
+      "end": "10:30"
+     },
+     {
+      "kind": "place",
+      "id": "roman-theatre",
+      "title": "Roman Theatre",
+      "start": "11:00",
+      "end": "12:00"
+     },
+     {
+      "kind": "meal",
+      "id": "sufra",
+      "title": "Lunch · Sufra Restaurant",
+      "start": "12:30",
+      "end": "13:30"
+     },
+     {
+      "kind": "place",
+      "id": "salt-old-town",
+      "title": "As-Salt Old Town",
+      "start": "14:00",
+      "end": "17:45"
+     }
+    ]
+   },
+   {
+    "town": "Petra (Wadi Musa)",
+    "drive_minutes": 207,
+    "items": [
+     {
+      "kind": "leg",
+      "id": "leg:amman>wadiMusa",
+      "title": "Amman → Petra (Wadi Musa)",
+      "start": "08:00",
+      "end": "11:27"
+     },
+     {
+      "kind": "place",
+      "id": "petra-siq",
+      "title": "Petra · The Siq",
+      "start": "11:42",
+      "end": "12:42"
+     },
+     {
+      "kind": "meal",
+      "id": "red-cave",
+      "title": "Lunch · Red Cave Restaurant",
+      "start": "13:12",
+      "end": "14:12"
+     },
+     {
+      "kind": "place",
+      "id": "treasury",
+      "title": "Petra · The Treasury",
+      "start": "14:42",
+      "end": "17:42"
+     }
+    ]
+   },
+   {
+    "town": "Petra (Wadi Musa)",
+    "drive_minutes": 0,
+    "items": [
+     {
+      "kind": "place",
+      "id": "royal-tombs",
+      "title": "Petra · Royal Tombs",
+      "start": "09:00",
+      "end": "10:30"
+     },
+     {
+      "kind": "place",
+      "id": "monastery",
+      "title": "Petra · The Monastery",
+      "start": "11:00",
+      "end": "15:00"
+     },
+     {
+      "kind": "meal",
+      "id": "al-qantarah",
+      "title": "Lunch · Al Qantarah",
+      "start": "15:30",
+      "end": "16:30"
+     }
+    ]
+   }
+  ],
+  "warnings": [
+   "No bookable local trip matched your dates and needs; this plan is fully independent."
+  ]
+ },
+ {
+  "message": "خطة يومين لعيلة مع ولدين 5 و 8 سنين طبيعة",
+  "days": [
+   {
+    "town": "Amman",
+    "drive_minutes": 0,
+    "items": [
+     {
+      "kind": "place",
+      "id": "amman-citadel",
+      "title": "Amman Citadel",
+      "start": "09:00",
+      "end": "10:30"
+     },
+     {
+      "kind": "place",
+      "id": "roman-theatre",
+      "title": "Roman Theatre",
+      "start": "11:00",
+      "end": "12:00"
+     },
+     {
+      "kind": "meal",
+      "id": "sufra",
+      "title": "Lunch · Sufra Restaurant",
+      "start": "12:30",
+      "end": "13:30"
+     },
+     {
+      "kind": "place",
+      "id": "rainbow-street",
+      "title": "Rainbow Street",
+      "start": "14:00",
+      "end": "15:30"
+     }
+    ]
+   },
+   {
+    "town": "Dana",
+    "drive_minutes": 162,
+    "items": [
+     {
+      "kind": "leg",
+      "id": "leg:amman>dana",
+      "title": "Amman → Dana",
+      "start": "08:00",
+      "end": "10:42"
+     },
+     {
+      "kind": "place",
+      "id": "dana-village",
+      "title": "Dana Village",
+      "start": "10:57",
+      "end": "13:27"
+     },
+     {
+      "kind": "meal",
+      "id": "dana-al-salam",
+      "title": "Lunch · Al Salam Restaurant",
+      "start": "13:57",
+      "end": "14:57"
+     },
+     {
+      "kind": "place",
+      "id": "rummana-trail",
+      "title": "Dana · Rummana Mountain Trail",
+      "start": "15:27",
+      "end": "17:27"
+     }
+    ]
+   }
+  ],
+  "warnings": [
+   "No bookable local trip matched your dates and needs; this plan is fully independent."
+  ]
+ },
+ {
+  "message": "خطة 5 أيام لأربع أشخاص بشهر 10 صحرا وبحر وميزانيتنا 800 دينار",
+  "days": [
+   {
+    "town": "Amman",
+    "drive_minutes": 0,
+    "items": [
+     {
+      "kind": "place",
+      "id": "qusayr-amra",
+      "title": "Qusayr Amra",
+      "start": "09:00",
+      "end": "12:30"
+     },
+     {
+      "kind": "meal",
+      "id": "sufra",
+      "title": "Lunch · Sufra Restaurant",
+      "start": "13:00",
+      "end": "14:00"
+     },
+     {
+      "kind": "place",
+      "id": "qasr-kharana",
+      "title": "Qasr Kharana",
+      "start": "14:30",
+      "end": "17:30"
+     },
+     {
+      "kind": "place",
+      "id": "rainbow-street",
+      "title": "Rainbow Street",
+      "start": "18:00",
+      "end": "19:30"
+     }
+    ]
+   },
+   {
+    "town": "Petra (Wadi Musa)",
+    "drive_minutes": 207,
+    "items": [
+     {
+      "kind": "leg",
+      "id": "leg:amman>wadiMusa",
+      "title": "Amman → Petra (Wadi Musa)",
+      "start": "08:00",
+      "end": "11:27"
+     },
+     {
+      "kind": "place",
+      "id": "petra-siq",
+      "title": "Petra · The Siq",
+      "start": "11:42",
+      "end": "12:42"
+     },
+     {
+      "kind": "meal",
+      "id": "red-cave",
+      "title": "Lunch · Red Cave Restaurant",
+      "start": "13:12",
+      "end": "14:12"
+     },
+     {
+      "kind": "place",
+      "id": "treasury",
+      "title": "Petra · The Treasury",
+      "start": "14:42",
+      "end": "17:42"
+     }
+    ]
+   },
+   {
+    "town": "Wadi Rum Village",
+    "drive_minutes": 93,
+    "items": [
+     {
+      "kind": "leg",
+      "id": "leg:wadiMusa>wadiRum",
+      "title": "Petra (Wadi Musa) → Wadi Rum Village",
+      "start": "08:00",
+      "end": "09:33"
+     },
+     {
+      "kind": "place",
+      "id": "um-fruth",
+      "title": "Um Fruth Arch",
+      "start": "09:48",
+      "end": "11:18"
+     },
+     {
+      "kind": "place",
+      "id": "lawrence-spring",
+      "title": "Lawrence’s Spring",
+      "start": "11:48",
+      "end": "12:48"
+     },
+     {
+      "kind": "place",
+      "id": "rum-camp",
+      "title": "Wadi Rum desert evening",
+      "start": "17:00",
+      "end": "20:00"
+     }
+    ]
+   },
+   {
+    "town": "Wadi Rum Village",
+    "drive_minutes": 0,
+    "items": [
+     {
+      "kind": "place",
+      "id": "little-bridge",
+      "title": "Little Rock Bridge",
+      "start": "09:00",
+      "end": "10:15"
+     },
+     {
+      "kind": "place",
+      "id": "burdah-bridge",
+      "title": "Burdah Rock Bridge",
+      "start": "10:45",
+      "end": "15:45"
+     }
+    ]
+   },
+   {
+    "town": "Aqaba",
+    "drive_minutes": 45,
+    "items": [
+     {
+      "kind": "leg",
+      "id": "leg:wadiRum>aqaba",
+      "title": "Wadi Rum Village → Aqaba",
+      "start": "08:00",
+      "end": "08:45"
+     },
+     {
+      "kind": "place",
+      "id": "aqaba-reef",
+      "title": "Aqaba coral reef",
+      "start": "09:00",
+      "end": "12:00"
+     },
+     {
+      "kind": "meal",
+      "id": "al-shami-aqaba",
+      "title": "Lunch · Al Shami Restaurant",
+      "start": "12:30",
+      "end": "13:30"
+     },
+     {
+      "kind": "place",
+      "id": "aqaba-gulf",
+      "title": "Aqaba Gulf shore",
+      "start": "14:00",
+      "end": "16:00"
+     },
+     {
+      "kind": "place",
+      "id": "aqaba-castle",
+      "title": "Aqaba Castle",
+      "start": "16:30",
+      "end": "17:15"
+     }
+    ]
+   }
+  ],
+  "warnings": [
+   "No bookable local trip matched your dates and needs; this plan is fully independent."
+  ]
+ }
+]

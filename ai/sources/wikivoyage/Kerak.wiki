@@ -1,0 +1,194 @@
+{{pagebanner|Kerak Banner Wikivoyage.jpg}}
+'''Kerak''' (also spelt ''Karak'', Arabic ''al-Kerak'') is a small, Arab city (population 170,000) in southern [[Jordan]]. 
+
+[[Image:JordanKerak.jpg|thumb|Crusader castle]]
+
+==Understand==
+[[File:Z Karak Castle JO 5.JPG|thumb|View of the old city of Karak from the Crusader fort]]
+Kerak has a significant Christian population. Kerak is on the King's Highway, 124 km south of the capital [[Amman]], and is the site of a magnificently-situated Crusader castle, now an evocative ruin on the skyline above the city.
+
+In biblical times Kerak was the capital of the Moab Kingdom. Later it was ruled by the Nabataeans, after which the Romans took over. Under the Byzantines it was used as the seat of a bishopric. Left abandoned until 1140, when the crusaders acknowledged its strategic meaning and built a mighty fortress here. Only 50 years later it was conquered by the Arabs.
+
+==Get in==
+There are three bus stations in Kerak. {{marker|name=One bus station|type=around|lat=31.182708|long=35.706090}} is near the castle, and 
+the {{marker|name=Kerak Bus Station|type=around|lat=31.165155|long=35.739623}} is in the south-eastern part of the city about 5&nbsp;km from the old city. Ask someone local which one to use for the surrounding area, or to get to Madaba or Petra.
+
+Minibuses [[Aqaba]] (1.75&nbsp;JD) run roughly hourly. These also pass through [[Madaba]] and Ma'an (for [[Petra]]).
+
+From [[Amman]], mini-buses leave from the South Bus Station (''Mujemma Al-Janoob'') when full (2.25&nbsp;[[Jordan#Money|JD]], 2 hr, Oct 2018). They arrive at the station below the castle. A taxi up to the castle (''al-Qasr'') will cost 2 JD. It is a 20-min walk back down to the bus station. It is easy to see the castle on a day trip from Amman.
+
+==Get around==
+Between the old city and the rest of the city local (shared) taxis should be used for around 2&nbsp;JD.
+
+By car, the roads in town are narrow and usually one-way, but the town is compact, so you can park wherever you find space and walk to the castle.
+
+==See==
+[[File:Saladin in Al-Karak (Jordan).jpg|thumb|Statue in the old city of Saladin, who liberated the city and region from the Crusaders]]
+* {{see
+| name=Citadel of Kerak | alt=Qasr | url= | email=
+| address= | lat=31.180974 | long=35.701662 | directions=
+| phone=+962 6 567 8444 | tollfree= | fax=
+| hours= | price=1&nbsp;JD, free with [[Jordan#Jordan Pass|Jordan Pass]]
+| lastedit=2018-10-10
+| content=A former Crusader stronghold, it was ransacked by Saladin and left to rot for 500 years until restoration started. It is impressive site. While parts are still in ruins, other parts have been restored, including some lengthy underground passages. And it had a commanding view of the area. Allow 60-90 min to visit.
+}}
+* {{see
+| name=Karak Archaeological Museum | alt=Castle Museum | url= | email=
+| address= | lat=31.181130 | long=35.701083 | directions=
+| phone= | tollfree=
+| hours='''Closed''' for renovations as of Oct 2018 | price=Part of the citadel, no separate admission
+| lastedit=2018-11-27
+| content=The museum is in the lower court of the castle. This museum introduces the local history and archaeology of Kerak castle, region and city. Detailed history of the Crusader and Muslim dynasties at Kerak is introduced in the museum, in addition to the exhibition of excavated artefacts from Kerak castle.
+}}
+* {{see
+| name=Al Karak Museum | alt= | url= | email=
+| address= | lat=31.182195 | long=35.701737 | directions=Just outside the castle entrance
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=
+| content=
+}}
+* {{see
+| name=Old city | alt=Souq | url= | email=
+| address= | lat=31.184921 | long=35.704693 | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=
+| content=As the commercial center, many different local shops can be found here, even fast-food or small eateries.
+}}
+* {{see
+| name=Roman Church Hall | alt= | url= | email=
+| address= | lat=31.185833 | long=35.706291 | directions=in the old city
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=
+| content=
+}}
+* {{see
+| name=El-Lejjun | alt=Lajjun | url= | email=
+| address= | lat=31.236990 | long=35.868406 | directions=20&nbsp;km east of Kerak
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=
+| content=The archaeological remains of a fortress built in 300 AD named ''Betthorus'' then, associated with the Roman legion and for protection the Limes Arabicus. The fortress was later destroyed by an earthquake.
+}}
+* {{see
+| name=Mu'tah | alt= | url= | email=
+| address= | lat=31.092517 | long=35.696320 | directions=15&nbsp;km south of Kerak along the highway
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=
+| content=This is supposed to have been the first battlefield between Christians and Muslims, 629 AD.
+}}
+* {{see
+| name=Prophet Nuh shrine | alt=Tomb of Noah | url= | email=
+| address= | lat=31.18890 | long=35.70052 | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=2018-10-15
+| content=The reputed tomb of Noah who survived the flood in the Bible and Quran. On a hilltop in central Kerak.
+}}
+* {{see
+| name=Museum at the Lowest Place on Earth | alt= | url= | email=
+| address= | lat=31.050427 | long=35.502296 | directions=
+| phone= | tollfree=
+| hours= | price=
+| lastedit=2020-07-27
+| content=Small ethnological located at the lowest land point on earth.
+}}
+
+==Do==
+* {{do | name=Wadi Bin Hammad | alt= | url=http://www.discoverjordan.co/blog/tag/wadi-bin-hammad/ | email= | address= | lat=31.300668 | long=35.626435 | directions=31&nbsp;km northwest of Kerak | phone= | tollfree= | fax= | hours= | price= | lastedit= | content=This is an official tourist spot, but mostly only appreciated by local people. This in turn means it is widely untouched and without the common touristic hassles. The wadi can be wandered easily and without much effort in about 2&nbsp;hr, rewarding the curious traveller with a beautiful green surrounding including waterfalls and even hot springs. Hiking further will lead you to the Dead Sea, even though you might need help of a guide with the necessary equipment. Be careful when it is raining or about to rain. You might have to take a taxi to get there, because it is not along the highway.
+}} {{Dead link|date=October 2026 |bot=InternetArchiveBot }}
+
+==Eat & drink==
+Many medium-priced restaurants with local and partly international cuisine can be found around the castle. From there into the old city, restaurants get less expensive.
+
+Kerak is most famous for the Jordan national dish ''mansaf'', which you should definitely try. It is rice with lamb or chicken meat served with a sauce made from special yoghurt called ''jameed''. 
+
+* {{eat
+| name=Karak Rest House | alt= | url= | email=
+| address= | lat= | long= | directions=
+| phone= | tollfree= | fax=
+| hours= | price=Beers 2&nbsp;JD
+| lastedit=
+| content=See also [[#Sleep|Sleep]]. Next to the citadel and with views all the way to the [[Dead Sea (Jordan)|Dead Sea]] on a good day, but the food is overpriced and mediocre.
+}}
+* {{eat
+| name=Delicious Meal | alt= | url= | email=
+| address= | lat= | long= | directions= Walk down the steep hill towards the main road in Karak, turn right and walk down past the Circle and it's on the left hand side, there is a giant sign with its name on it.
+| phone= | tollfree= | fax=
+| hours= | price=
+| lastedit=
+| content=You can get an excellent schwarma here and it's really cheap too. Much better than the overpriced mediocre food next to the castle.
+}}
+* {{eat
+| name=Kir Hebes | alt= | url= | email=
+| address= | lat= | long= | directions=just down the road opposite the castle entrance
+| phone= | tollfree= | fax=
+| hours= | price=5-10&nbsp;JD
+| lastedit=
+| content=Has some interesting offerings like ostrich, otherwise fairly good standard Jordanian fare. Has local wines and other alcohol. The tables by the street are nicer.
+}}
+* {{sleep
+| name=Syrian Restaurant | alt= | url= | email=
+| address= | lat= | long= | directions=green door at the upper end of King Hussein Street
+| phone= | tollfree= | fax=
+| checkin= | checkout= | price=
+| lastedit=
+| content=This is supposed to be an insider tip.
+}}
+
+==Sleep==
+* {{sleep
+| name=Towers Castle Hotel | alt= | url= | email=
+| address=Al-Qala'a Street, Town Centre | lat= | long= | directions=
+| phone=+962 3-2354293 | tollfree= | fax=
+| checkin= | checkout= | price=Double room: 25&nbsp;JD
+| lastedit=
+| content=Towers Castle in downtown central Karak is an Egyptian-run hotel with large, clean rooms, and it is popular with business and pleasure travelers. Breakfast is included in the room rate.
+}}
+* {{sleep
+| name=Karak Rest House | alt= | url= | email=
+| address= | lat= | long= | directions=20 m from the citadel
+| phone=+962 3-2351148 | tollfree= | fax=
+| price=27.5/40&nbsp;JD (including taxes and breakfast) | checkin= | checkout=
+| content=The fanciest digs in town with 3 stars, with excellent views. That said the price for the rather minimal rooms is still a little steep, and you'll be woken up bright and early by the mosque next door.
+}}
+* {{sleep
+| name=Cairwan Hotel | alt= | url= | email=
+| address=King's Highway, Town Centre | lat=31.180074 | long=35.709682 | directions= very close to the bus station
+| phone=+962 3-2396022 | tollfree= | fax=
+| checkin= | checkout= | price=Single from 27&nbsp;JD
+| lastedit=
+| content= Nine well-appointed rooms, bed-and-breakfast style hotel.
+}}
+* {{sleep
+| name=Al-Kemmam Hotel | alt= | url= | email=
+| address=Al-Maydan Street, Town Centre | lat= | long= | directions=
+| phone=+962 79-5632365 | tollfree= | fax=
+| checkin= | checkout= | price=
+| lastedit=
+| content=This small, men-only guest house in Karak's central neighborhood is a good option for men seeking basic accommodations. The kitchen is available for guests to prepare their own meals.
+}}
+* {{sleep
+| name=Al-Mujeb Hotel | alt= | url= | email=
+| address=King's Highway | lat=31.170940 | long=35.731890 | directions= about 5 km south of Karak
+| phone=+962 3-2386090 | tollfree= | fax=
+| checkin= | checkout= | price=
+| lastedit=
+| content=The Al-Mujeb Hotel is a convenient option for those travelling with a private vehicle &ndash; public transportation is not nearby. Guests will find satellite television and refrigerators, as well as a helpful staff. This hotel is somewhat larger than other area guest houses, and it is a good choice for groups traveling through the area.
+}}
+
+==Go next==
+* {{marker|name=Tafila|type=city|lat=30.834962|long=35.616836}} &ndash; a village on the way to Dana Reserve or Petra, respective, might be worth a visit for its authenticity.
+* {{marker|name=Wadi Mujib|type=see|lat=31.466624|long=35.573677}} &ndash; great nature reserve famous for its impressive canyons. Read more [[Dead_Sea_(Jordan)#See|here]]. Limited access in winter.
+* [[Dead Sea (Jordan)|Dead Sea]] &ndash; besides Petra the most famous tourist attraction in Jordan.
+* [[Madaba]] &ndash; known as the 'City of Mosaics' is famous for its Byzantine and Umayyad mosaics, especially a large Byzantine-era mosaic map of Palestine and the Nile delta at St. George Church.
+* [[Dana Nature Reserve]] &ndash; stay in a local village within the Nature Reserve, and enjoy unforgettable hiking in an offshoot of the Great Rift.
+* [[Petra]] &ndash; The most famous sight in Jordan.
+
+
+{{usablecity}}
+{{geo|31.180556|35.701389}}
+{{IsPartOf|King's Highway}}

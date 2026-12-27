@@ -1,0 +1,940 @@
+{
+ "wv:Amman": {
+  "title": "Wikivoyage: Amman",
+  "url": "https://en.wikivoyage.org/wiki/Amman",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "planner": {
+  "title": "JordanSide planner place list (own check, 2026-12-26)",
+  "url": "https://international.visitjordan.com/",
+  "type": "official",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": false
+ },
+ "wv:Ajlun": {
+  "title": "Wikivoyage: Ajlun",
+  "url": "https://en.wikivoyage.org/wiki/Ajlun",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "rscn": {
+  "title": "Royal Society for the Conservation of Nature",
+  "url": "https://www.rscn.org.jo",
+  "type": "official",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "wv:Jerash": {
+  "title": "Wikivoyage: Jerash",
+  "url": "https://en.wikivoyage.org/wiki/Jerash",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "wv:Petra": {
+  "title": "Wikivoyage: Petra",
+  "url": "https://en.wikivoyage.org/wiki/Petra",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "wego-kids": {
+  "title": "Wego: Jordan with kids",
+  "url": "https://blog.wego.com/jordan-with-kids-winter/",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "wv:Wadi_Rum": {
+  "title": "Wikivoyage: Wadi Rum",
+  "url": "https://en.wikivoyage.org/wiki/Wadi_Rum",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "wrn": {
+  "title": "Wadi Rum Nomads: one-day jeep tour",
+  "url": "https://www.wadirumnomads.com/wadi-rum-tours/1-day-wadi-rum-jeep-tour/",
+  "type": "operator",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "wn:women": {
+  "title": "World Nomads: Women’s travel in Jordan",
+  "url": "https://www.worldnomads.com/travel-safety/middle-east/jordan/womens-travel-in-jordan",
+  "type": "community",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "wv:Aqaba": {
+  "title": "Wikivoyage: Aqaba",
+  "url": "https://en.wikivoyage.org/wiki/Aqaba",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "snk": {
+  "title": "Snorkeling Report: Jordan",
+  "url": "https://snorkeling-report.com/destination/snorkeling-jordan",
+  "type": "community",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "wv:Dead_Sea_Jordan_": {
+  "title": "Wikivoyage: Dead Sea Jordan",
+  "url": "https://en.wikivoyage.org/wiki/Dead_Sea_Jordan_",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "ds:beach": {
+  "title": "Dead Sea beach entry fees guide",
+  "url": "https://traveltourshop.com/blog/dead-sea-beach-entry-fees-guide",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "ta:uber": {
+  "title": "Tripadvisor forum: Uber and Careem outside Amman",
+  "url": "https://www.tripadvisor.com/ShowTopic-g293985-i2131-k12952762-Uber_and_Careem_outside_Amman-Jordan.html",
+  "type": "community",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "lp:kids": {
+  "title": "Lonely Planet: Jordan with kids",
+  "url": "https://www.lonelyplanet.com/articles/jordan-with-kids",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rscn:mujib": {
+  "title": "RSCN: Mujib trails and prices 2026 (PDF)",
+  "url": "https://www.rscn.org.jo/uploaded_files/reservation/Mujib%20Biosphere%20Reserve%20Trails%202026.pdf",
+  "type": "official",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": false
+ },
+ "wv:Wadi_Mujib": {
+  "title": "Wikivoyage: Wadi Mujib",
+  "url": "https://en.wikivoyage.org/wiki/Wadi_Mujib",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "wv:Dana_Nature_Reserve": {
+  "title": "Wikivoyage: Dana Nature Reserve",
+  "url": "https://en.wikivoyage.org/wiki/Dana_Nature_Reserve",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "vj:Amman": {
+  "title": "Visit Jordan: Amman",
+  "url": "https://international.visitjordan.com/Wheretogo/Amman",
+  "type": "official",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "wv:Jordan": {
+  "title": "Wikivoyage: Jordan",
+  "url": "https://en.wikivoyage.org/wiki/Jordan",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "tr:iraq": {
+  "title": "TreadRight: Iraq al-Amir Women’s Cooperative",
+  "url": "https://www.treadright.org/project/iraq-al-amir-womens-cooperative/",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "wv:Salt": {
+  "title": "Wikivoyage: Salt",
+  "url": "https://en.wikivoyage.org/wiki/Salt",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "civ:salt": {
+  "title": "Civitatis: As-Salt Harmony Trail",
+  "url": "https://www.civitatis.com/en/amman/as-salt-harmony-trail-excursion",
+  "type": "operator",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "ciee": {
+  "title": "CIEE: Best day trips outside Amman",
+  "url": "https://www.ciee.org/go-abroad/college-study-abroad/blog/best-day-trips-outside-amman",
+  "type": "community",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "wv:Qasr_Amra": {
+  "title": "Wikivoyage: Qasr Amra",
+  "url": "https://en.wikivoyage.org/wiki/Qasr_Amra",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "wv:Eastern_Desert_Jordan_": {
+  "title": "Wikivoyage: Eastern Desert Jordan",
+  "url": "https://en.wikivoyage.org/wiki/Eastern_Desert_Jordan_",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "wv:Madaba": {
+  "title": "Wikivoyage: Madaba",
+  "url": "https://en.wikivoyage.org/wiki/Madaba",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "wv:Um_er-Rasas": {
+  "title": "Wikivoyage: Um er-Rasas",
+  "url": "https://en.wikivoyage.org/wiki/Um_er-Rasas",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "wv:Kerak": {
+  "title": "Wikivoyage: Kerak",
+  "url": "https://en.wikivoyage.org/wiki/Kerak",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "wv:King_s_Highway": {
+  "title": "Wikivoyage: King s Highway",
+  "url": "https://en.wikivoyage.org/wiki/King_s_Highway",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "acc:petra": {
+  "title": "Accessible Jordan: Petra",
+  "url": "https://www.accessiblejordan.com/en/petra",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rt:petra": {
+  "title": "Responsible Travel: Petra and Wadi Rum advice",
+  "url": "https://www.responsibletravel.com/holidays/petra-and-wadi-rum/travel-guide/petra-and-wadi-rum-travel-advice",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "wv:Umm_Qais": {
+  "title": "Wikivoyage: Umm Qais",
+  "url": "https://en.wikivoyage.org/wiki/Umm_Qais",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "vj:Umm-Qais": {
+  "title": "Visit Jordan: Umm Qais",
+  "url": "https://international.visitjordan.com/Wheretogo/Umm-Qais",
+  "type": "official",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "baraka": {
+  "title": "Royal Jordanian: Baraka Destinations",
+  "url": "https://www.rj.com/en/explore-jordan/taste-of-jordan/cook-with-locals/baraka-destinations",
+  "type": "operator",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "wv:Pella_Jordan_": {
+  "title": "Wikivoyage: Pella Jordan",
+  "url": "https://en.wikivoyage.org/wiki/Pella_Jordan_",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "vj:pella": {
+  "title": "Visit Jordan: Pella",
+  "url": "https://international.visitjordan.com/wheretogo/pella/",
+  "type": "official",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "lp:pella": {
+  "title": "Lonely Planet: Pella",
+  "url": "https://www.lonelyplanet.com/points-of-interest/pella/1582580",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "osm": {
+  "title": "OpenStreetMap (position)",
+  "url": "https://www.openstreetmap.org/copyright",
+  "type": "data",
+  "license": "ODbL 1.0",
+  "search_summary_only": false
+ },
+ "wv:Northern_Jordan": {
+  "title": "Wikivoyage: Northern Jordan",
+  "url": "https://en.wikivoyage.org/wiki/Northern_Jordan",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "wv:Irbid": {
+  "title": "Wikivoyage: Irbid",
+  "url": "https://en.wikivoyage.org/wiki/Irbid",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "lp:irbid": {
+  "title": "Lonely Planet: Dar as-Saraya Museum",
+  "url": "https://www.lonelyplanet.com/jordan/irbid/attractions/dar-as-saraya-museum/a/poi-sig/1442920/361071",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "nat:irbid": {
+  "title": "The National: Postcard from Irbid",
+  "url": "https://thenationalnews.com/news/mena/2025/01/17/postcard-from-irbid-urban-sprawl-masks-archaeological-gems-in-jordans-northern-city",
+  "type": "news",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "ride": {
+  "title": "Ride hailing in Jordan",
+  "url": "https://www.jordandiscover.com/guides/taxis-uber-careem-jordan",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "arabnews:cable": {
+  "title": "Arab News: Ajloun cable car",
+  "url": "https://www.arabnews.pk/node/2341291/middle-east",
+  "type": "news",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "petra:cable": {
+  "title": "Petra News Agency: Ajloun cable car",
+  "url": "https://petra.gov.jo/index.php/en/news/ajloun-cable-car-strengthens-governorates-tourism-appeal",
+  "type": "news",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "petra:jerash": {
+  "title": "Petra News Agency: Jerash Festival",
+  "url": "https://petra.gov.jo/index.php/en/news/jerash-festival-preparations-complete-ahead-of-july-23-opening",
+  "type": "news",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "wv:Mafraq": {
+  "title": "Wikivoyage: Mafraq",
+  "url": "https://en.wikivoyage.org/wiki/Mafraq",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "vj:Umm-El-Jimal": {
+  "title": "Visit Jordan: Umm el-Jimal",
+  "url": "https://international.visitjordan.com/Wheretogo/Umm-El-Jimal",
+  "type": "official",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rg:east": {
+  "title": "Rough Guides: Eastern desert",
+  "url": "https://www.roughguides.com/destinations/middle-east/jordan/eastern-desert",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "nat:jimal": {
+  "title": "The National: Postcard from Umm al-Jimal",
+  "url": "https://www.thenationalnews.com/news/mena/2024/08/09/postcard-from-um-al-jimal-jordans-obscure-but-well-preserved-new-un-heritage-site",
+  "type": "news",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "wv:Azraq": {
+  "title": "Wikivoyage: Azraq",
+  "url": "https://en.wikivoyage.org/wiki/Azraq",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "lp:azraq": {
+  "title": "Lonely Planet: Azraq Wetland Reserve",
+  "url": "https://www.lonelyplanet.com/points-of-interest/azraq-wetland-reserve/1105672",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "airial:shaumari": {
+  "title": "Airial: Shaumari Wildlife Reserve",
+  "url": "https://airial.travel/attractions/jordan/azraq/shaumari-wildlife-reserve-jordan-mcWlMFQN",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "arrival:rumi": {
+  "title": "ArrivalGuides: Rumi Café",
+  "url": "https://www.arrivalguides.com/en/Travelguide/AMMAN/cafes/rumi-cafe-122819",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "wamda": {
+  "title": "Wamda: Jabal al-Weibdeh",
+  "url": "https://www.wamda.com/2016/03/how-entrepreneurs-transformed-this-amman-neighborhood",
+  "type": "news",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "sprudge": {
+  "title": "Sprudge: Amman coffee guide",
+  "url": "https://sprudge.com/amman-jordan-the-sprudge-coffee-guide-142523.html",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "petra:jara": {
+  "title": "Petra News Agency: Jara market",
+  "url": "https://petra.gov.jo/index.php/en/news/jara-market-draws-thousands-showcases-jordanian-creative-talent",
+  "type": "news",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "ct:markets": {
+  "title": "Culture Trip: Markets and souqs in Amman",
+  "url": "https://theculturetrip.com/middle-east/jordan/articles/top-10-markets-and-souqs-in-amman",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "wander:beitsitti": {
+  "title": "Wanderlust: Jordanian cooking at grandma’s house",
+  "url": "https://www.wanderlust.co.uk/content/jordanian-cooking-grandmas-house-amman/",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "intrepid:beitsitti": {
+  "title": "Intrepid: Beit Sitti cooking school",
+  "url": "https://www.intrepidtravel.com/adventures/cooking-school-jordan-beit-sitti/",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "expj:beyond": {
+  "title": "Experience Jordan: Beyond Petra and Wadi Rum",
+  "url": "https://www.experiencejordan.com/jordan-beyond-petra-and-wadi-rum/",
+  "type": "operator",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "vj:trips": {
+  "title": "Visit Jordan: Meaningful trips",
+  "url": "https://international.visitjordan.com/whattodo/Meaningful-Trips",
+  "type": "official",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "jitours": {
+  "title": "JiTours: Wadi Bin Hammad",
+  "url": "https://jitours.com/en/destinations/jordan/wadi-bin-hammad/",
+  "type": "operator",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "routard": {
+  "title": "Routard: Wadi Ibn Hammad",
+  "url": "https://www.routard.com/fr/guide/moyen-orient/jordanie/route-du-roi/wadi-ibn-hammad",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "huff:zikra": {
+  "title": "HuffPost: Baking bread in Ghor al-Mazra’a",
+  "url": "https://www.huffpost.com/entry/baking-bread-with-social-_b_2596929",
+  "type": "community",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "eco:feynan": {
+  "title": "EcoHotels: Feynan Ecolodge",
+  "url": "http://ecohotels.me/feynan",
+  "type": "operator",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "lp:feynan": {
+  "title": "Rough Guides: Feynan",
+  "url": "https://www.roughguides.com/destinations/middle-east/jordan/aqaba-southern-desert/feynan",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rope:ghuweir": {
+  "title": "Ropewiki: Ghuweir",
+  "url": "https://ropewiki.com/Ghuweir",
+  "type": "community",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "pvt:afra": {
+  "title": "PVT: Afra hot springs",
+  "url": "https://pvt.jo/en/afra-hot-springs",
+  "type": "operator",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "jp:guide": {
+  "title": "Jordan Pass cost guide (not the official site)",
+  "url": "https://jordanpass.org/blog/jordan-pass-cost/",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "jj:balloon": {
+  "title": "Jordan Journey: Hot-air balloon",
+  "url": "https://www.jordanjourney.com/experiences/hot-air-balloon-wadi-rum/",
+  "type": "operator",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "wv:Tala_Bay": {
+  "title": "Wikivoyage: Tala Bay",
+  "url": "https://en.wikivoyage.org/wiki/Tala_Bay",
+  "type": "community",
+  "license": "CC BY-SA 4.0",
+  "search_summary_only": false
+ },
+ "lp:dive": {
+  "title": "Lonely Planet: Diving and snorkelling in Jordan",
+  "url": "https://www.lonelyplanet.com/articles/scuba-diving-and-snorkelling-in-jordan",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "arrival:shams": {
+  "title": "ArrivalGuides: Shams El Balad",
+  "url": "https://www.arrivalguides.com/en/Travelguide/AMMAN/cafes/shams-el-balad-122813",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "natgeo:amman": {
+  "title": "National Geographic: Culinary guide to Jordan",
+  "url": "https://www.nationalgeographic.com/travel/article/culinary-guide-jordan",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "afar:books": {
+  "title": "AFAR: Books@Café",
+  "url": "https://www.afar.com/places/books-at-cafe-amman",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "arrival:books": {
+  "title": "ArrivalGuides: Books@Café",
+  "url": "https://www.arrivalguides.com/en/Travelguide/AMMAN/cafes/books-cafe-122821",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "tabiji:mansaf": {
+  "title": "Tabiji: Mansaf in Amman",
+  "url": "https://tabiji.pages.dev/popular-picks/amman-mansaf",
+  "type": "community",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "afar:local": {
+  "title": "AFAR: See Jordan through the eyes of a local",
+  "url": "https://www.afar.com/travel-tips/see-jordan-through-the-eyes-of-a-local?p=2",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "jt:iraq": {
+  "title": "Jordan Times: Iraq al-Amir cooperative",
+  "url": "https://jordantimes.com/news/local/queen-noor-visits-iraq-al-amir-women-cooperative-society",
+  "type": "news",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "afar:pottery": {
+  "title": "AFAR: Petra Pottery Workshop",
+  "url": "https://www.afar.com/places/petra-pottery-workshop-maan",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:hashem:0": {
+  "title": "The World’s 50 Best (Discovery)",
+  "url": "https://www.theworlds50best.com/discovery/Establishments/Jordan/Amman/Hashem-Restaurant.html",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:hashem:1": {
+  "title": "Migrationology",
+  "url": "https://migrationology.com/hashem-restaurant-amman/",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:hashem:2": {
+  "title": "Saveur",
+  "url": "https://www.saveur.com/hashem-restaurant-jordan",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:sufra:0": {
+  "title": "The World’s 50 Best (Discovery)",
+  "url": "https://theworlds50best.com/discovery/Establishments/Jordan/Amman/Sufra.html",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:sufra:1": {
+  "title": "AFAR",
+  "url": "https://www.afar.com/places/sufra",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:sufra:2": {
+  "title": "OpenTable",
+  "url": "https://opentable.ae/r/sufra-restaurant-amman",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:habibah:0": {
+  "title": "Lonely Planet",
+  "url": "https://www.lonelyplanet.com/articles/best-kunafeh-amman",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:habibah:1": {
+  "title": "Culture Trip",
+  "url": "https://theculturetrip.com/middle-east/jordan/articles/the-5-best-restaurants-in-downtown-amman",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:al-quds-downtown:0": {
+  "title": "Marriott Traveler",
+  "url": "https://traveler.marriott.com/jordan/jordanian-food-to-try/",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:al-quds-downtown:1": {
+  "title": "World Travel Guide",
+  "url": "https://worldtravelguide.net/guides/middle-east/jordan/amman/restaurants",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:falafel-al-quds:0": {
+  "title": "National Geographic",
+  "url": "https://www.nationalgeographic.com/travel/article/paid-content-culinary-guide-to-amman-jordan-the-historic-capital-shaking-up-its-food-scene",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:falafel-al-quds:1": {
+  "title": "kimkim",
+  "url": "https://www.kimkim.com/c/what-to-eat-in-jordan-and-where-to-eat-it",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:tawaheen-al-hawa:0": {
+  "title": "Marriott Traveler",
+  "url": "https://traveler.marriott.com/jordan/jordanian-food-to-try/",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:tawaheen-al-hawa:1": {
+  "title": "Arrival Guides",
+  "url": "https://www.arrivalguides.com/en/Travelguide/AMMAN/dining/tawaheen-al-hawa-122812",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:reem-shawarma:0": {
+  "title": "Umniah guide",
+  "url": "https://www.umniah.com/?p=41141",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:wild-jordan:0": {
+  "title": "Indagare",
+  "url": "https://indagare.com/restaurant/wild-jordan",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:wild-jordan:1": {
+  "title": "AFAR",
+  "url": "https://www.afar.com/places/wild-jordan-cafe-amman",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:jafra:0": {
+  "title": "Culture Trip",
+  "url": "https://theculturetrip.com/middle-east/jordan/articles/the-5-best-restaurants-in-downtown-amman",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:tannoureen:0": {
+  "title": "World Travel Guide",
+  "url": "https://worldtravelguide.net/guides/middle-east/jordan/amman/restaurants",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:haret-jdoudna:0": {
+  "title": "Indagare",
+  "url": "https://indagare.com/restaurant/haret-jdoudna",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:haret-jdoudna:1": {
+  "title": "AFAR",
+  "url": "https://www.afar.com/places/haret-jdoudna-mdb",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:haret-jdoudna:2": {
+  "title": "Rexby",
+  "url": "https://www.rexby.com/da/hamjana/ttd/historic-courtyard-dining",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:lebanese-house:0": {
+  "title": "Lonely Planet",
+  "url": "https://www.lonelyplanet.com/jordan/jerash-and-the-north/jerash/restaurants",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:lebanese-house:1": {
+  "title": "Fodor\\'s",
+  "url": "https://www.fodors.com/world/africa-and-middle-east/jordan/side-trips-from-amman/places/jerash/restaurants",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:ajloun-reserve-rooftop:0": {
+  "title": "Lonely Planet",
+  "url": "https://www.lonelyplanet.com/jordan/restaurants?page=2",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:kir-heres:0": {
+  "title": "HappyCow",
+  "url": "https://happycow.net/reviews/kir-heres-karak-129700",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:kir-heres:1": {
+  "title": "Lonely Planet",
+  "url": "https://www.lonelyplanet.com/jordan/kings-highway/karak/restaurants",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:dana-al-salam:0": {
+  "title": "Lonely Planet",
+  "url": "https://www.lonelyplanet.com/pois/1073958",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:petra-kitchen:0": {
+  "title": "Scott Dunn",
+  "url": "https://www.scottdunn.com/us/jordan/things-to-do/petra-kitchen",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:petra-kitchen:1": {
+  "title": "Calgary Herald (PressReader)",
+  "url": "https://www.pressreader.com/canada/calgary-herald/20181006/283308933430926",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:red-cave:0": {
+  "title": "Lonely Planet",
+  "url": "https://www.lonelyplanet.com/jordan/petra/restaurants",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:red-cave:1": {
+  "title": "Wanderlog",
+  "url": "https://wanderlog.com/place/details/1178854/red-cave-restaurant",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:al-qantarah:0": {
+  "title": "Lonely Planet",
+  "url": "https://www.lonelyplanet.com/jordan/petra/restaurants",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:al-qantarah:1": {
+  "title": "Wanderlog",
+  "url": "https://wanderlog.com/place/details/791576",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:sajiat-al-janoob:0": {
+  "title": "Wanderlog (Google reviews)",
+  "url": "https://wanderlog.com/list/geoCategory/208795/restaurants",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:captains:0": {
+  "title": "Tripadvisor",
+  "url": "https://www.tripadvisor.com/--d1745488.html",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:captains:1": {
+  "title": "Lonely Planet",
+  "url": "https://www-lonelyplanet-com-57e2.imagizer.com/pois/1443202",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:ali-baba-aqaba:0": {
+  "title": "Culture Trip",
+  "url": "https://theculturetrip.com/middle-east/jordan/articles/the-10-best-restaurants-in-aqaba-jordan",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:ali-baba-aqaba:1": {
+  "title": "Jordan e-Government open data (PDF)",
+  "url": "https://portal.jordan.gov.jo/OD/files/6277.pdf",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:ali-baba-aqaba:2": {
+  "title": "WOW Jordan",
+  "url": "https://wowjordan.com/2025/08/05/top-restaurants-in-aqaba/",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:al-shami-aqaba:0": {
+  "title": "Culture Trip",
+  "url": "https://www.theculturetrip.com/articles/the-10-best-restaurants-in-aqaba-jordan",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "rest:al-shami-aqaba:1": {
+  "title": "Lonely Planet",
+  "url": "https://www.lonelyplanet.com/jordan/petra-and-the-south/aqaba/restaurants",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "osrm": {
+  "title": "OSRM driving times on OpenStreetMap data",
+  "url": "https://project-osrm.org/",
+  "type": "data",
+  "license": "ODbL 1.0",
+  "search_summary_only": false
+ },
+ "jett": {
+  "title": "JETT bus schedule",
+  "url": "https://www.jett.com.jo",
+  "type": "operator",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "ltrc": {
+  "title": "Land Transport Regulatory Commission",
+  "url": "https://www.ltrc.gov.jo",
+  "type": "official",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "jp:official": {
+  "title": "Jordan Pass: included attractions",
+  "url": "https://jordanpass.jo/Contents/Jordan_Attractions.aspx",
+  "type": "official",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "fcdo": {
+  "title": "UK FCDO travel advice: Jordan",
+  "url": "https://www.gov.uk/foreign-travel-advice/jordan",
+  "type": "official",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "lp:ramadan": {
+  "title": "Lonely Planet: Jordan during Ramadan",
+  "url": "https://www.lonelyplanet.com/articles/a-practical-guide-to-visiting-jordan-during-ramadan",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "intrepid:women": {
+  "title": "Intrepid: Solo female travel in Jordan",
+  "url": "https://www.intrepidtravel.com/adventures/solo-female-travel-jordan/",
+  "type": "community",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "afar:dishes": {
+  "title": "AFAR: Best food and drink in Jordan",
+  "url": "https://www.afar.com/magazine/best-food-and-drink-in-jordan",
+  "type": "guide",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ },
+ "app:emergency": {
+  "title": "JordanSide emergency numbers",
+  "url": "https://international.visitjordan.com/",
+  "type": "official",
+  "license": "Copyright of the publisher; facts restated in our own words",
+  "search_summary_only": true
+ }
+}

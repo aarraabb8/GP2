@@ -1,0 +1,97 @@
+{{pagebanner|WV banner North Jordan Amman by night.jpg|unesco=yes}}
+'''Northern Jordan''' is the most developed region of [[Jordan]]. It includes the capital [[Amman]].
+
+==Cities==
+{{mapframe}}
+* {{listing | type=city
+| name=[[Amman]] | alt= | url= | email=
+| address= | lat=31.95 | long=35.933333 | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| wikipedia=Amman | image=AMMAN 2.jpg | wikidata=Q3805
+| content=Capital of the kingdom.
+}}
+* {{listing | type=city
+| name=[[Ajlun]] | alt= | url= | email=
+| address= | lat=32.333611 | long=35.752222 | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| wikipedia=Ajloun | image=Ajlun from Ajlun Castle.jpg | wikidata=Q1141858
+| content=A hill town in the north of Jordan, noted for its impressive ruins of the 12th-century castle which known nowadays as Ajlun Castle.
+}} 
+* {{listing | type=city
+| name=[[Irbid]] | alt= | url= | email=
+| address= | lat=32.55 | long=35.85 | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| wikipedia=Irbid | image=Irbid1.jpg | wikidata=Q194165
+| content=Second largest metropolitan area in the north of the kingdom.
+}}
+* {{listing | type=city
+| name=[[Jerash]] | alt= | url= | email=
+| address= | lat=32.272281 | long=35.891397 | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| wikipedia=Jerash | image=Jerash City.jpg | wikidata=Q31565
+| content=One of the largest Roman ruins in the Middle East.
+}} 
+* {{listing | type=city
+| name=[[Salt]] | alt= | url= | email=
+| address= | lat=32.033333 | long=35.733333 | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| wikipedia=Al-Salt | image=As-salt.jpg | wikidata=Q867586
+| content=Ancient town which was once the capital of Jordan.
+}} 
+* {{listing | type=city
+| name=[[Zarqa]] | alt= | url= | email=
+| address= | lat=32.083333 | long=36.1 | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| wikipedia=Zarqa | image=Zarqa14.jpg | wikidata=Q148062
+| content=Third largest metropolitan area of the kingdom.
+}}
+
+== Other destinations ==
+* {{listing
+| name=[[Pella (Jordan)|Pella]] | alt= | url= | email=
+| address= | lat=32.45 | long=35.616667 | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| wikipedia=Pella, Jordan | image=Byzantine Basilica.jpg | wikidata=Q167993
+| content=Archeological site.
+}} 
+* {{listing
+| name=[[Umm Qais]] | alt= | url= | email=
+| address= | lat=32.65 | long=35.683333 | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| wikipedia=Umm Qais | image=Modern Umm Qais, Jordan.jpg | wikidata=Q131955
+|lastedit=2021-05-04| content=Archeological site with views over the Sea of Galilee and Golan Heights. A nature reserve with great hiking is nearby.
+}}
+*{{Listing|name=Ajlun Forest Reserve|alt=Ajloun Forest Reserve|wikidata=Q3384953|lastedit=2021-05-04|content=A nature reserve with great hiking}}.
+
+==Understand==
+
+==Get in==
+
+==Get around==
+
+==See==
+[[File:Baptism Site.jpg|thumbnail|Al-Maghtas]]
+* '''[[Ajlun]] Castle''', a great example of Islamic military architecture built during the Crusades, is an interesting maze of passages and levels, and offers a wonderful view of the surrounding area, northwestern Jordan, and off into Galilee.
+* The '''Baptism Site “Bethany Beyond the Jordan” (Al-Maghtas)''' just west of the West Bank border is the place where Jesus is said to have been baptized. The site is inscribed on the [[UNESCO World Heritage List]]
+
+==Do==
+
+==Eat==
+
+==Drink==
+
+==Stay safe==
+
+==Go next==
+
+{{IsPartOf|Jordan}}
+{{outlineregion}}
+{{geo|32.24|35.78|zoom=9}}

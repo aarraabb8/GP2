@@ -1,0 +1,84 @@
+{{pagebanner|As-Salt Shops Banner.jpg|unesco=yes}}
+'''Salt''' is an ancient town in [[Northern Jordan]]; it was once the capital of the territory.
+
+==Understand==
+[[File:As Salt, Jordan.JPG|thumb|300px|Historical As Salt]]
+Salt, or As-Salt or sometimes Al-Salt, was the regional capital under the Ottomans.  When [[Amman]] was chosen as the capital of Transjordan, Salt remained a crowded town full of old buildings and did not modernise as Amman did.
+
+In 2021 the town was inscribed on the [[UNESCO World Heritage List]].
+
+==Get in==
+===By bus===
+Minibuses come and go from [[Amman]].
+
+==Get around==
+{{mapframe|zoom=15|layer=W|lang=en}}
+===By car===
+If driving, parking is difficult in the narrow streets and you might have to park dangerously like the locals do.  There are car parks close to the bus station at the south edge of the old town that might be the best option.
+
+===On foot===
+Salt's historical core is small and is easy to walk around.  The area between the main square (location of the museum) and Maydan St, the main road, is the primary place for walking, plus there are stairs from the main square that go up the hill past the English Hospital.
+
+==See==
+* {{see
+| name=Abu Jabar House | alt= | url= | email=
+| address=opposite main square | lat=32.038691 | long=35.726092 | directions=
+| phone= | tollfree= | fax=
+| hours= | price=Free
+| lastedit=
+| content=This house has been restored as a museum about the history of Salt. Also has a tea house with a balcony overlooking the town.
+}}
+* {{see
+| name=Salt Archaeological Museum | alt= | url= | email=
+| address= | lat=32.03793 | long=35.72927 | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| image=Salt Archaelogical Museum 13.JPG | wikidata=Q56754035
+| lastedit=2018-09-26
+| content=
+}}
+* {{see
+| name=As-Salt castle | alt= | url= | email=
+| address= | lat=32.040893 | long=35.725485 | directions=
+| phone= | tollfree= | fax=
+| hours= | price=
+| image=As Salt Castle.JPG | wikidata=Q56754052
+| lastedit=2018-09-26
+| content=
+}}
+
+==Do==
+
+==Buy==
+Hamman Street is the best-preserved bazaar street in Salt, running from the main square down to Maydan St.  The products are modern (except for some food stores) but the buildings are old and beautiful.
+
+==Eat==
+* {{eat
+| name=Al Salaam | alt= | url= | email=
+| address=Maydan St | lat=32.039124 | long=35.729195 | directions=
+| phone= | tollfree= | fax=
+| hours= | price=Full menu for 3.5&nbsp;JD
+| lastedit=
+| content=Easy to spot as it may have the only English sign along this street, but it is an excellent local chicken shop where the owner speaks some English. Chicken, grilled vegetables, pickles, bread, hommus and a drink.
+}}
+
+==Drink==
+
+==Sleep==
+
+* {{sleep
+| name=Beit Aziz | alt=بيت عزيز | url=https://www.facebook.com/Beitaziz | email=
+| address= | lat=32.038087 | long=35.725563 | directions=
+| phone=+962 7 9953 5900 | tollfree= | fax=
+| checkin= | checkout= | price=
+| wikipedia= | wikidata=
+| lastedit=2019-02-23
+| content=
+}}
+
+==Go next==
+
+
+{{IsPartOf|Northern_Jordan}}
+{{outlinecity}}
+{{geo|32.033333|35.733333}}

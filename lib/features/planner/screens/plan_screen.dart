@@ -23,6 +23,7 @@ import '../engine/demo_marketplace.dart';
 import '../engine/planner_catalog.dart';
 import '../engine/planner_models.dart';
 import '../engine/trip_planner_engine.dart';
+import '../../assistant/screens/assistant_screen.dart';
 import '../../map/widgets/plan_route_map.dart';
 import '../data/ai_planner.dart';
 import '../data/planner_place_source.dart';
@@ -171,6 +172,10 @@ String costText(BuildContext c, Cost cost) {
 abstract final class PlannerSeed {
   static final town = ValueNotifier<JordanTown?>(null);
 
+  /// A whole trip the traveller described in the assistant. The planner fills
+  /// its answers with it, then clears it.
+  static final trip = ValueNotifier<TripRequest?>(null);
+
   /// The planner's town for [place], or null when it is far from all of them.
   static JordanTown? townOf(PlaceData place) {
     if (place is! LiveDestination || place.latitude == null || place.longitude == null) return null;
@@ -233,7 +238,9 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
     PlanAllowance.instance.load();
     PlannerPlaceSource.refresh();
     PlannerSeed.town.addListener(_takeSeed);
+    PlannerSeed.trip.addListener(_takeTrip);
     _takeSeed();
+    _takeTrip();
   }
 
   void _takeSeed() {
@@ -245,9 +252,33 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
     if (mounted) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? setState(() {}) : null);
   }
 
+  void _takeTrip() {
+    final t = PlannerSeed.trip.value;
+    if (t == null) return;
+    step = 0;
+    start = t.startDate;
+    days = t.days;
+    adults = t.adults;
+    children = t.childAges.length;
+    if (t.childAges.isNotEmpty) youngest = t.childAges.reduce((a, b) => a < b ? a : b);
+    arrival = t.arrival;
+    interests
+      ..clear()
+      ..addAll(t.interests);
+    mustInclude
+      ..clear()
+      ..addAll(t.mustInclude);
+    vegetarian = t.vegetarian;
+    pace = t.pace;
+    budget.text = t.budgetTotalJod == null ? '' : t.budgetTotalJod!.round().toString();
+    PlannerSeed.trip.value = null;
+    if (mounted) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? setState(() {}) : null);
+  }
+
   @override
   void dispose() {
     PlannerSeed.town.removeListener(_takeSeed);
+    PlannerSeed.trip.removeListener(_takeTrip);
     budget.dispose();
     wish.dispose();
     super.dispose();
@@ -421,6 +452,15 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 24), children: [
           JsLabel(context.tr('Step 1 of 2 · five quick answers. Everything else is optional.', 'الخطوة 1 من 2 · خمس إجابات سريعة. الباقي اختياري.'),
               role: JsText.bodyM, color: c.textSecondary),
+          const SizedBox(height: 12),
+          JsNotice(
+            tone: JsTone.brand,
+            icon: Icons.forum_outlined,
+            title: context.tr('Not sure yet? Ask first', 'لسا محتار؟ اسأل أول'),
+            text: context.tr('Describe your trip, or ask about places, food and transport. Works without internet.', 'احكي عن رحلتك، أو اسأل عن الأماكن والأكل والمواصلات. بيشتغل بدون إنترنت.'),
+            action: context.tr('Ask the trip assistant', 'اسأل مساعد الرحلة'),
+            onAction: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AssistantScreen())),
+          ),
           if (mustInclude.isNotEmpty) ...[
             _section(context.tr('Your plan will include', 'خطتك رح تشمل')),
             Wrap(spacing: 8, runSpacing: 8, children: [

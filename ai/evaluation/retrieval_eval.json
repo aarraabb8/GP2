@@ -1,0 +1,1225 @@
+[
+ {
+  "id": "R001",
+  "query": "where can I watch the sun go down over the capital",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "amman-citadel",
+   "rainbow-street",
+   "books-cafe"
+  ]
+ },
+ {
+  "id": "R002",
+  "query": "I love roman history, what should I see up north",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "oval-plaza",
+   "hadrians-arch",
+   "artemis-temple",
+   "jerash-south-theatre",
+   "umm-qais",
+   "jerash-hippodrome"
+  ]
+ },
+ {
+  "id": "R003",
+  "query": "float without swimming",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "deadsea-shore"
+  ]
+ },
+ {
+  "id": "R004",
+  "query": "is the salty lake ok for my 4 year old",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "g-kids",
+   "deadsea-shore"
+  ]
+ },
+ {
+  "id": "R005",
+  "query": "stay a night with bedouins under the stars",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "rum-camp",
+   "feynan-ecolodge"
+  ]
+ },
+ {
+  "id": "R006",
+  "query": "snorkel spots with easy entry from the beach",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "aqaba-reef",
+   "aqaba-gulf",
+   "berenice"
+  ]
+ },
+ {
+  "id": "R007",
+  "query": "somewhere that tourists don't know in the south",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "sela",
+   "wadi-numeira",
+   "wadi-bin-hammad",
+   "afra-springs",
+   "humayma",
+   "zikra",
+   "wadi-ghuweir",
+   "feynan-ecolodge"
+  ]
+ },
+ {
+  "id": "R008",
+  "query": "bible places near madaba",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "mount-nebo",
+   "madaba-map",
+   "baptism-site",
+   "mukawir",
+   "john-baptist-shrine"
+  ]
+ },
+ {
+  "id": "R009",
+  "query": "castle built against the crusaders",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "ajloun-castle"
+  ]
+ },
+ {
+  "id": "R010",
+  "query": "crusader castle on the way to petra",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "karak-castle",
+   "shobak-castle"
+  ]
+ },
+ {
+  "id": "R011",
+  "query": "how long is the drive from the capital to petra",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "t-amman-petra"
+  ]
+ },
+ {
+  "id": "R012",
+  "query": "taxi app in the capital",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "t-apps"
+  ]
+ },
+ {
+  "id": "R013",
+  "query": "do I tip in restaurants",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "g-money"
+  ]
+ },
+ {
+  "id": "R014",
+  "query": "my wheelchair in petra",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "g-access",
+   "petra-museum"
+  ]
+ },
+ {
+  "id": "R015",
+  "query": "what month has the nicest weather",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "g-season"
+  ]
+ },
+ {
+  "id": "R016",
+  "query": "falafel place downtown open late",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "food-hashem",
+   "food-al-quds-downtown",
+   "food-falafel-al-quds",
+   "downtown-amman"
+  ]
+ },
+ {
+  "id": "R017",
+  "query": "best mansaf in town",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "food-sufra",
+   "food-al-quds-downtown",
+   "food-jafra",
+   "jabri",
+   "food-tawaheen-al-hawa"
+  ]
+ },
+ {
+  "id": "R018",
+  "query": "warm cheese dessert",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "food-habibah",
+   "g-food",
+   "al-janoub-sweets"
+  ]
+ },
+ {
+  "id": "R019",
+  "query": "learn how local women cook",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "beit-sitti",
+   "umm-qais-local-cooking",
+   "iraq-al-amir-coop",
+   "food-petra-kitchen"
+  ]
+ },
+ {
+  "id": "R020",
+  "query": "rainy day indoors with kids in amman",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "childrens-museum",
+   "automobile-museum",
+   "jordan-museum"
+  ]
+ },
+ {
+  "id": "R021",
+  "query": "old cars of the king",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "automobile-museum"
+  ]
+ },
+ {
+  "id": "R022",
+  "query": "dead sea scrolls museum",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "jordan-museum"
+  ]
+ },
+ {
+  "id": "R023",
+  "query": "contemporary painting gallery",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "national-gallery",
+   "darat-al-funun",
+   "gilgamesh-arts",
+   "weibdeh"
+  ]
+ },
+ {
+  "id": "R024",
+  "query": "steam train station",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "hejaz-railway"
+  ]
+ },
+ {
+  "id": "R025",
+  "query": "frescoes in the desert castle",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "qusayr-amra"
+  ]
+ },
+ {
+  "id": "R026",
+  "query": "desert castles loop without driving",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "t-east",
+   "qasr-kharana",
+   "qusayr-amra"
+  ]
+ },
+ {
+  "id": "R027",
+  "query": "world heritage mosaic floor church",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "umm-ar-rasas",
+   "madaba-map"
+  ]
+ },
+ {
+  "id": "R028",
+  "query": "hike with waterfalls and swimming in a gorge",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "mujib-siq",
+   "wadi-hidan",
+   "wadi-ghuweir"
+  ]
+ },
+ {
+  "id": "R029",
+  "query": "hike not too hard with children in a forest",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "ajloun-forest",
+   "dibbin-forest",
+   "orjan-trail",
+   "rasoun-trail"
+  ]
+ },
+ {
+  "id": "R030",
+  "query": "relax in thermal water",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "main-hot-springs",
+   "afra-springs"
+  ]
+ },
+ {
+  "id": "R031",
+  "query": "view over the great canyon by car",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "kings-highway"
+  ]
+ },
+ {
+  "id": "R032",
+  "query": "the big facade at the end of the 800 steps",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "monastery",
+   "petra-back-trail"
+  ]
+ },
+ {
+  "id": "R033",
+  "query": "quiet alternative to petra that is free",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "little-petra"
+  ]
+ },
+ {
+  "id": "R034",
+  "query": "indiana jones",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "treasury",
+   "petra-siq"
+  ]
+ },
+ {
+  "id": "R035",
+  "query": "sacrifice altar view",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "high-place"
+  ]
+ },
+ {
+  "id": "R036",
+  "query": "stay out of the crowds inside petra",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "petra-back-trail",
+   "khubtha-trail",
+   "petra-great-temple"
+  ]
+ },
+ {
+  "id": "R037",
+  "query": "natural rock arch climb",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "burdah-bridge",
+   "um-fruth",
+   "little-bridge"
+  ]
+ },
+ {
+  "id": "R038",
+  "query": "old writing on canyon walls",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "khazali-canyon"
+  ]
+ },
+ {
+  "id": "R039",
+  "query": "sleep in the desert romantic trip",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "rum-camp",
+   "feynan-ecolodge",
+   "rum-balloon"
+  ]
+ },
+ {
+  "id": "R040",
+  "query": "watch fish without getting wet",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "aqaba-aquarium",
+   "glass-boat"
+  ]
+ },
+ {
+  "id": "R041",
+  "query": "shipwreck diving",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "cedar-pride"
+  ]
+ },
+ {
+  "id": "R042",
+  "query": "animals like oryx",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "shaumari"
+  ]
+ },
+ {
+  "id": "R043",
+  "query": "birds migrating",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "azraq-wetland",
+   "aqaba-birds"
+  ]
+ },
+ {
+  "id": "R044",
+  "query": "bee keeper",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "umm-qais-local-cooking"
+  ]
+ },
+ {
+  "id": "R045",
+  "query": "buy presents that help village women",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "iraq-al-amir-coop",
+   "bani-hamida",
+   "jordan-river-foundation",
+   "soap-house",
+   "petra-pottery"
+  ]
+ },
+ {
+  "id": "R046",
+  "query": "where was jesus baptised",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "baptism-site"
+  ]
+ },
+ {
+  "id": "R047",
+  "query": "yellow stone houses of merchants",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "salt-old-town",
+   "abu-jaber-house"
+  ]
+ },
+ {
+  "id": "R048",
+  "query": "unesco black city",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "umm-el-jimal"
+  ]
+ },
+ {
+  "id": "R049",
+  "query": "biking with other people",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "cycling-jordan"
+  ]
+ },
+ {
+  "id": "R050",
+  "query": "walk the whole country",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "jordan-trail"
+  ]
+ },
+ {
+  "id": "R051",
+  "query": "cheap lunch by the red sea",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "abu-rebhi",
+   "aqaba-fish-market",
+   "khubza-seneya",
+   "food-al-shami-aqaba"
+  ]
+ },
+ {
+  "id": "R052",
+  "query": "dinner in a cave",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "food-red-cave",
+   "petra-siq"
+  ]
+ },
+ {
+  "id": "R053",
+  "query": "vegetarian friend eats what",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "g-veg",
+   "food-hashem"
+  ]
+ },
+ {
+  "id": "R054",
+  "query": "should I worry about floods",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "g-floods"
+  ]
+ },
+ {
+  "id": "R055",
+  "query": "I am a woman going by myself",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "g-women"
+  ]
+ },
+ {
+  "id": "R056",
+  "query": "clothes for mosques",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "g-dress",
+   "king-abdullah-mosque"
+  ]
+ },
+ {
+  "id": "R057",
+  "query": "visa and entry ticket together",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "g-pass"
+  ]
+ },
+ {
+  "id": "R058",
+  "query": "hire car or not",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "t-car"
+  ]
+ },
+ {
+  "id": "R059",
+  "query": "from the plane to my hotel in the city",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "t-airport"
+  ]
+ },
+ {
+  "id": "R060",
+  "query": "can i get a beer",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "g-alcohol"
+  ]
+ },
+ {
+  "id": "R061",
+  "query": "concerts in july",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "jerash-festival"
+  ]
+ },
+ {
+  "id": "R062",
+  "query": "people selling donkey rides, should I",
+  "lang": "en",
+  "split": "test",
+  "relevant": [
+   "g-petra-tips"
+  ]
+ },
+ {
+  "id": "R063",
+  "query": "mosque tourists can enter",
+  "lang": "en",
+  "split": "dev",
+  "relevant": [
+   "king-abdullah-mosque",
+   "sharif-hussein-mosque"
+  ]
+ },
+ {
+  "id": "R064",
+  "query": "وين بقدر اشوف الغروب بالعاصمة",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "amman-citadel",
+   "rainbow-street",
+   "books-cafe"
+  ]
+ },
+ {
+  "id": "R065",
+  "query": "بدي اطفو عالمي",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "deadsea-shore"
+  ]
+ },
+ {
+  "id": "R066",
+  "query": "مكان هادي للعائلة بالطبيعة قريب من عمان",
+  "lang": "ar",
+  "split": "dev",
+  "relevant": [
+   "dibbin-forest",
+   "ajloun-forest",
+   "iraq-al-amir",
+   "fuheis",
+   "orjan-trail"
+  ]
+ },
+ {
+  "id": "R067",
+  "query": "بدنا نخيم بالصحرا ونشوف النجوم",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "rum-camp",
+   "feynan-ecolodge"
+  ]
+ },
+ {
+  "id": "R068",
+  "query": "اماكن مش معروفة بالجنوب",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "sela",
+   "wadi-numeira",
+   "wadi-bin-hammad",
+   "afra-springs",
+   "humayma",
+   "zikra",
+   "wadi-ghuweir",
+   "feynan-ecolodge"
+  ]
+ },
+ {
+  "id": "R069",
+  "query": "قلعة صلاح الدين بالشمال",
+  "lang": "ar",
+  "split": "dev",
+  "relevant": [
+   "ajloun-castle"
+  ]
+ },
+ {
+  "id": "R070",
+  "query": "قلعة صليبية",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "karak-castle",
+   "shobak-castle"
+  ]
+ },
+ {
+  "id": "R071",
+  "query": "كم ساعة من عمان للبترا",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "t-amman-petra"
+  ]
+ },
+ {
+  "id": "R072",
+  "query": "مواصلات من العقبة لوادي رم",
+  "lang": "ar",
+  "split": "dev",
+  "relevant": [
+   "t-aqaba-rum"
+  ]
+ },
+ {
+  "id": "R073",
+  "query": "كيف ارجع من البحر الميت بدون سيارة",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "t-amman-deadsea"
+  ]
+ },
+ {
+  "id": "R074",
+  "query": "اوبر موجود بالعقبة",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "t-apps"
+  ]
+ },
+ {
+  "id": "R075",
+  "query": "افضل شهر ازور فيه الاردن",
+  "lang": "ar",
+  "split": "dev",
+  "relevant": [
+   "g-season"
+  ]
+ },
+ {
+  "id": "R076",
+  "query": "مطعم فول وحمص بوسط البلد",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "food-hashem",
+   "food-al-quds-downtown",
+   "food-falafel-al-quds",
+   "downtown-amman"
+  ]
+ },
+ {
+  "id": "R077",
+  "query": "وين اطيب منسف",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "food-sufra",
+   "food-al-quds-downtown",
+   "food-jafra",
+   "jabri",
+   "food-tawaheen-al-hawa",
+   "g-food"
+  ]
+ },
+ {
+  "id": "R078",
+  "query": "وين اكل كنافة",
+  "lang": "ar",
+  "split": "dev",
+  "relevant": [
+   "food-habibah",
+   "al-janoub-sweets",
+   "g-food"
+  ]
+ },
+ {
+  "id": "R079",
+  "query": "بدي اتعلم الطبخ الاردني مع ستات",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "beit-sitti",
+   "umm-qais-local-cooking",
+   "food-petra-kitchen",
+   "iraq-al-amir-coop"
+  ]
+ },
+ {
+  "id": "R080",
+  "query": "وين اخد اولادي بعمان لو الدنيا شتا",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "childrens-museum",
+   "automobile-museum",
+   "jordan-museum"
+  ]
+ },
+ {
+  "id": "R081",
+  "query": "سيارات الملك حسين",
+  "lang": "ar",
+  "split": "dev",
+  "relevant": [
+   "automobile-museum"
+  ]
+ },
+ {
+  "id": "R082",
+  "query": "لوحات ومعارض فن",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "national-gallery",
+   "darat-al-funun",
+   "weibdeh",
+   "gilgamesh-arts"
+  ]
+ },
+ {
+  "id": "R083",
+  "query": "خارطة الفسيفساء",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "madaba-map"
+  ]
+ },
+ {
+  "id": "R084",
+  "query": "وادي فيه شلالات وسباحة",
+  "lang": "ar",
+  "split": "dev",
+  "relevant": [
+   "mujib-siq",
+   "wadi-hidan",
+   "wadi-bin-hammad",
+   "main-hot-springs"
+  ]
+ },
+ {
+  "id": "R085",
+  "query": "مسار سهل بالغابة",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "ajloun-forest",
+   "dibbin-forest",
+   "orjan-trail",
+   "rasoun-trail"
+  ]
+ },
+ {
+  "id": "R086",
+  "query": "وين في ينابيع مي سخنة نسترخي فيها",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "main-hot-springs",
+   "afra-springs"
+  ]
+ },
+ {
+  "id": "R087",
+  "query": "اعلى مكان بالبترا",
+  "lang": "ar",
+  "split": "dev",
+  "relevant": [
+   "high-place",
+   "monastery",
+   "jabal-haroun",
+   "khubtha-trail"
+  ]
+ },
+ {
+  "id": "R088",
+  "query": "البترا بدون زحمة",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "petra-back-trail",
+   "little-petra",
+   "khubtha-trail",
+   "petra-great-temple"
+  ]
+ },
+ {
+  "id": "R089",
+  "query": "جسر صخري بوادي رم",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "um-fruth",
+   "burdah-bridge",
+   "little-bridge"
+  ]
+ },
+ {
+  "id": "R090",
+  "query": "شوف سمك وشعاب بدون غطس",
+  "lang": "ar",
+  "split": "dev",
+  "relevant": [
+   "aqaba-aquarium",
+   "glass-boat"
+  ]
+ },
+ {
+  "id": "R091",
+  "query": "بدي البس نظارة واشوف الشعاب من الشط",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "aqaba-reef",
+   "aqaba-gulf",
+   "berenice"
+  ]
+ },
+ {
+  "id": "R092",
+  "query": "سباق بسكليت مع جروب",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "cycling-jordan"
+  ]
+ },
+ {
+  "id": "R093",
+  "query": "طيور مهاجرة بالصحرا",
+  "lang": "ar",
+  "split": "dev",
+  "relevant": [
+   "azraq-wetland",
+   "aqaba-birds"
+  ]
+ },
+ {
+  "id": "R094",
+  "query": "مكان تعميد المسيح",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "baptism-site"
+  ]
+ },
+ {
+  "id": "R095",
+  "query": "جبل وقف عليه النبي موسى",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "mount-nebo"
+  ]
+ },
+ {
+  "id": "R096",
+  "query": "مقامات وصحابة",
+  "lang": "ar",
+  "split": "dev",
+  "relevant": [
+   "mutah"
+  ]
+ },
+ {
+  "id": "R097",
+  "query": "مسجد ممكن يدخله السياح",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "king-abdullah-mosque",
+   "sharif-hussein-mosque"
+  ]
+ },
+ {
+  "id": "R098",
+  "query": "بيوت السلط الصفرا",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "salt-old-town",
+   "abu-jaber-house"
+  ]
+ },
+ {
+  "id": "R099",
+  "query": "قصور بني امية بالصحراء",
+  "lang": "ar",
+  "split": "dev",
+  "relevant": [
+   "qusayr-amra",
+   "qasr-kharana",
+   "qasr-hallabat"
+  ]
+ },
+ {
+  "id": "R100",
+  "query": "جوعان بالعقبة وميزانيتي على قدي",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "abu-rebhi",
+   "aqaba-fish-market",
+   "khubza-seneya",
+   "food-al-shami-aqaba"
+  ]
+ },
+ {
+  "id": "R101",
+  "query": "عشا رومانسي بعمان",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "fakhreldin",
+   "food-sufra",
+   "food-tannoureen",
+   "books-cafe"
+  ]
+ },
+ {
+  "id": "R102",
+  "query": "سمك طازج عالبحر",
+  "lang": "ar",
+  "split": "dev",
+  "relevant": [
+   "aqaba-fish-market",
+   "food-captains"
+  ]
+ },
+ {
+  "id": "R103",
+  "query": "ابوي كبير بالعمر وما بمشي كثير وين نروح",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "g-access",
+   "petra-museum",
+   "deadsea-shore",
+   "madaba-map",
+   "jordan-museum"
+  ]
+ },
+ {
+  "id": "R104",
+  "query": "هل البلد امنة",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "g-safety"
+  ]
+ },
+ {
+  "id": "R105",
+  "query": "رقم الشرطة",
+  "lang": "ar",
+  "split": "dev",
+  "relevant": [
+   "g-safety"
+  ]
+ },
+ {
+  "id": "R106",
+  "query": "كم البخشيش",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "g-money"
+  ]
+ },
+ {
+  "id": "R107",
+  "query": "مطر واودية خطر",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "g-floods"
+  ]
+ },
+ {
+  "id": "R108",
+  "query": "بنت لحالي بالاردن",
+  "lang": "ar",
+  "split": "dev",
+  "relevant": [
+   "g-women"
+  ]
+ },
+ {
+  "id": "R109",
+  "query": "لبس مناسب للجامع",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "g-dress",
+   "king-abdullah-mosque"
+  ]
+ },
+ {
+  "id": "R110",
+  "query": "فيزا وتذاكر مع بعض",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "g-pass"
+  ]
+ },
+ {
+  "id": "R111",
+  "query": "كيف اوصل من المطار",
+  "lang": "ar",
+  "split": "dev",
+  "relevant": [
+   "t-airport"
+  ]
+ },
+ {
+  "id": "R112",
+  "query": "حفلات صيفية بجرش",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "jerash-festival"
+  ]
+ },
+ {
+  "id": "R113",
+  "query": "هدايا مشغولة يدوي من ستات البلد",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "iraq-al-amir-coop",
+   "bani-hamida",
+   "jordan-river-foundation",
+   "soap-house",
+   "petra-pottery",
+   "souk-jara"
+  ]
+ },
+ {
+  "id": "R114",
+  "query": "قهوة رايقة بحي فني",
+  "lang": "ar",
+  "split": "dev",
+  "relevant": [
+   "weibdeh",
+   "rumi-cafe"
+  ]
+ },
+ {
+  "id": "R115",
+  "query": "شارع للمشي والسهر",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "rainbow-street",
+   "weibdeh",
+   "g-alcohol"
+  ]
+ },
+ {
+  "id": "R116",
+  "query": "منطاد الصحرا",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "rum-balloon"
+  ]
+ },
+ {
+  "id": "R117",
+  "query": "مدينة الحجر الاسود",
+  "lang": "ar",
+  "split": "dev",
+  "relevant": [
+   "umm-el-jimal",
+   "azraq-castle",
+   "umm-qais"
+  ]
+ },
+ {
+  "id": "R118",
+  "query": "تجربة مع اهل القرى والمزارعين",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "zikra",
+   "umm-qais-local-cooking",
+   "iraq-al-amir-coop"
+  ]
+ },
+ {
+  "id": "R119",
+  "query": "محمية طبيعية كبيرة فيها قرية قديمة",
+  "lang": "ar",
+  "split": "test",
+  "relevant": [
+   "dana-village"
+  ]
+ }
+]

@@ -1,0 +1,58 @@
+{
+ "records": 160,
+ "guides": 29,
+ "by_governorate": {
+  "Amman": 41,
+  "Ajloun": 8,
+  "Jerash": 9,
+  "Ma’an": 18,
+  "Aqaba": 30,
+  "Balqa": 7,
+  "Tafileh": 10,
+  "Madaba": 12,
+  "Karak": 10,
+  "Irbid": 9,
+  "Mafraq": 2,
+  "Zarqa": 4
+ },
+ "by_category": {
+  "historical": 47,
+  "experience": 17,
+  "nature": 31,
+  "beach": 4,
+  "food": 33,
+  "museum": 3,
+  "market": 2,
+  "activity": 8,
+  "event": 1,
+  "village": 1,
+  "neighbourhood": 1,
+  "religious": 6,
+  "route": 2,
+  "shop": 4
+ },
+ "confidence": {
+  "medium": 128,
+  "high": 15,
+  "low": 17
+ },
+ "filled_percent": {
+  "latitude": 74,
+  "entrance_fee": 41,
+  "opening_hours": 9,
+  "best_time_of_day": 13,
+  "budget_level": 29,
+  "transportation": 3,
+  "accessibility": 47,
+  "parking": 0,
+  "safety_notes": 16,
+  "photo": 54,
+  "address": 14
+ },
+ "one_source_only": 55,
+ "community_notes": 77,
+ "errors": 0,
+ "warnings": 0,
+ "error_list": [],
+ "warning_list": []
+}

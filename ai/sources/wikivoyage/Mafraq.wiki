@@ -1,0 +1,57 @@
+{{pagebanner|Mafraq banner.jpg}}
+
+'''Mafraq''' is in the [[Eastern Desert]] of Jordan.
+
+==Understand==
+Mafraq was originally settled in the 4th century BC. After being called Fudian from the Arabic word for fortress for a while, it was renamed Mafraq meaning crossroads by the Turks after the Hejaz Railway connecting Istanbul to Medina passed through. It also served as a military base for Allied forces during World War II and Arab Legion forces during the Arab-Israel War. In 2012, the Zaatari refugee camp opened up for Syrian refugees just east of Mafraq. By 2018, there was an estimate by World Bank of a whopping 593,900 people living in that camp.
+
+==Get in==
+Mafraq is just 70 km from Amman on a good 4-lane highway. The Hejaz Railway became defunct by the time of the Six-Day War in 1967, and while there is a train station in town, there is no service.
+
+==Get around==
+
+==See==
+[[File:Uejhousexviii.jpg|thumb|Ruins of a house in Umm el-Jimal]]
+* {{see
+| name=Umm el-Jimal | alt= | url= | email=
+| address= | lat=32.3261 | long=36.3692 | directions=
+| phone= | tollfree=
+| hours= | price=
+| wikidata=
+| lastedit=2020-08-28
+| content=Ruins of a Nabataean and Byzantine settlement from the 1st century BC, and also a later Roman settlement to the northwest.
+}}
+
+==Do==
+There's a chance you may be able to volunteer at the [http://zaatari360.martinedstrom.com/ Zaatari Refugee Camp] through an NGO. Might have to be prearranged though.
+==Buy==
+
+==Eat==
+* {{eat
+| name=Qayed Hadramout Restaurant | alt=مطعم قايد حضر موت | url=https://www.accessiblejordan.com/ar/places/view?slug=qaed-hadramout-restaurant | email=
+| address=Army Street | lat=32.34573 | long=36.21516 | directions=
+| phone=+962 7 7794 8636 | tollfree=
+| hours= | price=
+| wikidata=
+| lastedit=2020-08-28
+| content=Yemeni food.
+}}
+==Drink==
+
+==Sleep==
+* {{sleep
+| name=Azraq Desert Hotel | alt= | url= | email=
+| address=Azraq Alshamali Behind Health Center | lat=32.34851 | long=36.21615 | directions=
+| phone=+962 7 9125 7381 | tollfree= | fax=
+| checkin= | checkout= | price=$65
+| wikidata=
+| lastedit=2020-08-28
+| content=Kind of sleepy, but it has a pool and buffet/restaurant and clean tiles.
+}}
+==Connect==
+
+==Go next==
+
+{{IsPartOf|Eastern Desert (Jordan)}}
+{{outlinecity}}
+{{geo|32.342778|36.205|zoom=13}}

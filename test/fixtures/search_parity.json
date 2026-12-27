@@ -1,0 +1,562 @@
+[
+ {
+  "query": "where can I watch the sun go down over the capital",
+  "tokens": [
+   17480,
+   14410,
+   14006,
+   19936,
+   14042,
+   15383,
+   14325,
+   17317,
+   14340,
+   14042,
+   17726
+  ],
+  "top": [
+   "amman-citadel",
+   "rainbow-street",
+   "high-place",
+   "dibbin-forest",
+   "shobak-castle"
+  ],
+  "score": 0.759
+ },
+ {
+  "query": "stay a night with bedouins under the stars",
+  "tokens": [
+   23599,
+   14001,
+   19268,
+   14423,
+   14099,
+   24361,
+   16743,
+   14673,
+   14042,
+   36000
+  ],
+  "top": [
+   "rum-camp",
+   "feynan-ecolodge",
+   "petra-by-night",
+   "g-women",
+   "g-alcohol"
+  ],
+  "score": 1.317
+ },
+ {
+  "query": "castle built against the crusaders",
+  "tokens": [
+   36054,
+   36154,
+   26517,
+   14042,
+   36591,
+   14000
+  ],
+  "top": [
+   "shobak-castle",
+   "karak-castle",
+   "aqaba-castle",
+   "ajloun-castle",
+   "hadrians-arch"
+  ],
+  "score": 1.197
+ },
+ {
+  "query": "do I tip in restaurants",
+  "tokens": [
+   14027,
+   14006,
+   16200,
+   14011,
+   31904
+  ],
+  "top": [
+   "g-money",
+   "aqaba-fish-market",
+   "g-veg",
+   "g-ramadan",
+   "food-dana-al-salam"
+  ],
+  "score": 0.861
+ },
+ {
+  "query": "best mansaf in town",
+  "tokens": [
+   15265,
+   14192,
+   28191,
+   14011,
+   25652
+  ],
+  "top": [
+   "food-sufra",
+   "food-al-quds-downtown",
+   "food-tawaheen-al-hawa",
+   "food-al-qantarah",
+   "jabri"
+  ],
+  "score": 0.983
+ },
+ {
+  "query": "old cars of the king",
+  "tokens": [
+   17202,
+   36199,
+   14077,
+   14042,
+   20427
+  ],
+  "top": [
+   "automobile-museum",
+   "kings-highway",
+   "t-car",
+   "salt-old-town",
+   "king-abdullah-mosque"
+  ],
+  "score": 0.879
+ },
+ {
+  "query": "frescoes in the desert castle",
+  "tokens": [
+   36156,
+   14061,
+   14011,
+   14042,
+   28370,
+   36054
+  ],
+  "top": [
+   "qusayr-amra",
+   "qasr-hallabat",
+   "qasr-kharana",
+   "azraq-castle",
+   "qasr-burqu"
+  ],
+  "score": 1.288
+ },
+ {
+  "query": "hike not too hard with children in a forest",
+  "tokens": [
+   36355,
+   14538,
+   15563,
+   16806,
+   14423,
+   21463,
+   14011,
+   14001,
+   34818
+  ],
+  "top": [
+   "rasoun-trail",
+   "high-place",
+   "yarmouk-reserve",
+   "g-kids",
+   "childrens-museum"
+  ],
+  "score": 0.884
+ },
+ {
+  "query": "quiet alternative to petra that is free",
+  "tokens": [
+   36163,
+   22252,
+   14025,
+   27297,
+   14303,
+   14063,
+   15183
+  ],
+  "top": [
+   "little-petra",
+   "treasury",
+   "petra-great-temple",
+   "g-petra-tips",
+   "darat-al-funun"
+  ],
+  "score": 1.186
+ },
+ {
+  "query": "natural rock arch climb",
+  "tokens": [
+   16487,
+   17208,
+   31285,
+   36964
+  ],
+  "top": [
+   "um-fruth",
+   "little-bridge",
+   "khazali-canyon",
+   "burdah-bridge",
+   "rum-dunes"
+  ],
+  "score": 1.431
+ },
+ {
+  "query": "shipwreck diving",
+  "tokens": [
+   36196,
+   14243,
+   36689,
+   36352
+  ],
+  "top": [
+   "cedar-pride",
+   "aqaba-reef",
+   "aqaba-aquarium",
+   "glass-boat",
+   "aqaba-fish-market"
+  ],
+  "score": 1.432
+ },
+ {
+  "query": "buy presents that help village women",
+  "tokens": [
+   20664,
+   18047,
+   14000,
+   14303,
+   16107,
+   26915,
+   21675
+  ],
+  "top": [
+   "soap-house",
+   "iraq-al-amir-coop",
+   "petra-pottery",
+   "bani-hamida",
+   "orjan-trail"
+  ],
+  "score": 1.144
+ },
+ {
+  "query": "biking with other people",
+  "tokens": [
+   14196,
+   17105,
+   14423,
+   15985,
+   15746
+  ],
+  "top": [
+   "rainbow-street",
+   "mukawir",
+   "roman-theatre",
+   "cycling-jordan",
+   "wadi-dana-trail"
+  ],
+  "score": 0.637
+ },
+ {
+  "query": "vegetarian friend eats what",
+  "tokens": [
+   36829,
+   25919,
+   14010,
+   18616,
+   14928
+  ],
+  "top": [
+   "g-veg",
+   "food-hashem",
+   "food-wild-jordan",
+   "food-falafel-al-quds",
+   "food-kir-heres"
+  ],
+  "score": 0.971
+ },
+ {
+  "query": "visa and entry ticket together",
+  "tokens": [
+   17064,
+   14106,
+   33674,
+   32692,
+   26236
+  ],
+  "top": [
+   "g-pass",
+   "g-money",
+   "iraq-al-amir",
+   "amman-citadel",
+   "g-petra-tips"
+  ],
+  "score": 1.366
+ },
+ {
+  "query": "concerts in july",
+  "tokens": [
+   36283,
+   14011,
+   21927
+  ],
+  "top": [
+   "jerash-festival",
+   "g-alcohol",
+   "petra-by-night",
+   "rum-camp",
+   "g-pass"
+  ],
+  "score": 1.084
+ },
+ {
+  "query": "بدي اطفو عالمي",
+  "tokens": [
+   36778,
+   13,
+   2569,
+   11,
+   1483
+  ],
+  "top": [
+   "deadsea-shore",
+   "umm-ar-rasas",
+   "mujib-siq",
+   "t-amman-deadsea",
+   "cedar-pride"
+  ],
+  "score": 1.016
+ },
+ {
+  "query": "قلعة صلاح الدين بالشمال",
+  "tokens": [
+   3053,
+   4067,
+   1109,
+   114,
+   36981
+  ],
+  "top": [
+   "ajloun-castle",
+   "aqaba-castle",
+   "amman-citadel",
+   "shobak-castle",
+   "fakhreldin"
+  ],
+  "score": 0.871
+ },
+ {
+  "query": "كيف ارجع من البحر الميت بدون سيارة",
+  "tokens": [
+   1360,
+   13,
+   4923,
+   15,
+   4522,
+   11023,
+   650,
+   3816
+  ],
+  "top": [
+   "t-amman-deadsea",
+   "deadsea-shore",
+   "deadsea-panorama",
+   "lowest-point-museum",
+   "t-car"
+  ],
+  "score": 1.156
+ },
+ {
+  "query": "وين اطيب منسف",
+  "tokens": [
+   1878,
+   13,
+   5538,
+   15,
+   3970
+  ],
+  "top": [
+   "food-al-quds-downtown",
+   "food-tawaheen-al-hawa",
+   "food-al-qantarah",
+   "food-sufra",
+   "jabri"
+  ],
+  "score": 1.079
+ },
+ {
+  "query": "سيارات الملك حسين",
+  "tokens": [
+   36937,
+   2927,
+   742
+  ],
+  "top": [
+   "automobile-museum",
+   "king-abdullah-mosque",
+   "sharif-hussein-mosque",
+   "childrens-museum",
+   "t-airport"
+  ],
+  "score": 0.973
+ },
+ {
+  "query": "مسار سهل بالغابة",
+  "tokens": [
+   36968,
+   6719,
+   6148,
+   1660
+  ],
+  "top": [
+   "wadi-bin-hammad",
+   "ajloun-forest",
+   "rasoun-trail",
+   "rummana-trail",
+   "petra-back-trail"
+  ],
+  "score": 1.135
+ },
+ {
+  "query": "جسر صخري بوادي رم",
+  "tokens": [
+   9210,
+   345,
+   4887,
+   575,
+   678,
+   1688
+  ],
+  "top": [
+   "burdah-bridge",
+   "um-fruth",
+   "little-bridge",
+   "rum-jeep",
+   "rum-balloon"
+  ],
+  "score": 1.362
+ },
+ {
+  "query": "طيور مهاجرة بالصحرا",
+  "tokens": [
+   3411,
+   4525,
+   2,
+   114,
+   1521,
+   296
+  ],
+  "top": [
+   "azraq-wetland",
+   "aqaba-birds",
+   "rum-camp",
+   "rum-jeep",
+   "rum-camel"
+  ],
+  "score": 1.053
+ },
+ {
+  "query": "مسجد ممكن يدخله السياح",
+  "tokens": [
+   1710,
+   595,
+   4,
+   2704,
+   2,
+   11850
+  ],
+  "top": [
+   "king-abdullah-mosque",
+   "abu-darwish",
+   "sharif-hussein-mosque",
+   "wadi-bin-hammad",
+   "mukawir"
+  ],
+  "score": 1.278
+ },
+ {
+  "query": "عشا رومانسي بعمان",
+  "tokens": [
+   36736,
+   6,
+   36830,
+   151,
+   4546,
+   328
+  ],
+  "top": [
+   "fakhreldin",
+   "deadsea-panorama",
+   "amman-citadel",
+   "gilgamesh-arts",
+   "jabri"
+  ],
+  "score": 1.054
+ },
+ {
+  "query": "رقم الشرطة",
+  "tokens": [
+   1162,
+   5561
+  ],
+  "top": [
+   "g-safety",
+   "t-car",
+   "g-women",
+   "g-floods",
+   "t-taxi"
+  ],
+  "score": 1.357
+ },
+ {
+  "query": "لبس مناسب للجامع",
+  "tokens": [
+   43,
+   3593,
+   947,
+   86,
+   4741
+  ],
+  "top": [
+   "g-dress",
+   "irbid-downtown",
+   "jordanian-heritage-museum",
+   "king-abdullah-mosque",
+   "t-amman-north"
+  ],
+  "score": 0.638
+ },
+ {
+  "query": "هدايا مشغولة يدوي من ستات البلد",
+  "tokens": [
+   11960,
+   5600,
+   2,
+   2406,
+   136,
+   15,
+   343,
+   28,
+   3700
+  ],
+  "top": [
+   "jordan-river-foundation",
+   "iraq-al-amir-coop",
+   "downtown-amman",
+   "beit-sitti",
+   "dukes-diwan"
+  ],
+  "score": 0.95
+ },
+ {
+  "query": "مدينة الحجر الاسود",
+  "tokens": [
+   1744,
+   36999,
+   4913
+  ],
+  "top": [
+   "umm-el-jimal",
+   "umm-qais",
+   "oval-plaza",
+   "pella",
+   "fuheis"
+  ],
+  "score": 0.993
+ }
+]

@@ -1,0 +1,121 @@
+# Held-out search questions: written by hand after the dataset and never used for training.
+# question | acceptable record ids (any of them counts as a hit)
+where can I watch the sun go down over the capital | amman-citadel rainbow-street books-cafe
+I love roman history, what should I see up north | oval-plaza hadrians-arch artemis-temple jerash-south-theatre umm-qais jerash-hippodrome
+float without swimming | deadsea-shore
+is the salty lake ok for my 4 year old | g-kids deadsea-shore
+stay a night with bedouins under the stars | rum-camp feynan-ecolodge
+snorkel spots with easy entry from the beach | aqaba-reef aqaba-gulf berenice
+somewhere that tourists don't know in the south | sela wadi-numeira wadi-bin-hammad afra-springs humayma zikra wadi-ghuweir feynan-ecolodge
+bible places near madaba | mount-nebo madaba-map baptism-site mukawir john-baptist-shrine
+castle built against the crusaders | ajloun-castle
+crusader castle on the way to petra | karak-castle shobak-castle
+how long is the drive from the capital to petra | t-amman-petra
+taxi app in the capital | t-apps
+do I tip in restaurants | g-money
+my wheelchair in petra | g-access petra-museum
+what month has the nicest weather | g-season
+falafel place downtown open late | food-hashem food-al-quds-downtown food-falafel-al-quds downtown-amman
+best mansaf in town | food-sufra food-al-quds-downtown food-jafra jabri food-tawaheen-al-hawa
+warm cheese dessert | food-habibah g-food al-janoub-sweets
+learn how local women cook | beit-sitti umm-qais-local-cooking iraq-al-amir-coop food-petra-kitchen
+rainy day indoors with kids in amman | childrens-museum automobile-museum jordan-museum
+old cars of the king | automobile-museum
+dead sea scrolls museum | jordan-museum
+contemporary painting gallery | national-gallery darat-al-funun gilgamesh-arts weibdeh
+steam train station | hejaz-railway
+frescoes in the desert castle | qusayr-amra
+desert castles loop without driving | t-east qasr-kharana qusayr-amra
+world heritage mosaic floor church | umm-ar-rasas madaba-map
+hike with waterfalls and swimming in a gorge | mujib-siq wadi-hidan wadi-ghuweir
+hike not too hard with children in a forest | ajloun-forest dibbin-forest orjan-trail rasoun-trail
+relax in thermal water | main-hot-springs afra-springs
+view over the great canyon by car | kings-highway
+the big facade at the end of the 800 steps | monastery petra-back-trail
+quiet alternative to petra that is free | little-petra
+indiana jones | treasury petra-siq
+sacrifice altar view | high-place
+stay out of the crowds inside petra | petra-back-trail khubtha-trail petra-great-temple
+natural rock arch climb | burdah-bridge um-fruth little-bridge
+old writing on canyon walls | khazali-canyon
+sleep in the desert romantic trip | rum-camp feynan-ecolodge rum-balloon
+watch fish without getting wet | aqaba-aquarium glass-boat
+shipwreck diving | cedar-pride
+animals like oryx | shaumari
+birds migrating | azraq-wetland aqaba-birds
+bee keeper | umm-qais-local-cooking
+buy presents that help village women | iraq-al-amir-coop bani-hamida jordan-river-foundation soap-house petra-pottery
+where was jesus baptised | baptism-site
+yellow stone houses of merchants | salt-old-town abu-jaber-house
+unesco black city | umm-el-jimal
+biking with other people | cycling-jordan
+walk the whole country | jordan-trail
+cheap lunch by the red sea | abu-rebhi aqaba-fish-market khubza-seneya food-al-shami-aqaba
+dinner in a cave | food-red-cave petra-siq
+vegetarian friend eats what | g-veg food-hashem
+should I worry about floods | g-floods
+I am a woman going by myself | g-women
+clothes for mosques | g-dress king-abdullah-mosque
+visa and entry ticket together | g-pass
+hire car or not | t-car
+from the plane to my hotel in the city | t-airport
+can i get a beer | g-alcohol
+concerts in july | jerash-festival
+people selling donkey rides, should I | g-petra-tips
+mosque tourists can enter | king-abdullah-mosque sharif-hussein-mosque
+وين بقدر اشوف الغروب بالعاصمة | amman-citadel rainbow-street books-cafe
+بدي اطفو عالمي | deadsea-shore
+مكان هادي للعائلة بالطبيعة قريب من عمان | dibbin-forest ajloun-forest iraq-al-amir fuheis orjan-trail
+بدنا نخيم بالصحرا ونشوف النجوم | rum-camp feynan-ecolodge
+اماكن مش معروفة بالجنوب | sela wadi-numeira wadi-bin-hammad afra-springs humayma zikra wadi-ghuweir feynan-ecolodge
+قلعة صلاح الدين بالشمال | ajloun-castle
+قلعة صليبية | karak-castle shobak-castle
+كم ساعة من عمان للبترا | t-amman-petra
+مواصلات من العقبة لوادي رم | t-aqaba-rum
+كيف ارجع من البحر الميت بدون سيارة | t-amman-deadsea
+اوبر موجود بالعقبة | t-apps
+افضل شهر ازور فيه الاردن | g-season
+مطعم فول وحمص بوسط البلد | food-hashem food-al-quds-downtown food-falafel-al-quds downtown-amman
+وين اطيب منسف | food-sufra food-al-quds-downtown food-jafra jabri food-tawaheen-al-hawa g-food
+وين اكل كنافة | food-habibah al-janoub-sweets g-food
+بدي اتعلم الطبخ الاردني مع ستات | beit-sitti umm-qais-local-cooking food-petra-kitchen iraq-al-amir-coop
+وين اخد اولادي بعمان لو الدنيا شتا | childrens-museum automobile-museum jordan-museum
+سيارات الملك حسين | automobile-museum
+لوحات ومعارض فن | national-gallery darat-al-funun weibdeh gilgamesh-arts
+خارطة الفسيفساء | madaba-map
+وادي فيه شلالات وسباحة | mujib-siq wadi-hidan wadi-bin-hammad main-hot-springs
+مسار سهل بالغابة | ajloun-forest dibbin-forest orjan-trail rasoun-trail
+وين في ينابيع مي سخنة نسترخي فيها | main-hot-springs afra-springs
+اعلى مكان بالبترا | high-place monastery jabal-haroun khubtha-trail
+البترا بدون زحمة | petra-back-trail little-petra khubtha-trail petra-great-temple
+جسر صخري بوادي رم | um-fruth burdah-bridge little-bridge
+شوف سمك وشعاب بدون غطس | aqaba-aquarium glass-boat
+بدي البس نظارة واشوف الشعاب من الشط | aqaba-reef aqaba-gulf berenice
+سباق بسكليت مع جروب | cycling-jordan
+طيور مهاجرة بالصحرا | azraq-wetland aqaba-birds
+مكان تعميد المسيح | baptism-site
+جبل وقف عليه النبي موسى | mount-nebo
+مقامات وصحابة | mutah
+مسجد ممكن يدخله السياح | king-abdullah-mosque sharif-hussein-mosque
+بيوت السلط الصفرا | salt-old-town abu-jaber-house
+قصور بني امية بالصحراء | qusayr-amra qasr-kharana qasr-hallabat
+جوعان بالعقبة وميزانيتي على قدي | abu-rebhi aqaba-fish-market khubza-seneya food-al-shami-aqaba
+عشا رومانسي بعمان | fakhreldin food-sufra food-tannoureen books-cafe
+سمك طازج عالبحر | aqaba-fish-market food-captains
+ابوي كبير بالعمر وما بمشي كثير وين نروح | g-access petra-museum deadsea-shore madaba-map jordan-museum
+هل البلد امنة | g-safety
+رقم الشرطة | g-safety
+كم البخشيش | g-money
+مطر واودية خطر | g-floods
+بنت لحالي بالاردن | g-women
+لبس مناسب للجامع | g-dress king-abdullah-mosque
+فيزا وتذاكر مع بعض | g-pass
+كيف اوصل من المطار | t-airport
+حفلات صيفية بجرش | jerash-festival
+هدايا مشغولة يدوي من ستات البلد | iraq-al-amir-coop bani-hamida jordan-river-foundation soap-house petra-pottery souk-jara
+قهوة رايقة بحي فني | weibdeh rumi-cafe
+شارع للمشي والسهر | rainbow-street weibdeh g-alcohol
+منطاد الصحرا | rum-balloon
+مدينة الحجر الاسود | umm-el-jimal azraq-castle umm-qais
+تجربة مع اهل القرى والمزارعين | zikra umm-qais-local-cooking iraq-al-amir-coop
+محمية طبيعية كبيرة فيها قرية قديمة | dana-village

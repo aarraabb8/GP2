@@ -1,0 +1,471 @@
+{
+ "Pella Tabaqat Fahl": [
+  {
+   "lat": 32.4505,
+   "lng": 35.6127,
+   "type": "research_building",
+   "ar": "Dighouse - Tabaqat Fahl / Pella",
+   "osm": "way/1590345867"
+  }
+ ],
+ "Umm Qais archaeological": [],
+ "Dar As-Saraya Museum Irbid": [],
+ "Yarmouk Forest Reserve Jordan": [
+  {
+   "lat": 32.6763,
+   "lng": 35.7106,
+   "type": "nature_reserve",
+   "ar": "محمية غابات اليرموك",
+   "en": "Yarmouk Forest Reserve",
+   "osm": "way/468978209"
+  }
+ ],
+ "Qasr al-Hallabat": [
+  {
+   "lat": 32.0928,
+   "lng": 36.3279,
+   "type": "attraction",
+   "ar": "قصر ہلابت",
+   "en": "Qasr el-Hallabat",
+   "osm": "way/105359770"
+  }
+ ],
+ "Hammam as-Sarah": [
+  {
+   "lat": 32.0835,
+   "lng": 36.3633,
+   "type": "ruins",
+   "ar": "حمام السراح",
+   "osm": "way/1529190706"
+  },
+  {
+   "lat": 32.0835,
+   "lng": 36.3632,
+   "type": "locality",
+   "ar": "خربة حمام الصرخ",
+   "en": "Hammam as-Sarah",
+   "osm": "node/798848479"
+  }
+ ],
+ "Shaumari Wildlife Reserve": [
+  {
+   "lat": 31.7447,
+   "lng": 36.7826,
+   "type": "nature_reserve",
+   "ar": "محمية شومري",
+   "en": "Shaumari Wildlife Reserve",
+   "osm": "way/981642439"
+  }
+ ],
+ "Qasr Burqu": [
+  {
+   "lat": 32.6085,
+   "lng": 37.9622,
+   "type": "castle",
+   "ar": "Qasr Burquʿ",
+   "en": "Qasr Burquʿ",
+   "osm": "way/1449540816"
+  }
+ ],
+ "Azraq Wetland Reserve": [
+  {
+   "lat": 31.8338,
+   "lng": 36.8213,
+   "type": "attraction",
+   "ar": "محمية الأزرق",
+   "en": "Azraq Wetland Reserve",
+   "osm": "node/1095589279"
+  },
+  {
+   "lat": 31.819,
+   "lng": 36.8686,
+   "type": "nature_reserve",
+   "ar": "محمية الأزرق",
+   "en": "Azraq Wetland Reserve",
+   "osm": "way/981642437"
+  }
+ ],
+ "Fuheis": [
+  {
+   "lat": 32.0097,
+   "lng": 35.769,
+   "type": "village",
+   "ar": "الفحيص",
+   "en": "Al Fuhays",
+   "osm": "node/802856920"
+  }
+ ],
+ "Zai National Park Jordan": [],
+ "Wadi Shuaib": [],
+ "Souk Jara Amman": [
+  {
+   "lat": 31.9494,
+   "lng": 35.9303,
+   "type": "marketplace",
+   "ar": "Souk Jara",
+   "en": "Souk Jara",
+   "osm": "node/5871292843"
+  }
+ ],
+ "Wild Jordan Center": [
+  {
+   "lat": 31.9512,
+   "lng": 35.9308,
+   "type": "restaurant",
+   "ar": "Wild Jordan Center",
+   "osm": "way/370575208"
+  }
+ ],
+ "Paris Circle Jabal al-Weibdeh Amman": [],
+ "Duke's Diwan Amman": [
+  {
+   "lat": 31.9519,
+   "lng": 35.9334,
+   "type": "museum",
+   "en": "The Duke's Diwan",
+   "osm": "node/7130949585"
+  }
+ ],
+ "King Hussein Park Amman": [
+  {
+   "lat": 31.9724,
+   "lng": 35.834,
+   "type": "commercial",
+   "ar": "مجمع الملك الحسين للأعمال",
+   "en": "King Hussein Business Park",
+   "osm": "way/263838369"
+  }
+ ],
+ "Wadi Al Hidan": [
+  {
+   "lat": 31.5,
+   "lng": 35.6011,
+   "type": "locality",
+   "ar": "وادي هيدان نمر",
+   "en": "Wadi al Heidan",
+   "osm": "node/799020680"
+  }
+ ],
+ "Wadi Mujib viewpoint": [],
+ "Bani Hamida Mukawir": [],
+ "Wadi Numeira": [
+  {
+   "lat": 31.1278,
+   "lng": 35.5369,
+   "type": "footway",
+   "ar": "وادي نميرة",
+   "osm": "way/83277349"
+  }
+ ],
+ "Feynan Ecolodge": [],
+ "Sela Tafilah": [
+  {
+   "lat": 30.7715,
+   "lng": 35.5835,
+   "type": "village",
+   "ar": "السلع",
+   "en": "Al Sil",
+   "osm": "node/798883086"
+  },
+  {
+   "lat": 30.7819,
+   "lng": 35.5754,
+   "type": "locality",
+   "ar": "خربة السلع",
+   "en": "Al Sil",
+   "osm": "node/798883031"
+  }
+ ],
+ "Afra hot springs": [
+  {
+   "lat": 30.9677,
+   "lng": 35.6422,
+   "type": "attraction",
+   "ar": "حمامات عفرا",
+   "en": "Hammamat Afra Hot Springs",
+   "osm": "node/1546486304"
+  }
+ ],
+ "Hammamat Afra": [
+  {
+   "lat": 30.9677,
+   "lng": 35.6422,
+   "type": "attraction",
+   "ar": "حمامات عفرا",
+   "en": "Hammamat Afra Hot Springs",
+   "osm": "node/1546486304"
+  },
+  {
+   "lat": 30.9833,
+   "lng": 35.6667,
+   "type": "spring",
+   "ar": "حمامات البربيطة",
+   "en": "Hammamat al Burbaytah",
+   "osm": "node/802895126"
+  }
+ ],
+ "Wadi Ghuweir": [
+  {
+   "lat": 31.1389,
+   "lng": 35.7572,
+   "type": "attraction",
+   "ar": "Wadi al Ghuwyar",
+   "osm": "node/10048531517"
+  },
+  {
+   "lat": 31.1389,
+   "lng": 35.7394,
+   "type": "locality",
+   "ar": "وادي الغوير الشمالية",
+   "en": "Wadi al Ghuwayr",
+   "osm": "node/802889273"
+  }
+ ],
+ "Buseira Tafilah": [
+  {
+   "lat": 30.7385,
+   "lng": 35.6064,
+   "type": "village",
+   "ar": "بصيرا",
+   "en": "Busayra",
+   "osm": "node/798882990"
+  }
+ ],
+ "Jabal Haroun Petra": [],
+ "Petra Visitor Center": [
+  {
+   "lat": 30.3258,
+   "lng": 35.4676,
+   "type": "bus_stop",
+   "ar": "Free Shuttle: Little Petra - Petra Visitor Center",
+   "osm": "node/13526203401"
+  },
+  {
+   "lat": 30.3243,
+   "lng": 35.4678,
+   "type": "visitor_centre",
+   "ar": "Petra Tourist Information Center",
+   "en": "Petra Tourist Information Center;Visitor Center and museum",
+   "osm": "way/331738634"
+  }
+ ],
+ "Jabal Umm ad Dami": [],
+ "Wadi Rum visitor center": [
+  {
+   "lat": 29.6392,
+   "lng": 35.4344,
+   "type": "commercial",
+   "ar": "Wadi Rum Visitor Center",
+   "osm": "way/115534501"
+  },
+  {
+   "lat": 29.6408,
+   "lng": 35.4341,
+   "type": "parking",
+   "ar": "Wadi Rum Visitor Center",
+   "osm": "way/107634369"
+  }
+ ],
+ "Berenice Beach Club Aqaba": [
+  {
+   "lat": 29.435,
+   "lng": 34.9743,
+   "type": "beach",
+   "ar": "Berenice Beach Club",
+   "osm": "node/10875398063"
+  },
+  {
+   "lat": 29.4346,
+   "lng": 34.974,
+   "type": "sports_centre",
+   "ar": "Berenice Beach Club",
+   "osm": "way/779273024"
+  }
+ ],
+ "Japanese Garden Aqaba": [],
+ "Cedar Pride Aqaba": [
+  {
+   "lat": 29.5217,
+   "lng": 34.9883,
+   "type": "wreck",
+   "ar": "Cedar Pride",
+   "osm": "node/663869877"
+  }
+ ],
+ "Aqaba Bird Observatory": [
+  {
+   "lat": 29.5754,
+   "lng": 34.9857,
+   "type": "office",
+   "en": "Aqaba Bird Observatory",
+   "osm": "node/6090083085"
+  },
+  {
+   "lat": 29.571,
+   "lng": 34.9851,
+   "type": "nature_reserve",
+   "ar": "مرصد طيور العقبة",
+   "en": "Aqaba Bird Observatory",
+   "osm": "way/93727476"
+  }
+ ],
+ "Ajloun Cable Car": [],
+ "Souf Jerash": [
+  {
+   "lat": 32.3133,
+   "lng": 35.8387,
+   "type": "town",
+   "ar": "سوف",
+   "en": "Souf",
+   "osm": "node/540031772"
+  },
+  {
+   "lat": 32.3101,
+   "lng": 35.8851,
+   "type": "village",
+   "ar": "مخيم سوف",
+   "en": "Souf camp",
+   "osm": "node/4746119280"
+  }
+ ],
+ "Barqash forest": [],
+ "Jerash Hippodrome": [
+  {
+   "lat": 32.273,
+   "lng": 35.8911,
+   "type": "board",
+   "ar": "The Hippodrome",
+   "osm": "node/7086598505"
+  }
+ ],
+ "Tell Deir Alla": [
+  {
+   "lat": 32.197,
+   "lng": 35.6211,
+   "type": "archaeological_site",
+   "ar": "تل دير علا",
+   "osm": "node/1193921629"
+  },
+  {
+   "lat": 32.2,
+   "lng": 35.6,
+   "type": "locality",
+   "ar": "تل الخصاص",
+   "en": "Tell al Khesas",
+   "osm": "node/802852351"
+  }
+ ],
+ "King Talal Dam": [
+  {
+   "lat": 32.1904,
+   "lng": 35.7998,
+   "type": "dam",
+   "ar": "سد الملك طلال",
+   "en": "King Talal Dam",
+   "osm": "way/172955482"
+  }
+ ],
+ "Ma'an railway station Hejaz": [],
+ "Humayma": [
+  {
+   "lat": 29.9531,
+   "lng": 35.3481,
+   "type": "archaeological_site",
+   "ar": "Humayma - Roman Fort",
+   "osm": "way/167777906"
+  },
+  {
+   "lat": 29.9505,
+   "lng": 35.3469,
+   "type": "yes",
+   "ar": "Humayma Visitor Centre",
+   "osm": "way/707880563"
+  }
+ ],
+ "Khirbet et-Tannur": [
+  {
+   "lat": 30.9688,
+   "lng": 35.7063,
+   "type": "archaeological_site",
+   "ar": "Khirbet et-Tannur",
+   "osm": "way/532036585"
+  }
+ ],
+ "Khirbet edh-Dharih": [],
+ "Rasoun Ajloun": [],
+ "Soap House Orjan": [],
+ "Iraq al-Amir Women Cooperative": [],
+ "Mosaic Institute Madaba": [],
+ "Beit Sitti Amman": [
+  {
+   "lat": 31.9542,
+   "lng": 35.9294,
+   "type": "yes;detached",
+   "en": "Beit Sitti",
+   "osm": "relation/13185412"
+  }
+ ],
+ "Al Balad Theater Amman": [
+  {
+   "lat": 31.9521,
+   "lng": 35.9306,
+   "type": "theatre",
+   "ar": "Al-Balad Theater",
+   "osm": "node/2892450199"
+  },
+  {
+   "lat": 31.9523,
+   "lng": 35.9399,
+   "type": "theatre",
+   "ar": "Odeon",
+   "osm": "way/608094629"
+  }
+ ],
+ "Royal Botanic Garden Jordan": [],
+ "Qasr Tuba": [
+  {
+   "lat": 31.3257,
+   "lng": 36.5713,
+   "type": "archaeological_site",
+   "ar": "Qasr Tuba",
+   "osm": "way/696189634"
+  }
+ ],
+ "Wadi Zarqa Ma'in": [
+  {
+   "lat": 31.6181,
+   "lng": 35.5673,
+   "type": "attraction",
+   "ar": "Wadi Zarqa Ma'in",
+   "osm": "node/6033788985"
+  },
+  {
+   "lat": 31.6183,
+   "lng": 35.565,
+   "type": "locality",
+   "ar": "وادي زرقاء ماعين",
+   "en": "Wadi Zarqa Main",
+   "osm": "node/802928954"
+  }
+ ],
+ "Aqaba South Beach": [
+  {
+   "lat": 29.4233,
+   "lng": 34.9734,
+   "type": "beach",
+   "ar": "Aqaba South Beach",
+   "osm": "way/364376855"
+  }
+ ],
+ "Rajef": [],
+ "Al Qadisiyah Tafilah": [
+  {
+   "lat": 30.6559,
+   "lng": 35.6354,
+   "type": "village",
+   "ar": "القادسية",
+   "en": "Al-Qadisiyya",
+   "osm": "node/802902264"
+  }
+ ]
+}

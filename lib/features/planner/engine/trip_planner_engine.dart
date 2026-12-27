@@ -71,6 +71,12 @@ class TripPlannerEngine {
   static const _dayStart = 9 * 60, _dayEnd = 20 * 60, _buffer = 30, _lunchAfter = 12 * 60 + 30;
   static const _kmh = 70.0;
 
+  /// Sunset in Amman in the middle of each month, in minutes (UTC+3 all year).
+  static const _sunset = [1077, 1107, 1127, 1145, 1167, 1185, 1182, 1158, 1121, 1084, 1057, 1057];
+
+  /// The desert camp evening is planned from here, not in the morning.
+  static const _eveningId = 'rum-camp', _evening = 17 * 60;
+
   static int driveMinutes(JordanTown a, JordanTown b) =>
       a == b ? 0 : (TransportEstimator.roadKm(a, b) / _kmh * 60).round();
 
@@ -114,6 +120,20 @@ class TripPlannerEngine {
     for (final t in ranked) {
       if (chosen.length >= math.max(k, r.mustInclude.length)) break;
       if (!chosen.contains(t)) chosen.add(t);
+    }
+    // Something asked for that none of these towns has, such as a beach: its
+    // best town takes the place of the weakest one the traveller did not name.
+    bool has(JordanTown t, Interest i) => open(t).any((p) => p.interests.contains(i));
+    for (final i in r.interests) {
+      if (chosen.any((t) => has(t, i))) continue;
+      final best = ranked.where((t) => has(t, i) && chosen.any((o) => driveMinutes(o, t) <= r.maxDriveMinutesPerDay)).firstOrNull;
+      if (best == null) continue;
+      final weakest = ranked.reversed.where((t) => chosen.contains(t) && t != r.arrival && !r.mustInclude.contains(t) && !r.interests.any((j) => has(t, j) && !chosen.any((o) => o != t && has(o, j)))).firstOrNull;
+      if (chosen.length >= math.min(k, days)) {
+        if (weakest == null) continue;
+        chosen.remove(weakest);
+      }
+      chosen.add(best);
     }
     if (chosen.length > days) {
       warnings.add('Too many required places for $days day(s); kept the first $days.');
@@ -209,6 +229,8 @@ class TripPlannerEngine {
 
       final stops = picked == null ? r.pace.stopsPerDay : PlannerCatalog.places.length;
       if (picked == null || t == JordanTown.wadiMusa) _orderPetra(places, usedPlaces, stops);
+      final camp = places.indexWhere((p) => p.id == _eveningId);
+      if (camp >= 0 && camp < stops) places.insert(math.min(stops, places.length) - 1, places.removeAt(camp));
 
       // Listing that fits this town and date?
       ({int start, int end})? fixed;
@@ -274,12 +296,14 @@ class TripPlannerEngine {
           }
           lunch = true;
         }
-        var s = cursor, e = cursor + p.visitMinutesEstimate;
+        var s = p.id == _eveningId ? math.max(cursor, _evening) : cursor, e = s + p.visitMinutesEstimate;
         if (overlapsFixed(s, e)) {
           s = fx!.end + _buffer;
           e = s + p.visitMinutesEstimate;
         }
         if (e > _dayEnd) continue;
+        // Sights are for daylight; food streets and the camp are not.
+        if (picked == null && e > _sunset[date.month - 1] && p.id != _eveningId && !p.interests.contains(Interest.food)) continue;
         items.add(PlanItem(kind: ItemKind.place, refId: p.id, titleEn: p.nameEn, startMinute: s, endMinute: e, cost: p.fee.times(r.people), note: [
           if (p.guideNeeded) 'Only with a guide: ask the site before you go',
           p.roadMinutes > 0 ? 'Time is an estimate, with the road there and back' : 'Visit time is an estimate',

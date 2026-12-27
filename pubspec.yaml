@@ -79,6 +79,8 @@ flutter:
     # Flutter does not include sub-folders automatically.
     - assets/images/discover/
     - assets/images/redesign/
+    # Trip assistant: checked records and the search model (see ai/).
+    - assets/ai/
 
   # Redesign V1 typography (SIL Open Font Licence, see assets/fonts/OFL-*.txt).
   fonts:
