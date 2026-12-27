@@ -12,6 +12,9 @@ import 'package:jordan_side/features/activities/screens/group_screens.dart';
 import 'package:jordan_side/features/cooks/data/cook_store.dart';
 import 'package:jordan_side/features/cooks/screens/cook_screens.dart';
 import 'package:jordan_side/features/cooks/screens/cook_workspace_screen.dart';
+import 'package:jordan_side/features/food/data/restaurant_catalog.dart' show JordanTown;
+import 'package:jordan_side/features/notifications/data/notification_store.dart';
+import 'package:jordan_side/features/notifications/screens/notification_list.dart';
 import 'package:jordan_side/features/rewards/data/rewards_store.dart';
 import 'package:jordan_side/features/rewards/screens/rewards_screens.dart';
 import 'package:jordan_side/features/transport/data/ride_store.dart';
@@ -43,6 +46,15 @@ class _Server implements ServerCalls {
     if (fail != null) throw fail;
     return answers[function] ?? (function.startsWith('my_points') ? {'entries': <Object?>[], 'vouchers': <Object?>[], 'rewards': <Object?>[]} : null);
   }
+}
+
+class _Inbox implements NotificationSource {
+  _Inbox(this.items);
+  final List<AppNotification> items;
+  @override
+  Future<List<AppNotification>> load() async => items;
+  @override
+  Future<void> markRead(String id) async {}
 }
 
 String _iso(Duration fromNow) => DateTime.now().add(fromNow).toUtc().toIso8601String();
@@ -295,6 +307,24 @@ void main() {
     });
   });
 
+  testWidgets('a notification opens what it is about', (tester) async {
+    server.answers['my_food_orders'] = [
+      {
+        'id': 'f1', 'cook_id': 'k1', 'number': 'F-1', 'cook_name': 'Test kitchen', 'when': _iso(const Duration(days: 1)), 'created_at': _iso(Duration.zero), 'status': 'accepted',
+        'delivery': 2000, 'lines': [{'id': 'd1', 'name': 'Mansaf', 'n': 1, 'price': 7500}],
+      },
+    ];
+    AppNotification n(String id, String type, Map<String, Object?> data) => AppNotification(id: id, type: type, title: id, body: '', createdAt: DateTime(2026, 12, 27), isRead: true, data: data);
+    await show(tester, Scaffold(body: NotificationList(source: _Inbox([
+      n('known', 'food_accepted', {'order_id': 'f1'}),
+      n('gone', 'food_accepted', {'order_id': 'f2'}),
+    ]))));
+    await tapText(tester, 'gone');
+    expect(find.textContaining('Could not open this now'), findsOneWidget);
+    await tapText(tester, 'known');
+    expect(find.byType(FoodOrderStatusScreen), findsOneWidget);
+  });
+
   test('live kitchens, orders and rides are not samples', () async {
     server
       ..answers['home_cooks'] = [_kitchen]
@@ -361,6 +391,7 @@ void main() {
       'cook': () => const CookScreen(cookId: 'k1'),
       'kitchen': () => const CookWorkspaceScreen(),
       'rides': () => const TransportWorkspaceScreen(),
+      'ride offers': () => RideOffersScreen(from: JordanTown.amman, to: JordanTown.aqaba, date: DateTime.now().add(const Duration(days: 1)), people: 2),
       'points': () => const PointsRewardsScreen(),
     };
     final latin = RegExp(r'[A-Za-z]{2,}');

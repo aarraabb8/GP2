@@ -6,10 +6,17 @@ import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/server_messages.dart';
 import '../../../core/widgets/v5_kit.dart';
+import '../../activities/data/activity_store.dart';
+import '../../activities/screens/activity_screens.dart';
+import '../../activities/screens/group_screens.dart';
 import '../../bookings/screens/booking_messages_screens.dart';
 import '../../bookings/screens/my_bookings_screen.dart';
 import '../../bookings/widgets/booking_widgets.dart';
+import '../../cooks/data/cook_store.dart';
+import '../../cooks/screens/cook_screens.dart';
 import '../../provider/provider_workspace_screen.dart';
+import '../../transport/data/ride_store.dart';
+import '../../transport/screens/ride_screens.dart';
 import '../data/notification_store.dart';
 
 /// The signed-in user's notifications from the server, newest first.
@@ -44,22 +51,54 @@ class _NotificationListState extends State<NotificationList> {
     }
   }
 
-  /// Where a notification leads. The server sends no link the app could
-  /// follow to one booking, so it opens the list that holds it.
-  static Widget? _target(String type) => switch (type) {
+  /// Where a notification leads. Booking messages carry no link the app could
+  /// follow to one booking, so they open the list that holds it.
+  static Widget? _target(AppNotification n) {
+    final id = n.data['activity_id'] ?? n.data['order_id'] ?? n.data['ride_id'];
+    return switch (n.type) {
         'booking_confirmed' || 'booking_declined' || 'booking_cancelled' || 'review_prompt' || 'complaint_resolved' =>
           const MyBookingsScreen(),
         'booking_requested' || 'booking_new' || 'trip_review' => const ProviderWorkspaceScreen(),
         'booking_message' => const ConversationsScreen(),
+        'group_review' => const MyGroupScreen(),
+        'activity_joined' || 'activity_left' || 'activity_review' when id is String => ManageActivityScreen(activityId: id),
+        'activity_changed' || 'activity_cancelled' when id is String => ActivityScreen(activityId: id),
+        'food_order' || 'food_cancelled' || 'ride_request' || 'ride_cancelled' || 'ride_offer_review' => const ProviderWorkspaceScreen(),
+        'food_accepted' || 'food_declined' || 'food_cooked' || 'food_onway' || 'food_delivered' when id is String => FoodOrderStatusScreen(orderId: id),
+        'ride_accepted' || 'ride_declined' || 'ride_finished' when id is String => RideStatusScreen(rideId: id),
         _ => null,
       };
+  }
 
   Future<void> _open(AppNotification n) async {
-    final target = _target(n.type);
+    final target = _target(n);
     if (!n.isRead) await _markRead(n);
-    if (target != null && mounted) {
+    if (target == null || !await _ready(target)) return;
+    if (mounted) {
       await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => target));
     }
+  }
+
+  /// Some screens show only what their store holds: load it first.
+  Future<bool> _ready(Widget target) async {
+    final bool found;
+    switch (target) {
+      case FoodOrderStatusScreen(:final orderId):
+        await CookStore.instance.ensureLoaded();
+        found = CookStore.instance.order(orderId) != null;
+      case RideStatusScreen(:final rideId):
+        await RideStore.instance.ensureLoaded();
+        found = RideStore.instance.rides.any((r) => r.id == rideId);
+      case ManageActivityScreen(:final activityId):
+        await ActivityStore.instance.loadGroup();
+        found = ActivityStore.instance.isMine(activityId);
+      default:
+        found = true;
+    }
+    if (!found && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Could not open this now. Try again.', 'ما قدرنا نفتحها هسا. جرّب كمان مرة.'))));
+    }
+    return found;
   }
 
   Future<void> _markRead(AppNotification n) async {
@@ -125,7 +164,7 @@ class _NotificationListState extends State<NotificationList> {
             ]),
           ),
           if (!n.isRead) JsBadge(context.tr('New', 'جديد'), tone: JsTone.brand),
-          if (_target(n.type) != null) Icon(Icons.chevron_right, size: 20, color: c.textTertiary),
+          if (_target(n) != null) Icon(Icons.chevron_right, size: 20, color: c.textTertiary),
         ]),
       ),
     );

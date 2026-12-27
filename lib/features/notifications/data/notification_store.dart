@@ -13,14 +13,18 @@ class AppNotification {
     required this.body,
     required this.createdAt,
     this.isRead = false,
+    this.data = const {},
   });
 
   final String id, type, title, body;
   final DateTime createdAt;
   final bool isRead;
 
+  /// Ids of what the message is about, e.g. `order_id`.
+  final Map<String, Object?> data;
+
   AppNotification asRead() =>
-      AppNotification(id: id, type: type, title: title, body: body, createdAt: createdAt, isRead: true);
+      AppNotification(id: id, type: type, title: title, body: body, createdAt: createdAt, isRead: true, data: data);
 
   factory AppNotification.fromJson(Map<String, Object?> j) => AppNotification(
         id: '${j['id']}',
@@ -29,6 +33,7 @@ class AppNotification {
         body: j['body'] as String? ?? '',
         createdAt: DateTime.parse(j['created_at']! as String).toLocal(),
         isRead: j['is_read'] == true,
+        data: switch (j['data']) { final Map m => Map<String, Object?>.from(m), _ => const {} },
       );
 }
 
@@ -44,7 +49,7 @@ class SupabaseNotificationSource implements NotificationSource {
   Future<List<AppNotification>> load() => Backend.asUser((db) async {
         final rows = await db
             .from('notifications')
-            .select('id, type, title, body, is_read, created_at')
+            .select('id, type, title, body, data, is_read, created_at')
             .eq('user_id', db.auth.currentUser!.id)
             .order('created_at', ascending: false)
             .limit(100);
