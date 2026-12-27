@@ -11,6 +11,7 @@ import 'package:jordan_side/features/discover/widgets/category_widgets.dart';
 import 'package:jordan_side/features/discover/widgets/discover_widgets.dart';
 import 'package:jordan_side/features/explore/places_explore_screen.dart';
 import 'package:jordan_side/features/trips/data/trip_plan_store.dart';
+import 'package:jordan_side/features/trips/models/trip_plan.dart';
 import 'package:jordan_side/features/trips/screens/trip_details_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -257,12 +258,20 @@ void main() {
       FlutterError.onError = (d) => '${d.exception}'.startsWith('ListTile background color') ? null : report!(d);
       addTearDown(() => FlutterError.onError = report);
       final plan = (await tester.runAsync(() => TripPlanStore.instance.createPlan(title: 'Umm al-Jimal')))!;
+      await tester.runAsync(() async {
+        await TripPlanStore.instance.addItem(kind: TripItemKind.activity, title: 'Amman Citadel', pricePerPerson: 0, detail: 'Day 1 · 10:30');
+        await TripPlanStore.instance.addItem(kind: TripItemKind.transport, title: 'Amman → Madaba', pricePerPerson: 0, detail: 'Day 2 · 08:00');
+      });
       await pump(tester, TripDetailsScreen(planId: plan.id));
       final note = find.text(ar ? 'لا يشمل تذاكر الدخول. راجع صفحة المكان.' : 'Entry tickets not included. See the place page.', skipOffstage: false);
       await tester.scrollUntilVisible(note, 200, scrollable: find.byType(Scrollable).first);
       expect(note, findsOneWidget);
       expect(find.text(ar ? 'إجمالي الخدمات' : 'Services total', skipOffstage: false), findsOneWidget);
       FlutterError.onError = report;
+      if (ar) {
+        expect(find.textContaining(RegExp('Citadel|Madaba|Day '), skipOffstage: false), findsNothing);
+        expect(find.text('اليوم 1 · 10:30', skipOffstage: false), findsOneWidget);
+      }
       expect(find.text('Estimated total'), findsNothing);
       expect(tester.takeException(), isNull);
     });

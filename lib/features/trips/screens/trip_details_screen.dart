@@ -6,6 +6,7 @@ import '../../../core/widgets/js_back_button.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../bookings/screens/group_trips_screen.dart' show GroupTripsScreen;
+import '../../food/data/restaurant_catalog.dart';
 import '../../food/screens/restaurants_screen.dart';
 import '../../guides_providers/screens/guides_screen.dart';
 import '../../guides_providers/screens/local_food_screen.dart';
@@ -15,6 +16,8 @@ import '../../guides_providers/widgets/guides_widgets.dart';
 import '../../map/data/trip_route.dart';
 import '../../map/widgets/trip_map_card.dart';
 import '../../missions/screens/offline_maps_screen.dart';
+import '../../planner/engine/planner_catalog.dart';
+import '../../planner/screens/plan_screen.dart' show planText;
 import '../../transport/screens/transport_estimator_screen.dart';
 import '../../transport/screens/getting_there_screen.dart';
 import '../data/trip_plan_store.dart';
@@ -388,10 +391,10 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
           ),
           gpText(item.pricePerPerson == 0 ? context.tr('No price set', 'السعر غير محدد') : jodText(context, '${item.pricePerPerson}'), weight: FontWeight.bold),
           IconButton(
-            tooltip: context.tr('Remove ${item.title}', 'إزالة ${item.title}'),
+            tooltip: context.tr('Remove ${item.title}', 'إزالة ${_shownText(context, item.title)}'),
             onPressed: () async {
               final messenger = ScaffoldMessenger.of(context);
-              final removed = context.tr('${item.title} removed', 'أُزيلت ${item.title}');
+              final removed = context.tr('${item.title} removed', 'أُزيلت ${_shownText(context, item.title)}');
               await store.removeItem(plan.id, item.id);
               messenger.showSnackBar(SnackBar(content: Text(removed)));
             },
@@ -473,7 +476,18 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
 /// provider wrote is shown as it is.
 String _shownText(BuildContext context, String text) {
   if (!context.isRtl) return text;
-  final known = {...demoProviderAr, ...experienceAr};
+  final known = {
+    ...demoProviderAr,
+    ...experienceAr,
+    // A plan made by the planner is saved in English.
+    for (final p in PlannerCatalog.places) p.nameEn: p.nameAr,
+    for (final r in RestaurantCatalog.all) r.nameEn: ?r.nameAr,
+    'Lunch': 'غداء',
+    'request to book': 'طلب حجز',
+  };
+  final day = RegExp(r'^Day (\d+) · ').firstMatch(text);
+  if (day != null) return 'اليوم ${day[1]} · ${_shownText(context, text.substring(day.end))}';
+  if (text.contains(' → ')) return planText(context, text);
   final whole = known[text];
   if (whole != null) return whole;
   // Replace whole known phrases between the " · " separators, longest first.
