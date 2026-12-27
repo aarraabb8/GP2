@@ -180,7 +180,7 @@ class JsNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = jsToneColors(context, tone);
-    return Container(
+    final box = Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(color: t.bg, borderRadius: BorderRadius.circular(JsRadius.xl)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -199,6 +199,9 @@ class JsNotice extends StatelessWidget {
         ),
       ]),
     );
+    if (action == null || onAction == null) return box;
+    // The box looks like one button, so a tap anywhere on it counts.
+    return GestureDetector(onTap: onAction, behavior: HitTestBehavior.opaque, excludeFromSemantics: true, child: box);
   }
 }
 

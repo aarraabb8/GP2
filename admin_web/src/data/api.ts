@@ -13,7 +13,7 @@ import type {
   Admin, AuditEntry, Booking, CancellationTier, CommissionRule, Dispute, DisputeOutcome, Feedback, Listing,
   Notice, Permission, PlaceRecord, PlaceSuggestion, SuggestionStatus, PolicyVersion, Provider, Review, Role,
 } from './types';
-import { ROLE_PERMISSIONS, VERIFICATION_CHECKLIST } from './types';
+import { ROLE_PERMISSIONS, verificationChecklist } from './types';
 import { LiveAdminApi } from './liveApi';
 
 export interface AppSetting {
@@ -207,7 +207,7 @@ class DemoAdminApi implements AdminApi {
     if (p.status !== 'pending') throw new DecisionError('Only pending applications can be decided');
     const reason = opts.reason?.trim();
     if (decision === 'approve') {
-      if (opts.checklist.length !== VERIFICATION_CHECKLIST.length || opts.checklist.some((c) => !c)) {
+      if (opts.checklist.length !== verificationChecklist(p.type).length || opts.checklist.some((c) => !c)) {
         throw new DecisionError('Complete every checklist item before approving');
       }
       if (hasExpiredDocument(p)) throw new DecisionError('A document is expired — request changes instead');

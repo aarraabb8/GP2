@@ -147,6 +147,10 @@ export const VERIFICATION_CHECKLIST = [
   'Category is right (guide vs business vs host)',
 ] as const;
 
+/** Food providers and home cooks have no licence card, so nobody has to tick one. */
+export const verificationChecklist = (type: Provider['type']): readonly string[] =>
+  type === 'food' ? VERIFICATION_CHECKLIST.filter((c) => !c.startsWith('Licence')) : VERIFICATION_CHECKLIST;
+
 export interface Review {
   id: string;
   bookingId: string; // reviews exist only for completed bookings

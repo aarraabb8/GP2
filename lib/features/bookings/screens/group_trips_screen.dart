@@ -615,7 +615,7 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
             Expanded(
               child: Text(
                   t.seatsKnown
-                      ? context.tr('${t.seatsLeft} seats left', '${t.seatsLeft} مقاعد متاحة')
+                      ? context.tr('${t.seatsLeft} seats left', arCount(t.seatsLeft, one: 'مقعد واحد متاح', two: 'مقعدان متاحان', few: 'مقاعد متاحة', many: 'مقعدًا متاحًا'))
                       : context.tr('Sign in to reserve', 'سجّل الدخول للحجز'),
                   style: JsType.of(context, JsText.bodyM, color: c.textSecondary)),
             ),

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { api, hasExpiredDocument, todayIso, useAdminState, useCan, type Decision } from '../data/api';
-import { VERIFICATION_CHECKLIST } from '../data/types';
+import { verificationChecklist } from '../data/types';
 import { adminName, Card, DemoTag, docLabel, Empty, fmtDate, Icon, PageHeader, providerTypeLabel, RoleNote, statusLabel, StatusPill, Timeline, useFeedback } from '../components/ui';
 import { t } from '../i18n';
 
@@ -53,7 +53,8 @@ export function ApplicationReview({ id }: { id: string }) {
   const allowed = useCan('verify');
   const { run, confirm } = useFeedback();
   const p = providers.find((x) => x.id === id);
-  const [checks, setChecks] = useState<boolean[]>(() => VERIFICATION_CHECKLIST.map(() => false));
+  const checklist = verificationChecklist(p?.type ?? 'business');
+  const [checks, setChecks] = useState<boolean[]>(() => checklist.map(() => false));
   const [reason, setReason] = useState('');
   const history = useMemo(() => audit.filter((a) => a.target.startsWith(`provider/${id}`)), [audit, id]);
   if (!p) return <Empty text={t('Application not found.')} />;
@@ -66,7 +67,7 @@ export function ApplicationReview({ id }: { id: string }) {
       const ok = await confirm({ title: t('Reject this application?'), body: mode === 'live' ? t('The reason is saved with the application. The applicant cannot publish anything.') : t('The applicant is told the reason and cannot publish anything. They can apply again later.'), confirmLabel: t('Reject'), danger: true });
       if (ok === null) return;
     }
-    run(() => api.decide(p.id, d, { reason, checklist: checks }), d === 'approve' ? t('Approved — the provider is now visible to tourists') : d === 'reject' ? t('Rejected — reason queued for the applicant') : t('Changes requested — reason queued for the applicant'));
+    run(() => api.decide(p.id, d, { reason, checklist: checks.slice(0, checklist.length) }), d === 'approve' ? t('Approved — the provider is now visible to tourists') : d === 'reject' ? t('Rejected — reason queued for the applicant') : t('Changes requested — reason queued for the applicant'));
   };
 
   return (
@@ -107,9 +108,9 @@ export function ApplicationReview({ id }: { id: string }) {
             </>
           )}
         </Card>
-        <Card title={t('Decision')} className="side" right={<span className="muted small">{done}/{VERIFICATION_CHECKLIST.length} {t('checked')}</span>}>
-          <div className="progress"><span style={{ width: `${(done / VERIFICATION_CHECKLIST.length) * 100}%` }} /></div>
-          {VERIFICATION_CHECKLIST.map((label, i) => (
+        <Card title={t('Decision')} className="side" right={<span className="muted small">{done}/{checklist.length} {t('checked')}</span>}>
+          <div className="progress"><span style={{ width: `${(done / checklist.length) * 100}%` }} /></div>
+          {checklist.map((label, i) => (
             <label className={`check ${checks[i] ? 'check-on' : ''}`} key={label}>
               <input type="checkbox" checked={checks[i]} disabled={!open} onChange={(e) => setChecks((c) => c.map((v, j) => (j === i ? e.target.checked : v)))} />
               {t(label)}
@@ -118,7 +119,7 @@ export function ApplicationReview({ id }: { id: string }) {
           {expired && <p className="alert alert-bad small">{t('A document is expired. Approval is blocked — request changes.')}</p>}
           <textarea aria-label={t('Reason')} placeholder={mode === 'live' ? t('Reason (required to reject — sent to the applicant)') : t('Reason (required for changes or rejection — sent to the applicant)')} value={reason} onChange={(e) => setReason(e.target.value)} disabled={!open} />
           <div className="row">
-            <button className="btn btn-primary" disabled={!open || expired || done < VERIFICATION_CHECKLIST.length} onClick={() => act('approve')}><Icon name="check" size={16} /> {t('Approve')}</button>
+            <button className="btn btn-primary" disabled={!open || expired || done < checklist.length} onClick={() => act('approve')}><Icon name="check" size={16} /> {t('Approve')}</button>
             {mode !== 'live' && <button className="btn btn-secondary" disabled={!open || !reason.trim()} onClick={() => act('request_changes')}>{t('Request changes')}</button>}
             <button className="btn btn-danger" disabled={!open || !reason.trim()} onClick={() => act('reject')}>{t('Reject')}</button>
           </div>

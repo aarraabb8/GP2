@@ -178,6 +178,8 @@ const Map<String, String> _signupAr = {
   'SERVICE INFORMATION': 'معلومات الخدمة',
   'Service title': 'عنوان الخدمة',
   'Private driver in Petra': 'سائق خاص في البترا',
+  'Home-cooked mansaf': 'منسف بيتي',
+  'Per plate / per person': 'لكل طبق / لكل شخص',
   'Service description': 'وصف الخدمة',
   'What is included in your service?': 'ماذا تشمل خدمتك؟',
   'Price (JOD)': 'السعر (د.أ)',
