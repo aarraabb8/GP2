@@ -296,6 +296,15 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
             backgroundColor: c.canvas,
             appBar: JsTopBar(title: context.tr('Your order', 'طلبك')),
             bottomNavigationBar: JsCtaBar(children: [
+              if (food > Jod.zero) ...[
+                JsLabel(
+                  context.tr('Food ${jod(context, food)} + delivery ${jod(context, cook.deliveryFee)}', 'الأكل ${jod(context, food)} + التوصيل ${jod(context, cook.deliveryFee)}'),
+                  role: JsText.bodyS,
+                  color: c.textSecondary,
+                  align: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+              ],
               FilledButton(
                 onPressed: ready ? () => _store.live ? _send(cook, when) : _pay(cook, when, food) : null,
                 child: Text(_store.live

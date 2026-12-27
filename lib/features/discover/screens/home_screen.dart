@@ -115,7 +115,8 @@ class _HomeScreenState extends State<HomeScreen> {
     PlanAllowance.instance.load();
     // A trip a guide publishes, or a seat that goes, shows here at once.
     if (DemoMode.isActive) BookingStore.instance.addListener(_loadTrips);
-    _loadTrips();
+    // After this build: right after a sign-in the old Home still listens.
+    Future.microtask(_loadTrips);
     _loadServices();
   }
 

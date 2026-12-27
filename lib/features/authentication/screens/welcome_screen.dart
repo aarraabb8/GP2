@@ -83,8 +83,7 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         FilledButton(
-                          onPressed: () => Navigator.pushAndRemoveUntil(
-                            context,
+                          onPressed: () => Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
                             MaterialPageRoute<void>(builder: (_) => const RootShell()),
                             (_) => false,
                           ),

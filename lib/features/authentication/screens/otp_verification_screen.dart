@@ -157,8 +157,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       if (response.session != null) {
         timer?.cancel();
 
-        Navigator.pushAndRemoveUntil(
-          context,
+        Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
           MaterialPageRoute(builder: (_) => const InterestsScreen()),
           (route) => false,
         );

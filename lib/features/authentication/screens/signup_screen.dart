@@ -174,9 +174,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
       if (!mounted) return;
 
       if (response.session != null) {
-        Navigator.pushReplacement(
-          context,
+        Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
           MaterialPageRoute(builder: (_) => const InterestsScreen()),
+          (route) => route.isFirst,
         );
       } else if (response.user?.identities?.isEmpty ?? false) {
         // Supabase answers like this for an address that already has an

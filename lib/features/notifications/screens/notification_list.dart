@@ -75,7 +75,9 @@ class _NotificationListState extends State<NotificationList> {
     if (!n.isRead) await _markRead(n);
     if (target == null || !await _ready(target)) return;
     if (mounted) {
-      await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => target));
+      // The workspace has its own bottom bar, so it covers the tabs.
+      await Navigator.of(context, rootNavigator: target is ProviderWorkspaceScreen)
+          .push(MaterialPageRoute<void>(builder: (_) => target));
     }
   }
 

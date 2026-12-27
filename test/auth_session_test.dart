@@ -14,6 +14,7 @@ import 'package:jordan_side/features/authentication/screens/onboarding_storage.d
 import 'package:jordan_side/features/authentication/screens/otp_verification_screen.dart';
 import 'package:jordan_side/features/authentication/screens/signup_screen.dart';
 import 'package:jordan_side/features/authentication/screens/welcome_screen.dart';
+import 'package:jordan_side/features/discover/screens/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -165,6 +166,54 @@ void main() {
         _device.session = null;
       }
     }
+    await _close(tester);
+  });
+
+  testWidgets('a guest who logs in from inside a tab gets one bottom bar', (tester) async {
+    _server = (_) => _json(_session());
+    await _start(tester);
+    await tester.tap(find.text('Start exploring'));
+    await _settle(tester);
+    expect(find.byType(JsTabBar), findsOneWidget);
+    // Any screen of a tab can ask for a sign-in; this is the same push.
+    final home = tester.element(find.byType(HomeScreen));
+    Navigator.of(home).push(MaterialPageRoute<void>(builder: (_) => const LoginScreen())).ignore();
+    await _settle(tester);
+    expect(find.byType(JsTabBar), findsOneWidget);
+    await _logIn(tester);
+    expect(find.byType(LoginScreen), findsNothing);
+    expect(find.byType(RootShell, skipOffstage: false), findsOneWidget);
+    for (final tab in ['Explore', 'Plan', 'Trips', 'Passport', 'Home']) {
+      await tester.tap(find.descendant(of: find.byType(JsTabBar), matching: find.text(tab)));
+      await _settle(tester);
+      expect(find.byType(JsTabBar), findsOneWidget, reason: tab);
+    }
+    await _close(tester);
+  });
+
+  testWidgets('finishing onboarding opened inside a tab leaves one bottom bar', (tester) async {
+    _device.session = jsonEncode(_session());
+    _server = (_) => _json(_user(onboarded: true));
+    await _start(tester);
+    final home = tester.element(find.byType(HomeScreen));
+    Navigator.of(home).push(MaterialPageRoute<void>(builder: (_) => const AllSetScreen(selectedInterests: ['Nature']))).ignore();
+    await _settle(tester);
+    final button = find.byType(ElevatedButton).last;
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await _settle(tester);
+    expect(find.byType(AllSetScreen, skipOffstage: false), findsNothing);
+    expect(find.byType(RootShell, skipOffstage: false), findsOneWidget);
+    expect(find.byType(JsTabBar), findsOneWidget);
+    await _close(tester);
+  });
+
+  testWidgets('a shell inside a shell never adds a second bar', (tester) async {
+    await _start(tester, home: const RootShell());
+    final home = tester.element(find.byType(HomeScreen));
+    Navigator.of(home).push(MaterialPageRoute<void>(builder: (_) => const RootShell(initialTab: RootTab.trips))).ignore();
+    await _settle(tester);
+    expect(find.byType(JsTabBar), findsOneWidget);
     await _close(tester);
   });
 

@@ -64,9 +64,9 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       if (response.session != null && response.user != null) {
-        // AuthGate opens Home.
-        Navigator.pushAndRemoveUntil(
-          context,
+        // AuthGate opens Home. The root navigator: a guest signs in from
+        // inside a tab, and the app must not open inside that tab.
+        Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
           MaterialPageRoute(builder: (_) => const AuthGate()),
           (route) => false,
         );

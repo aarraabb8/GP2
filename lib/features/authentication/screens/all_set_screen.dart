@@ -499,8 +499,7 @@ class _AllSetScreenState extends State<AllSetScreen> {
 
       if (!mounted) return;
 
-      Navigator.pushAndRemoveUntil(
-        context,
+      Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
         MaterialPageRoute(
           builder: (_) => realUser ? const AuthGate() : const RootShell(),
         ),

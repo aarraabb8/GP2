@@ -118,6 +118,8 @@ class _RootShellState extends State<RootShell> {
 
   @override
   Widget build(BuildContext context) {
+    // Never a second bar: a shell opened inside a tab shows only its screen.
+    if (RootShellScope.maybeOf(context) != null) return _root(widget.initialTab);
     _built.add(_index);
     return PopScope(
       canPop: false,
