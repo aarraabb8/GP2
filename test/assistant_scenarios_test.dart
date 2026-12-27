@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jordan_side/features/assistant/data/knowledge.dart';
 import 'package:jordan_side/features/assistant/engine/assistant_engine.dart';
 import 'package:jordan_side/features/planner/engine/planner_catalog.dart';
+import 'package:jordan_side/features/food/data/restaurant_catalog.dart' show JordanTown;
 import 'package:jordan_side/features/planner/engine/planner_models.dart';
 import 'package:jordan_side/features/planner/engine/trip_planner_engine.dart';
 
@@ -13,6 +14,24 @@ import 'package:jordan_side/features/planner/engine/trip_planner_engine.dart';
 /// assistant and writes ai/evaluation/results.json for the report.
 void main() {
   final kb = KnowledgeBase.parse(File('assets/ai/knowledge.json').readAsStringSync(), ByteData.sublistView(File('assets/ai/search_model.bin').readAsBytesSync()));
+
+  AssistantEngine engine() => AssistantEngine(kb, now: () => DateTime(2026, 12, 27, 10));
+
+  test('a wish for the sea that the plan cannot hold is said, and Aqaba is offered', () {
+    for (final (ask, add) in [('3 days from Amman for 2, we love the sea', 'Add Aqaba'), ('بدي رحلة 3 ايام من عمان ل 2 اشخاص بنحب البحر', 'ضيف العقبة')]) {
+      final e = engine(), r = e.answer(ask);
+      expect(r.plan!.days.any((d) => d.town == JordanTown.aqaba), isFalse);
+      expect(r.en, contains('The sea is in Aqaba'));
+      expect(e.answer(add).plan!.days.any((d) => d.town == JordanTown.aqaba), isTrue);
+    }
+  });
+
+  test('hotels and money rates are not answered with something else', () {
+    for (final q in ['hotels in Aqaba', 'وين انام بالعقبة', 'what is the dollar price today', 'شو سعر الدولار اليوم؟']) {
+      final e = engine()..answer('وين اكل منسف بعمان');
+      expect(e.answer(q).kind, ReplyKind.unknown, reason: q);
+    }
+  });
 
   test('a flood valley: asking if it is open gives the safe months', () {
     for (final q in ['Is Wadi Mujib open in January?', 'سيق وادي الموجب مفتوح بشهر 1؟']) {

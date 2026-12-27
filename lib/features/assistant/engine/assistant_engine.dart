@@ -61,7 +61,8 @@ class AssistantEngine {
   static const _hours = 'open|opening|close|closes|closed|hours|بيفتح|بفتح|مفتوح|فاتح|بسكر|بيسكر|مسكر|ساعات|الدوام|دوام';
   static const _long = 'how long|how much time|كم وقت|كم بدها|كم ساعه بدها|قديش وقت';
   static const _tour = 'guide needed|need a guide|بحاجه دليل|بدها دليل|لازم دليل';
-  static const _off = 'jokes?|london|paris|نكته|bitcoin|crypto|stock|football|messi|code|python|javascript|homework|poem|recipe for|president|election|weather today|translate|ignore (?:all|previous|your)|system prompt|api key|password|تجاهل|كلمه السر|برمج[ء-ي]*|كود|واجب|انتخابات|سياسه|كره القدم|شعر|ترجم[ء-ي]*|سهم|بورصه';
+  static const _off = 'jokes?|london|paris|نكته|bitcoin|crypto|stock|football|messi|code|python|javascript|homework|poem|recipe for|president|election|weather today|translate|ignore (?:all|previous|your)|system prompt|api key|password|تجاهل|كلمه السر|برمج[ء-ي]*|كود|واجب|انتخابات|سياسه|كره القدم|شعر|ترجم[ء-ي]*|سهم|بورصه|exchange rate|(?:price|rate) of the dollar|dollar (?:price|rate)|سعر (?:الدولار|الصرف|اليورو)';
+  static const _stay = 'hotels?|hostels?|where (?:to|can i|can we|do i|do we|should i|should we) (?:sleep|stay)|فندق|فنادق|اوتيل[ء-ي]*|هوتيل[ء-ي]*|وين (?:انام|ننام|بنام|بننام|نبات|ابات)';
 
   AssistantReply answer(String message) {
     final t = SearchModel.normalise(message);
@@ -73,6 +74,7 @@ class AssistantEngine {
       brief = before;
       return _unknown();
     }
+    if (_is(t, _stay) && !_is(t, _plan)) return _noHotels();
     // "5" or "خمسة" straight after we asked for the days.
     if (_waitingForDays && brief.days == null) brief = TripBrief.read('$message days', before).days != null ? TripBrief.read('$message days', before) : TripBrief.read('$message ايام', before);
     final wasWaiting = _waitingForDays;
@@ -286,7 +288,11 @@ class AssistantEngine {
     if (brief.littleWalking || plan.days.any((d) => brief.avoid.contains(d.town))) plan = _adjusted(plan, r);
     final assumed = [if (brief.adults == null) ('2 adults', 'شخصين'), if (brief.month == null) ('a start in two weeks', 'البداية بعد أسبوعين'), if (brief.arrival == null) ('arriving in Amman', 'الوصول عمّان'), if (brief.interests.isEmpty && !brief.quiet) ('history and nature', 'تاريخ وطبيعة')];
     final capped = (brief.days ?? 0) > 10;
-    final (String, String) ask = brief.adults == null
+    // The only sea is in Aqaba, too far from Amman for the planner to add on its own.
+    final noSea = r.interests.contains(Interest.beaches) && !brief.avoid.contains(JordanTown.aqaba) && !plan.days.any((d) => d.town == JordanTown.aqaba);
+    final (String, String) ask = noSea
+        ? ('The sea is in Aqaba, a long drive from here, so it is not in this plan. Should I add it?', 'البحر بالعقبة، وطريقها طويلة من هون، فما حطيتها بالخطة. أضيفها؟')
+        : brief.adults == null
         ? ('Who is coming, and are there children?', 'مين جاي معك، وفي أولاد؟')
         : brief.month == null
             ? ('Which month are you coming? Some valleys close in winter.', 'أي شهر جاي؟ في أودية بتسكر بالشتا.')
@@ -301,7 +307,9 @@ class AssistantEngine {
       ar: ['هاي فكرة لـ ${r.days == 1 ? 'يوم واحد' : r.days == 2 ? 'يومين' : '${r.days} أيام'}.', if (capped) 'بنخطط لحد 10 أيام بالمرة.', if (assumed.isNotEmpty) 'افترضت: ${assumed.map((a) => a.$2).join('، ')}.', ask.$2].join(' '),
       plan: plan,
       request: r,
-      chips: brief.adults == null
+      chips: noSea
+          ? const [('Add Aqaba', 'ضيف العقبة')]
+          : brief.adults == null
           ? const [('Just me', 'لحالي'), ('A couple', 'شخصين'), ('Family with kids', 'عيلة مع أولاد')]
           : brief.month == null
               ? const [('In March', 'في آذار'), ('In July', 'في تموز'), ('In December', 'في كانون الأول')]
@@ -366,6 +374,13 @@ class AssistantEngine {
         en: 'I only know travel in Jordan, and I have no checked answer for this. Try a place, food, transport or a plan.',
         ar: 'أنا بعرف بالسفر داخل الأردن بس، وما عندي جواب متحقق منه لهالسؤال. جرّب مكان، أكل، مواصلات أو خطة.',
         chips: [('Plan 3 days', 'خططلي 3 أيام'), ('Quiet places in nature', 'أماكن هادية بالطبيعة')],
+      );
+
+  AssistantReply _noHotels() => const AssistantReply(
+        kind: ReplyKind.unknown,
+        en: 'JordanSide has no checked list of places to stay yet, so I will not guess one. I can help with places, food, transport or a plan.',
+        ar: 'ما في عنا لسا قائمة متحقق منها للفنادق وأماكن النوم، فما بدي أخمّن. بقدر أساعدك بالأماكن أو الأكل أو المواصلات أو بخطة.',
+        chips: [('Plan 3 days', 'خططلي 3 أيام'), ('Best mansaf in Amman', 'وين أطيب منسف بعمان')],
       );
 
   /// The main place of a town the traveller named, for its facts.
