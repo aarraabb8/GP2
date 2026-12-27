@@ -35,8 +35,8 @@ class OfflineRegion {
 
 /// Product content for Offline Discovery Missions.
 ///
-/// Coordinates are approximate public locations, good enough for guidance
-/// on the device. Survey each point on site before launch and keep
+/// Coordinates were compared with OpenStreetMap on 27 Dec 2026, not on site.
+/// Survey each point on site before launch and keep
 /// `public.discovery_points` (seeded in the missions migration) in sync:
 /// the server copy is the one used for verification.
 abstract final class MissionCatalog {
@@ -49,7 +49,7 @@ abstract final class MissionCatalog {
     ),
     OfflineRegion(
       id: 'wadirum', nameEn: 'Wadi Rum', nameAr: 'وادي رم',
-      south: 29.480, west: 35.380, north: 29.660, east: 35.520,
+      south: 29.455, west: 35.380, north: 29.660, east: 35.520,
       centerLat: 29.5760, centerLng: 35.4200, initialZoom: 12,
       estimatedBytes: 96 * _mb, image: 'assets/images/discover/wadi_rum_camp.png',
     ),
@@ -113,7 +113,7 @@ abstract final class MissionCatalog {
       promptEn: 'Capture the row of tomb façades from the colonnaded street',
       promptAr: 'التقط صف واجهات الأضرحة من الشارع المعمّد',
       mapLabelEn: 'Royal Tombs', mapLabelAr: 'الأضرحة الملكية',
-      latitude: 30.3247, longitude: 35.4470, type: MissionType.heritage,
+      latitude: 30.3276, longitude: 35.4493, type: MissionType.heritage,
     ),
     DiscoveryPoint(
       id: 'high-place', regionId: 'petra', stampId: 'high-place',
@@ -124,7 +124,7 @@ abstract final class MissionCatalog {
       promptEn: 'Frame the altar and the obelisks against the valley',
       promptAr: 'اجعل المذبح والمسلّتين في الإطار أمام الوادي',
       mapLabelEn: 'High Place', mapLabelAr: 'المذبح',
-      latitude: 30.3193, longitude: 35.4483, type: MissionType.nature,
+      latitude: 30.3215, longitude: 35.4470, type: MissionType.nature,
     ),
     DiscoveryPoint(
       id: 'monastery-viewpoint', regionId: 'petra', stampId: 'monastery',
@@ -135,7 +135,7 @@ abstract final class MissionCatalog {
       promptEn: 'Capture the whole Monastery façade from the plateau',
       promptAr: 'التقط واجهة الدير كاملة من الهضبة',
       mapLabelEn: 'Monastery', mapLabelAr: 'الدير',
-      latitude: 30.3365, longitude: 35.4319, type: MissionType.heritage,
+      latitude: 30.3382, longitude: 35.4310, type: MissionType.heritage,
     ),
     // ── Wadi Rum
     DiscoveryPoint(
@@ -147,7 +147,7 @@ abstract final class MissionCatalog {
       promptEn: 'Frame the arch against the open sky',
       promptAr: 'اجعل الجسر في الإطار أمام السماء المفتوحة',
       mapLabelEn: 'Um Fruth', mapLabelAr: 'أم فرث',
-      latitude: 29.5262, longitude: 35.4630, type: MissionType.nature,
+      latitude: 29.4687, longitude: 35.4492, type: MissionType.nature,
     ),
     DiscoveryPoint(
       id: 'rum-village-camp', regionId: 'wadirum', stampId: 'rum-camp',
@@ -204,7 +204,7 @@ abstract final class MissionCatalog {
       promptEn: 'Capture the oak woodland along the trail',
       promptAr: 'التقط غابة البلوط على طول المسار',
       mapLabelEn: 'Forest', mapLabelAr: 'الغابة',
-      latitude: 32.3797, longitude: 35.7676, type: MissionType.nature,
+      latitude: 32.3802, longitude: 35.7636, type: MissionType.nature,
     ),
     // ── Dead Sea
     DiscoveryPoint(
@@ -216,7 +216,7 @@ abstract final class MissionCatalog {
       promptEn: 'Frame the gorge where the river meets the light',
       promptAr: 'اجعل الوادي في الإطار حيث يلتقي النهر بالضوء',
       mapLabelEn: 'Mujib', mapLabelAr: 'الموجب',
-      latitude: 31.4672, longitude: 35.5685, type: MissionType.nature,
+      latitude: 31.4671, longitude: 35.5731, type: MissionType.nature,
     ),
   ];
 

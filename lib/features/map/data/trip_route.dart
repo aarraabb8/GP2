@@ -231,17 +231,18 @@ List<JordanTown> townsIn(String text) {
   return null;
 }
 
-/// Every stamp whose place is known. The checked coordinates of the planner
-/// come before the approximate ones of the photo missions.
+/// Every stamp whose place is known. The point where the photo is taken comes
+/// first, so the map leads to the spot that gives the stamp.
 List<RoutePoint> allStamps() => [
       for (final s in PassportCatalog.stamps)
         if (_stampPosition(s.id) case final at?) RoutePoint(id: s.id, nameEn: s.nameEn, nameAr: s.nameAr, position: at),
     ];
 
 LatLng? _stampPosition(String id) {
-  if (placePositions[id] case final at?) return LatLng(at.$1, at.$2);
   final p = MissionCatalog.points.where((p) => p.stampId == id).firstOrNull;
-  return p == null ? null : LatLng(p.latitude, p.longitude);
+  if (p != null) return LatLng(p.latitude, p.longitude);
+  if (placePositions[id] case final at?) return LatLng(at.$1, at.$2);
+  return null;
 }
 
 /// Stamps of [towns] that have no known place yet, so they are not on the map.

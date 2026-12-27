@@ -37,6 +37,19 @@ const _style = {
 };
 
 void main() {
+  test('the map marks a stamp where its photo is accepted, near the checked place', () {
+    const d = Distance();
+    for (final p in MissionCatalog.points) {
+      final at = LatLng(p.latitude, p.longitude), r = MissionCatalog.region(p.regionId)!;
+      expect(allStamps().singleWhere((s) => s.id == p.stampId).position, at, reason: p.id);
+      expect(p.latitude > r.south && p.latitude < r.north && p.longitude > r.west && p.longitude < r.east, isTrue, reason: p.id);
+      // The planner point of the forest is the middle of the woods.
+      if (placePositions[p.stampId] case final c? when p.stampId != 'ajloun-forest') {
+        expect(d(at, LatLng(c.$1, c.$2)), lessThan(100), reason: p.id);
+      }
+    }
+  });
+
   group('the route of a trip', () {
     test('a saved plan gives its towns, places, road and stamps', () {
       final r = TripRoute.ofPlan(_plan([
