@@ -43,6 +43,7 @@ class ProvisionalStampScreen extends StatelessWidget {
             final stamp = PassportCatalog.stamp(v.stampId)!;
             final point = MissionCatalog.point(v.pointId)!;
             final region = PassportCatalog.region(v.regionId);
+            final official = v.stampStatus == MissionStampStatus.official;
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
               children: [
@@ -57,7 +58,9 @@ class ProvisionalStampScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 JsLabel(
-                  context.tr(
+                  official
+                      ? context.tr('Checked. The stamp is in your passport.', 'تم التحقق. الختم صار في جوازك.')
+                      : context.tr(
                     'Your stamp is waiting for online verification. It’s already in your passport as Pending.',
                     'ختمك بانتظار التحقق عبر الإنترنت، وهو في جوازك الآن بحالة «بانتظار التحقق».',
                   ),
@@ -82,7 +85,9 @@ class ProvisionalStampScreen extends StatelessWidget {
                     InfoRow(
                       icon: Icons.verified_outlined,
                       label: context.tr('Status', 'الحالة'),
-                      value: v.upload == UploadState.uploaded
+                      value: official
+                          ? context.tr('Verified', 'تم التحقق')
+                          : v.upload == UploadState.uploaded
                           ? context.tr('Uploaded · verification in progress', 'تم الرفع · جارٍ التحقق')
                           : context.tr('Saved on this phone · uploads when online', 'محفوظة على هذا الهاتف · تُرفع عند الاتصال'),
                       trailing: MissionBadge(badgeForVisit(v)),

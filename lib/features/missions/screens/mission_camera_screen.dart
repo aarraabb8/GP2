@@ -56,6 +56,7 @@ class _MissionCameraScreenState extends State<MissionCameraScreen> with WidgetsB
   LocationCheck? _check;
   bool _fixing = false;
   bool _capturing = false;
+  bool _starting = false;
   String? _existingVisitId;
 
   @override
@@ -122,6 +123,10 @@ class _MissionCameraScreenState extends State<MissionCameraScreen> with WidgetsB
       unawaited(_precheck());
       return;
     }
+    // The permission dialog pauses and resumes the app, which starts this again
+    // while the first start still waits for the answer. That one goes on.
+    if (_starting) return;
+    _starting = true;
     final cam = (widget.cameraFactory ?? PluginMissionCamera.factory)();
     try {
       await cam.initialize();
@@ -139,6 +144,8 @@ class _MissionCameraScreenState extends State<MissionCameraScreen> with WidgetsB
       debugPrint('Camera failed to start: $e');
       await cam.dispose();
       _go(_Stage.cameraError);
+    } finally {
+      _starting = false;
     }
   }
 

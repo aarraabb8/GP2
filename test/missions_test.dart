@@ -142,13 +142,17 @@ class FakeLocation implements LocationService {
 }
 
 class FakeCamera implements MissionCamera {
-  FakeCamera({this.error});
+  FakeCamera({this.error, this.answer});
   final Object? error;
+
+  /// The permission dialog: the start waits until it is answered.
+  final Completer<void>? answer;
   bool _ready = false;
 
   @override
   Future<void> initialize() async {
     if (error != null) throw error!;
+    await answer?.future;
     _ready = true;
   }
 
@@ -735,6 +739,28 @@ void main() {
       )));
       await settle(tester);
       expect(find.text('Allow camera to capture'), findsOneWidget);
+    });
+
+    testWidgets('the camera starts once when the permission dialog pauses the app', (tester) async {
+      phone(tester);
+      await tester.runAsync(store.ensureLoaded);
+      final answer = Completer<void>();
+      var started = 0;
+      await tester.pumpWidget(app(MissionCameraScreen(
+        pointId: treasury.id,
+        location: FakeLocation(),
+        // A second camera at the same time is refused, like on a phone.
+        cameraFactory: () => ++started == 1 ? FakeCamera(answer: answer) : FakeCamera(error: const CameraStartFailed('busy')),
+      )));
+      await settle(tester);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await settle(tester);
+      answer.complete();
+      await settle(tester);
+      expect(started, 1);
+      expect(find.text('The camera can’t start'), findsNothing);
+      expect(find.textContaining('In range'), findsOneWidget);
     });
 
     testWidgets('D6: camera cannot start', (tester) async {
