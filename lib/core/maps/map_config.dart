@@ -96,9 +96,14 @@ class MapConfig {
       };
 
   /// Style of the vector map, or null when the map is made of raster tiles.
-  String? vectorStyleUrl(MapStyle style) => source != MapTileSource.openFreeMap
-      ? null
-      : 'https://tiles.openfreemap.org/styles/${style == MapStyle.streetsDark ? 'fiord' : 'liberty'}';
+  String? vectorStyleUrl(MapStyle style) => source != MapTileSource.openFreeMap ? null : openMapStyleUrl(style);
+
+  /// The OpenFreeMap style. Maps saved on the device always use it, whatever
+  /// provider this build uses online.
+  static String openMapStyleUrl(MapStyle style) =>
+      'https://tiles.openfreemap.org/styles/${style == MapStyle.streetsDark ? 'fiord' : 'liberty'}';
+
+  static const openMapAttributions = ['OpenFreeMap', '© OpenMapTiles', '© OpenStreetMap contributors'];
 
   /// Whether the tile URL supports the `{r}` retina placeholder.
   bool get supportsRetina => source == MapTileSource.mapTiler;
@@ -106,7 +111,7 @@ class MapConfig {
   /// Attribution lines required by the tile provider's terms.
   List<String> get attributions => switch (source) {
         MapTileSource.mapTiler => const ['© MapTiler', '© OpenStreetMap contributors'],
-        MapTileSource.openFreeMap => const ['OpenFreeMap', '© OpenMapTiles', '© OpenStreetMap contributors'],
+        MapTileSource.openFreeMap => openMapAttributions,
         MapTileSource.custom => const ['© OpenStreetMap contributors'],
         MapTileSource.developmentOsm => const ['© OpenStreetMap contributors'],
         MapTileSource.notConfigured => const [],

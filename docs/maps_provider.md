@@ -9,7 +9,11 @@ The app shows a real map in every build. `lib/features/map/widgets/open_map_laye
 - `--dart-define=JORDANSIDE_OPEN_MAP=false` switches OpenFreeMap off and gives back the older behaviour described below.
 - When the style cannot be loaded, the map shows the same failure state as before, with Retry and Show as list.
 - Destinations from the server that have coordinates are on the map (`MapPoints.withDestinations`), and each place page has its own small map.
-- Offline maps are still not hosted. The terms allow one download started by a user to fetch up to 3,000 tiles or 50 MB.
+- **Offline trip maps work since 27 Dec 2026.** A traveller downloads the road of a trip, its stops and the stamp places near it, and the map then opens with no internet. The terms allow this for one download started by a user, up to 3,000 tiles and 50 MB, four requests at a time, with a User-Agent that names the app. `OfflineMaps` keeps to those limits.
+  - What to save: `lib/features/map/data/trip_map_tiles.dart`. Download, pause, continue, remove: `trip_map_store.dart`. Files on the device: `lib/core/maps/offline/` (app folder on phones, Cache Storage in a browser, which needs https or localhost).
+  - The roads come with the app (`trip_roads.g.dart`), made once from OpenStreetMap by `node tool/maps/build_routes.js`. The line does not guide turn by turn.
+  - Real sizes: Amman, Petra and Wadi Rum 23 MB (1310 tiles, about 35 seconds on the PC), Amman alone 17 MB.
+  - The older region downloads (MBTiles, `offline_map_store.dart`) are still off and wait for hosted files.
 
 The rest of this file is the decision of 12 Dec 2026, kept for the comparison and for the MapTiler setup.
 
@@ -62,7 +66,7 @@ How the map behaves in each build:
 
 ## Deferred, and why
 
-- **Offline maps (Maps phase).** Not implemented. The offline screens stay labelled as a future phase. Offline needs a MapTiler offline/data licence plus a storage package; FMTC has no Web support. The OSM server forbids offline download.
+- **Offline maps with MapTiler.** Not implemented; offline maps use OpenFreeMap (see the top of this file). Offline needs a MapTiler offline/data licence plus a storage package; FMTC has no Web support. The OSM server forbids offline download.
 - **Hiking trails and camps layers.** No verified dataset yet, so those filters are hidden. The `outdoor` style is ready for when one exists.
 - **Persisting meeting points.** The provider listing editor is not connected to Supabase (the backend is owned by the GP1 team). The picker and privacy rule exist; saving waits for the listings table.
 - **Routing and geocoding search.** MapTiler routing is in beta. Geocoding search can be added when the key is set up (Flex plan for commercial use).

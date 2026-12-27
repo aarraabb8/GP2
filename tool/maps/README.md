@@ -1,5 +1,9 @@
 # Offline map files for Discovery Missions
 
+> **27 Dec 2026:** offline maps in the app no longer need the files described
+> here. Trips and regions are downloaded from OpenFreeMap, see
+> `docs/maps_provider.md`. `build_routes.js` in this folder makes the roads.
+
 > **Status: DEFERRED (2026-11-21).** Map rendering is not part of the app
 > yet. `flutter_map`, `flutter_map_mbtiles`, `mbtiles` (and with it
 > `sqlite3`) were removed from `pubspec.yaml` because the MBTiles/SQLite

@@ -12,6 +12,8 @@ import '../../guides_providers/screens/local_food_screen.dart';
 import '../../guides_providers/screens/packages_screen.dart';
 import '../../guides_providers/screens/transport_screen.dart';
 import '../../guides_providers/widgets/guides_widgets.dart';
+import '../../map/data/trip_route.dart';
+import '../../map/widgets/trip_map_card.dart';
 import '../../missions/screens/offline_maps_screen.dart';
 import '../../transport/screens/transport_estimator_screen.dart';
 import '../../transport/screens/getting_there_screen.dart';
@@ -130,6 +132,12 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                 sliver: SliverList.list(
                   children: [
                     _settings(plan),
+                    const SizedBox(height: 14),
+                    TripMapCard(
+                      tripId: 'plan:${plan.id}',
+                      title: planTitle(context, plan.title),
+                      route: (towns) => TripRoute.ofPlan(store.byId(plan.id) ?? plan, towns: towns),
+                    ),
                     const SizedBox(height: 22),
                     Row(
                       children: [
@@ -183,8 +191,8 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
                       child: Column(children: [
                         ListTile(
                           leading: const Icon(Icons.download_for_offline_outlined),
-                          title: gpText(context.tr('Maps & offline access', 'الخرائط والوصول دون اتصال'), weight: FontWeight.bold),
-                          subtitle: gpText(context.tr('Download regions before remote areas. Directions need a connection.', 'نزّل المناطق قبل التوجه إلى الأماكن النائية. الاتجاهات تحتاج إلى اتصال.'), size: 11, color: gpSoft),
+                          title: gpText(context.tr('All offline maps', 'كل الخرائط بدون نت'), weight: FontWeight.bold),
+                          subtitle: gpText(context.tr('Your trips and whole regions', 'رحلاتك ومناطق كاملة'), size: 11, color: gpSoft),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const OfflineMapsScreen())),
                         ),

@@ -19,6 +19,8 @@ import 'booking_support_screens.dart';
 import 'group_trips_screen.dart';
 import 'private_guide_screen.dart';
 import 'trip_day_screens.dart';
+import '../../map/data/trip_route.dart';
+import '../../map/widgets/trip_map_card.dart';
 
 enum _Tab { upcoming, pending, completed, cancelled }
 
@@ -269,6 +271,14 @@ class BookingDetailScreen extends StatelessWidget {
               const DeviceOnlyBanner(
                 en: 'Saved on this device only. It has not been sent to JordanSide or the guide yet.',
                 ar: 'محفوظ على هذا الجهاز فقط. لم يُرسل بعد إلى JordanSide أو المرشد.',
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (b.isUpcoming && !b.isExpiredUnconfirmed(store.now())) ...[
+              TripMapCard(
+                tripId: 'booking:${b.id}',
+                title: listingText(context, context.tr(b.titleEn, b.titleAr)),
+                route: (towns) => TripRoute.ofBooking(b, towns: towns),
               ),
               const SizedBox(height: 12),
             ],

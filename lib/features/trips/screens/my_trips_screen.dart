@@ -20,6 +20,7 @@ import '../../../core/widgets/v5_kit.dart';
 
 import '../../discover/widgets/discover_widgets.dart';
 import '../../guides_providers/widgets/guides_widgets.dart';
+import '../../missions/screens/offline_maps_screen.dart';
 import '../../missions/screens/trip_history_screen.dart';
 import '../data/trip_plan_store.dart';
 import '../models/trip_plan.dart';
@@ -125,6 +126,16 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                 const SizedBox(height: 12),
                 _Tabs(selected: tab, labels: labels, onChanged: (i) => setState(() => tab = i)),
                 const SizedBox(height: 16),
+                if (tab != 2) ...[
+                  _LinkTile(
+                    icon: Icons.download_for_offline_outlined,
+                    title: context.tr('Trip maps without internet', 'خرائط رحلاتك بدون نت'),
+                    subtitle: context.tr('Download the road and the stamp places', 'نزّل الطريق وأماكن الأختام'),
+                    trailing: Icons.chevron_right,
+                    onTap: () => gpOpen(context, const OfflineMapsScreen()),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 // Trips and rides that wait for the traveller come first.
                 for (final b in all)
                   if (bookings.awaitsTraveller(b)) TripDayNotice(booking: b, store: bookings),

@@ -1,7 +1,7 @@
 import '../../planner/demo_listing_text.dart' show demoListingAr;
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show IconData, immutable;
 import 'package:latlong2/latlong.dart';
 
 import '../../discover/models/discover_item.dart';
@@ -34,6 +34,7 @@ class MapPoint {
     this.town,
     this.listingId,
     this.destination,
+    this.icon,
   });
 
   final String id;
@@ -58,6 +59,9 @@ class MapPoint {
 
   /// The place from the live catalogue this marker stands for.
   final LiveDestination? destination;
+
+  /// Instead of the icon of its [category].
+  final IconData? icon;
 }
 
 /// Builds map markers from the app's existing, sourced catalogs.

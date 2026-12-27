@@ -12,6 +12,9 @@ import 'package:jordan_side/features/bookings/screens/my_bookings_screen.dart';
 import 'package:jordan_side/features/missions/data/mission_catalog.dart';
 import 'package:jordan_side/features/missions/screens/discovery_map_screen.dart';
 import 'package:jordan_side/features/missions/screens/mission_visit_screen.dart';
+import 'package:jordan_side/features/food/data/restaurant_catalog.dart' show JordanTown;
+import 'package:jordan_side/features/map/data/trip_route.dart';
+import 'package:jordan_side/features/map/screens/trip_map_screen.dart';
 import 'package:jordan_side/features/missions/screens/offline_maps_screen.dart';
 import 'package:jordan_side/features/missions/screens/provisional_stamp_screen.dart';
 import 'package:jordan_side/features/missions/screens/sync_status_screen.dart';
@@ -140,6 +143,13 @@ void main() {
     for (final r in MissionCatalog.regions) 'discovery map ${r.id}': () => DiscoveryMapScreen(regionId: r.id),
     'manage downloads': () => const ManageDownloadsScreen(),
     'offline maps': () => const OfflineMapsScreen(),
+    'trip map': () => TripMapScreen(
+          tripId: 'plan:a',
+          title: '3',
+          route: (_) => TripRoute.through([JordanTown.amman, JordanTown.jerash, JordanTown.wadiMusa], id: 'plan:a', titleEn: '3', titleAr: '3', placeIds: ['dibbin-forest', 'little-petra']),
+        ),
+    'trip map without a destination': () => TripMapScreen(tripId: 'plan:b', title: '3', route: (_) => null),
+    'region map': () => TripMapScreen(tripId: 'region:petra', title: '3', route: (_) => TripRoute.ofRegion(MissionCatalog.regions.first)),
     'sync': () => const SyncStatusScreen(),
     'pending stamp': () => ProvisionalStampScreen(visitId: visitId),
     'mission visit': () => MissionVisitScreen(visitId: visitId),
