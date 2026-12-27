@@ -50,6 +50,21 @@ class _CookWorkspaceScreenState extends State<CookWorkspaceScreen> {
     _load();
   }
 
+  bool _reading = false;
+
+  /// Reads again when a tab opens or on Refresh, so new requests show.
+  Future<void> _reload() async {
+    if (_reading) return;
+    setState(() => _reading = true);
+    await _load();
+    if (mounted) setState(() => _reading = false);
+  }
+
+  void _openTab(int i) {
+    setState(() => _tab = i);
+    _reload();
+  }
+
   Future<void> _load() => ServerCalls.source == null ? _store.ensureLoaded() : _store.loadKitchen();
 
   @override
@@ -64,7 +79,10 @@ class _CookWorkspaceScreenState extends State<CookWorkspaceScreen> {
     ];
     return Scaffold(
       backgroundColor: c.canvas,
-      appBar: JsTopBar(title: _tab == 2 ? context.tr('My dishes', 'أطباقي') : tabs[_tab].$2),
+      appBar: JsTopBar(
+        title: _tab == 2 ? context.tr('My dishes', 'أطباقي') : tabs[_tab].$2,
+        trailing: _tab == 1 ? IconButton(onPressed: _reading ? null : _reload, tooltip: context.tr('Refresh', 'تحديث'), icon: const Icon(Icons.refresh)) : null,
+      ),
       body: JsReadableWidth(
         child: ListenableBuilder(
           listenable: _store,
@@ -83,11 +101,12 @@ class _CookWorkspaceScreenState extends State<CookWorkspaceScreen> {
             if (cook == null && _store.live && _store.kitchenLoaded) return const _OpenKitchen();
             if (cook == null) return ListView(padding: const EdgeInsets.all(20), children: [ServiceLoadState(store: _store, retry: _load, waiting: true)]);
             return RefreshIndicator(onRefresh: _load, child: switch (_tab) {
-              0 => _Today(cook: cook, onRequests: () => setState(() => _tab = 1)),
-              1 => const _Requests(),
+              0 => _Today(cook: cook, onRequests: () => _openTab(1)),
+              // These two read the store themselves: a const page would keep the old list.
+              1 => _Requests(store: _store),
               2 => _Dishes(cook: cook),
               3 => _Calendar(cook: cook),
-              _ => const _Earnings(),
+              _ => _Earnings(store: _store),
             });
           },
         ),
@@ -96,7 +115,7 @@ class _CookWorkspaceScreenState extends State<CookWorkspaceScreen> {
         backgroundColor: c.navBg,
         indicatorColor: c.accent,
         selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
+        onDestinationSelected: _openTab,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith((s) => JsType.of(context, JsText.labelM, color: s.contains(WidgetState.selected) ? c.navFg : c.navFgMuted)),
         destinations: [
@@ -210,7 +229,8 @@ class _Today extends StatelessWidget {
 
 /// C2.
 class _Requests extends StatefulWidget {
-  const _Requests();
+  const _Requests({required this.store});
+  final CookStore store;
 
   @override
   State<_Requests> createState() => _RequestsState();
@@ -221,7 +241,7 @@ class _RequestsState extends State<_Requests> {
 
   @override
   Widget build(BuildContext context) {
-    final store = CookStore.instance;
+    final store = widget.store;
     final now = store.now();
     final all = [
       for (final o in store.mineOrders)
@@ -641,12 +661,12 @@ class _CalendarState extends State<_Calendar> {
 
 /// C7.
 class _Earnings extends StatelessWidget {
-  const _Earnings();
+  const _Earnings({required this.store});
+  final CookStore store;
 
   @override
   Widget build(BuildContext context) {
     final c = context.js;
-    final store = CookStore.instance;
     final now = store.now();
     final done = [for (final o in store.mineOrders) if (o.isDone) o]..sort((a, b) => b.when.compareTo(a.when));
     Jod sum(Iterable<FoodOrder> list) => list.fold(Jod.zero, (s, o) => s + o.total);
@@ -729,7 +749,7 @@ class _OpenKitchenState extends State<_OpenKitchen> {
       TextField(
         controller: _words,
         maxLines: 3,
-        maxLength: 300,
+        maxLength: 200, // The server's limit.
         decoration: InputDecoration(labelText: context.tr('A few words about your cooking', 'كم كلمة عن طبخك')),
       ),
       const SizedBox(height: 8),

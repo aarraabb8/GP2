@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jordan_side/core/data/backend.dart';
 import 'package:jordan_side/core/data/live_service.dart';
 import 'package:jordan_side/core/theme/app_theme.dart';
+import 'package:jordan_side/core/widgets/js_back_button.dart';
 import 'package:jordan_side/core/widgets/server_messages.dart';
 import 'package:jordan_side/features/activities/data/activity_store.dart';
 import 'package:jordan_side/features/activities/models/activity.dart';
@@ -18,6 +19,7 @@ import 'package:jordan_side/features/notifications/screens/notification_list.dar
 import 'package:jordan_side/features/rewards/data/rewards_store.dart';
 import 'package:jordan_side/features/rewards/screens/rewards_screens.dart';
 import 'package:jordan_side/features/transport/data/ride_store.dart';
+import 'package:jordan_side/features/transport/models/ride.dart';
 import 'package:jordan_side/features/transport/screens/ride_screens.dart';
 import 'package:jordan_side/features/transport/screens/transport_workspace_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,12 +38,16 @@ class _Server implements ServerCalls {
   final failures = <String, BackendFailure>{};
   BackendFailure? down;
 
+  /// How long an answer takes, as on a real network.
+  Duration wait = Duration.zero;
+
   Map<String, Object?> sent(String function) => calls.lastWhere((c) => c.$1 == function).$2;
   bool wasCalled(String function) => calls.any((c) => c.$1 == function);
 
   @override
   Future<Object?> call(String function, [Map<String, Object?> params = const {}]) async {
     calls.add((function, params));
+    if (wait > Duration.zero) await Future<void>.delayed(wait);
     final fail = down ?? failures[function];
     if (fail != null) throw fail;
     return answers[function] ?? (function.startsWith('my_points') ? {'entries': <Object?>[], 'vouchers': <Object?>[], 'rewards': <Object?>[]} : null);
@@ -334,6 +340,108 @@ void main() {
     expect((k.sample, k.menu.single.price.fils), (false, 7500));
     expect(CookStore.instance.visitorOrders, isEmpty);
     expect(RideStore.instance.phase, ServicePhase.live);
+  });
+
+  Map<String, Object?> foodOrder({String status = 'waiting'}) => {
+        'id': 'f1', 'cook_id': 'k1', 'cook_name': 'مطبخ أم أحمد', 'number': '1001', 'lines': [{'id': 'd1', 'name': 'منسف', 'n': 1, 'price': 7500}],
+        'when': _iso(const Duration(days: 2)), 'created_at': _iso(Duration.zero), 'status': status, 'delivery': 2000, 'person': 'سائح تجريبي',
+      };
+
+  Map<String, Object?> ride({required Duration made, required Duration leaves}) => {
+        'id': 'r1', 'offer': 'o1', 'provider': 'مواصلات تجريبية', 'from': 'amman', 'to': 'aqaba', 'start': _iso(leaves), 'people': 1, 'seats': 1,
+        'pickup': '', 'price_fils': 70000, 'per_person': false, 'status': 'waiting', 'created_at': _iso(made), 'passenger': 'سائح تجريبي',
+      };
+
+  for (final listed in [true, false]) {
+    testWidgets('a sent food order empties the basket (${listed ? 'order listed' : 'list not read again'})', (tester) async {
+      server
+        ..answers['home_cooks'] = [_kitchen]
+        ..answers['place_food_order'] = 'f1';
+      await CookStore.instance.ensureLoaded();
+      await show(tester, Builder(builder: (c) => Scaffold(body: TextButton(onPressed: () => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => const CookScreen(cookId: 'k1'))), child: const Text('start')))));
+      await tapText(tester, 'start');
+      FilledButton order() => tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Order for delivery'));
+      expect(order().onPressed, isNull);
+      Future<void> pick() async {
+        final add = find.byIcon(Icons.add).first;
+        await tester.ensureVisible(add);
+        await tester.pumpAndSettle();
+        await tester.tap(add);
+        await tester.pumpAndSettle();
+      }
+
+      await pick();
+      // Going back without sending keeps the basket.
+      await tapText(tester, 'Order for delivery');
+      await tester.tap(find.byType(JsBackButton).last);
+      await tester.pumpAndSettle();
+      expect(order().onPressed, isNotNull);
+
+      await tapText(tester, 'Order for delivery');
+      await tester.ensureVisible(find.byKey(const ValueKey('food-place')));
+      await tester.enterText(find.byKey(const ValueKey('food-place')), 'Test hotel');
+      await tester.enterText(find.byType(TextField).at(1), '0790000000');
+      await tester.pumpAndSettle();
+      if (listed) server.answers['my_food_orders'] = [foodOrder()];
+      await tapText(tester, 'Send the order');
+      expect(server.wasCalled('place_food_order'), isTrue);
+      if (listed) {
+        await tester.tap(find.byType(JsBackButton).last);
+        await tester.pumpAndSettle();
+      }
+      expect(order().onPressed, isNull, reason: 'the basket is empty');
+      expect(server.calls.where((c) => c.$1 == 'place_food_order'), hasLength(1));
+    });
+  }
+
+  test('a ride request ends after 24 hours or when the ride leaves', () {
+    final now = DateTime.now();
+    Ride r(Duration made, Duration leaves) => Ride.fromServer(ride(made: made, leaves: leaves), mine: true);
+    expect(r(Duration.zero, const Duration(hours: 21, minutes: 15)).hoursLeft(now), 21);
+    expect(r(const Duration(hours: -4), const Duration(days: 5)).hoursLeft(now.subtract(const Duration(minutes: 5))), 20);
+    expect(r(const Duration(hours: -1), const Duration(minutes: 30)).hoursLeft(now), 0);
+    expect(r(const Duration(hours: -1), const Duration(minutes: 30)).isWaiting(now), isTrue);
+    expect(r(const Duration(hours: -2), const Duration(minutes: -1)).isExpired(now), isTrue);
+    expect(r(const Duration(hours: -25), const Duration(days: 5)).isExpired(now), isTrue);
+  });
+
+  testWidgets('a cook sees an order that came in after opening the workspace', (tester) async {
+    server
+      ..answers['home_cooks'] = [_kitchen]
+      ..answers['my_kitchen'] = _kitchen;
+    await show(tester, const CookWorkspaceScreen());
+    server.wait = const Duration(milliseconds: 300);
+    server.answers['cook_orders'] = [foodOrder()];
+    await tapText(tester, 'Requests');
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('سائح تجريبي'), findsWidgets);
+    server.answers['cook_orders'] = <Object?>[];
+    await tester.tap(find.byTooltip('Refresh'));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('سائح تجريبي'), findsNothing);
+  });
+
+  testWidgets('a driver sees a request that came in after opening the workspace', (tester) async {
+    server
+      ..answers['ride_board'] = [_offer]
+      ..answers['my_ride_offers'] = [_offer];
+    await show(tester, const TransportWorkspaceScreen());
+    server.wait = const Duration(milliseconds: 300);
+    server.answers['provider_rides'] = [ride(made: Duration.zero, leaves: const Duration(hours: 10, minutes: 30))];
+    await tapText(tester, 'Requests');
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('سائح تجريبي'), findsWidgets);
+    expect(find.textContaining('10 h left'), findsWidgets);
+  });
+
+  testWidgets('the words of a new kitchen stop at the 200 letters the server takes', (tester) async {
+    server.answers['home_cooks'] = <Object?>[];
+    await show(tester, const CookWorkspaceScreen());
+    expect(tester.widgetList<TextField>(find.byType(TextField)).map((f) => f.maxLength), contains(200));
+    expect(tester.widgetList<TextField>(find.byType(TextField)).map((f) => f.maxLength), isNot(contains(300)));
   });
 
   test('points: balance, reward and voucher come from the server', () async {

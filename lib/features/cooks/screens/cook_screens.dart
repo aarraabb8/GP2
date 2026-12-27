@@ -125,7 +125,13 @@ class _CookScreenState extends State<CookScreen> {
                 ? null
                 : JsCtaBar(children: [
                     FilledButton(
-                      onPressed: chosen ? () => cookPush<void>(context, FoodOrderScreen(cookId: cook.id, counts: {..._counts})) : null,
+                      onPressed: chosen
+                          ? () async {
+                              final sent = await cookPush<bool>(context, FoodOrderScreen(cookId: cook.id, counts: {..._counts}));
+                              // Sent: empty the basket, so Back cannot order the same again.
+                              if (sent == true && mounted) setState(_counts.clear);
+                            }
+                          : null,
                       child: Text(context.tr('Order for delivery', 'اطلب توصيل')),
                     ),
                   ]),
@@ -241,15 +247,23 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
   Future<void> _send(Cook cook, DateTime when) async {
     setState(() => _busy = true);
     final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     FoodOrder? order;
+    var refused = false;
     final ok = await tryServer(context, () async {
       final (issue, made) = await _store.placeOrder(cook: cook, counts: _counts, when: when, place: _place.text, phone: _phone.text, notes: _notes.text);
       order = made;
+      refused = issue != null;
       if (issue != null && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(issueText(context, issue, cook))));
     });
     if (!mounted) return;
     setState(() => _busy = false);
-    if (ok && order != null) await navigator.pushReplacement(MaterialPageRoute<void>(builder: (_) => FoodOrderStatusScreen(orderId: order!.id)));
+    if (ok && order != null) await navigator.pushReplacement(MaterialPageRoute<void>(builder: (_) => FoodOrderStatusScreen(orderId: order!.id)), result: true);
+    if (ok && order == null && !refused && mounted) {
+      // Sent, but the list could not be read again: do not leave the form open.
+      messenger.showSnackBar(SnackBar(content: Text(context.tr('Your order was sent. Find it in Trips.', 'انبعث طلبك. بتلاقيه برحلاتي.'))));
+      navigator.pop(true);
+    }
   }
 
   Future<void> _pay(Cook cook, DateTime when, Jod food) async {
@@ -274,7 +288,7 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
       messenger.showSnackBar(SnackBar(content: Text(issueText(context, issue!, cook))));
       return;
     }
-    await navigator.pushReplacement(MaterialPageRoute<void>(builder: (_) => FoodOrderStatusScreen(orderId: order.id)));
+    await navigator.pushReplacement(MaterialPageRoute<void>(builder: (_) => FoodOrderStatusScreen(orderId: order.id)), result: true);
   }
 
   @override

@@ -336,8 +336,8 @@ class _RideOfferScreenState extends State<RideOfferScreen> {
               JsNotice(
                 tone: JsTone.brand,
                 title: context.tr('Sent as a request', 'بنبعته كطلب'),
-                text: context.tr('The provider answers within 24 hours. Your seat is confirmed only after they accept.',
-                    'المزوّد بردّ خلال 24 ساعة. مقعدك بتأكد بس بعد ما يقبل.'),
+                text: context.tr('The provider answers within 24 hours, and always before the ride leaves. Your seat is confirmed only after they accept.',
+                    'المزوّد بردّ خلال 24 ساعة، ودايمًا قبل موعد المشوار. مقعدك بتأكد بس بعد ما يقبل.'),
               ),
             ]),
           ),
@@ -397,7 +397,7 @@ class RideStatusScreen extends StatelessWidget {
                 JsNotice(
                   tone: JsTone.warning,
                   icon: Icons.schedule,
-                  title: context.tr('$provider has 24 hours to answer', '$provider عنده 24 ساعة ليرد'),
+                  title: context.tr('$provider has until ${jsDate(context, r.deadline, time: true)} to answer', '$provider معه وقت يرد لحد ${jsDate(context, r.deadline, time: true)}'),
                   text: context.tr('${hoursText(context, r.hoursLeft(now))} left. Nothing is confirmed yet.', 'باقي ${hoursText(context, r.hoursLeft(now))}. لسا ما في إشي مؤكد.'),
                 ),
               if (r.isExpired(now))

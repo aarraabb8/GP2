@@ -199,12 +199,18 @@ class Ride {
   static const answerWithin = Duration(hours: 24);
 
   /// An unanswered request ends after 24 hours, or when the ride time comes.
-  bool isExpired(DateTime now) =>
-      status == RideStatus.waiting && (now.isAfter(createdAt.add(answerWithin)) || now.isAfter(start));
+  bool isExpired(DateTime now) => status == RideStatus.waiting && !deadline.isAfter(now);
   bool isWaiting(DateTime now) => status == RideStatus.waiting && !isExpired(now);
   bool get isActive => status == RideStatus.confirmed || status == RideStatus.marked;
 
-  int hoursLeft(DateTime now) => createdAt.add(answerWithin).difference(now).inHours.clamp(0, 24);
+  /// The same rule as the server: 24 hours, but never later than the ride.
+  DateTime get deadline {
+    final d = createdAt.add(answerWithin);
+    return d.isBefore(start) ? d : start;
+  }
+
+  /// Whole hours, rounded down: 0 reads "less than an hour".
+  int hoursLeft(DateTime now) => deadline.difference(now).inHours.clamp(0, 24);
 
   Ride copyWith({RideStatus? status, String? declineReason, String? problem}) => Ride(
         id: id, offerId: offerId, providerEn: providerEn, providerAr: providerAr, from: from, to: to, start: start,

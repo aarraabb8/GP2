@@ -43,6 +43,21 @@ class _TransportWorkspaceScreenState extends State<TransportWorkspaceScreen> {
     _load();
   }
 
+  bool _reading = false;
+
+  /// Reads again when a tab opens or on Refresh, so new requests show.
+  Future<void> _reload() async {
+    if (_reading) return;
+    setState(() => _reading = true);
+    await _load();
+    if (mounted) setState(() => _reading = false);
+  }
+
+  void _openTab(int i) {
+    setState(() => _tab = i);
+    _reload();
+  }
+
   Future<void> _load() => ServerCalls.source == null ? _store.ensureLoaded() : _store.loadWork();
 
   @override
@@ -57,7 +72,10 @@ class _TransportWorkspaceScreenState extends State<TransportWorkspaceScreen> {
     ];
     return Scaffold(
       backgroundColor: c.canvas,
-      appBar: JsTopBar(title: tabs[_tab].$2),
+      appBar: JsTopBar(
+        title: tabs[_tab].$2,
+        trailing: _tab == 1 ? IconButton(onPressed: _reading ? null : _reload, tooltip: context.tr('Refresh', 'تحديث'), icon: const Icon(Icons.refresh)) : null,
+      ),
       body: JsReadableWidth(
         child: ListenableBuilder(
           listenable: _store,
@@ -77,7 +95,7 @@ class _TransportWorkspaceScreenState extends State<TransportWorkspaceScreen> {
             }
             final rides = _store.providerRides;
             return RefreshIndicator(onRefresh: _load, child: switch (_tab) {
-              0 => _Today(rides: rides, store: _store, onRequests: () => setState(() => _tab = 1)),
+              0 => _Today(rides: rides, store: _store, onRequests: () => _openTab(1)),
               1 => _Requests(rides: rides, store: _store),
               2 => _Offers(store: _store),
               3 => _Calendar(rides: rides, store: _store),
@@ -90,7 +108,7 @@ class _TransportWorkspaceScreenState extends State<TransportWorkspaceScreen> {
         backgroundColor: c.navBg,
         indicatorColor: c.accent,
         selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
+        onDestinationSelected: _openTab,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith((s) => JsType.of(context, JsText.labelM, color: s.contains(WidgetState.selected) ? c.navFg : c.navFgMuted)),
         destinations: [
@@ -219,8 +237,8 @@ class _RequestsState extends State<_Requests> {
         JsNotice(
           tone: JsTone.brand,
           title: context.tr('Reply within 24 hours', 'الرد خلال 24 ساعة'),
-          text: context.tr('A request that is not answered in 24 hours ends on its own, and the tourist sees that.',
-              'الطلب اللي ما بنرد عليه خلال 24 ساعة بنتهي لحاله، والسائح بيشوف هالإشي.'),
+          text: context.tr('A request that is not answered in 24 hours, or before the ride leaves, ends on its own, and the tourist sees that.',
+              'الطلب اللي ما بنرد عليه خلال 24 ساعة، أو قبل موعد المشوار، بنتهي لحاله، والسائح بيشوف هالإشي.'),
         ),
     ]);
   }
