@@ -14,6 +14,13 @@ import 'package:jordan_side/features/planner/engine/trip_planner_engine.dart';
 void main() {
   final kb = KnowledgeBase.parse(File('assets/ai/knowledge.json').readAsStringSync(), ByteData.sublistView(File('assets/ai/search_model.bin').readAsBytesSync()));
 
+  test('a flood valley: asking if it is open gives the safe months', () {
+    for (final q in ['Is Wadi Mujib open in January?', 'سيق وادي الموجب مفتوح بشهر 1؟']) {
+      final r = AssistantEngine(kb, now: () => DateTime(2026, 12, 27, 10)).answer(q);
+      expect(r.fact!.value, contains('flood season'), reason: q);
+    }
+  });
+
   for (final (file, out, least, share) in [('scenarios', 'results', 100, .95), ('scenarios_fresh', 'results_fresh', 40, .8)]) {
   test('conversations: $file', () {
     final results = <Map<String, Object?>>[];

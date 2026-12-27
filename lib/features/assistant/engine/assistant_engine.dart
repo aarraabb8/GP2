@@ -153,7 +153,10 @@ class AssistantEngine {
     } else if (_is(t, _fee)) {
       f = (labelEn: k.isFood ? 'Price level' : 'Entry fee', labelAr: k.isFood ? 'مستوى الأسعار' : 'رسوم الدخول', value: k.isFood ? k.budget(false) : k.fee(false), valueAr: k.isFood ? k.budget(true) : k.fee(true));
     } else if (_is(t, _hours)) {
-      f = (labelEn: 'Opening hours', labelAr: 'أوقات الدوام', value: k.hours(false), valueAr: k.hours(true));
+      // Valleys that flood: the months matter more than the hour, and the planner leaves them out then.
+      f = k.closedMonths.containsAll(const {11, 12, 1, 2, 3})
+          ? (labelEn: 'When to go', labelAr: 'متى تروح', value: 'April to October only. November to March is the flood season', valueAr: 'من نيسان لتشرين الأول بس. من تشرين الثاني لآذار موسم السيول')
+          : (labelEn: 'Opening hours', labelAr: 'أوقات الدوام', value: k.hours(false), valueAr: k.hours(true));
     } else if (_is(t, 'when|season|best time|متي|امتي|احسن وقت|موسم')) {
       f = (labelEn: 'Best time', labelAr: 'أحسن وقت', value: [k.season(false), k.bestTime(false)].nonNulls.join(' · '), valueAr: [k.season(true), k.bestTime(true)].nonNulls.join(' · '));
     }
