@@ -51,7 +51,7 @@ class StatusPill extends StatelessWidget {
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(JsRadius.pill)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[Icon(icon, size: 13, color: fg), const SizedBox(width: 4)],
-        Text(label, style: JsType.of(context, JsText.labelM, color: fg)),
+        Flexible(child: Text(label, style: JsType.of(context, JsText.labelM, color: fg))),
       ]),
     );
   }
@@ -115,7 +115,7 @@ class ConfigTag extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.tune, size: 12, color: c.textAccent),
         const SizedBox(width: 4),
-        Text(label, style: JsType.of(context, JsText.labelM, color: c.textAccent)),
+        Flexible(child: Text(label, style: JsType.of(context, JsText.labelM, color: c.textAccent))),
       ]),
     );
   }
@@ -243,7 +243,7 @@ class KeyValueRow extends StatelessWidget {
         const SizedBox(width: 12),
         // A long value wraps next to its label instead of squeezing it.
         if (valueWidget != null)
-          valueWidget!
+          ConstrainedBox(constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width / 2), child: valueWidget!)
         else if (value.length > 16)
           Expanded(flex: 3, child: Text(value, textAlign: TextAlign.end, style: JsType.of(context, bold ? JsText.title : JsText.labelL)))
         else
@@ -271,8 +271,8 @@ class PriceBreakdown extends StatelessWidget {
             '',
             valueWidget: l.amount == null
                 ? ConfigTag(context.tr('Set by provider', 'يحدّده المزوّد'))
-                : Row(mainAxisSize: MainAxisSize.min, children: [
-                    if (l.note == 'unit_tbc') ...[ConfigTag(context.tr('Unit TBC', 'الوحدة قيد التحديد')), const SizedBox(width: 6)],
+                : Wrap(spacing: 6, alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    if (l.note == 'unit_tbc') ConfigTag(context.tr('Unit TBC', 'الوحدة قيد التحديد')),
                     Text(jod(context, l.amount!), style: JsType.of(context, JsText.labelL)),
                   ]),
           ),

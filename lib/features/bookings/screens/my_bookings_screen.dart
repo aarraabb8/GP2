@@ -502,6 +502,7 @@ class _CancelBookingScreenState extends State<CancelBookingScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(ctx.tr('Cancel this booking?', 'إلغاء هذا الحجز؟')),
         content: Text(widget.booking.source == BookingSource.device
             // Never sent to anyone and nothing paid: nothing is charged.

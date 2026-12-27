@@ -126,10 +126,11 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
   Future<bool?> _askRationale() => showModalBottomSheet<bool>(
         context: context,
         showDragHandle: true,
+        isScrollControlled: true,
         builder: (ctx) {
           final c = ctx.js;
           return SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Icon(Icons.my_location, size: 32, color: c.textBrand),

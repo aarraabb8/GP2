@@ -356,6 +356,7 @@ class RideStatusScreen extends StatelessWidget {
     final yes = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(ctx.tr('Cancel this ride?', 'بدك تلغي المشوار؟')),
         content: Text(ctx.tr('Nothing was paid, so nothing is charged. The provider is told.', 'ما اندفع إشي، فما بنخصم إشي. وبنخبّر المزوّد.')),
         actions: [
@@ -502,6 +503,7 @@ class _ProblemDialogState extends State<_ProblemDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+        scrollable: true,
         title: Text(context.tr('What went wrong?', 'شو المشكلة؟')),
         content: TextField(controller: _text, autofocus: true, maxLength: 300, maxLines: 4, minLines: 2),
         actions: [

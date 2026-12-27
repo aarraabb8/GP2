@@ -438,6 +438,7 @@ class _PriceDialogState extends State<_PriceDialog> {
   Widget build(BuildContext context) {
     final v = _parsePrice(_text.text);
     return AlertDialog(
+      scrollable: true,
       title: Text(widget.title),
       content: TextField(
         controller: _text,
@@ -562,7 +563,7 @@ class _CalendarState extends State<_Calendar> {
     Widget legend(Color color, String text) => Row(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
           const SizedBox(width: 6),
-          JsLabel(text, role: JsText.bodyS),
+          Flexible(child: JsLabel(text, role: JsText.bodyS)),
         ]);
     return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
       Row(children: [

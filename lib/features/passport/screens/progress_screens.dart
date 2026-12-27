@@ -543,7 +543,8 @@ class LevelReachedScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: c.canvas,
       body: SafeArea(
-        child: Padding(
+        // Scrolls on a short screen; otherwise fills it.
+        child: CustomScrollView(slivers: [SliverFillRemaining(hasScrollBody: false, child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(children: [
             const Spacer(),
@@ -574,7 +575,7 @@ class LevelReachedScreen extends StatelessWidget {
               ),
             ),
           ]),
-        ),
+        ))]),
       ),
     );
   }
@@ -684,10 +685,11 @@ class ChallengeDetailScreen extends StatelessWidget {
 Future<void> showChallengeCompleted(BuildContext context, PassportChallenge ch) => showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (ctx) {
         final c = ctx.js;
         return SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.verified, size: 56, color: c.success),
@@ -726,11 +728,12 @@ String achievementCriteria(BuildContext context, AchievementProgress a) {
 Future<void> showAchievementDetail(BuildContext context, AchievementProgress a) => showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (ctx) {
         final c = ctx.js;
         final t = a.achievement.threshold;
         return SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               AchievementSeal(progress: a, size: 96),

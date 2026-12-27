@@ -46,8 +46,7 @@ class WelcomeScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: box.maxHeight - 36),
-                child: IntrinsicHeight(
-                  child: Align(
+                child: Align(
                   alignment: Alignment.bottomCenter,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 460),
@@ -126,7 +125,6 @@ class WelcomeScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                ),
               ),
             ),
           ),
@@ -183,8 +181,9 @@ Future<void> openProviderSignup(BuildContext context) async {
   final role = await showModalBottomSheet<SignupRole>(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
     builder: (ctx) => SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           JsLabel(ctx.tr('Become a provider', 'انضم كمزوّد'), role: JsText.h2),

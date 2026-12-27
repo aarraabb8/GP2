@@ -63,6 +63,7 @@ Future<void> _confirmDelete(BuildContext context, MissionVisit v) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
+      scrollable: true,
       title: Text(ctx.tr('Delete this photo?', 'حذف هذه الصورة؟')),
       content: Text(submitted
           ? ctx.tr(
@@ -358,6 +359,7 @@ class _RejectedView extends StatelessWidget {
     return showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(ctx.tr('Contact support', 'تواصل مع الدعم')),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(ctx.tr('Send this reference to JordanSide support so we can review the visit:',

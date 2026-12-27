@@ -407,6 +407,7 @@ class _DeclineDialogState extends State<_DeclineDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+        scrollable: true,
         title: Text(context.tr('Decline this request?', 'رفض هذا الطلب؟')),
         content: TextField(
           controller: _reason,

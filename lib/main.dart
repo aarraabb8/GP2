@@ -86,9 +86,14 @@ class _JordanSideAppState extends State<JordanSideApp> with WidgetsBindingObserv
         // unchanged unless demo mode is enabled.
         builder: (context, child) => Directionality(
           textDirection: settings.direction,
-          child: DemoBar(
-            navigatorKey: _navigatorKey,
-            child: child ?? const SizedBox.shrink(),
+          // The phone's text size is followed up to 1.5; beyond that, chips
+          // and buttons of a fixed height would cut their words.
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.5,
+            child: DemoBar(
+              navigatorKey: _navigatorKey,
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         ),
         title: 'Jordan Side',

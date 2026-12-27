@@ -388,7 +388,12 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               // Six OTP fields
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(6, (index) => otpField(index)),
+                children: [
+                  for (var i = 0; i < 6; i++) ...[
+                    if (i > 0) const SizedBox(width: 6),
+                    Flexible(child: otpField(i)),
+                  ],
+                ],
               ),
 
               if (showError) ...[

@@ -196,6 +196,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(ctx.tr('Leave this activity?', 'بدك تنسحب من الفعالية؟')),
         content: Text(ctx.tr('Your places open for other people and the group is told.', 'أماكنكم بتفتح لغيركم وبنخبّر القروب.')),
         actions: [

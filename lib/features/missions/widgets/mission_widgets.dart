@@ -105,7 +105,7 @@ class MissionBadge extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 13, color: fg),
         const SizedBox(width: 4),
-        Text(label ?? text, style: JsType.of(context, JsText.labelM, color: fg).copyWith(fontSize: 11)),
+        Flexible(child: Text(label ?? text, style: JsType.of(context, JsText.labelM, color: fg).copyWith(fontSize: 11))),
       ]),
     );
   }
@@ -132,7 +132,7 @@ class MissionTypeChip extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(type.icon, size: 13, color: c.textBrand),
         const SizedBox(width: 4),
-        Text(type.label(context), style: JsType.of(context, JsText.labelM, color: c.textBrand).copyWith(fontSize: 11)),
+        Flexible(child: Text(type.label(context), style: JsType.of(context, JsText.labelM, color: c.textBrand).copyWith(fontSize: 11))),
       ]),
     );
   }
@@ -212,7 +212,8 @@ class MissionStatePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.js;
-    return Padding(
+    // Scrolls on a short screen or with large text; otherwise fills it.
+    return CustomScrollView(slivers: [SliverFillRemaining(hasScrollBody: false, child: Padding(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
       child: Column(children: [
         const Spacer(),
@@ -239,7 +240,7 @@ class MissionStatePanel extends StatelessWidget {
           ),
         ],
       ]),
-    );
+    ))]);
   }
 }
 

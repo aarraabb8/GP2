@@ -85,6 +85,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(ctx.tr('This is a demo listing', 'هذا عرض تجريبي')),
         content: Text(ctx.tr(
           'Booking requests go to guides and hosts approved by JordanSide. The marketplace backend is not connected yet, so no request was sent and nothing was booked.',

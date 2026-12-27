@@ -367,7 +367,7 @@ class _MissionCameraScreenState extends State<MissionCameraScreen> with WidgetsB
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 14, color: color ?? Colors.white),
             const SizedBox(width: 5),
-            Text(text, style: JsType.of(context, JsText.labelM, color: color ?? Colors.white).copyWith(fontSize: 12)),
+            Flexible(child: Text(text, style: JsType.of(context, JsText.labelM, color: color ?? Colors.white).copyWith(fontSize: 12))),
           ]),
         );
 
@@ -391,7 +391,8 @@ class _MissionCameraScreenState extends State<MissionCameraScreen> with WidgetsB
         // Viewfinder corners.
         const Center(child: FractionallySizedBox(widthFactor: 0.8, heightFactor: 0.5, child: CustomPaint(painter: _CornersPainter()))),
         SafeArea(
-          child: Column(children: [
+          // Scrolls when the phone is on its side or the text is large.
+          child: CustomScrollView(slivers: [SliverFillRemaining(hasScrollBody: false, child: Column(children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
               child: Row(children: [
@@ -465,9 +466,9 @@ class _MissionCameraScreenState extends State<MissionCameraScreen> with WidgetsB
             _Shutter(enabled: ready, busy: _capturing, onTap: _capture),
             const SizedBox(height: 12),
             JsLabel(context.tr('New photos only · saved privately to your trip', 'صور جديدة فقط · تُحفظ بخصوصية في رحلتك'),
-                role: JsText.bodyS, color: Colors.white70),
+                role: JsText.bodyS, color: Colors.white70, align: TextAlign.center),
             const SizedBox(height: 16),
-          ]),
+          ]))]),
         ),
       ]),
     );

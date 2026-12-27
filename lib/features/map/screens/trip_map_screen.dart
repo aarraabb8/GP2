@@ -81,6 +81,7 @@ class _TripMapScreenState extends State<TripMapScreen> {
       final go = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
+          scrollable: true,
           title: Text(ctx.tr('Use mobile data?', 'استخدام بيانات الجوال؟')),
           content: Text(ctx.tr('You are not on Wi-Fi. This map is about $size.', 'إنت مش على Wi-Fi. حجم الخريطة تقريبًا $size.')),
           actions: [
@@ -98,6 +99,7 @@ class _TripMapScreenState extends State<TripMapScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(ctx.tr('Remove this map?', 'حذف هالخريطة؟')),
         content: Text(ctx.tr('Your trip and your stamps stay. You can download the map again.', 'رحلتك وأختامك بضلوا. بتقدر تنزّل الخريطة مرة ثانية.')),
         actions: [
@@ -150,7 +152,7 @@ class _TripMapScreenState extends State<TripMapScreen> {
               },
             )
           : SafeArea(
-              child: Padding(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                   JsLabel(p.name(ctx), role: JsText.h2),

@@ -12,6 +12,7 @@ import 'package:jordan_side/features/authentication/screens/interests_screen.dar
 import 'package:jordan_side/features/authentication/screens/login_screen.dart';
 import 'package:jordan_side/features/authentication/screens/otp_verification_screen.dart';
 import 'package:jordan_side/features/authentication/screens/signup_screen.dart';
+import 'package:jordan_side/features/authentication/screens/welcome_screen.dart';
 import 'package:jordan_side/features/authentication/screens/where_to_screen.dart';
 import 'package:jordan_side/features/discover/screens/filters_screen.dart';
 import 'package:jordan_side/features/discover/screens/search_screen.dart';
@@ -72,13 +73,16 @@ void main() {
   });
   tearDown(() => DemoMode.realUserId = originalRealUserId);
 
-  Future<void> pump(WidgetTester tester, Widget child, TextDirection direction) async {
-    tester.view.physicalSize = const Size(360, 740);
+  Future<void> pump(WidgetTester tester, Widget child, TextDirection direction, {Size size = const Size(360, 740), double scale = 1}) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
       theme: AppTheme.light,
-      builder: (context, c) => Directionality(textDirection: direction, child: c!),
+      builder: (context, c) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+        child: Directionality(textDirection: direction, child: c!),
+      ),
       home: child,
     ));
     await tester.pump(const Duration(milliseconds: 300));
@@ -140,6 +144,7 @@ void main() {
 
   group('Arabic screens have no English text and do not overflow', () {
     final screens = <String, Widget Function()>{
+      'welcome': () => WelcomeScreen(),
       'login': () => const LoginScreen(),
       'sign-up': () => const SignUpScreen(),
       'email code': () => const OtpVerificationScreen(email: 'name@example.com'),
@@ -166,7 +171,16 @@ void main() {
       testWidgets(name, (tester) async {
         await pump(tester, build(), TextDirection.rtl);
         expect(tester.takeException(), isNull, reason: 'layout error in Arabic');
-        expect(latinTexts(tester), isEmpty);
+        // The welcome screen names the other language in that language.
+        expect(latinTexts(tester).where((t) => t != 'English'), isEmpty);
+        // Every phone: the smallest, large text, a big phone and on its side.
+        for (final (size, scale) in const [(Size(320, 568), 1.0), (Size(320, 568), 1.5), (Size(480, 960), 1.0), (Size(740, 360), 1.0)]) {
+          for (final dir in TextDirection.values) {
+            await tester.pumpWidget(const SizedBox());
+            await pump(tester, build(), dir, size: size, scale: scale);
+            expect(tester.takeException(), isNull, reason: '$size, text $scale, ${dir.name}');
+          }
+        }
       });
     }
 

@@ -665,7 +665,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
           size: 16,
         ),
         const SizedBox(width: 10),
-        Text(label, style: TextStyle(color: _ink, fontSize: 12)),
+        Expanded(child: Text(label, style: TextStyle(color: _ink, fontSize: 12))),
       ],
     ),
   );

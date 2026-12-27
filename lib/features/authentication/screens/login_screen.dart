@@ -456,8 +456,8 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 22),
 
               Center(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: Wrap(
+                  alignment: WrapAlignment.center,
                   children: [
                     Text(
                       context.tr('New here? ', 'جديد هنا؟ '),

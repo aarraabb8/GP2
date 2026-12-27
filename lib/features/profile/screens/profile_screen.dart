@@ -66,6 +66,7 @@ class ProfileScreen extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         icon: Icon(Icons.logout, color: context.js.danger),
         title: Text(context.tr('Log out of JordanSide?', 'تسجيل الخروج من JordanSide؟')),
         content: Text(context.tr(

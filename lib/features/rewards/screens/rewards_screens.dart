@@ -439,6 +439,7 @@ class VoucherScreen extends StatelessWidget {
     final yes = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(ctx.tr('Mark it as used?', 'بدك تسجّلها كمستخدمة؟')),
         content: Text(ctx.tr('It cannot be used again after this.', 'بعدها ما بتقدر تستخدمها مرة ثانية.')),
         actions: [

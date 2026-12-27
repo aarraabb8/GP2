@@ -527,6 +527,7 @@ class _AskTextState extends State<_AskText> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+        scrollable: true,
         title: Text(widget.title),
         content: TextField(controller: _text, autofocus: true, maxLines: 3, maxLength: 300, onChanged: (_) => setState(() {})),
         actions: [

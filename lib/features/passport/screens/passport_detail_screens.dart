@@ -372,6 +372,7 @@ class _MemorySheetState extends State<_MemorySheet> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(ctx.tr('Discard changes?', 'تجاهل التغييرات؟')),
         content: Text(ctx.tr('Your note hasn’t been saved.', 'لم تُحفظ ملاحظتك.')),
         actions: [
@@ -394,7 +395,7 @@ class _MemorySheetState extends State<_MemorySheet> {
           final navigator = Navigator.of(context);
           if (await _confirmDiscard() && mounted) navigator.pop();
         },
-        child: Padding(
+        child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             JsLabel(context.tr('Your memory', 'ذكراك'), role: JsText.h3),
@@ -467,6 +468,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
         await showDialog<void>(
           context: context,
           builder: (ctx) => AlertDialog(
+            scrollable: true,
             title: Text(PassportStore.instance.canVerify
                 ? ctx.tr('Check-in didn’t work', 'لم ينجح تسجيل الوصول')
                 : ctx.tr('Sign in to check in', 'سجّل الدخول لتسجيل وصولك')),
@@ -486,6 +488,7 @@ class _CheckInScreenState extends State<CheckInScreen> {
     final code = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(ctx.tr('Enter a staff code', 'أدخل رمز الموظف')),
         content: TextField(
           controller: controller,

@@ -59,6 +59,7 @@ class _OfflineMapsScreenState extends State<OfflineMapsScreen> {
         final go = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
+            scrollable: true,
             title: Text(ctx.tr('Use mobile data?', 'استخدام بيانات الجوال؟')),
             content: Text(ctx.tr(
               'You chose to download maps on Wi-Fi only. ${r.nameEn} is about ${sizeLabel(ctx, maps.stateOf(r.id).manifest?.bytes ?? r.estimatedBytes)}.',
@@ -238,7 +239,7 @@ class _StorageCard extends StatelessWidget {
   Widget _legend(BuildContext context, Color color, String text) => Row(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 6),
-        JsLabel(text, role: JsText.bodyS, color: context.js.textSecondary),
+        Flexible(child: JsLabel(text, role: JsText.bodyS, color: context.js.textSecondary)),
       ]);
 }
 
@@ -366,13 +367,14 @@ Future<void> showStorageFullSheet(BuildContext context, OfflineRegion region, in
   final maps = OfflineMapStore.instance;
   return showModalBottomSheet<void>(
     context: context,
+    isScrollControlled: true,
     showDragHandle: true,
     backgroundColor: context.js.surface,
     builder: (ctx) {
       final c = ctx.js;
       final candidates = maps.leastRecentlyUsed().where((e) => e.key != region.id).take(2).toList();
       return SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Icon(Icons.sd_storage_outlined, size: 36, color: c.danger),
@@ -440,6 +442,7 @@ class ManageDownloadsScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(ctx.tr('Remove the ${r.nameEn} map?', 'حذف خريطة ${r.nameAr}؟')),
         content: Text(ctx.tr(
           'Removing a map keeps your stamps, mission photos and visits that are waiting to sync.',

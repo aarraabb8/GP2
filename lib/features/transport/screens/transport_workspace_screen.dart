@@ -378,6 +378,7 @@ class _DriverDialogState extends State<_DriverDialog> {
   Widget build(BuildContext context) {
     final ready = _name.text.trim().length >= 2 && _plate.text.trim().length >= 3;
     return AlertDialog(
+      scrollable: true,
       title: Text(context.tr('Who drives?', 'مين السائق؟')),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
         TextField(controller: _name, autofocus: true, maxLength: 50, onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: context.tr('Driver’s name', 'اسم السائق'))),
@@ -705,7 +706,7 @@ class _CalendarState extends State<_Calendar> {
     Widget legend(Color color, String text) => Row(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
           const SizedBox(width: 6),
-          JsLabel(text, role: JsText.bodyS),
+          Flexible(child: JsLabel(text, role: JsText.bodyS)),
         ]);
     return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
       Row(children: [

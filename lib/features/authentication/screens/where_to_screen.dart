@@ -368,9 +368,9 @@ class _WhereToScreenState extends State<WhereToScreen> {
         });
       },
       child: Container(
-        height: 76,
+        constraints: const BoxConstraints(minHeight: 76),
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 15),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
         decoration: BoxDecoration(
           color: JsPalette.surface,
           borderRadius: BorderRadius.circular(15),

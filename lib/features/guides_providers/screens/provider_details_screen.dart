@@ -151,7 +151,7 @@ class ProviderDetailsScreen extends StatelessWidget {
   Widget _infoCard(String value, String label) {
     return Expanded(
       child: Container(
-        height: 78,
+        constraints: const BoxConstraints(minHeight: 78),
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: JsPalette.surface,

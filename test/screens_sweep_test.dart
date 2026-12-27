@@ -103,8 +103,8 @@ void main() {
     }
   });
 
-  Future<void> pump(WidgetTester tester, Widget child, {bool ar = false, bool dark = false, double height = 2600, double scale = 1}) async {
-    tester.view.physicalSize = Size(360, height);
+  Future<void> pump(WidgetTester tester, Widget child, {bool ar = false, bool dark = false, double width = 360, double height = 2600, double scale = 1}) async {
+    tester.view.physicalSize = Size(width, height);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
@@ -168,6 +168,10 @@ void main() {
       ], isEmpty);
       await pump(tester, build(), ar: true, height: 640, scale: 1.3);
       expect(tester.takeException(), isNull, reason: 'Arabic, short screen, larger text');
+      for (final (w, h, scale) in const [(320.0, 568.0, 1.0), (320.0, 568.0, 1.5), (740.0, 360.0, 1.0)]) {
+        await pump(tester, build(), width: w, height: h, scale: scale);
+        expect(tester.takeException(), isNull, reason: '$w x $h, text $scale');
+      }
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 30));
     });

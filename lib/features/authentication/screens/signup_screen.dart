@@ -288,9 +288,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
             size: 15,
           ),
           const SizedBox(width: 7),
-          Text(
-            label,
-            style: TextStyle(fontSize: 11, color: passed ? muted : accent),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 11, color: passed ? muted : accent),
+            ),
           ),
         ],
       ),

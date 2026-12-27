@@ -74,9 +74,12 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
           ),
           SafeArea(
-            child: Column(
+            child: Align(
+              alignment: const Alignment(0, -0.25),
+              // Smaller on a phone held sideways.
+              child: FittedBox(fit: BoxFit.scaleDown, child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const Spacer(flex: 3),
                 const SizedBox(
                   height: 300,
                   child: Stack(
@@ -103,8 +106,8 @@ class _SplashScreenState extends State<SplashScreen> {
                   style: JsType.latin[JsText.caps]!
                       .copyWith(color: JsColors.brass),
                 ),
-                const Spacer(flex: 5),
               ],
+            )),
             ),
           ),
         ],

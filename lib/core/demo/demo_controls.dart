@@ -76,6 +76,7 @@ class _DemoControls extends StatelessWidget {
     await showDialog<void>(
       context: ctx,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         icon: Icon(Icons.restart_alt, color: ctx.js.success),
         title: Text(ctx.tr('The demo is back to the start', 'رجعت التجربة للبداية')),
         content: Text(ctx.tr('You can begin any of the roles again.', 'بتقدر تبدأ من جديد بأي دور.')),

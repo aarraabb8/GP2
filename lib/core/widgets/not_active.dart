@@ -29,6 +29,7 @@ class NotActiveStrip extends StatelessWidget {
 Future<void> showNotActive(BuildContext context, {required String text}) => showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         icon: const Icon(Icons.hourglass_empty),
         title: Text(ctx.tr('Not active yet', 'لسا مش مفعّل')),
         content: Text(text),

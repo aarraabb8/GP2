@@ -73,6 +73,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
     final delete = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(context.tr('Delete this trip plan?', 'حذف خطة الرحلة هذه؟')),
         content: Text(
           context.tr('"${planTitle(context, plan.title)}" and its ${plan.items.length} services will be removed from this device.',
@@ -389,7 +390,10 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
               ],
             ),
           ),
-          gpText(item.pricePerPerson == 0 ? context.tr('No price set', 'السعر غير محدد') : jodText(context, '${item.pricePerPerson}'), weight: FontWeight.bold),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 88),
+            child: gpText(item.pricePerPerson == 0 ? context.tr('No price set', 'السعر غير محدد') : jodText(context, '${item.pricePerPerson}'), weight: FontWeight.bold),
+          ),
           IconButton(
             tooltip: context.tr('Remove ${item.title}', 'إزالة ${_shownText(context, item.title)}'),
             onPressed: () async {

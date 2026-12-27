@@ -298,7 +298,8 @@ class _GuideDetailsScreenState extends State<GuideDetailsScreen> {
 
   Widget _stat(String value, String label) => Expanded(
     child: Container(
-      height: 86,
+      constraints: const BoxConstraints(minHeight: 86),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       decoration: BoxDecoration(
         color: sand,
         borderRadius: BorderRadius.circular(17),

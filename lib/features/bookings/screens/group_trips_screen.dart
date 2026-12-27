@@ -189,7 +189,7 @@ class _FilterSheetState extends State<_FilterSheet> {
   Widget build(BuildContext context) {
     final c = context.js;
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           JsLabel(context.tr('Filters', 'الفلاتر'), role: JsText.h2),
@@ -537,6 +537,7 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(ctx.tr('Reserve $seats seat(s)?', 'حجز $seats مقعد؟')),
         content: Text(ctx.tr(
           'Total ${quote.isComplete ? '' : 'from '}${jod(ctx, quote.total)}. No payment is taken in the app.',
