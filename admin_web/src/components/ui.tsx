@@ -10,6 +10,7 @@ const pillTone: Record<string, string> = {
   approved: 'ok', published: 'ok', confirmed: 'ok', completed: 'ok', resolved: 'ok', visible: 'ok', done: 'ok',
   rejected: 'bad', suspended: 'bad', declined: 'bad', cancelled_by_provider: 'bad', hidden: 'bad',
   cancelled_by_tourist: 'muted', draft: 'muted',
+  removed: 'bad', offer_chosen: 'ok', offer_waiting: 'warn',
 };
 
 export const statusLabel = (status: string) => t(status.replace(/_/g, ' '));

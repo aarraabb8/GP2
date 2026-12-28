@@ -5,6 +5,7 @@ import { ApplicationReview, VerificationQueue } from './pages/Verification';
 import { Admins, AuditLog, BookingDetail, Bookings, Listings, Overview, ProviderDetail, Providers } from './pages/Other';
 import { AiEvaluation, Disputes, FeedbackPage, Notifications, Places, Reviews, Settings } from './pages/More';
 import { setLang, t, useLang } from './i18n';
+import { Experiences } from './pages/Experiences';
 import { Activities, FoodAndRides, Reports, Rewards } from './pages/Services';
 import { Impact } from './pages/Impact';
 import { SignIn } from './pages/SignIn';
@@ -21,6 +22,7 @@ const GROUPS: { title: string; items: { id: string; label: string; icon: string 
     { id: 'bookings', label: 'Bookings', icon: 'ticket' },
     { id: 'activities', label: 'Groups & activities', icon: 'users' },
     { id: 'services', label: 'Cooks & rides', icon: 'ticket' },
+    { id: 'experiences', label: 'Experience requests', icon: 'chat' },
     { id: 'rewards', label: 'Rewards', icon: 'star' },
     { id: 'impact', label: 'Local impact', icon: 'users' },
     { id: 'disputes', label: 'Disputes', icon: 'scale' },
@@ -162,6 +164,7 @@ export default function App() {
           {section === 'listings' && <Listings />}
           {section === 'activities' && <Activities />}
           {section === 'services' && <FoodAndRides />}
+          {section === 'experiences' && <Experiences />}
           {section === 'reports' && <Reports />}
           {section === 'rewards' && <Rewards />}
           {section === 'impact' && <Impact />}

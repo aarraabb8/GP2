@@ -20,6 +20,8 @@ import '../../bookings/screens/my_bookings_screen.dart';
 import '../../bookings/widgets/booking_widgets.dart' show jod;
 import '../../cooks/data/cook_store.dart';
 import '../../cooks/screens/cook_screens.dart';
+import '../../experience_requests/data/experience_store.dart';
+import '../../experience_requests/screens/traveller_screens.dart';
 import '../../guides_providers/screens/guides_screen.dart';
 import '../../guides_providers/screens/locals_screen.dart';
 import '../../map/screens/explore_map_screen.dart';
@@ -130,6 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _cooks.ensureLoaded();
     _points.ensureLoaded();
     _activities.ensureLoaded();
+    ExperienceStore.instance.ensureLoaded();
   }
 
   /// Approved trips from the server. Sample trips are shown in the demo only.
@@ -264,6 +267,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 },
               ),
+              gap,
+              ExperienceEntryCard(onTap: () => openExperienceRequests(context)),
               gap,
               JsSectionHeader(
                 title: context.tr('Trips with locals', 'رحلات مع أهل البلد'),

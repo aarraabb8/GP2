@@ -9,9 +9,9 @@ import { getLang, t } from '../i18n';
 
 type Row = Record<string, any>;
 
-const jod = (fils: unknown) => `JOD ${(Number(fils ?? 0) / 1000).toFixed(2).replace(/\.00$/, '')}`;
+export const jod = (fils: unknown) => `JOD ${(Number(fils ?? 0) / 1000).toFixed(2).replace(/\.00$/, '')}`;
 const TOWNS: Record<string, string> = { amman: 'Amman', madaba: 'Madaba', jerash: 'Jerash', ajloun: 'Ajloun', deadSea: 'Dead Sea', karak: 'Karak', dana: 'Dana', wadiMusa: 'Wadi Musa', wadiRum: 'Wadi Rum', aqaba: 'Aqaba' };
-const town = (id: string) => t(TOWNS[id] ?? id);
+export const town = (id: string) => t(TOWNS[id] ?? id);
 
 /** The page only when the server has these tables. */
 function Service({ title, sub, children }: { title: string; sub: string; children: (d: ServicesData, name: (id: string) => string) => ReactNode }) {
@@ -190,11 +190,12 @@ export function Reports() {
   const { run } = useFeedback();
   const [answers, setAnswers] = useState<Record<string, string>>({});
   return (
-    <Service title={t('Problem reports')} sub={t('Sent by travellers about an activity, a food order or a ride. Your answer goes to the traveller as a notification.')}>
+    <Service title={t('Problem reports')} sub={t('Sent about an activity, a food order, a ride or an experience request. Your answer goes to the person who reported it, as a notification.')}>
       {(s, name) => {
         const about = (r: Row) => {
           if (r.kind === 'activity') { const a = s.activities.find((x) => x.id === r.ref_id); return a ? `${a.title} · ${s.groups.find((g) => g.id === a.group_id)?.name ?? ''}` : '—'; }
           if (r.kind === 'food') { const o = s.foodOrders.find((x) => x.id === r.ref_id); return o ? `${o.number} · ${name(o.cook_id)}` : '—'; }
+          if (r.kind === 'experience') { const x = s.experiences?.find((y) => y.id === r.ref_id); return x ? `${town(x.town)} · ${fmtDate(x.day)} · ${name(x.user_id)}` : '—'; }
           const q = s.rideRequests.find((x) => x.id === r.ref_id);
           return q ? `${town(q.from_town)} → ${town(q.to_town)} · ${name(q.provider_id)}` : '—';
         };

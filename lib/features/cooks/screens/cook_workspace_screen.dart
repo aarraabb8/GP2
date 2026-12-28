@@ -9,6 +9,7 @@ import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../bookings/models/money.dart';
 import '../../bookings/widgets/booking_widgets.dart' show CountStepper, jod;
+import '../../experience_requests/screens/local_screens.dart' show TravellerRequestsRow;
 import '../../planner/demo_listing_text.dart' show listingText;
 import '../../rewards/widgets/reward_widgets.dart' show MenuRow, StateNotice;
 import '../../food/data/restaurant_catalog.dart' show JordanTown;
@@ -251,6 +252,7 @@ class _RequestsState extends State<_Requests> {
     final rest = [for (final o in all.reversed) if (!o.isWaiting(now)) o];
     final labels = [context.tr('All', 'الكل'), context.tr('From guides', 'من المرشدين'), context.tr('From people', 'من الناس')];
     return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
+      const TravellerRequestsRow(padding: EdgeInsets.only(bottom: 14)),
       // Orders for a guide's trip exist in the demo only.
       if (!store.live) ...[
         Wrap(spacing: 8, runSpacing: 8, children: [

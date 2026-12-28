@@ -7,6 +7,9 @@ import '../../activities/screens/activity_screens.dart' show ActivityTile;
 import '../../cooks/data/cook_store.dart';
 import '../../cooks/models/cook.dart';
 import '../../cooks/screens/cook_screens.dart' show FoodOrderTile;
+import '../../experience_requests/data/experience_store.dart';
+import '../../experience_requests/models/experience_request.dart';
+import '../../experience_requests/screens/traveller_screens.dart' show ExperienceRequestTile;
 import '../../bookings/models/booking.dart' show BookingSource;
 import '../../bookings/screens/my_bookings_screen.dart';
 import '../../bookings/screens/trip_day_screens.dart';
@@ -51,6 +54,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
   final rides = RideStore.instance;
   final cooks = CookStore.instance;
   final activities = ActivityStore.instance;
+  final experiences = ExperienceStore.instance;
   final impact = ImpactStore.instance;
   int tab = 0;
   bool loading = true;
@@ -73,6 +77,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
       rides.ensureLoaded();
       cooks.ensureLoaded();
       activities.ensureLoaded();
+      experiences.ensureLoaded();
       impact.ensureLoaded();
     }
     _shellTab = tab;
@@ -80,7 +85,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
 
   Future<void> _load() async {
     // The list does not wait for the extras: they show when they come.
-    final extras = [rides.ensureLoaded(), cooks.ensureLoaded(), activities.ensureLoaded(), impact.ensureLoaded()];
+    final extras = [rides.ensureLoaded(), cooks.ensureLoaded(), activities.ensureLoaded(), experiences.ensureLoaded(), impact.ensureLoaded()];
     await Future.wait([store.ensureLoaded(), bookings.ensureLoaded(), if (ServerCalls.source == null) ...extras]);
     if (mounted) setState(() => loading = false);
   }
@@ -98,7 +103,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
       bottomNavigationBar: DiscoverNav(selected: 3, onTap: (_) {}),
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: Listenable.merge([store, bookings, rides, cooks, activities, impact]),
+          listenable: Listenable.merge([store, bookings, rides, cooks, activities, experiences, impact]),
           builder: (context, _) {
             final now = bookings.now();
             final all = bookings.bookings;
@@ -125,10 +130,14 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
             final foodPast = [for (final o in cooks.visitorOrders) if (!foodOpen(o)) o];
             final joinedSoon = [for (final a in activities.joined) if (!a.isCancelled && a.ends.isAfter(now)) a]..sort((a, b) => a.starts.compareTo(b.starts));
             final joinedPast = [for (final a in activities.joined) if (a.isCancelled || !a.ends.isAfter(now)) a];
+            // Samples stay out of the person's own trips.
+            final asked = experiences.live ? experiences.requests : const <ExperienceRequest>[];
+            final askedSoon = [for (final r in asked) if (r.isActive) r];
+            final askedPast = [for (final r in asked) if (!r.isActive) r];
             final labels = [
-              '${context.tr('Upcoming', 'القادمة')} · ${upcoming.length + rideSoon.length + foodSoon.length + joinedSoon.length}',
+              '${context.tr('Upcoming', 'القادمة')} · ${upcoming.length + rideSoon.length + foodSoon.length + joinedSoon.length + askedSoon.length}',
               '${context.tr('Plans', 'الخطط')} · ${store.plans.length}',
-              '${context.tr('Past', 'السابقة')} · ${past.length + ridePast.length + foodPast.length + joinedPast.length}',
+              '${context.tr('Past', 'السابقة')} · ${past.length + ridePast.length + foodPast.length + joinedPast.length + askedPast.length}',
             ];
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
@@ -175,7 +184,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                 if (loading)
                   const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: CircularProgressIndicator()))
                 else if (tab == 0) ...[
-                  if (upcoming.isEmpty && rideSoon.isEmpty && foodSoon.isEmpty && joinedSoon.isEmpty)
+                  if (upcoming.isEmpty && rideSoon.isEmpty && foodSoon.isEmpty && joinedSoon.isEmpty && askedSoon.isEmpty)
                     StateMessage(
                       icon: Icons.luggage_outlined,
                       title: context.tr('No upcoming trips', 'لا رحلات قادمة'),
@@ -192,6 +201,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                   for (final a in joinedSoon) Padding(padding: const EdgeInsets.only(bottom: 12), child: ActivityTile(activity: a, badge: JsBadge(context.tr('You joined', 'أنت مشترك'), tone: JsTone.success))),
                   for (final r in rideSoon) Padding(padding: const EdgeInsets.only(bottom: 12), child: RideTile(ride: r)),
                   for (final o in foodSoon) Padding(padding: const EdgeInsets.only(bottom: 12), child: FoodOrderTile(order: o)),
+                  for (final r in askedSoon) Padding(padding: const EdgeInsets.only(bottom: 12), child: ExperienceRequestTile(request: r)),
                 ] else if (tab == 1) ...[
                   if (store.plans.isEmpty)
                     StateMessage(
@@ -222,7 +232,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                     onTap: () => gpOpen(context, const TripHistoryScreen()),
                   ),
                   const SizedBox(height: 12),
-                  if (past.isEmpty && ridePast.isEmpty && foodPast.isEmpty && joinedPast.isEmpty)
+                  if (past.isEmpty && ridePast.isEmpty && foodPast.isEmpty && joinedPast.isEmpty && askedPast.isEmpty)
                     StateMessage(
                       icon: Icons.verified_outlined,
                       title: context.tr('No past trips yet', 'لا رحلات سابقة بعد'),
@@ -247,6 +257,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                     ),
                   for (final r in ridePast) Padding(padding: const EdgeInsets.only(bottom: 12), child: RideTile(ride: r)),
                   for (final o in foodPast) Padding(padding: const EdgeInsets.only(bottom: 12), child: FoodOrderTile(order: o)),
+                  for (final r in askedPast) Padding(padding: const EdgeInsets.only(bottom: 12), child: ExperienceRequestTile(request: r)),
                 ],
                 const SizedBox(height: 8),
                 Center(

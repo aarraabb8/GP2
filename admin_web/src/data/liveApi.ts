@@ -447,6 +447,7 @@ export class LiveAdminApi implements AdminApi {
     // Orders and rides: the server keeps the address and phone of the traveller from admins, so the columns are named.
     const columns: Record<string, string> = {
       food_orders: 'id,number,cook_id,user_id,food_fils,delivery_fils,deliver_at,status,reason,created_at',
+      experience_offers: 'id,request_id,provider_id,provider_role,body,included,starts_at,hours,price_fils,status,created_at',
       ride_requests: 'id,offer_id,provider_id,user_id,from_town,to_town,starts_at,people,price_fils,status,reason,created_at',
     };
     const tables: [keyof Omit<ServicesData, 'names'>, string, string][] = [
@@ -454,11 +455,16 @@ export class LiveAdminApi implements AdminApi {
       ['reports', 'service_reports', 'created_at.desc'], ['kitchens', 'cook_kitchens', 'created_at.desc'], ['dishes', 'cook_dishes', 'created_at.desc'],
       ['foodOrders', 'food_orders', 'created_at.desc'], ['rideOffers', 'ride_offers', 'created_at.desc'], ['rideRequests', 'ride_requests', 'created_at.desc'],
       ['rewards', 'rewards', 'created_at.desc'], ['vouchers', 'reward_vouchers', 'taken_at.desc'],
+      ['experiences', 'experience_requests', 'created_at.desc'], ['offers', 'experience_offers', 'created_at.asc'],
     ];
     let missing = 0;
+    const added = ['experience_requests', 'experience_offers'];
     const rows = await Promise.all(tables.map(async ([, table, order]) => {
       try { return await select(table, `select=${columns[table] ?? '*'}&order=${order}`); } catch (e) {
-        if (e instanceof ServerError && (e.code === 'PGRST205' || e.code === '42P01')) missing++;
+        if (e instanceof ServerError && (e.code === 'PGRST205' || e.code === '42P01')) {
+          missing++;
+          if (added.includes(table)) return undefined;
+        }
         else errors.push(`${table}: ${e instanceof Error ? e.message : String(e)}`);
         return [] as Row[];
       }

@@ -16,6 +16,7 @@ import '../bookings/screens/guide_trips_screen.dart';
 import '../bookings/screens/trip_day_screens.dart';
 import '../bookings/models/booking.dart';
 import '../cooks/screens/cook_workspace_screen.dart';
+import '../experience_requests/screens/local_screens.dart' show TravellerRequestsRow;
 import '../rewards/widgets/reward_widgets.dart' show MenuRow;
 import '../transport/screens/transport_workspace_screen.dart';
 import '../authentication/screens/welcome_screen.dart' show openProviderSignup;
@@ -377,8 +378,14 @@ class _Requests extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final support = BookingHelpDesk.support;
-    if (support != null) return GuideRequestList(support: support);
+    if (support != null) {
+      return Column(children: [
+        const TravellerRequestsRow(padding: EdgeInsets.fromLTRB(20, 16, 20, 0)),
+        Expanded(child: GuideRequestList(support: support)),
+      ]);
+    }
     return ListView(padding: const EdgeInsets.all(20), children: [
+        const TravellerRequestsRow(padding: EdgeInsets.only(bottom: 16)),
         JsNotice(
           tone: JsTone.info,
           icon: Icons.inbox_outlined,

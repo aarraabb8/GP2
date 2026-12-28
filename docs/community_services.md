@@ -36,6 +36,8 @@ Apply them in this order. They only add tables, functions and policies. The way 
 
 **Local impact** (migration `20261228010002`, not applied yet): Trips > Past > Your local impact, and the Local impact page of the admin site. Amounts are booking prices, not confirmed payments. Test accounts are counted apart.
 
+**Request an experience** (migration `20261228020001`, not applied yet): a traveller writes what they want, the day and a budget (Home > Request an experience). Approved guides, home cooks and groups see it under Requests or on the page of the group, and send one offer with a price for everyone. The traveller chooses one, and only then the two see each other's phone number. Numbers and the place are deleted when it is done or cancelled. An admin can remove a request with a reason (admin site > Experience requests) and never sees the numbers. Food from a cook is delivered.
+
 **Safety**: confirmed trips and rides and joined activities have a safety button: 911, Tourist Police 117777, and a message about the trip that the traveller sends by WhatsApp or SMS. Nothing of it goes to the server.
 
 **Money**: nothing is paid inside the app. People pay the cook, the driver or the group directly.

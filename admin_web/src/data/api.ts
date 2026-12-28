@@ -27,6 +27,8 @@ export interface ServicesData {
   kitchens: Record<string, any>[]; dishes: Record<string, any>[]; foodOrders: Record<string, any>[];
   rideOffers: Record<string, any>[]; rideRequests: Record<string, any>[];
   rewards: Record<string, any>[]; vouchers: Record<string, any>[];
+  /** Not there while the server does not have experience requests. */
+  experiences?: Record<string, any>[]; offers?: Record<string, any>[];
   names: Record<string, string>;
 }
 

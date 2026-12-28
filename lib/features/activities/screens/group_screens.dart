@@ -10,6 +10,7 @@ import '../../../core/widgets/v5_kit.dart';
 import '../../bookings/models/money.dart';
 import '../../bookings/widgets/booking_widgets.dart' show CountStepper;
 import '../../cooks/screens/cook_screens.dart' show askText;
+import '../../experience_requests/screens/local_screens.dart' show TravellerRequestsRow;
 import '../../food/data/restaurant_catalog.dart' show JordanTown;
 import '../../rewards/widgets/reward_widgets.dart' show MenuRow, StateNotice;
 import '../data/activity_store.dart';
@@ -117,6 +118,7 @@ class _MyGroupScreenState extends State<MyGroupScreen> {
           icon: const Icon(Icons.add),
           label: Text(context.tr('New activity', 'فعالية جديدة')),
         ),
+      if (g.state == ReviewState.approved) const TravellerRequestsRow(padding: EdgeInsets.only(top: 14)),
       const SizedBox(height: 20),
       JsSectionHeader(title: context.tr('Coming up', 'القادمة')),
       const SizedBox(height: 8),

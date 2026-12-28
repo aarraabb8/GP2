@@ -14,6 +14,9 @@ import '../../bookings/screens/my_bookings_screen.dart';
 import '../../bookings/widgets/booking_widgets.dart';
 import '../../cooks/data/cook_store.dart';
 import '../../cooks/screens/cook_screens.dart';
+import '../../experience_requests/data/experience_store.dart';
+import '../../experience_requests/screens/local_screens.dart';
+import '../../experience_requests/screens/traveller_screens.dart';
 import '../../provider/provider_workspace_screen.dart';
 import '../../transport/data/ride_store.dart';
 import '../../transport/screens/ride_screens.dart';
@@ -54,7 +57,7 @@ class _NotificationListState extends State<NotificationList> {
   /// Where a notification leads. Booking messages carry no link the app could
   /// follow to one booking, so they open the list that holds it.
   static Widget? _target(AppNotification n) {
-    final id = n.data['activity_id'] ?? n.data['order_id'] ?? n.data['ride_id'];
+    final id = n.data['request_id'] ?? n.data['activity_id'] ?? n.data['order_id'] ?? n.data['ride_id'];
     return switch (n.type) {
         'booking_confirmed' || 'booking_declined' || 'booking_cancelled' || 'review_prompt' || 'complaint_resolved' || 'checked_in' =>
           const MyBookingsScreen(),
@@ -66,11 +69,20 @@ class _NotificationListState extends State<NotificationList> {
         'food_order' || 'food_cancelled' || 'ride_request' || 'ride_cancelled' || 'ride_offer_review' => const ProviderWorkspaceScreen(),
         'food_accepted' || 'food_declined' || 'food_cooked' || 'food_onway' || 'food_delivered' when id is String => FoodOrderStatusScreen(orderId: id),
         'ride_accepted' || 'ride_declined' || 'ride_finished' when id is String => RideStatusScreen(rideId: id),
+        'experience_offer' when id is String => ExperienceRequestScreen(requestId: id),
+        'experience_request' || 'experience_chosen' when id is String => TravellerRequestScreen(requestId: id),
+        'experience_not_chosen' || 'experience_closed' || 'experience_done' => const TravellerRequestsScreen(showOffers: true),
+        // Either side can get these.
+        'experience_cancelled' || 'experience_removed' when id is String =>
+          ExperienceStore.instance.request(id) != null ? ExperienceRequestScreen(requestId: id) : TravellerRequestScreen(requestId: id),
         _ => null,
       };
   }
 
   Future<void> _open(AppNotification n) async {
+    // Which side the person is on is known only after loading.
+    if (n.type.startsWith('experience_')) await ExperienceStore.instance.reload();
+    if (!mounted) return;
     final target = _target(n);
     if (!n.isRead) await _markRead(n);
     if (target == null || !await _ready(target)) return;
@@ -94,6 +106,10 @@ class _NotificationListState extends State<NotificationList> {
       case ManageActivityScreen(:final activityId):
         await ActivityStore.instance.loadGroup();
         found = ActivityStore.instance.isMine(activityId);
+      case ExperienceRequestScreen(:final requestId):
+        found = ExperienceStore.instance.request(requestId) != null;
+      case TravellerRequestScreen(:final requestId):
+        found = ExperienceStore.instance.forLocal(requestId) != null;
       default:
         found = true;
     }
@@ -120,6 +136,10 @@ class _NotificationListState extends State<NotificationList> {
         'booking_declined' || 'booking_cancelled' => Icons.event_busy_outlined,
         'booking_requested' || 'booking_new' => Icons.inbox_outlined,
         'booking_message' => Icons.chat_bubble_outline,
+        'experience_offer' => Icons.local_offer_outlined,
+        'experience_request' => Icons.record_voice_over_outlined,
+        'experience_chosen' || 'experience_done' => Icons.check_circle_outline,
+        'experience_not_chosen' || 'experience_closed' || 'experience_cancelled' || 'experience_removed' => Icons.event_busy_outlined,
         'review_prompt' => Icons.star_outline,
         'trip_review' => Icons.fact_check_outlined,
         'new_complaint' || 'complaint_resolved' => Icons.report_outlined,
