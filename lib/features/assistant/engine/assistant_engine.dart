@@ -52,7 +52,7 @@ class AssistantEngine {
 
   static const _emergency = 'emergency|ambulance|police|accident|i am lost|we are lost|im lost|robbed|stolen|assault\\w*|heart attack|bleeding|drowning|broke my|broken (?:leg|arm|ankle)|unconscious|fainted|passed out|can t breathe|cant breathe|heat ?stroke|snake bite|scorpion|اسعاف|شرطه|طواري|حادث|ضعت|ضعنا|تايه|تايهين|انسرقت|سرقوني|بنزف|اعتداء|بغرق|مجروح|اغمي|مغمي|فقد الوعي|فاقد الوعي|انكسرت|كسرت رجلي|كسر ايد[ء-ي]*|لدغ[ء-ي]*|عقرب|ضربه شمس';
   static const _book = 'book|reserve|pay|buy (?:me )?(?:a )?tickets?|احجز[ء-ي]*|احجزلي|احجزلنا|ادفع|اشتريلي|حجز';
-  static const _guides = 'guides?|tour guide|group trips?|organi[sz]ed trips?|package|packages|مرشد|مرشدين|دليل سياحي|رحلات جماعيه|رحله جماعيه|رحلات منظمه|باكج|بكج|جروب|قروب';
+  static const _guides = 'suggest\\w*|suggestions?|activities|events?|fit my budget|within my budget|اقترح[ء-ي]*|اقتراح|اقتراحات|فعاليات|فعاليه|انشطه|حسب ميزانيتي|بناسب ميزانيتي|guides?|tour guide|group trips?|organi[sz]ed trips?|package|packages|مرشد|مرشدين|دليل سياحي|رحلات جماعيه|رحله جماعيه|رحلات منظمه|باكج|بكج|جروب|قروب';
   static const _plan = 'plan|itinerary|schedule|programme?|trip for|(?:my|our|a) trip|visiting|visit jordan|travel(?:l)?ing|coming to jordan|خطه|خطط|خططلي|خططلنا|برنامج|جدول|رتبلي|رتبلنا|رحله|سفره|جايين|جاي عالاردن|بدنا نسافر|زيارتنا';
   static const _more = 'more|other|others|else|another|something else|غيرهم|غيره|غيرها|كمان|تاني|ثاني|اشي ثاني';
   static const _hello = 'hi|hello|hey|good (?:morning|evening|afternoon)|thanks|thank you|مرحبا|هلا|اهلا|السلام عليكم|سلام|صباح الخير|مساء الخير|شكرا|يسلمو|كيفك';
@@ -344,8 +344,8 @@ class AssistantEngine {
 
   AssistantReply _guideTrips(String question) => const AssistantReply(
         kind: ReplyKind.trips,
-        en: 'These are trips by guides approved on JordanSide. You choose and confirm yourself.',
-        ar: 'هاي رحلات مرشدين معتمدين على JordanSide. الاختيار والتأكيد عندك.',
+        en: 'These are open now, best first for what you told me. You choose and confirm yourself.',
+        ar: 'هدول مفتوحين هسا، والأنسب لطلبك أول إشي. الاختيار والتأكيد عندك.',
         askTrips: true,
       );
 

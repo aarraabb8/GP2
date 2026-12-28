@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jordan_side/core/theme/app_theme.dart';
 import 'package:jordan_side/features/assistant/data/knowledge.dart';
+import 'package:jordan_side/features/assistant/data/taste.dart';
 import 'package:jordan_side/features/assistant/screens/assistant_screen.dart';
 import 'package:jordan_side/features/planner/screens/plan_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,7 +19,10 @@ void main() {
     }
     kb = KnowledgeBase.parse(File('assets/ai/knowledge.json').readAsStringSync(), ByteData.sublistView(File('assets/ai/search_model.bin').readAsBytesSync()));
   });
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    TasteStore.instance.clear();
+  });
 
   Future<void> pump(WidgetTester t, Widget home, {required bool ar, bool dark = false, double scale = 1}) async {
     t.view.physicalSize = const Size(360, 740);

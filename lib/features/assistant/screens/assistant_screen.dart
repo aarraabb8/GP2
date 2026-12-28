@@ -6,9 +6,6 @@ import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../activities/screens/activity_screens.dart' show ActivitiesScreen;
-import '../../bookings/data/booking_store.dart';
-import '../../bookings/models/group_trip.dart';
-import '../../bookings/screens/group_trips_screen.dart' show GroupTripCard, GroupTripDetailScreen;
 import '../../cooks/screens/cook_screens.dart' show HomeCooksScreen;
 import '../../food/data/restaurant_catalog.dart' show RestaurantCatalog;
 import '../../food/screens/restaurants_screen.dart' show RestaurantDetailScreen;
@@ -16,10 +13,15 @@ import '../../planner/engine/planner_catalog.dart';
 import '../../planner/engine/planner_models.dart';
 import '../../planner/screens/plan_screen.dart' show PlannerSeed, TripPlannerScreen, planText;
 import '../data/knowledge.dart';
+import '../data/suggestions.dart';
+import '../data/taste.dart';
 import '../engine/assistant_engine.dart';
+import '../engine/suggestion_model.dart';
+import '../widgets/suggestion_list.dart';
 
 /// Talk about a trip. Everything runs on the device: the records and the
-/// search model come with the app, and nothing written here is sent anywhere.
+/// models come with the app, and nothing written here is sent anywhere. Answers
+/// to suggestions leave the phone only after a yes (see [TasteStore]).
 class AssistantScreen extends StatefulWidget {
   const AssistantScreen({super.key, this.knowledge});
 
@@ -36,8 +38,9 @@ class _Turn {
   final String? question;
   final AssistantReply reply;
 
-  /// Approved trips from the server; null while they load.
-  List<GroupTrip>? trips;
+  /// What is open and fits, from the server; null while it loads.
+  List<Suggestion>? open;
+  late SuggestionTrip trip;
 }
 
 class _AssistantScreenState extends State<AssistantScreen> {
@@ -65,6 +68,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
     setState(() => _failed = false);
     try {
       final kb = await KnowledgeBase.load();
+      await SuggestionModel.load();
+      TasteStore.instance.load();
       if (mounted) setState(() => _start(kb));
     } on Object {
       if (mounted) setState(() => _failed = true);
@@ -87,22 +92,23 @@ class _AssistantScreenState extends State<AssistantScreen> {
       _turns.add(turn);
       _text.clear();
     });
-    if (turn.reply.askTrips) _loadTrips(turn);
+    if (turn.reply.askTrips || turn.reply.plan != null) _loadOpen(turn);
     // Show the question at the top, with its answer under it.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) _scroll.animateTo(_scroll.position.minScrollExtent, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
     });
   }
 
-  Future<void> _loadTrips(_Turn turn) async {
-    var found = <GroupTrip>[];
-    try {
-      final now = BookingStore.instance.now(), list = await BookingStore.instance.groupTrips();
-      found = [for (final t in list.trips) if (t.start.isAfter(now) && t.seatsLeft > 0) t];
-    } on Object {
-      // Shown as "no trips right now".
-    }
-    if (mounted) setState(() => turn.trips = found.take(3).toList());
+  Future<void> _loadOpen(_Turn turn) async {
+    final brief = _engine!.brief, now = DateTime.now(), r = turn.reply.request ?? brief.request(now);
+    // Without a month the dates are a guess, and a guess must not hide anything.
+    final datesKnown = brief.month != null && brief.days != null;
+    final route = {if (turn.reply.plan != null) for (final d in turn.reply.plan!.days) d.town else ...brief.towns};
+    turn.trip = Suggestions.context(r, datesKnown: datesKnown, route: route);
+    await TasteStore.instance.load();
+    final all = await Suggestions.open();
+    final fit = [for (final s in all) if (Suggestions.possible(s, r, datesKnown: datesKnown, now: now, avoid: brief.avoid)) s];
+    if (mounted) setState(() => turn.open = Suggestions.best(fit, turn.trip, taste: TasteStore.instance));
   }
 
   void _toPlanner(TripRequest r) {
@@ -118,7 +124,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final c = context.js;
     return Scaffold(
       backgroundColor: c.canvas,
-      appBar: JsTopBar(title: context.tr('Trip assistant', 'مساعد الرحلة'), onBack: () => Navigator.of(context).maybePop()),
+      appBar: JsTopBar(title: context.tr('Trip assistant', 'مساعد الرحلة'), onBack: () => Navigator.of(context).maybePop(), trailing: IconButton(key: const ValueKey('taste'), icon: Icon(Icons.tune, color: c.textPrimary), tooltip: context.tr('What I learned', 'شو تعلمت عنك'), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TasteScreen())))),
       body: _failed
           ? Padding(
               padding: const EdgeInsets.all(20),
@@ -215,7 +221,7 @@ class _TurnView extends StatelessWidget {
       if (turn.question == null) ...[
         const SizedBox(height: 6),
         JsLabel(
-          context.tr('Answers come from our own records with their sources, and stay on your phone.', 'الأجوبة من معلومات جمعناها مع مصادرها، وبتضل على جهازك.'),
+          context.tr('Answers come from our own records with their sources. What you write stays on your phone.', 'الأجوبة من معلومات جمعناها مع مصادرها. واللي بتكتبه بضل على جهازك.'),
           role: JsText.bodyS,
           color: c.textSecondary,
         ),
@@ -228,6 +234,11 @@ class _TurnView extends StatelessWidget {
       if (r.kind == ReplyKind.places || r.kind == ReplyKind.fact)
         for (final k in r.records) Padding(padding: const EdgeInsets.only(top: 10), child: _PlaceCard(record: k)),
       if (r.plan != null) _Outline(plan: r.plan!, request: r.request!, onPlan: () => onPlan(r.request!)),
+      if (r.plan != null && (turn.open?.isNotEmpty ?? false)) ...[
+        const SizedBox(height: 14),
+        JsLabel(context.tr('Trips, activities and food that fit this plan:', 'رحلات وفعاليات وأكل بيناسبوا هالخطة:'), role: JsText.bodyL),
+        SuggestionList(items: turn.open!, trip: turn.trip),
+      ],
       if (r.askTrips) ...[
         _trips(context),
         const SizedBox(height: 10),
@@ -249,21 +260,15 @@ class _TurnView extends StatelessWidget {
   void _open(BuildContext context, Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 
   Widget _trips(BuildContext context) {
-    final trips = turn.trips;
-    if (trips == null) return const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator()));
-    if (trips.isEmpty) {
+    final open = turn.open;
+    if (open == null) return const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator()));
+    if (open.isEmpty) {
       return Padding(
         padding: const EdgeInsets.only(top: 10),
-        child: JsLabel(context.tr('There are no open trips by approved guides right now.', 'ما في رحلات مفتوحة لمرشدين معتمدين حاليًا.'), color: context.js.textSecondary),
+        child: JsLabel(context.tr('Nothing open fits your days, group and budget right now.', 'ما في إشي مفتوح هسا بناسب أيامك وعددكم وميزانيتكم.'), color: context.js.textSecondary),
       );
     }
-    return Column(children: [
-      for (final t in trips)
-        Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: GroupTripCard(trip: t, onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => GroupTripDetailScreen(trip: t, store: BookingStore.instance)))),
-        ),
-    ]);
+    return SuggestionList(items: open, trip: turn.trip);
   }
 }
 

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../assistant/engine/suggestion_model.dart';
 import '../../food/data/restaurant_catalog.dart';
 import '../../transport/data/transport_estimator.dart';
 import 'planner_catalog.dart';
@@ -20,6 +21,28 @@ abstract final class Ranker {
   static double place(PlannerPlace p, TripRequest r) {
     final novelty = r.interests.contains(Interest.hiddenGems) && p.lessVisited ? 1.0 : 0.0;
     return 0.40 * interestMatch(r.interests, p.interests) + 0.20 + 0.15 + 0.10 + 0.10 * 0.5 + 0.05 * novelty + (p.highlight ? 0.15 : 0);
+  }
+
+  /// How much a stated interest adds to the model, which only saw where people
+  /// went. Chosen so that plans keep about as many wished-for stops as before.
+  static const _wish = 2.0;
+
+  /// Puts the places of one town in order, best first. With the trained model
+  /// loaded it decides: on real trips it found the visited places of a town
+  /// more often than [place] (ai/suggestions/README.md). Hidden gems stay with
+  /// [place], because photos of visitors lead to the busy sites.
+  static void sortInTown(List<PlannerPlace> places, TripRequest r, Iterable<JordanTown> route) {
+    final model = SuggestionModel.instance;
+    if (model == null || r.interests.contains(Interest.hiddenGems)) {
+      places.sort((a, b) => place(b, r).compareTo(place(a, r)));
+      return;
+    }
+    final trip = SuggestionTrip(days: r.days, month: r.startDate.month, people: r.people, kids: r.childAges.isNotEmpty, budget: r.budgetTotalJod, interests: r.interests, arrival: r.arrival, route: route.toSet());
+    final score = {
+      for (final p in places)
+        p.id: _wish * interestMatch(r.interests, p.interests) + model.score(trip, SuggestionItem(kind: SuggestionKind.place, town: p.town, tags: p.interests, hours: p.visitMinutesEstimate / 60, hard: p.walk == Walk.hard, pop: model.popOf(p.id))),
+    };
+    places.sort((a, b) => score[b.id]!.compareTo(score[a.id]!));
   }
 
   static double listing(ListingFeatures f, TripRequest r, {double? remainingBudgetJod}) {
@@ -224,8 +247,8 @@ class TripPlannerEngine {
 
       // Candidate places ranked for this traveller.
       final places = (picked ?? open(t, date)).where((p) => !usedPlaces.contains(p.id)).toList();
-      if (picked == null) places.sort((a, b) => Ranker.place(b, r).compareTo(Ranker.place(a, r)));
-      final bestPlace = places.isEmpty ? 0.0 : Ranker.place(places.first, r);
+      if (picked == null) Ranker.sortInTown(places, r, towns);
+      final bestPlace = places.fold(0.0, (best, p) => math.max(best, Ranker.place(p, r)));
 
       final stops = picked == null ? r.pace.stopsPerDay : PlannerCatalog.places.length;
       if (picked == null || t == JordanTown.wadiMusa) _orderPetra(places, usedPlaces, stops);

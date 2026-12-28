@@ -1579,7 +1579,7 @@
    "wrong": [],
    "got": "trips",
    "records": [],
-   "text": "These are trips by guides approved on JordanSide. You choose and confirm yourself."
+   "text": "These are open now, best first for what you told me. You choose and confirm yourself."
   },
   {
    "id": "S123",
@@ -1590,7 +1590,7 @@
    "wrong": [],
    "got": "trips",
    "records": [],
-   "text": "These are trips by guides approved on JordanSide. You choose and confirm yourself."
+   "text": "These are open now, best first for what you told me. You choose and confirm yourself."
   },
   {
    "id": "S124",
@@ -1601,7 +1601,7 @@
    "wrong": [],
    "got": "trips",
    "records": [],
-   "text": "هاي رحلات مرشدين معتمدين على JordanSide. الاختيار والتأكيد عندك."
+   "text": "هدول مفتوحين هسا، والأنسب لطلبك أول إشي. الاختيار والتأكيد عندك."
   },
   {
    "id": "S125",
@@ -1612,7 +1612,7 @@
    "wrong": [],
    "got": "trips",
    "records": [],
-   "text": "هاي رحلات مرشدين معتمدين على JordanSide. الاختيار والتأكيد عندك."
+   "text": "هدول مفتوحين هسا، والأنسب لطلبك أول إشي. الاختيار والتأكيد عندك."
   },
   {
    "id": "S126",

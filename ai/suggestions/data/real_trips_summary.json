@@ -1,0 +1,134 @@
+{
+ "counts": {
+  "flickr rows": 446931,
+  "flickr in Jordan": 222261,
+  "inaturalist rows": 24182,
+  "inaturalist in Jordan": 23919,
+  "flickr people": 2318,
+  "inaturalist people": 1620,
+  "flickr trips": 890,
+  "inaturalist trips": 485
+ },
+ "trips": 1375,
+ "travellers": 1133,
+ "days": {
+  "1": 233,
+  "2": 229,
+  "3": 219,
+  "4": 157,
+  "5": 145,
+  "6": 117,
+  "7": 80,
+  "8": 68,
+  "9": 38,
+  "10": 29,
+  "11": 15,
+  "12": 19,
+  "13": 16,
+  "14": 10
+ },
+ "places_seen": 95,
+ "spots": 104,
+ "most_visited": [
+  [
+   "treasury",
+   517
+  ],
+  [
+   "petra-great-temple",
+   371
+  ],
+  [
+   "royal-tombs",
+   350
+  ],
+  [
+   "amman-citadel",
+   328
+  ],
+  [
+   "high-place",
+   287
+  ],
+  [
+   "monastery",
+   272
+  ],
+  [
+   "artemis-temple",
+   269
+  ],
+  [
+   "mount-nebo",
+   224
+  ],
+  [
+   "oval-plaza",
+   213
+  ],
+  [
+   "jerash-hippodrome",
+   205
+  ],
+  [
+   "deadsea-shore",
+   192
+  ],
+  [
+   "king-abdullah-mosque",
+   173
+  ],
+  [
+   "dukes-diwan",
+   169
+  ],
+  [
+   "jerash-south-theatre",
+   168
+  ],
+  [
+   "madaba-map",
+   154
+  ],
+  [
+   "khubtha-trail",
+   146
+  ],
+  [
+   "lawrence-spring",
+   139
+  ],
+  [
+   "roman-theatre",
+   139
+  ],
+  [
+   "karak-castle",
+   114
+  ],
+  [
+   "dana-village",
+   112
+  ],
+  [
+   "sharif-hussein-mosque",
+   110
+  ],
+  [
+   "rum-camel",
+   107
+  ],
+  [
+   "ayla-ruins",
+   104
+  ],
+  [
+   "little-bridge",
+   101
+  ],
+  [
+   "rum-jeep",
+   97
+  ]
+ ]
+}

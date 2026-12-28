@@ -1,0 +1,5 @@
+# Kept on the project PC, not in this public repository.
+# generated_choices.jsonl: made again with generate.py (23 MB)
+# real_trips.jsonl: made again with the collectors and build_trips.py
+generated_choices.jsonl
+real_trips.jsonl

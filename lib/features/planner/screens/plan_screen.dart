@@ -8,6 +8,7 @@ import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../discover/models/live_destination.dart';
 import '../../discover/models/place_data.dart';
+import '../../assistant/engine/suggestion_model.dart';
 import '../../food/data/restaurant_catalog.dart' show JordanTown, RestaurantCatalog;
 import '../../missions/services/geo.dart' show distanceMeters;
 import '../../bookings/data/booking_store.dart';
@@ -237,6 +238,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
     super.initState();
     PlanAllowance.instance.load();
     PlannerPlaceSource.refresh();
+    SuggestionModel.load();
     PlannerSeed.town.addListener(_takeSeed);
     PlannerSeed.trip.addListener(_takeTrip);
     _takeSeed();

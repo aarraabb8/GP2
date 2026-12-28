@@ -1,0 +1,160 @@
+{
+ "trips": {
+  "train": 953,
+  "val": 191,
+  "test": 231
+ },
+ "places_ranked": 89,
+ "chosen_width": 16,
+ "tried": [
+  {
+   "width": 0,
+   "decay": 0.01,
+   "epoch": 41,
+   "val": {
+    "found_in_first_10": 0.5463,
+    "ndcg_10": 0.4043,
+    "one_right_in_first_3": 0.5518,
+    "n": 1140
+   },
+   "generated_right": 0.372
+  },
+  {
+   "width": 0,
+   "decay": 0.1,
+   "epoch": 50,
+   "val": {
+    "found_in_first_10": 0.542,
+    "ndcg_10": 0.4028,
+    "one_right_in_first_3": 0.5465,
+    "n": 1140
+   },
+   "generated_right": 0.3813
+  },
+  {
+   "width": 16,
+   "decay": 0.01,
+   "epoch": 56,
+   "val": {
+    "found_in_first_10": 0.6195,
+    "ndcg_10": 0.4684,
+    "one_right_in_first_3": 0.5974,
+    "n": 1140
+   },
+   "generated_right": 0.388
+  },
+  {
+   "width": 16,
+   "decay": 0.1,
+   "epoch": 56,
+   "val": {
+    "found_in_first_10": 0.6045,
+    "ndcg_10": 0.4606,
+    "one_right_in_first_3": 0.6009,
+    "n": 1140
+   },
+   "generated_right": 0.402
+  },
+  {
+   "width": 32,
+   "decay": 0.01,
+   "epoch": 41,
+   "val": {
+    "found_in_first_10": 0.6093,
+    "ndcg_10": 0.4644,
+    "one_right_in_first_3": 0.6009,
+    "n": 1140
+   },
+   "generated_right": 0.4053
+  },
+  {
+   "width": 32,
+   "decay": 0.1,
+   "epoch": 56,
+   "val": {
+    "found_in_first_10": 0.6005,
+    "ndcg_10": 0.4594,
+    "one_right_in_first_3": 0.5947,
+    "n": 1140
+   },
+   "generated_right": 0.4033
+  },
+  {
+   "width": 64,
+   "decay": 0.01,
+   "epoch": 32,
+   "val": {
+    "found_in_first_10": 0.6097,
+    "ndcg_10": 0.4671,
+    "one_right_in_first_3": 0.5939,
+    "n": 1140
+   },
+   "generated_right": 0.404
+  },
+  {
+   "width": 64,
+   "decay": 0.1,
+   "epoch": 56,
+   "val": {
+    "found_in_first_10": 0.6059,
+    "ndcg_10": 0.4617,
+    "one_right_in_first_3": 0.6035,
+    "n": 1140
+   },
+   "generated_right": 0.388
+  }
+ ],
+ "test": {
+  "nothing known but days and month": {
+   "new model": {
+    "found_in_first_10": 0.4064,
+    "ndcg_10": 0.3374,
+    "one_right_in_first_3": 0.451,
+    "n": 408
+   },
+   "most visited first": {
+    "found_in_first_10": 0.4073,
+    "ndcg_10": 0.3454,
+    "one_right_in_first_3": 0.473,
+    "n": 408
+   },
+   "planner rule until now": {
+    "found_in_first_10": 0.2186,
+    "ndcg_10": 0.1446,
+    "one_right_in_first_3": 0.25,
+    "n": 408
+   }
+  },
+  "some places of the trip known": {
+   "new model": {
+    "found_in_first_10": 0.7129,
+    "ndcg_10": 0.5112,
+    "one_right_in_first_3": 0.6059,
+    "n": 954
+   },
+   "most visited first": {
+    "found_in_first_10": 0.4445,
+    "ndcg_10": 0.3068,
+    "one_right_in_first_3": 0.3637,
+    "n": 954
+   },
+   "planner rule until now": {
+    "found_in_first_10": 0.2649,
+    "ndcg_10": 0.1581,
+    "one_right_in_first_3": 0.1855,
+    "n": 954
+   }
+  },
+  "gain over most visited first, 95% range": [
+   0.1408,
+   0.1083,
+   0.172
+  ],
+  "gain over planner rule until now, 95% range": [
+   0.3051,
+   0.2724,
+   0.3399
+  ]
+ },
+ "generated only: right choice of 8 (chance is 0.125)": 0.388
+}
