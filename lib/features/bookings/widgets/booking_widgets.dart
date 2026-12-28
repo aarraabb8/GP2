@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
+import '../../../core/widgets/v5_kit.dart' show arCount;
 import '../../payments/test_payment_screen.dart' show cardLabel;
 import '../booking_config.dart';
 import '../models/booking.dart';
@@ -141,6 +142,12 @@ class FamilyTags extends StatelessWidget {
     ]);
   }
 }
+
+/// Seats for a card. A guest cannot see how many are booked, so a guest gets
+/// the size of the group and never a number of free seats.
+String seatsShort(BuildContext context, GroupTrip t) => t.seatsKnown
+    ? context.tr('${t.seatsLeft} seats left', arCount(t.seatsLeft, one: 'مقعد واحد متبقٍ', two: 'مقعدان متبقيان', few: 'مقاعد متبقية', many: 'مقعدًا متبقيًا'))
+    : context.tr('Up to ${t.capacity} people', 'حتى ${arCount(t.capacity, one: 'شخص واحد', two: 'شخصين', few: 'أشخاص', many: 'شخصًا')}');
 
 /// Seats left with a bar (Figma "V3/Capacity Meter").
 class CapacityMeter extends StatelessWidget {

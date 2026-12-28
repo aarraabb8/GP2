@@ -17,7 +17,7 @@ import '../../bookings/models/booking.dart';
 import '../../bookings/models/group_trip.dart';
 import '../../bookings/screens/group_trips_screen.dart';
 import '../../bookings/screens/my_bookings_screen.dart';
-import '../../bookings/widgets/booking_widgets.dart' show jod;
+import '../../bookings/widgets/booking_widgets.dart' show jod, seatsShort;
 import '../../cooks/data/cook_store.dart';
 import '../../cooks/screens/cook_screens.dart';
 import '../../experience_requests/data/experience_store.dart';
@@ -578,7 +578,7 @@ class _FeaturedTrip extends StatelessWidget {
             const SizedBox(height: 6),
             JsIconLine(
               Icons.calendar_today_outlined,
-              '${jsDate(context, t.start, time: true)} · ${context.tr('${t.seatsLeft} seats left', arCount(t.seatsLeft, one: 'مقعد واحد متبقٍ', two: 'مقعدان متبقيان', few: 'مقاعد متبقية', many: 'مقعدًا متبقيًا'))}',
+              '${jsDate(context, t.start, time: true)} · ${seatsShort(context, t)}',
             ),
             if (t.foodEn != null) ...[
               const SizedBox(height: 4),

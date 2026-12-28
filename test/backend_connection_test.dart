@@ -5,6 +5,7 @@ import 'package:jordan_side/features/bookings/data/booking_support.dart';
 import 'package:jordan_side/features/bookings/models/booking.dart';
 import 'package:jordan_side/features/bookings/models/group_trip.dart';
 import 'package:jordan_side/features/bookings/screens/booking_support_screens.dart';
+import 'package:jordan_side/features/bookings/widgets/booking_widgets.dart' show seatsShort;
 import 'package:jordan_side/features/guides_providers/data/guide_directory.dart';
 import 'package:jordan_side/features/guides_providers/models/guide_profile.dart';
 import 'package:jordan_side/features/guides_providers/screens/live_guides_view.dart';
@@ -140,6 +141,16 @@ void main() {
     test('seat count is unknown when the server did not send one', () {
       expect(GroupTrip.fromJson(row()).seatsKnown, isFalse);
       expect(GroupTrip.fromJson(row({'booked_seats': 0})).seatsKnown, isTrue);
+    });
+
+    testWidgets('a guest never sees a number of free seats', (tester) async {
+      late BuildContext c;
+      await tester.pumpWidget(MaterialApp(home: Builder(builder: (x) {
+        c = x;
+        return const SizedBox();
+      })));
+      expect(seatsShort(c, GroupTrip.fromJson(row())), 'Up to 12 people');
+      expect(seatsShort(c, GroupTrip.fromJson(row({'booked_seats': 5}))), '7 seats left');
     });
 
     test('review status and note are read', () {
