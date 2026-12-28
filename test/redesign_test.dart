@@ -124,4 +124,11 @@ void main() {
     expect(plan, hasLength(4));
     expect(plan.every((day) => day.length == 3), isTrue);
   });
+
+  test('greets with the whole first name', () {
+    expect(greetingName('Umm Rakan'), 'Umm Rakan');
+    expect(greetingName('أبو خالد الزعبي'), 'أبو خالد');
+    expect(greetingName('Lina Haddad'), 'Lina');
+    expect(greetingName('Umm'), 'Umm');
+  });
 }

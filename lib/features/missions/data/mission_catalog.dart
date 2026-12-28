@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/data/backend.dart';
 import '../../../core/widgets/js_components.dart';
 import '../models/discovery_point.dart';
 
@@ -40,7 +42,9 @@ class OfflineRegion {
 /// `public.discovery_points` (seeded in the missions migration) in sync:
 /// the server copy is the one used for verification.
 abstract final class MissionCatalog {
-  static const List<OfflineRegion> regions = [
+  /// The areas the app always had. [regions] adds Jerash once the server
+  /// knows its points.
+  static const List<OfflineRegion> _firstRegions = [
     OfflineRegion(
       id: 'petra', nameEn: 'Petra', nameAr: 'البترا',
       south: 30.305, west: 35.420, north: 30.345, east: 35.475,
@@ -79,7 +83,14 @@ abstract final class MissionCatalog {
     ),
   ];
 
-  static const List<DiscoveryPoint> points = [
+  static const OfflineRegion _jerash = OfflineRegion(
+    id: 'jerash', nameEn: 'Jerash', nameAr: 'جرش',
+    south: 32.262, west: 35.875, north: 32.295, east: 35.905,
+    centerLat: 32.2768, centerLng: 35.8908, initialZoom: 15,
+    estimatedBytes: 12 * _mb,
+  );
+
+  static const List<DiscoveryPoint> _firstPoints = [
     // ── Petra (Figma B1: The Siq · Treasury · Royal Tombs · High Place · Monastery)
     DiscoveryPoint(
       id: 'petra-siq-walk', regionId: 'petra', stampId: 'petra-siq',
@@ -220,6 +231,151 @@ abstract final class MissionCatalog {
     ),
   ];
 
+  /// Points added on 28 Dec 2026 (migration 20261228030001). A photo taken at
+  /// a point the server does not know would be refused, so each one stays out
+  /// of [points] until the server lists it. Positions are from OpenStreetMap,
+  /// not surveyed on site.
+  static const List<DiscoveryPoint> addedPoints = [
+    // ── Amman
+    DiscoveryPoint(
+      id: 'rainbow-street-walk', regionId: 'amman', stampId: 'rainbow-street',
+      nameEn: 'Rainbow Street', nameAr: 'شارع الرينبو',
+      placeEn: 'Amman · Jabal Amman', placeAr: 'عمّان · جبل عمّان',
+      descriptionEn: 'An old street of cafés, small shops and stone houses in Jabal Amman.',
+      descriptionAr: 'شارع قديم فيه مقاهٍ ومحلات صغيرة وبيوت حجرية في جبل عمّان.',
+      promptEn: 'Stand near the middle of the street and frame its stone houses',
+      promptAr: 'قف قرب منتصف الشارع واجعل بيوته الحجرية في الإطار',
+      mapLabelEn: 'Rainbow St', mapLabelAr: 'الرينبو',
+      latitude: 31.9491, longitude: 35.9292, type: MissionType.hidden,
+    ),
+    // ── Jerash
+    DiscoveryPoint(
+      id: 'jerash-oval-plaza', regionId: 'jerash', stampId: 'oval-plaza',
+      nameEn: 'Oval Plaza', nameAr: 'الساحة البيضاوية',
+      placeEn: 'Jerash · the forum', placeAr: 'جرش · الساحة العامة',
+      descriptionEn: 'A wide paved forum inside a ring of columns, at the start of the main street.',
+      descriptionAr: 'ساحة مرصوفة واسعة تحيط بها الأعمدة، عند بداية الشارع الرئيسي.',
+      promptEn: 'Capture the curve of the columns',
+      promptAr: 'التقط انحناءة الأعمدة حول الساحة',
+      mapLabelEn: 'Oval Plaza', mapLabelAr: 'الساحة',
+      latitude: 32.2775, longitude: 35.8907, type: MissionType.heritage,
+    ),
+    DiscoveryPoint(
+      id: 'jerash-hadrians-arch', regionId: 'jerash', stampId: 'hadrians-arch',
+      nameEn: 'Hadrian’s Arch', nameAr: 'قوس هادريان',
+      placeEn: 'Jerash · south entrance', placeAr: 'جرش · المدخل الجنوبي',
+      descriptionEn: 'The triumphal arch at the south end of the site, built for the visit of Emperor Hadrian.',
+      descriptionAr: 'قوس النصر في الطرف الجنوبي من الموقع، بُني لزيارة الإمبراطور هادريان.',
+      promptEn: 'Frame the whole arch',
+      promptAr: 'اجعل القوس كاملاً في الإطار',
+      mapLabelEn: 'Arch', mapLabelAr: 'القوس',
+      latitude: 32.2723, longitude: 35.8913, type: MissionType.heritage,
+    ),
+    // ── Aqaba
+    DiscoveryPoint(
+      id: 'aqaba-reef-shore', regionId: 'aqaba', stampId: 'aqaba-reef',
+      nameEn: 'Coral reef shore', nameAr: 'شاطئ الشعاب المرجانية',
+      placeEn: 'Aqaba · South Beach', placeAr: 'العقبة · الشاطئ الجنوبي',
+      descriptionEn: 'The shore above the coral of the Aqaba Marine Reserve.',
+      descriptionAr: 'الشاطئ المطل على مرجان محمية العقبة البحرية.',
+      promptEn: 'From the beach, frame the water above the reef. Keep the phone out of the sea',
+      promptAr: 'من الشاطئ، اجعل الماء فوق الشعاب في الإطار. أبقِ الهاتف بعيداً عن البحر',
+      mapLabelEn: 'Reef', mapLabelAr: 'المرجان',
+      latitude: 29.4232, longitude: 34.9753, type: MissionType.nature,
+    ),
+    DiscoveryPoint(
+      id: 'aqaba-gulf-beach', regionId: 'aqaba', stampId: 'aqaba-gulf',
+      nameEn: 'Al-Ghandour Beach', nameAr: 'شاطئ الغندور',
+      placeEn: 'Aqaba · town beach', placeAr: 'العقبة · شاطئ المدينة',
+      descriptionEn: 'The town beach at the head of the Gulf of Aqaba.',
+      descriptionAr: 'شاطئ المدينة عند رأس خليج العقبة.',
+      promptEn: 'Frame the gulf with the mountains behind it',
+      promptAr: 'اجعل الخليج والجبال خلفه في الإطار',
+      mapLabelEn: 'Beach', mapLabelAr: 'الشاطئ',
+      latitude: 29.5252, longitude: 35.0007, type: MissionType.scenic,
+    ),
+    // ── Dead Sea
+    DiscoveryPoint(
+      id: 'dead-sea-amman-beach', regionId: 'deadsea', stampId: 'deadsea-shore',
+      nameEn: 'Dead Sea shore', nameAr: 'شاطئ البحر الميت',
+      placeEn: 'Dead Sea · Amman Tourist Beach', placeAr: 'البحر الميت · شاطئ عمّان السياحي',
+      descriptionEn: 'A public beach with an entrance fee, on the lowest shore on Earth.',
+      descriptionAr: 'شاطئ عام برسم دخول، على أخفض شاطئ على وجه الأرض.',
+      promptEn: 'Frame the shore and the water',
+      promptAr: 'اجعل الشاطئ والماء في الإطار',
+      mapLabelEn: 'Shore', mapLabelAr: 'الشاطئ',
+      latitude: 31.7000, longitude: 35.5825, type: MissionType.nature,
+    ),
+    // ── More of Jordan: far apart, so they have no shared map
+    DiscoveryPoint(
+      id: 'dana-village-view', regionId: 'more', stampId: 'dana-village',
+      nameEn: 'Dana Village', nameAr: 'قرية ضانا',
+      placeEn: 'Tafileh · Dana', placeAr: 'الطفيلة · ضانا',
+      descriptionEn: 'A stone village on the edge of the Dana valley.',
+      descriptionAr: 'قرية حجرية على حافة وادي ضانا.',
+      promptEn: 'Frame the stone houses with the valley below them',
+      promptAr: 'اجعل البيوت الحجرية والوادي تحتها في الإطار',
+      mapLabelEn: 'Dana', mapLabelAr: 'ضانا',
+      latitude: 30.6743, longitude: 35.6083, type: MissionType.nature,
+    ),
+    DiscoveryPoint(
+      id: 'qusayr-amra-domes', regionId: 'more', stampId: 'qusayr-amra',
+      nameEn: 'Qusayr Amra', nameAr: 'قصير عمرة',
+      placeEn: 'Zarqa · eastern desert', placeAr: 'الزرقاء · البادية الشرقية',
+      descriptionEn: 'A small Umayyad bath house known for its painted walls.',
+      descriptionAr: 'حمّام أموي صغير معروف برسوم جدرانه.',
+      promptEn: 'Frame the domes from outside',
+      promptAr: 'اجعل قباب القصير في الإطار من الخارج',
+      mapLabelEn: 'Amra', mapLabelAr: 'عمرة',
+      latitude: 31.8018, longitude: 36.5875, type: MissionType.heritage,
+    ),
+    DiscoveryPoint(
+      id: 'salt-old-houses', regionId: 'more', stampId: 'salt-old-town',
+      nameEn: 'As-Salt Old Town', nameAr: 'السلط القديمة',
+      placeEn: 'As-Salt · Abu Jaber House', placeAr: 'السلط · بيت أبو جابر',
+      descriptionEn: 'Yellow stone houses in the old centre of As-Salt.',
+      descriptionAr: 'بيوت من الحجر الأصفر في وسط السلط القديم.',
+      promptEn: 'Frame the yellow stone houses',
+      promptAr: 'اجعل البيوت ذات الحجر الأصفر في الإطار',
+      mapLabelEn: 'As-Salt', mapLabelAr: 'السلط',
+      latitude: 32.0387, longitude: 35.7262, type: MissionType.heritage,
+    ),
+  ];
+
+  static const _key = 'jordanside_discovery_points';
+  static List<DiscoveryPoint> _points = _firstPoints;
+
+  /// Every point where the app can take a photo for a stamp.
+  static List<DiscoveryPoint> get points => _points;
+
+  /// Areas with a map to download.
+  static List<OfflineRegion> get regions =>
+      _points.any((p) => p.regionId == _jerash.id) ? const [..._firstRegions, _jerash] : _firstRegions;
+
+  /// Uses the added points whose ids the server lists.
+  static void useServerPoints(Iterable<String> ids) {
+    _points = [..._firstPoints, for (final p in addedPoints) if (ids.contains(p.id)) p];
+  }
+
+  /// First the points the server had last time, then the ones it has now.
+  /// Never throws: without an answer the app keeps what it knows.
+  static Future<void> refresh({Future<List<String>> Function()? read}) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getStringList(_key) case final known?) useServerPoints(known);
+      final ids = await (read ?? _read)();
+      useServerPoints(ids);
+      await prefs.setStringList(_key, ids);
+    } catch (e) {
+      debugPrint('MissionCatalog: $e');
+    }
+  }
+
+  static Future<List<String>> _read() async {
+    final rows = await Backend.read((db) => db.from('discovery_points').select('id').eq('is_active', true));
+    return [for (final r in rows) r['id'] as String];
+  }
+
   static OfflineRegion? region(String id) {
     for (final r in regions) {
       if (r.id == id) return r;
@@ -227,8 +383,10 @@ abstract final class MissionCatalog {
     return null;
   }
 
+  /// Also finds a point the server switched off or did not list yet: a photo
+  /// already taken there still has to be shown.
   static DiscoveryPoint? point(String id) {
-    for (final p in points) {
+    for (final p in _firstPoints.followedBy(addedPoints)) {
       if (p.id == id) return p;
     }
     return null;

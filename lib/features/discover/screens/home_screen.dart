@@ -185,7 +185,7 @@ class _HomeScreenState extends State<HomeScreen> {
       if (user == null) return context.tr('Explorer', 'مستكشف');
       final m = user.userMetadata ?? {};
       final raw = (m['first_name'] ?? m['full_name'] ?? m['name'] ?? m['username'])?.toString().trim() ?? '';
-      if (raw.isNotEmpty) return raw.split(RegExp(r'\s+')).first;
+      if (raw.isNotEmpty) return greetingName(raw);
       final email = user.email ?? '';
       return email.isNotEmpty ? email.split('@').first : context.tr('Explorer', 'مستكشف');
     } catch (_) {
@@ -444,6 +444,13 @@ class _CategoryResults extends StatelessWidget {
           );
         },
       );
+}
+
+/// The name to greet someone with. "Umm Rakan" and "Abd Allah" are one name.
+String greetingName(String name) {
+  final words = name.trim().split(RegExp(r'\s+'));
+  const joined = {'umm', 'um', 'abu', 'abd', 'أم', 'ام', 'أبو', 'ابو', 'عبد'};
+  return words.length > 1 && joined.contains(words.first.toLowerCase()) ? '${words[0]} ${words[1]}' : words.first;
 }
 
 class _SignedInHeader extends StatelessWidget {
