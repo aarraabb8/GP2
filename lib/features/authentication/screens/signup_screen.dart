@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'otp_verification_screen.dart';
 import 'login_screen.dart';
+import 'google_auth_button.dart';
 import 'interests_screen.dart';
 import '../../../core/widgets/js_back_button.dart';
 import '../../../core/widgets/js_components.dart';
@@ -183,7 +184,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
         // account. It sends no code, so the code screen would be a dead end.
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(context.tr('This email already has an account. Please log in.', 'هذا البريد الإلكتروني مسجّل مسبقًا. يُرجى تسجيل الدخول.')),
+            content: Text(
+              context.tr(
+                'This email already has an account. Please log in.',
+                'هذا البريد الإلكتروني مسجّل مسبقًا. يُرجى تسجيل الدخول.',
+              ),
+            ),
           ),
         );
       } else {
@@ -204,7 +210,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.tr('Could not sign up. Please try again.', 'تعذّر إنشاء الحساب. حاول مرة أخرى.'))),
+        SnackBar(
+          content: Text(
+            context.tr(
+              'Could not sign up. Please try again.',
+              'تعذّر إنشاء الحساب. حاول مرة أخرى.',
+            ),
+          ),
+        ),
       );
     } finally {
       if (mounted) {
@@ -409,7 +422,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
               const SizedBox(height: 5),
 
               Text(
-                context.tr('Start your journey through Jordan.', 'ابدأ رحلتك في ربوع الأردن.'),
+                context.tr(
+                  'Start your journey through Jordan.',
+                  'ابدأ رحلتك في ربوع الأردن.',
+                ),
                 style: TextStyle(color: muted, fontSize: 12),
               ),
 
@@ -465,7 +481,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
               if (emailError) ...[
                 const SizedBox(height: 5),
                 Text(
-                  context.tr('Enter a valid email address', 'أدخل بريدًا إلكترونيًا صحيحًا'),
+                  context.tr(
+                    'Enter a valid email address',
+                    'أدخل بريدًا إلكترونيًا صحيحًا',
+                  ),
                   style: TextStyle(color: accent, fontSize: 11),
                 ),
               ],
@@ -495,7 +514,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
               if (phoneError) ...[
                 const SizedBox(height: 5),
                 Text(
-                  context.tr('Enter a valid phone number', 'أدخل رقم هاتف صحيحًا'),
+                  context.tr(
+                    'Enter a valid phone number',
+                    'أدخل رقم هاتف صحيحًا',
+                  ),
                   style: TextStyle(color: accent, fontSize: 11),
                 ),
               ],
@@ -512,7 +534,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 passwordVisible: showPassword,
                 error: submitted && !validPassword,
                 suffix: IconButton(
-                  tooltip: showPassword ? context.tr('Hide password', 'إخفاء كلمة المرور') : context.tr('Show password', 'إظهار كلمة المرور'),
+                  tooltip: showPassword
+                      ? context.tr('Hide password', 'إخفاء كلمة المرور')
+                      : context.tr('Show password', 'إظهار كلمة المرور'),
                   onPressed: () {
                     setState(() {
                       showPassword = !showPassword;
@@ -540,7 +564,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 passwordVisible: showConfirmPassword,
                 error: confirmError,
                 suffix: IconButton(
-                  tooltip: showConfirmPassword ? context.tr('Hide password', 'إخفاء كلمة المرور') : context.tr('Show password', 'إظهار كلمة المرور'),
+                  tooltip: showConfirmPassword
+                      ? context.tr('Hide password', 'إخفاء كلمة المرور')
+                      : context.tr('Show password', 'إظهار كلمة المرور'),
                   onPressed: () {
                     setState(() {
                       showConfirmPassword = !showConfirmPassword;
@@ -561,7 +587,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 Text(
                   confirmPassword.text.isEmpty
                       ? context.tr('Confirm your password', 'أكّد كلمة المرور')
-                      : context.tr('Passwords do not match', 'كلمتا المرور غير متطابقتين'),
+                      : context.tr(
+                          'Passwords do not match',
+                          'كلمتا المرور غير متطابقتين',
+                        ),
                   style: TextStyle(color: accent, fontSize: 11),
                 ),
               ],
@@ -571,18 +600,35 @@ class _SignUpScreenState extends State<SignUpScreen> {
               // Password Requirements
               if (password.text.isEmpty && !submitted)
                 Text(
-                  context.tr('8–16 characters, uppercase, lowercase, number & symbol',
-                      'من 8 إلى 16 حرفًا: أحرف كبيرة وصغيرة ورقم ورمز'),
+                  context.tr(
+                    '8–16 characters, uppercase, lowercase, number & symbol',
+                    'من 8 إلى 16 حرفًا: أحرف كبيرة وصغيرة ورقم ورمز',
+                  ),
                   style: TextStyle(color: muted, fontSize: 10),
                 )
               else
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    passwordRule(context.tr('8–16 characters', 'من 8 إلى 16 حرفًا'), passwordLength),
-                    passwordRule(context.tr('Uppercase & lowercase', 'أحرف كبيرة وصغيرة'), passwordCase),
-                    passwordRule(context.tr('A number', 'رقم واحد على الأقل'), passwordNumber),
-                    passwordRule(context.tr('A special character', 'رمز خاص واحد على الأقل'), passwordSymbol),
+                    passwordRule(
+                      context.tr('8–16 characters', 'من 8 إلى 16 حرفًا'),
+                      passwordLength,
+                    ),
+                    passwordRule(
+                      context.tr('Uppercase & lowercase', 'أحرف كبيرة وصغيرة'),
+                      passwordCase,
+                    ),
+                    passwordRule(
+                      context.tr('A number', 'رقم واحد على الأقل'),
+                      passwordNumber,
+                    ),
+                    passwordRule(
+                      context.tr(
+                        'A special character',
+                        'رمز خاص واحد على الأقل',
+                      ),
+                      passwordSymbol,
+                    ),
                   ],
                 ),
 
@@ -595,7 +641,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        context.tr('Suggest strong password', 'اقترح كلمة مرور قوية'),
+                        context.tr(
+                          'Suggest strong password',
+                          'اقترح كلمة مرور قوية',
+                        ),
                         style: TextStyle(
                           color: accent,
                           fontSize: 12,
@@ -676,6 +725,26 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
               ),
 
+              const SizedBox(height: 19),
+
+              Row(
+                children: [
+                  Expanded(child: Divider(color: borderColor)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(
+                      context.tr('or', 'أو'),
+                      style: TextStyle(color: muted, fontSize: 11),
+                    ),
+                  ),
+                  Expanded(child: Divider(color: borderColor)),
+                ],
+              ),
+
+              const SizedBox(height: 19),
+
+              GoogleAuthButton(disabled: isLoading),
+
               const SizedBox(height: 25),
 
               // Login Link
@@ -683,7 +752,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 child: Column(
                   children: [
                     Text(
-                      context.tr('Already have an account?', 'لديك حساب بالفعل؟'),
+                      context.tr(
+                        'Already have an account?',
+                        'لديك حساب بالفعل؟',
+                      ),
                       style: TextStyle(color: dark, fontSize: 11),
                     ),
 

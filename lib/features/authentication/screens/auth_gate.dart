@@ -5,16 +5,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/navigation/root_shell.dart';
 import 'welcome_screen.dart';
+import 'interests_screen.dart';
+import 'onboarding_storage.dart';
 
-/// Chooses the first screen from the sign-in state:
-/// signed out → Welcome, signed in → Home.
-///
-/// The interests questions are not opened from here. Only creating an account
-/// opens them (sign-up and its code screen), so they appear once and never on
-/// a later login, even when they were not finished.
-///
-/// It stays at the bottom of the stack, so a session that ends (log out or a
-/// refused refresh) brings the user back to Welcome.
+/// Signed-out users see Welcome and signed-in users see Home.
+/// Email signup retains its existing onboarding flow. Google's new
+/// accounts open the interests screen once, after the OAuth callback.
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
@@ -25,6 +21,8 @@ class AuthGate extends StatefulWidget {
 class _AuthGateState extends State<AuthGate> {
   late final StreamSubscription<AuthState> _subscription;
   String? _userId;
+  String? _googleCheckedFor;
+  bool _checkingOnboarding = false;
 
   @override
   void initState() {
@@ -32,7 +30,7 @@ class _AuthGateState extends State<AuthGate> {
     _userChanged();
     _subscription = Supabase.instance.client.auth.onAuthStateChange.listen(
       (_) => _userChanged(),
-      // For example a token refresh while offline: the session is still there.
+      // A refresh can fail offline while the session is still available.
       onError: (Object _) {},
     );
   }
@@ -45,11 +43,65 @@ class _AuthGateState extends State<AuthGate> {
 
   void _userChanged() {
     final id = Supabase.instance.client.auth.currentUser?.id;
-    // Token refreshes and profile edits must not rebuild Home.
-    if (id != _userId) setState(() => _userId = id);
+    if (id != _userId && mounted) {
+      setState(() {
+        _userId = id;
+        _googleCheckedFor = null;
+      });
+    }
+  }
+
+  Future<void> _checkGoogleOnboarding() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (!mounted ||
+        user == null ||
+        _checkingOnboarding ||
+        _googleCheckedFor == user.id ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+
+    if (user.appMetadata['provider'] != 'google') {
+      _googleCheckedFor = user.id;
+      return;
+    }
+
+    _checkingOnboarding = true;
+    try {
+      final completed = await OnboardingStorage.isCompletedFor(user);
+      final started = await OnboardingStorage.hasStartedGoogleOnboarding(user);
+
+      if (!mounted ||
+          _userId != user.id ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+
+      _googleCheckedFor = user.id;
+      if (!completed && !started) {
+        unawaited(OnboardingStorage.markGoogleOnboardingStarted(user.id));
+        Navigator.of(context, rootNavigator: true).push(
+          MaterialPageRoute(builder: (_) => const InterestsScreen()),
+        );
+      }
+    } on Exception {
+      // A failed local preference read should not block access to Home.
+    } finally {
+      _checkingOnboarding = false;
+    }
   }
 
   @override
-  Widget build(BuildContext context) =>
-      _userId == null ? const WelcomeScreen() : const RootShell();
+  Widget build(BuildContext context) {
+    if (_userId == null) {
+      return const WelcomeScreen();
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(_checkGoogleOnboarding());
+      }
+    });
+    return const RootShell();
+  }
 }

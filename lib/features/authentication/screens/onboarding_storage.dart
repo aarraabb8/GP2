@@ -66,4 +66,31 @@ class OnboardingStorage {
 
     return prefs.getStringList(_interestsKey(userId)) ?? [];
   }
+
+  static const _googleStartedKey = 'google_onboarding_started';
+
+  static Future<bool> hasStartedGoogleOnboarding(User user) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    return user.userMetadata?[_googleStartedKey] == true ||
+        (prefs.getBool('${_googleStartedKey}_${user.id}') ?? false);
+  }
+
+  static Future<void> markGoogleOnboardingStarted(String userId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('${_googleStartedKey}_$userId', true);
+    } on Exception {
+      // The server copy can still be saved.
+    }
+
+    try {
+      final auth = Supabase.instance.client.auth;
+      if (auth.currentUser?.id == userId) {
+        await auth.updateUser(UserAttributes(data: {_googleStartedKey: true}));
+      }
+    } on Exception {
+      // Offline or refused: the device copy is enough.
+    }
+  }
 }

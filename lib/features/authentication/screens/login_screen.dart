@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'account_recovery_screen.dart';
 import 'signup_screen.dart';
 import 'auth_gate.dart';
+import 'google_auth_button.dart';
 import 'otp_verification_screen.dart';
 import '../../../core/demo/demo_bar.dart';
 import '../../../core/demo/demo_mode.dart';
@@ -198,10 +199,6 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
-  }
-
-  void showNotConnected(String message) {
-    showMessage(message);
   }
 
   @override
@@ -403,30 +400,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 19),
 
-              socialButton(
-                label: context.tr('Continue with Google', 'المتابعة باستخدام Google'),
-                icon: const Text(
-                  'G',
-                  style: TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF4285F4),
-                  ),
-                ),
-                onPressed: () {
-                  showNotConnected(context.tr('Google Sign-In is not connected yet.', 'تسجيل الدخول عبر Google غير متاح بعد.'));
-                },
-              ),
-
-              const SizedBox(height: 12),
-
-              socialButton(
-                label: context.tr('Continue with Apple', 'المتابعة باستخدام Apple'),
-                icon: Icon(Icons.apple, color: dark, size: 22),
-                onPressed: () {
-                  showNotConnected(context.tr('Apple Sign-In is not connected yet.', 'تسجيل الدخول عبر Apple غير متاح بعد.'));
-                },
-              ),
+              GoogleAuthButton(disabled: isLoading),
 
               // Local demo login - shown only in demo-enabled debug builds.
               // Never calls Supabase; see DemoMode.
