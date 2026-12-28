@@ -19,6 +19,7 @@ import '../models/price_quote.dart';
 import '../widgets/booking_widgets.dart';
 import 'booking_messages_screens.dart';
 import 'booking_support_screens.dart';
+import 'check_in_screen.dart';
 
 /// Guide side (Figma page 20): the guide's published trips and an entry to
 /// publish a new one.
@@ -204,6 +205,7 @@ class _ManageTripScreenState extends State<ManageTripScreen> {
           },
         ),
         const SizedBox(height: 16),
+        CheckInEntry(tripId: t.id),
         JsSectionHeader(title: context.tr('Participants', 'المشاركون')),
         const SizedBox(height: 8),
         FutureBuilder<List<Participant>>(

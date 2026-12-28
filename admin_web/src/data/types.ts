@@ -78,7 +78,7 @@ export type BookingStatus = 'requested' | 'confirmed' | 'declined' | 'cancelled_
 /** One step in a booking's life, written by whoever caused it. */
 export interface BookingEvent {
   at: string; // ISO date-time
-  kind: 'requested' | 'confirmed' | 'declined' | 'cancelled' | 'completed' | 'note';
+  kind: 'requested' | 'confirmed' | 'declined' | 'cancelled' | 'completed' | 'note' | 'checked_in' | 'no_show';
   by: 'tourist' | 'provider' | 'admin' | 'system';
   note?: string;
 }
@@ -100,6 +100,8 @@ export interface Booking {
   isDemo: boolean;
   /** Live only: the booking's own title (private guide requests have no listing). */
   title?: string;
+  /** Live only: what the guide recorded on the trip day. */
+  attendance?: 'present' | 'absent';
   /** Live only: not_collected or paid, as the server records it. */
   paymentStatus?: string;
 }

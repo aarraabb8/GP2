@@ -53,6 +53,8 @@ dependencies:
   latlong2: ^0.10.1
   flutter_map_vector_tiles: ^2.12.0
   web: ^1.1.1
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^7.5.1
 
 dev_dependencies:
   flutter_test:

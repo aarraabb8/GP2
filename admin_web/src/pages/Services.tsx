@@ -3,9 +3,9 @@
 // goes through a server function that checks is_admin() itself.
 
 import { useState, type ReactNode } from 'react';
-import { api, useAdminState, type ServicesData } from '../data/api';
+import { api, useAdminState, type ServicesData, type VoucherCheck } from '../data/api';
 import { Card, Empty, fmtDate, fmtDateTime, PageHeader, StatusPill, useFeedback } from '../components/ui';
-import { t } from '../i18n';
+import { getLang, t } from '../i18n';
 
 type Row = Record<string, any>;
 
@@ -228,6 +228,34 @@ export function Reports() {
   );
 }
 
+/** A partner reads out or scans the code of a traveller; the team checks it here and marks it as used once. */
+function VoucherDesk() {
+  const { run, confirm } = useFeedback();
+  const [code, setCode] = useState('');
+  const [found, setFound] = useState<VoucherCheck | null>(null);
+  const look = (use: boolean) => run(async () => setFound(await api.checkVoucher!(use ? found!.code! : code, use)), use ? t('Marked as used') : t('Code checked'));
+  const use = async () => {
+    const yes = await confirm({ title: t('Mark this reward as used?'), body: t('Do this when the partner gave the reward. It cannot be undone.'), confirmLabel: t('Mark as used') });
+    if (yes !== null) look(true);
+  };
+  const words: Record<VoucherCheck['result'], string> = { ready: 'Good to use', used_now: 'Marked as used', used: 'Already used', ended: 'No longer valid', unknown: 'No reward has this code' };
+  return (
+    <Card title={t('Check a reward code')}>
+      <form className="row" onSubmit={(e) => { e.preventDefault(); look(false); }}>
+        <input aria-label={t('Reward code')} placeholder={t('Reward code')} dir="ltr" maxLength={40} value={code} onChange={(e) => { setCode(e.target.value); setFound(null); }} />
+        <button className="btn btn-primary" disabled={code.trim().length < 4}>{t('Check')}</button>
+      </form>
+      {found && (
+        <div className="row" role="status">
+          <span className={`pill ${found.result === 'ready' || found.result === 'used_now' ? 'pill-ok' : 'pill-bad'}`}>{t(words[found.result])}</span>
+          {found.title_en && <span><strong>{getLang() === 'ar' ? found.title_ar : found.title_en}</strong> · {getLang() === 'ar' ? found.partner_ar : found.partner_en}{found.until && <span className="muted small"> · {t('Valid until')} {fmtDateTime(found.until)}</span>}{found.used_at && <span className="muted small"> · {t('Used')} {fmtDateTime(found.used_at)}</span>}</span>}
+          {found.result === 'ready' && <button className="btn btn-secondary btn-sm" onClick={() => void use()}>{t('Mark as used')}</button>}
+        </div>
+      )}
+    </Card>
+  );
+}
+
 const BLANK: Row = { category: 'restaurants', kind: 'discount', cost: 300, level: 1, title_en: '', title_ar: '', partner_en: '', partner_ar: '', use_en: '', use_ar: '', days: 30, stock: null, active: true };
 const LEVELS = ['Bronze', 'Silver', 'Gold'];
 
@@ -251,6 +279,7 @@ export function Rewards() {
     <Service title={t('Rewards')} sub={t('What travellers can take with their points. Add a reward only after a real partner agreed to it in writing.')}>
       {(s) => (
         <>
+          {api.checkVoucher && <VoucherDesk />}
           {!edit && <div className="row end"><button className="btn btn-primary" onClick={() => setEdit(BLANK)}>{t('Add a reward')}</button></div>}
           {edit && (
             <Card title={edit.id ? t('Change the reward') : t('Add a reward')}>

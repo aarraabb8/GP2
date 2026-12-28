@@ -30,13 +30,18 @@ Apply them in this order. They only add tables, functions and policies. The way 
 
 **Points**: come only from finished services that the other side confirmed. 100 group trip, 150 private guide, 50 ride, 50 activity. Levels are Bronze 0, Silver 300, Gold 800. Spending never lowers the level.
 
-**Rewards**: an admin adds one only after a real partner agreed. There are none by default.
+**Rewards**: an admin adds one only after a real partner agreed. There are none by default. The voucher shows its code as text and as a QR code; an admin checks a code and marks it as used on the Rewards page.
+
+**Attendance of trips** (migration `20261228010001`, not applied to the live project yet): the traveller shows a code on the booking, the guide scans it or types it under provider mode > Check in your guests. The guide can mark "did not come" after the start. Trip points come only from a booking that is checked in, after the trip ended.
+
+**Local impact** (migration `20261228010002`, not applied yet): Trips > Past > Your local impact, and the Local impact page of the admin site. Amounts are booking prices, not confirmed payments. Test accounts are counted apart.
+
+**Safety**: confirmed trips and rides and joined activities have a safety button: 911, Tourist Police 117777, and a message about the trip that the traveller sends by WhatsApp or SMS. Nothing of it goes to the server.
 
 **Money**: nothing is paid inside the app. People pay the cook, the driver or the group directly.
 
 ## Known limits
 
 - An unanswered food order or ride request ends after its time limit. The traveller sees that, but gets no notification.
-- A trip that the server completes on its own after its end time also counts for points.
 - Food by a cook on a guide's trip, and points for documenting an experience, exist in the demo only.
 - An admin approves the cook, not every dish.

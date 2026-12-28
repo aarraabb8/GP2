@@ -302,7 +302,7 @@ export function Bookings() {
                     <td className="right">{b.seats}</td>
                     <td className="right nowrap">JOD {b.grossJod}</td>
                     <td className="right nowrap">{c ? `JOD ${c.amountJod.toFixed(2)} · ${c.rateBps / 100}%` : '—'}</td>
-                    <td className="nowrap"><StatusPill status={b.status} />{b.disputeOpen && <span className="pill pill-bad gap-l">{t('dispute')}</span>}</td>
+                    <td className="nowrap"><StatusPill status={b.status} />{b.disputeOpen && <span className="pill pill-bad gap-l">{t('dispute')}</span>}{b.attendance && <span className={`pill ${b.attendance === 'present' ? 'pill-ok' : 'pill-warn'} gap-l`}>{t(b.attendance === 'present' ? 'Attended' : 'Did not come')}</span>}</td>
                     <td className="right"><Icon name="chevron" size={16} /></td>
                   </tr>
                 );
@@ -316,9 +316,9 @@ export function Bookings() {
 }
 
 const EVENT_TITLE: Record<string, string> = {
-  requested: 'Booking requested', confirmed: 'Confirmed', declined: 'Declined', cancelled: 'Cancelled', completed: 'Trip completed', note: 'Admin note',
+  requested: 'Booking requested', confirmed: 'Confirmed', declined: 'Declined', cancelled: 'Cancelled', completed: 'Trip completed', note: 'Admin note', checked_in: 'Checked in at the trip', no_show: 'Did not come',
 };
-const EVENT_TONE: Record<string, TimelineItem['tone']> = { requested: 'warn', confirmed: 'ok', completed: 'ok', declined: 'bad', cancelled: 'bad', note: 'muted' };
+const EVENT_TONE: Record<string, TimelineItem['tone']> = { requested: 'warn', confirmed: 'ok', completed: 'ok', declined: 'bad', cancelled: 'bad', note: 'muted', checked_in: 'ok', no_show: 'bad' };
 
 export function BookingDetail({ id }: { id: string }) {
   const s = useAdminState();
@@ -354,6 +354,7 @@ export function BookingDetail({ id }: { id: string }) {
             <dt>{t('Tourist')}</dt><dd>{b.touristLabel}</dd>
             <dt>{t('Trip date')}</dt><dd>{fmtDate(b.date)}</dd>
             <dt>{t('Seats')}</dt><dd>{b.seats}</dd>
+            {b.attendance && <><dt>{t('Attendance')}</dt><dd>{t(b.attendance === 'present' ? 'Attended' : 'Did not come')}</dd></>}
             <dt>{t('Gross')}</dt><dd>JOD {b.grossJod} <span className="muted small">({t('paid to the organizer on the day')})</span></dd>
             <dt>{t('Commission')}</dt><dd>{c ? `JOD ${c.amountJod.toFixed(2)} · ${c.rateBps / 100}% (${t('not collected')})` : s.rules.length === 0 ? t('No commission rate is stored on the server yet.') : t('None — booking not confirmed')}</dd>
           </dl>

@@ -155,6 +155,12 @@ class Booking {
   /// Last four digits of the test card it was "paid" with. Demo only.
   final String? testCard;
 
+  /// Accepted by the guide and not cancelled. A cancellation JordanSide
+  /// rejected leaves the booking as it was.
+  bool get isOn =>
+      (status == BookingStatus.confirmed || status == BookingStatus.completed) &&
+      (cancellation == null || cancellation!.status == CancellationStatus.rejected);
+
   /// Demo: the guide accepted a private request and it now waits for the
   /// traveller to pay. (The server never uses this combination.)
   bool get awaitsPayment =>

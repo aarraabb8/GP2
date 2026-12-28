@@ -7,6 +7,9 @@ String? serverMessageAr(String message) {
 
 const _ar = {
   'Say why.': 'اكتب السبب.',
+  'Booking not found.': 'ما لقينا هالحجز.',
+  'You can do this once the trip starts.': 'بتقدر تعمل هالخطوة بعد ما تبدأ الرحلة.',
+  'This person checked in already.': 'هالشخص حضوره مسجّل.',
   'Say why it is cancelled.': 'اكتب سبب الإلغاء.',
   'Check the phone number.': 'تأكد من رقم التلفون.',
   'This activity has already started.': 'هالفعالية بدأت.',
@@ -88,6 +91,7 @@ String notificationTitleAr(String title) => _titlesAr[title] ?? title;
 
 const _titlesAr = {
   'Booking confirmed': 'تأكد الحجز',
+  'You are checked in': 'تسجّل حضورك',
   'Booking declined': 'ما انقبل الحجز',
   'Booking cancelled': 'انلغى الحجز',
   'New booking': 'حجز جديد',

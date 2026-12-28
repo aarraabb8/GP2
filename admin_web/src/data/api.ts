@@ -30,6 +30,12 @@ export interface ServicesData {
   names: Record<string, string>;
 }
 
+/** One line of impact_totals(). kind null: all kinds together. test: made with test accounts. */
+export interface ImpactTotal { test: boolean; kind: 'trip' | 'food' | 'ride' | 'activity' | null; done: number; travellers: number; locals: number; amount_fils: number; exact: boolean }
+
+/** Answer of check_voucher(). */
+export interface VoucherCheck { result: 'ready' | 'used_now' | 'used' | 'ended' | 'unknown'; code?: string; title_en?: string; title_ar?: string; partner_en?: string; partner_ar?: string; until?: string; used_at?: string | null }
+
 export interface AdminState {
   providers: Provider[];
   listings: Listing[];
@@ -58,6 +64,8 @@ export interface AdminState {
   loadedAt?: string;
   /** Live only: app_settings rows (key, value, category, range); changed through update_setting. */
   appSettings?: AppSetting[];
+  /** Live only. What finished bookings were worth to local people; 'missing' until the migrations of 28 Dec 2026 are on the server. */
+  impact?: ImpactTotal[] | 'missing';
   /** Live only. 'missing' until the four migrations of 27 Dec 2026 are on the server. */
   services?: ServicesData | 'missing';
 }
@@ -94,6 +102,8 @@ export interface AdminApi {
   reviewSuggestion?(id: string, status: SuggestionStatus, note?: string): Promise<void>;
   /** Live only: an admin function of the newer services, then a reload. */
   callService?(fn: string, args: Record<string, unknown>): Promise<void>;
+  /** Looks a reward code up; use: also marks it as used. */
+  checkVoucher?(code: string, use: boolean): Promise<VoucherCheck>;
   setCommissionRate(scope: CommissionRule['scope'], key: string | undefined, rateBps: number): Act;
   publishPolicy(tiers: CancellationTier[], note: string): Act;
   sendExpiryReminder(providerId: string): Act;

@@ -13,7 +13,9 @@ import '../data/booking_support.dart';
 import '../models/booking.dart';
 import '../models/cancellation_policy.dart';
 import '../models/group_trip.dart';
+import '../../emergency/trip_safety.dart';
 import '../widgets/booking_widgets.dart';
+import '../widgets/check_in_code_card.dart';
 import 'booking_messages_screens.dart';
 import 'booking_support_screens.dart';
 import 'group_trips_screen.dart';
@@ -249,6 +251,11 @@ class BookingDetailScreen extends StatelessWidget {
             JsLabel(context.tr(b.titleEn, b.titleAr), role: JsText.h2),
             const SizedBox(height: 12),
             TripDayNotice(booking: b, store: store),
+            if (b.source == BookingSource.server && b.isOn) CheckInCodeCard(key: ValueKey('code-${b.id}'), booking: b),
+            if (b.source != BookingSource.device && b.isOn && store.now().isBefore(b.start.add(const Duration(hours: 24)))) ...[
+              _Safety(key: ValueKey('safety-${b.id}'), booking: b, store: store),
+              const SizedBox(height: 12),
+            ],
             if (b.source == BookingSource.server && b.status == BookingStatus.declined && b.cancellation == null) ...[
               JsNotice(
                 tone: JsTone.neutral,
@@ -370,6 +377,36 @@ class _MeetingPointState extends State<_MeetingPoint> {
           return place.isEmpty
               ? const SizedBox.shrink()
               : KeyValueRow(context.tr('Meeting point', 'نقطة اللقاء'), listingText(context, place));
+        },
+      );
+}
+
+/// The safety button, with the meeting point once it is known.
+class _Safety extends StatefulWidget {
+  const _Safety({super.key, required this.booking, required this.store});
+  final Booking booking;
+  final BookingStore store;
+
+  @override
+  State<_Safety> createState() => _SafetyState();
+}
+
+class _SafetyState extends State<_Safety> {
+  late final _trip = widget.booking.tripId == null ? Future<GroupTrip?>.value() : widget.store.tripOf(widget.booking);
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<GroupTrip?>(
+        future: _trip,
+        builder: (context, snap) {
+          final b = widget.booking, t = snap.data;
+          return TripSafetyButton(
+            trip: TripToShare(
+              title: listingText(context, context.tr(b.titleEn, b.titleAr)),
+              when: tripDate(context, b.start),
+              withWhom: listingText(context, b.guideName),
+              place: t == null ? '' : listingText(context, context.tr(t.meetingPointEn, t.meetingPointAr)),
+            ),
+          );
         },
       );
 }

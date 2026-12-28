@@ -7,8 +7,11 @@ import '../../activities/screens/activity_screens.dart' show ActivityTile;
 import '../../cooks/data/cook_store.dart';
 import '../../cooks/models/cook.dart';
 import '../../cooks/screens/cook_screens.dart' show FoodOrderTile;
+import '../../bookings/models/booking.dart' show BookingSource;
 import '../../bookings/screens/my_bookings_screen.dart';
 import '../../bookings/screens/trip_day_screens.dart';
+import '../../impact/data/impact_store.dart';
+import '../../impact/screens/impact_screen.dart';
 import '../../transport/data/ride_store.dart';
 import '../../transport/models/ride.dart';
 import '../../transport/screens/ride_screens.dart';
@@ -48,6 +51,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
   final rides = RideStore.instance;
   final cooks = CookStore.instance;
   final activities = ActivityStore.instance;
+  final impact = ImpactStore.instance;
   int tab = 0;
   bool loading = true;
 
@@ -69,13 +73,14 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
       rides.ensureLoaded();
       cooks.ensureLoaded();
       activities.ensureLoaded();
+      impact.ensureLoaded();
     }
     _shellTab = tab;
   }
 
   Future<void> _load() async {
     // The list does not wait for the extras: they show when they come.
-    final extras = [rides.ensureLoaded(), cooks.ensureLoaded(), activities.ensureLoaded()];
+    final extras = [rides.ensureLoaded(), cooks.ensureLoaded(), activities.ensureLoaded(), impact.ensureLoaded()];
     await Future.wait([store.ensureLoaded(), bookings.ensureLoaded(), if (ServerCalls.source == null) ...extras]);
     if (mounted) setState(() => loading = false);
   }
@@ -93,7 +98,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
       bottomNavigationBar: DiscoverNav(selected: 3, onTap: (_) {}),
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: Listenable.merge([store, bookings, rides, cooks, activities]),
+          listenable: Listenable.merge([store, bookings, rides, cooks, activities, impact]),
           builder: (context, _) {
             final now = bookings.now();
             final all = bookings.bookings;
@@ -149,6 +154,19 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                   ),
                   const SizedBox(height: 12),
                 ],
+                // A trip that has begun counts as past, so its code needs its own way in.
+                for (final b in all)
+                  if (b.source == BookingSource.server && b.isOn && now.isAfter(b.start.subtract(const Duration(hours: 24))) && now.isBefore(b.start.add(const Duration(hours: 12))))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: _LinkTile(
+                        icon: Icons.confirmation_number_outlined,
+                        title: context.tr(b.titleEn, b.titleAr),
+                        subtitle: context.tr('Around now · open it for your trip day', 'موعدها قريب · افتحها ليوم الرحلة'),
+                        trailing: Icons.chevron_right,
+                        onTap: () => _openBooking(b.id),
+                      ),
+                    ),
                 // Trips and rides that wait for the traveller come first.
                 for (final b in all)
                   if (bookings.awaitsTraveller(b)) TripDayNotice(booking: b, store: bookings),
@@ -186,6 +204,16 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                     ),
                   ...store.plans.map((plan) => _TripCard(plan: plan)),
                 ] else ...[
+                  if (impact.items.isNotEmpty) ...[
+                    _LinkTile(
+                      icon: Icons.volunteer_activism_outlined,
+                      title: context.tr('Your local impact', 'أثر رحلتك'),
+                      subtitle: localsText(context, impact.people.length),
+                      trailing: Icons.chevron_right,
+                      onTap: () => gpOpen(context, const ImpactScreen()),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   _LinkTile(
                     icon: Icons.photo_library_outlined,
                     title: context.tr('Trip history', 'سجل الرحلات'),

@@ -8,7 +8,7 @@
 // admin updates on guides and restaurants. Everything else answers plainly that
 // the server does not support it yet. Nothing here invents a value.
 
-import type { AdminApi, AdminState, AppSetting, Decision, ServicesData } from './api';
+import type { AdminApi, AdminState, AppSetting, Decision, ImpactTotal, ServicesData, VoucherCheck } from './api';
 import { DecisionError, todayIso } from './api';
 import type {
   Booking, BookingEvent, BookingStatus, CancellationTier, CommissionRule, Dispute, DisputeOutcome, Feedback, Listing,
@@ -171,7 +171,19 @@ export class LiveAdminApi implements AdminApi {
       load('Suggested places', 'place_suggestions', 'select=*&order=created_at.desc'),
     ]);
 
-    const serviceRows = await this.loadServices(errors);
+    // Attendance and impact are newer than the rest: without them the pages say so.
+    const optional = async <T,>(label: string, read: Promise<T>, none: T): Promise<T> => {
+      try { return await read; } catch (e) {
+        if (!(e instanceof ServerError && ['PGRST205', '42P01', 'PGRST202', '42883'].includes(e.code ?? ''))) errors.push(`${label}: ${e instanceof Error ? e.message : String(e)}`);
+        return none;
+      }
+    };
+    const [serviceRows, attendanceRows, impact] = await Promise.all([
+      this.loadServices(errors),
+      optional<Row[]>('Attendance (booking_attendance)', select('booking_attendance', 'select=booking_id,status,marked_at'), []),
+      optional<ImpactTotal[] | 'missing'>('Local impact (impact_totals)', rpc<ImpactTotal[]>('impact_totals'), 'missing'),
+    ]);
+    const attendanceBy = new Map(attendanceRows.map((a) => [str(a.booking_id), a]));
 
     const userById = new Map(users.map((u) => [str(u.id), u]));
     const tripById = new Map(trips.map((t) => [str(t.id), t]));
@@ -280,6 +292,8 @@ export class LiveAdminApi implements AdminApi {
       const trip = b.trip_id ? tripById.get(str(b.trip_id)) : undefined;
       const events: BookingEvent[] = [{ at: str(b.created_at).slice(0, 19), kind: 'requested', by: 'tourist' }];
       if (b.responded_at) events.push({ at: str(b.responded_at).slice(0, 19), kind: b.status === 'declined' ? 'declined' : 'confirmed', by: 'provider', note: str(b.decline_reason) || undefined });
+      const here = attendanceBy.get(str(b.id));
+      if (here) events.push({ at: str(here.marked_at).slice(0, 19), kind: here.status === 'present' ? 'checked_in' : 'no_show', by: 'provider' });
       for (const n of noteRows) if (str(n.booking_id) === str(b.id)) events.push({ at: str(n.created_at).slice(0, 19), kind: 'note', by: 'admin', note: str(n.note) });
       if (c) events.push({ at: str(c.requested_at).slice(0, 19), kind: 'cancelled', by: 'tourist', note: [c.reason, c.status].filter(Boolean).join(' · ') });
       return {
@@ -297,6 +311,7 @@ export class LiveAdminApi implements AdminApi {
         events,
         isDemo: false,
         title: str(b.title_en),
+        attendance: here ? (here.status === 'present' ? 'present' : 'absent') : undefined,
         paymentStatus: str(b.payment_status),
       };
     });
@@ -422,7 +437,7 @@ export class LiveAdminApi implements AdminApi {
 
     this.set({
       providers, listings, bookings: bookingList, reviews: reviewList, disputes, feedback: feedbackList, places,
-      audit, admins, actorNames, suggestions, appSettings: settingsList, notices, services,
+      audit, admins, actorNames, suggestions, appSettings: settingsList, notices, services, impact,
       policies: [policyFrom(settings[0])], loadErrors: errors, loading: false, loadedAt: new Date().toISOString(),
     });
   }
@@ -502,6 +517,15 @@ export class LiveAdminApi implements AdminApi {
 
   async callService(fn: string, args: Record<string, unknown>) {
     await this.after(rpc(fn, args));
+  }
+
+  async checkVoucher(code: string, use: boolean) {
+    let answer: VoucherCheck;
+    try { answer = await rpc<VoucherCheck>('check_voucher', { p_code: code.trim(), p_use: use }); } catch (e) {
+      throw new DecisionError(e instanceof Error ? e.message : String(e));
+    }
+    if (answer.result === 'used_now') await this.refresh();
+    return answer;
   }
 
   /** booking id → the tourist's user id, for messages about a booking. */

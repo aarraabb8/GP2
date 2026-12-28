@@ -56,7 +56,7 @@ class _NotificationListState extends State<NotificationList> {
   static Widget? _target(AppNotification n) {
     final id = n.data['activity_id'] ?? n.data['order_id'] ?? n.data['ride_id'];
     return switch (n.type) {
-        'booking_confirmed' || 'booking_declined' || 'booking_cancelled' || 'review_prompt' || 'complaint_resolved' =>
+        'booking_confirmed' || 'booking_declined' || 'booking_cancelled' || 'review_prompt' || 'complaint_resolved' || 'checked_in' =>
           const MyBookingsScreen(),
         'booking_requested' || 'booking_new' || 'trip_review' => const ProviderWorkspaceScreen(),
         'booking_message' => const ConversationsScreen(),
@@ -116,6 +116,7 @@ class _NotificationListState extends State<NotificationList> {
 
   static IconData _icon(String type) => switch (type) {
         'booking_confirmed' => Icons.event_available_outlined,
+        'checked_in' => Icons.how_to_reg_outlined,
         'booking_declined' || 'booking_cancelled' => Icons.event_busy_outlined,
         'booking_requested' || 'booking_new' => Icons.inbox_outlined,
         'booking_message' => Icons.chat_bubble_outline,

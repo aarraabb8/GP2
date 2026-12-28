@@ -10,6 +10,7 @@ import '../../../core/widgets/not_active.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../bookings/widgets/booking_widgets.dart' show CountStepper, jod;
 import '../../cooks/screens/cook_screens.dart' show askText;
+import '../../emergency/trip_safety.dart';
 import '../../food/data/restaurant_catalog.dart' show JordanTown;
 import '../../rewards/widgets/reward_widgets.dart' show MenuRow, StateNotice;
 import '../data/activity_store.dart';
@@ -288,6 +289,12 @@ class _ActivityScreenState extends State<ActivityScreen> {
                     text: a.contactPhone == null ? null : context.tr('Phone of the group: ${a.contactPhone}', 'تلفون القروب: ${bidi(a.contactPhone!)}'),
                   ),
                   const SizedBox(height: 14),
+                  if (a.ends.isAfter(DateTime.now())) ...[
+                    TripSafetyButton(
+                      trip: TripToShare(title: context.tr(a.titleEn, a.titleAr), when: activityTime(context, a), withWhom: group, place: context.tr(a.meetingEn, a.meetingAr)),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
                 ],
                 JsLabel(bidi(context.tr(a.aboutEn, a.aboutAr))),
                 const SizedBox(height: 16),

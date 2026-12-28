@@ -6,6 +6,7 @@ import { Admins, AuditLog, BookingDetail, Bookings, Listings, Overview, Provider
 import { AiEvaluation, Disputes, FeedbackPage, Notifications, Places, Reviews, Settings } from './pages/More';
 import { setLang, t, useLang } from './i18n';
 import { Activities, FoodAndRides, Reports, Rewards } from './pages/Services';
+import { Impact } from './pages/Impact';
 import { SignIn } from './pages/SignIn';
 
 /** Sidebar, grouped by job. `id` is the URL hash (#providers). */
@@ -21,6 +22,7 @@ const GROUPS: { title: string; items: { id: string; label: string; icon: string 
     { id: 'activities', label: 'Groups & activities', icon: 'users' },
     { id: 'services', label: 'Cooks & rides', icon: 'ticket' },
     { id: 'rewards', label: 'Rewards', icon: 'star' },
+    { id: 'impact', label: 'Local impact', icon: 'users' },
     { id: 'disputes', label: 'Disputes', icon: 'scale' },
     { id: 'reports', label: 'Problem reports', icon: 'chat' },
     { id: 'reviews', label: 'Reviews', icon: 'star' },
@@ -162,6 +164,7 @@ export default function App() {
           {section === 'services' && <FoodAndRides />}
           {section === 'reports' && <Reports />}
           {section === 'rewards' && <Rewards />}
+          {section === 'impact' && <Impact />}
           {section === 'disputes' && <Disputes />}
           {section === 'reviews' && <Reviews />}
           {section === 'places' && <Places />}

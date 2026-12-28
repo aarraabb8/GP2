@@ -11,6 +11,7 @@ import '../bookings/data/booking_support.dart';
 import '../bookings/models/group_trip.dart';
 import '../bookings/models/money.dart';
 import '../bookings/screens/booking_support_screens.dart';
+import '../bookings/screens/check_in_screen.dart';
 import '../bookings/screens/guide_trips_screen.dart';
 import '../bookings/screens/trip_day_screens.dart';
 import '../bookings/models/booking.dart';
@@ -267,6 +268,7 @@ class _Today extends StatelessWidget {
             onTap: onRequests,
           ),
         ),
+      const CheckInEntry(),
       AttendanceList(store: store),
       if (private.isNotEmpty) ...[
         JsSectionHeader(title: context.tr('Private trips you accepted', 'رحلات خاصة قبلتها')),

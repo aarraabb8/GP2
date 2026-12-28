@@ -8,6 +8,7 @@ import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/not_active.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../bookings/widgets/booking_widgets.dart' show CountStepper, jod;
+import '../../emergency/trip_safety.dart';
 import '../../food/data/restaurant_catalog.dart' show JordanTown;
 import '../../rewards/data/rewards_store.dart';
 import '../../rewards/screens/rewards_screens.dart' show CompletedScreen;
@@ -452,6 +453,10 @@ class RideStatusScreen extends StatelessWidget {
                 ]),
               ),
               const SizedBox(height: 16),
+              if (r.status == RideStatus.confirmed) ...[
+                TripSafetyButton(trip: TripToShare(title: routeName(context, r.from, r.to), when: jsDate(context, r.start, time: true), withWhom: r.driver == null ? provider : '$provider · ${r.driver}')),
+                const SizedBox(height: 8),
+              ],
               if (over) ...[
                 FilledButton(
                   onPressed: () => _push(context, RideOffersScreen(from: r.from, to: r.to, date: r.start.isAfter(now) ? DateUtils.dateOnly(r.start) : DateUtils.dateOnly(now).add(const Duration(days: 1)), people: r.people)),

@@ -12,6 +12,7 @@ import '../../../core/widgets/v5_kit.dart';
 import '../../bookings/data/booking_support.dart';
 import '../../bookings/models/booking.dart';
 import '../../bookings/screens/booking_support_screens.dart';
+import '../../bookings/widgets/check_in_code_card.dart' show JsQr;
 import '../../passport/progress/passport_progress.dart';
 import '../data/rewards_store.dart';
 import '../models/ledger_entry.dart';
@@ -492,6 +493,7 @@ class VoucherScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
                     decoration: BoxDecoration(color: c.oliveTint, borderRadius: BorderRadius.circular(JsRadius.xl), border: Border.all(color: c.borderBrass)),
                     child: Column(children: [
+                      if (store.live && v.isReady(now)) ...[JsQr(v.code, size: 150), const SizedBox(height: 14)],
                       ExcludeSemantics(
                         child: Text(v.code,
                             textDirection: TextDirection.ltr, style: JsType.of(context, JsText.h1, color: c.textBrand).copyWith(letterSpacing: 2)),
