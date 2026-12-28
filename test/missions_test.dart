@@ -25,6 +25,7 @@ import 'package:jordan_side/features/missions/services/mission_visit_store.dart'
 import 'package:jordan_side/features/missions/services/offline_map_store.dart';
 import 'package:jordan_side/features/passport/data/passport_catalog.dart';
 import 'package:jordan_side/features/passport/data/passport_repository.dart';
+import 'package:jordan_side/features/passport/screens/passport_detail_screens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // ───────────────────────────────────────────────────────────────── fakes
@@ -830,5 +831,55 @@ void main() {
       expect(MissionCatalog.region(p.regionId), isNotNull, reason: p.id);
     }
     expect(MissionCatalog.pointsIn('petra'), hasLength(5));
+  });
+
+  group('points the server adds later', () {
+    tearDown(() => MissionCatalog.useServerPoints(const []));
+
+    test('stay out of the app until the server lists them', () async {
+      SharedPreferences.setMockInitialValues({});
+      expect(MissionCatalog.pointForStamp('oval-plaza'), isNull);
+      expect(MissionCatalog.region('jerash'), isNull);
+
+      await MissionCatalog.refresh(read: () async => ['jerash-oval-plaza', 'not-in-this-build']);
+      expect(MissionCatalog.pointForStamp('oval-plaza')?.id, 'jerash-oval-plaza');
+      expect(MissionCatalog.pointForStamp('hadrians-arch'), isNull);
+      expect(MissionCatalog.region('jerash'), isNotNull);
+
+      // Offline at the next start: what the server had last time.
+      MissionCatalog.useServerPoints(const []);
+      await MissionCatalog.refresh(read: () async => throw Exception('offline'));
+      expect(MissionCatalog.pointForStamp('oval-plaza'), isNotNull);
+
+      // Switched off on the server.
+      await MissionCatalog.refresh(read: () async => []);
+      expect(MissionCatalog.pointForStamp('oval-plaza'), isNull);
+      expect(MissionCatalog.point('jerash-oval-plaza'), isNotNull, reason: 'for photos already taken');
+    });
+
+    test('give every stamp of the passport one point, inside its own area', () {
+      MissionCatalog.useServerPoints([for (final p in MissionCatalog.addedPoints) p.id]);
+      expect(MissionCatalog.points.map((p) => p.stampId).toSet(), PassportCatalog.stamps.map((s) => s.id).toSet());
+      expect(MissionCatalog.points, hasLength(PassportCatalog.stamps.length));
+      for (final p in MissionCatalog.points) {
+        expect(PassportCatalog.stamp(p.stampId)!.regionId, p.regionId, reason: p.id);
+        final r = MissionCatalog.region(p.regionId);
+        if (p.regionId == 'more') {
+          expect(r, isNull, reason: 'its places are far apart, so there is no map to open');
+          continue;
+        }
+        expect(p.latitude > r!.south && p.latitude < r.north && p.longitude > r.west && p.longitude < r.east, isTrue, reason: p.id);
+      }
+    });
+
+    testWidgets('the region page offers a map only where there is one', (tester) async {
+      MissionCatalog.useServerPoints([for (final p in MissionCatalog.addedPoints) p.id]);
+      for (final (id, shown) in [('jerash', findsOneWidget), ('more', findsNothing)]) {
+        await tester.pumpWidget(MaterialApp(key: ValueKey(id), home: RegionScreen(regionId: id)));
+        await tester.pump();
+        await tester.scrollUntilVisible(find.textContaining('Check in at'), 300, scrollable: find.byType(Scrollable).first);
+        expect(find.text('Discovery points'), shown, reason: id);
+      }
+    });
   });
 }

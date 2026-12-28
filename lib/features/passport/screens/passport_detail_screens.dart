@@ -69,7 +69,8 @@ class RegionScreen extends StatelessWidget {
           final next = stamps.where((s) => !store.isCollected(s.id) && !pendingIds.contains(s.id)).firstOrNull;
           final ink = region.ink(context);
           final shown = p.collected + pendingIds.length;
-          final hasPoints = MissionCatalog.pointsIn(regionId).isNotEmpty;
+          // "More of Jordan" has points but no single map that shows them.
+          final hasPoints = MissionCatalog.region(regionId) != null && MissionCatalog.pointsIn(regionId).isNotEmpty;
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -10,6 +12,7 @@ import 'core/theme/app_settings.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/js_palette.dart';
 import 'features/authentication/screens/splash_screen.dart';
+import 'features/missions/data/mission_catalog.dart';
 
 /// App-wide navigator, also used by the demo bar (demo builds only).
 final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
@@ -27,6 +30,9 @@ Future<void> main() async {
 
   // Restore appearance (light/dark/system) and language before first frame.
   await AppSettings.instance.load();
+
+  // Stamp places the server added after this build. Must not delay the start.
+  if (!kDemoOnlyBuild) unawaited(MissionCatalog.refresh());
 
   runApp(const JordanSideApp());
 }
