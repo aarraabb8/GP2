@@ -87,6 +87,10 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
 
   bool _changePlace = false;
 
+  /// The list of places is long: a few first, the rest when asked for.
+  bool _allPlaces = false;
+  static const _firstPlaces = 8;
+
   /// Per guide key, for the chosen day and hours.
   Map<String, GuideAvailability> _calendar = const {};
   DateTime? date;
@@ -367,17 +371,39 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
         ),
       ];
     }
+    // Where the chosen guide works comes first.
+    final g = guide;
+    final all = [
+      if (from != null) from,
+      for (final here in const [true, false])
+        for (final p in _places)
+          if (p.id != from?.id && (g?.worksAt(p) ?? false) == here) p,
+    ];
+    final shown = _allPlaces
+        ? all
+        : [
+            for (final (i, p) in all.indexed)
+              if (i < _firstPlaces || p.id == destination?.id) p,
+          ];
     return [
       JsSectionHeader(title: context.tr('Destination', 'الوجهة')),
       const SizedBox(height: 8),
       Wrap(spacing: 8, runSpacing: 8, children: [
-        for (final p in [if (from != null) from, for (final p in _places) if (p.id != from?.id) p])
+        for (final p in shown)
           ChoiceChip(
             label: Text(_placeName(context, p)),
             selected: destination?.id == p.id,
             onSelected: (_) => setState(() => destination = p),
           ),
       ]),
+      if (shown.length < all.length)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            onPressed: () => setState(() => _allPlaces = true),
+            child: Text(context.tr('Show all places (${all.length})', 'كل الأماكن (${all.length})')),
+          ),
+        ),
     ];
   }
 

@@ -15,6 +15,7 @@ import 'package:jordan_side/features/bookings/models/money.dart';
 import 'package:jordan_side/features/bookings/screens/group_trips_screen.dart';
 import 'package:jordan_side/features/bookings/screens/private_guide_screen.dart';
 import 'package:jordan_side/features/discover/data/demo_discover_catalog.dart';
+import 'package:jordan_side/features/discover/data/discover_store.dart';
 import 'package:jordan_side/features/discover/models/discover_item.dart';
 import 'package:jordan_side/features/discover/models/live_destination.dart';
 import 'package:jordan_side/features/discover/models/place_data.dart';
@@ -37,6 +38,14 @@ class _Server implements BookingRemote {
       busy.contains(guideKey) ? GuideAvailability.unavailable : GuideAvailability.unknown;
   @override
   dynamic noSuchMethod(Invocation invocation) => Future<Never>.error(const BookingBackendUnavailable('not_deployed'));
+}
+
+class _Places implements DestinationSource {
+  @override
+  Future<List<Map<String, Object?>>> load() async => [
+        for (var i = 0; i < 11; i++) {'id': 'p$i', 'slug': 'place-$i', 'title': 'Place $i', 'title_ar': 'مكان $i', 'region': 'Karak', 'activity_type': 'sightseeing', 'description': ''},
+        {'id': 'j', 'slug': 'jerash', 'title': 'Jerash', 'title_ar': 'جرش', 'region': 'Jerash', 'activity_type': 'sightseeing', 'description': ''},
+      ];
 }
 
 class _Guides implements GuideSource {
@@ -254,5 +263,27 @@ void main() {
     await open(tester, const PrivateGuideScreen(initialProfile: GuideProfile(id: 'north', name: 'Guide North')));
     expect(find.text('Guide & destination'), findsOneWidget);
     expect(find.text('Guide North'), findsWidgets);
+  });
+
+  testWidgets('a few places first, those of the guide on top, all when asked', (tester) async {
+    final catalogue = DiscoverCatalogStore.instance..debugReset();
+    DiscoverCatalogStore.debugDestinations = _Places();
+    addTearDown(() {
+      DiscoverCatalogStore.debugDestinations = null;
+      catalogue.debugReset();
+    });
+    await catalogue.ensureLive();
+    BookingStore.instance = BookingStore(remote: _Server());
+    await open(tester, const PrivateGuideScreen(initialProfile: GuideProfile(id: 'north', name: 'Guide North', regions: ['Jerash'])));
+    final chips = find.byType(ChoiceChip);
+    expect(chips, findsNWidgets(8));
+    expect(find.descendant(of: chips.first, matching: find.textContaining('Jerash')), findsOneWidget);
+    final all = find.textContaining('Show all places');
+    await tester.ensureVisible(all);
+    await tester.pumpAndSettle();
+    await tester.tap(all);
+    await tester.pumpAndSettle();
+    expect(chips, findsNWidgets(12));
+    expect(all, findsNothing);
   });
 }
