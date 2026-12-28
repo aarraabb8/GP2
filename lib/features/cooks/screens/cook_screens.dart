@@ -145,11 +145,13 @@ class _CookScreenState extends State<CookScreen> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       JsLabel(name, role: JsText.h1),
                       JsLabel('${context.tr('Home cook', 'طبخ بيتي')} · ${townOf(context, cook)}', role: JsText.bodyS, color: c.textSecondary),
-                      const SizedBox(height: 6),
-                      if (cook.sample)
-                        JsBadge(context.tr('Sample profile, not checked', 'ملف تجريبي، غير مُتحقَّق منه'), tone: JsTone.warning)
-                      else
+                      if (cook.sample && !_store.live) ...[
+                        const SizedBox(height: 6),
+                        JsBadge(context.tr('Sample profile, not checked', 'ملف تجريبي، غير مُتحقَّق منه'), tone: JsTone.warning),
+                      ] else if (!cook.sample) ...[
+                        const SizedBox(height: 6),
                         JsBadge(context.tr('Papers checked by JordanSide', 'JordanSide راجع أوراقها'), tone: JsTone.success),
+                      ],
                     ]),
                   ),
                 ]),

@@ -154,7 +154,7 @@ class _GuideBadges extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(spacing: 6, runSpacing: 6, children: [
-        if (guide.isSample) JsBadge(context.tr('Demo profile', 'ملف تجريبي'), tone: JsTone.warning),
+        // Test accounts have no badge of their own. Their licence stays "not verified".
         if (guide.isTopGuide)
           JsBadge(context.tr('Top guide', 'مرشد متميّز'), tone: JsTone.brand, icon: Icons.workspace_premium_outlined),
         guide.licenceVerified

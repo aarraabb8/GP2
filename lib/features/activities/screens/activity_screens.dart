@@ -316,7 +316,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           JsLabel(bidi(group), role: JsText.title),
-                          JsLabel(
+                          if (!isTestId(a.group.id)) JsLabel(
                             a.sample ? context.tr('Sample', 'تجريبي') : context.tr('Approved by JordanSide', 'معتمد من JordanSide'),
                             role: JsText.bodyS,
                             color: c.textSecondary,

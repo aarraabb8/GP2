@@ -340,7 +340,7 @@ class _WayCard extends StatelessWidget {
               Wrap(spacing: 6, runSpacing: 6, children: [
                 if (way.kind == _WayKind.ride) JsBadge(context.tr('Easiest', 'الأسهل'), tone: JsTone.brand),
                 if (cheapest) JsBadge(context.tr('Cheapest', 'الأرخص'), tone: JsTone.success),
-                if (way.offer?.sample ?? false) JsBadge(context.tr('Sample offer', 'عرض تجريبي'), tone: JsTone.info),
+                if ((way.offer?.sample ?? false) && !RideStore.instance.live) JsBadge(context.tr('Sample offer', 'عرض تجريبي'), tone: JsTone.info),
               ]),
             ],
           ]),

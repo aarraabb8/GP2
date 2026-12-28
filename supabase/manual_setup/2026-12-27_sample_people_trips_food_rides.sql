@@ -15,6 +15,11 @@
 -- the addresses belong to nobody). The accounts have NO password: nobody can
 -- sign in until PART 2 is run by a person. Never write a password here.
 -- No phone numbers, licence numbers, documents or ratings were invented.
+--
+-- 28 Dec 2026: ayham asked for no "sample" word next to these people. The file
+-- 2026-12-28_more_test_people_and_places.sql takes it out and changes the
+-- addresses to @jordanside.example. Remove the accounts with PART 2 of that
+-- file: PARTS 2 and 3 below no longer find them.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------

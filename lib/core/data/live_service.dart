@@ -49,10 +49,10 @@ DateTime jsonTime(Object? v) => DateTime.parse(v! as String).toLocal();
 String jsonDay(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-/// Invented providers on the server carry this in their name, because the
-/// server has no sample flag for cooks and transport companies. They must
-/// never get the "checked by JordanSide" line.
-bool isSampleName(Object? name) => name is String && name.endsWith('(تجريبي · sample)');
+/// The test accounts on the server (supabase/manual_setup, 27 and 28 Dec 2026)
+/// and everything they own have ids that start like this. The screens show
+/// them like any other, but must never say that JordanSide checked them.
+bool isTestId(Object? id) => id is String && id.startsWith('5a3b1e00-');
 
 /// How a service stands for the person who opens it.
 enum ServicePhase {

@@ -147,7 +147,7 @@ class LiveDestination extends DiscoverItem {
       descriptionEn: description,
       descriptionAr: _text(row['description_ar']) ?? description,
       difficulty: difficultyOf(row['difficulty_level']),
-      photo: photoList.isEmpty ? '' : photoList.first.url,
+      photo: photoList.isEmpty ? (replaces?.image ?? '') : photoList.first.url,
       summaryEn: _text(row['summary_en']) ?? '',
       summaryAr: _text(row['summary_ar']) ?? '',
       durationEn: _text(row['visit_duration_en']),
@@ -204,6 +204,7 @@ class LiveDestination extends DiscoverItem {
         'camping' => DiscoverCategory.camping,
         'cultural' || 'culture' => DiscoverCategory.cultural,
         'religious' => DiscoverCategory.religious,
+        'local' => DiscoverCategory.local,
         _ => DiscoverCategory.nature,
       };
 

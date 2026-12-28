@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../core/data/live_service.dart' show isSampleName;
+import '../../../core/data/live_service.dart' show isTestId;
 import '../../bookings/models/money.dart';
 import '../../food/data/restaurant_catalog.dart' show JordanTown;
 
@@ -108,7 +108,7 @@ class RideOffer {
       days: {for (final d in j['days']! as List) (d as num).toInt()},
       state: j['review_status'] == 'rejected' ? OfferState.rejected : OfferState.values.byName(j['state']! as String),
       mine: mine,
-      sample: isSampleName(j['provider']),
+      sample: isTestId(j['id']),
       daysOff: {for (final d in (j['days_off'] as List? ?? const [])) d as String},
       takenOn: {for (final t in (j['taken'] as List? ?? const [])) (t as Map)['day'] as String: (t['n'] as num).toInt()},
       reviewNote: j['review_note'] as String?,

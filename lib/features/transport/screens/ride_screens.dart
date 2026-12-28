@@ -277,7 +277,9 @@ class _RideOfferScreenState extends State<RideOfferScreen> {
               if (guest) ...[const SignInToUse(), const SizedBox(height: 14)],
               JsLabel(routeName(context, o.from, o.to), role: JsText.h2),
               JsLabel(
-                o.sample
+                o.sample && _store.live
+                    ? bidi(context.tr(o.providerEn, o.providerAr))
+                    : o.sample
                     ? context.tr('${o.providerEn} · sample provider', '${o.providerAr} · مزوّد تجريبي')
                     : context.tr('${o.providerEn} · checked by JordanSide', '${bidi(o.providerAr)} · JordanSide راجع أوراقه'),
                 color: c.textSecondary,

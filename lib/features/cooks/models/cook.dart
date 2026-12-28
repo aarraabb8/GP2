@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../core/data/live_service.dart' show isSampleName;
+import '../../../core/data/live_service.dart' show isTestId;
 import '../../bookings/models/money.dart';
 import '../../food/data/restaurant_catalog.dart' show JordanTown;
 
@@ -150,7 +150,7 @@ class Cook {
         delivers: j['delivers'] == true,
         deliveryFee: Jod.fils((j['fee']! as num).toInt()),
         daysBefore: (j['days_before']! as num).toInt(),
-        sample: isSampleName(j['name']),
+        sample: isTestId(j['id']),
         daysOff: {for (final d in (j['days_off'] as List? ?? const [])) d as String},
         promised: {for (final p in (j['promised'] as List? ?? const [])) '${(p as Map)['dish']} ${p['day']}': (p['n'] as num).toInt()},
         dishes: [
