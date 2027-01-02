@@ -1,0 +1,35 @@
+{
+ "when": "2027-01-02T05:02:11.649Z",
+ "rows": [
+  {
+   "n": "8 people ask for the last 2 seats: 2 get one",
+   "pass": true,
+   "got": "2 seats, 2 yes, not_enough_seats"
+  },
+  {
+   "n": "the same booking sent 5 times at once by one person makes 1 booking",
+   "pass": false,
+   "got": "5 bookings "
+  },
+  {
+   "n": "8 people join an activity with 3 places: 3 get in",
+   "pass": true,
+   "got": "3 in There are not enough places left./You organise this activity."
+  },
+  {
+   "n": "8 groups of 8 ask for one shared ride of 16 seats: never more people than seats",
+   "pass": true,
+   "got": "2 requests There are not enough seats now."
+  },
+  {
+   "n": "the company accepts 8 private rides of the same hour at once: 1 is confirmed",
+   "pass": true,
+   "got": "1 You already have a ride at this time."
+  },
+  {
+   "n": "8 people order the last 2 portions: 2 orders",
+   "pass": true,
+   "got": "2 orders The cook cannot make that many on this day."
+  }
+ ]
+}

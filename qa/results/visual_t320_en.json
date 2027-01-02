@@ -1,0 +1,185 @@
+{
+ "role": "tourist",
+ "vp": "320x568",
+ "lang": "en",
+ "theme": "light",
+ "errs": [],
+ "out": [
+  {
+   "name": "home",
+   "ok": true,
+   "cut": [
+    "Adventure",
+    "Camping",
+    "Nature",
+    "Cultural Experiences",
+    "Local Experiences",
+    "Religious & Heritage Sites"
+   ],
+   "small": [
+    "Filters 36x36",
+    "My bookings 104x36",
+    "See all 60x36",
+    "Group trip | A night in Wadi 280x7"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "home2",
+   "ok": true,
+   "cut": [
+    "Jabal al-Weibdeh: art, stairs and coffee"
+   ],
+   "small": [
+    "View 87x32",
+    "See all 60x36"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "places",
+   "ok": true,
+   "cut": [
+    "Adventure",
+    "Camping",
+    "Nature",
+    "Cultural Experiences",
+    "Local Experiences",
+    "Religious & Heritage Sites",
+    "Jerash | 2 places",
+    "Petra | 5 places",
+    "Petra"
+   ],
+   "small": [
+    "Map 45x36"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "trips",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "planner",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "Amman 95x13",
+    "Aqaba 71x13"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "planner2",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "Nuts 62x8",
+    "Sesame 80x8",
+    "Gluten 73x8",
+    "Dairy 66x30",
+    "Eggs 63x30",
+    "Shellfish 85x30"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "bookings",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "past",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "stamps",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "account",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "My suggestions 131x32",
+    "My plans and bookings 280x28"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "account2",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "Terms & conditions 280x2"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "cooks",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "activities",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "سهرة حكايات باللويبدة · Stor 280x20"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "request",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "suggest",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "Use my current location 248x18"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "notifications",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  }
+ ]
+}

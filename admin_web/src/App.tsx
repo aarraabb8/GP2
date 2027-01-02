@@ -87,6 +87,7 @@ export default function App() {
   const services = s.services && s.services !== 'missing' ? s.services : undefined;
   const waiting = (rows: Record<string, any>[] | undefined, key: string, value: string) => (rows ?? []).filter((r) => r[key] === value).length;
   const badge: Record<string, number> = {
+    listings: s.listings.filter((l) => l.status === 'draft').length,
     activities: waiting(services?.groups, 'status', 'pending') + waiting(services?.activities, 'status', 'pending'),
     services: waiting(services?.rideOffers, 'review_status', 'pending'),
     reports: waiting(services?.reports, 'status', 'open'),

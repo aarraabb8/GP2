@@ -1,0 +1,54 @@
+# A traveller signs in on Android and books one seat. Needs the local server copy.
+# maestro test -e EMAIL=... -e PW=... tourist_booking.yaml   (the password is in the work folder, never here)
+appId: com.example.jordan_side
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "(?s).*Sign in or create account.*"
+    timeout: 60000
+- tapOn: "(?s).*Sign in or create account.*"
+- extendedWaitUntil:
+    visible: "(?s).*Welcome back.*"
+    timeout: 20000
+- tapOn: "(?s).*name@example.*"
+- inputText: ${EMAIL}
+- hideKeyboard
+- tapOn: "Enter password"
+- inputText: ${PW}
+- hideKeyboard
+- tapOn:
+    text: "Log in"
+    index: 1
+- extendedWaitUntil:
+    visible: "(?s).*Trips with locals.*"
+    timeout: 40000
+- takeScreenshot: 11_signed_in
+- scrollUntilVisible:
+    element: "View"
+    timeout: 30000
+- tapOn: "View"
+- extendedWaitUntil:
+    visible: "(?s).*Reserve seats.*"
+    timeout: 20000
+- takeScreenshot: 12_trip
+- tapOn: "(?s).*Reserve seats.*"
+- extendedWaitUntil:
+    visible: "(?s).*(Confirm|Book|Reserve) .*"
+    timeout: 20000
+- takeScreenshot: 13_form
+- tapOn: "Reserve · JOD.*"
+- extendedWaitUntil:
+    visible: "Reserve"
+    timeout: 10000
+- tapOn: "Reserve"
+- extendedWaitUntil:
+    visible: "(?s).*(booked|confirmed|Confirmed).*"
+    timeout: 20000
+- takeScreenshot: 14_booked
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "(?s).*Your next trip.*"
+    timeout: 40000
+- takeScreenshot: 15_after_restart

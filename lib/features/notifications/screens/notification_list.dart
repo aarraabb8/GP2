@@ -181,7 +181,7 @@ class _NotificationListState extends State<NotificationList> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               JsLabel(context.tr(n.title, notificationTitleAr(n.title)), role: JsText.labelL),
-              if (n.body.isNotEmpty) JsLabel(bidi(n.body), role: JsText.bodyM, color: c.textSecondary),
+              if (n.body.isNotEmpty) JsLabel(bidi(context.tr(n.body, notificationBodyAr(n.body))), role: JsText.bodyM, color: c.textSecondary),
               const SizedBox(height: 4),
               JsLabel(jsDate(context, n.createdAt, time: true), role: JsText.bodyS, color: c.textTertiary),
             ]),

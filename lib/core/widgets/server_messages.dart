@@ -1,3 +1,6 @@
+import '../data/backend.dart';
+import 'v5_kit.dart' show bidi;
+
 /// Arabic for the refusals the server functions of activities, home cooks,
 /// rides and points can answer with. Null for a text that is not here.
 String? serverMessageAr(String message) {
@@ -6,6 +9,7 @@ String? serverMessageAr(String message) {
 }
 
 const _ar = {
+  noAnswerText: 'ما وصل رد من JordanSide، فمش أكيد إذا انحفظ. شوف القائمة عندك قبل ما تجرّب مرة ثانية.',
   'Choose a day.': 'اختر يوم.',
   'Choose a day within six months.': 'اختر يوم خلال ست شهور.',
   'Choose a later day, so that people have time to answer.': 'اختر يوم أبعد، عشان يلحقوا يردوا عليك.',
@@ -110,6 +114,46 @@ const _ar = {
 /// Arabic for the titles the server writes on notifications. The text under
 /// them (a name, an order number, a reason) stays as it was written.
 String notificationTitleAr(String title) => _titlesAr[title] ?? title;
+
+/// The fixed sentences the server puts under a title. Names, codes and reasons
+/// that people wrote stay as they are.
+String notificationBodyAr(String body) {
+  final fixed = _bodiesAr[body];
+  if (fixed != null) return fixed;
+  for (final (pattern, ar) in _bodyPatternsAr) {
+    final m = pattern.firstMatch(body);
+    if (m != null) return ar([for (var i = 1; i <= m.groupCount; i++) (m[i] ?? '').trim()]);
+  }
+  return body;
+}
+
+const _bodiesAr = {
+  'Answer within 24 hours.': 'رد خلال 24 ساعة.',
+  'Please confirm that it happened.': 'أكّد إنه المشوار تم.',
+  'Not correct? Report a problem.': 'مش صحيح؟ بلّغ عن مشكلة.',
+  'Your application was approved. You can start now.': 'انقبل طلبك. بتقدر تبدأ هسا.',
+  'Your application was rejected.': 'ما انقبل طلبك.',
+  'Your account is active again.': 'حسابك رجع فعّال.',
+  'Your account was suspended by an admin. Please contact support.': 'الإدارة وقّفت حسابك. تواصل مع الدعم.',
+  'Your account was suspended because of unresolved complaints. Please contact support.': 'توقّف حسابك بسبب شكاوى ما انحلّت. تواصل مع الدعم.',
+  'Your review was removed because it violated the platform guidelines.': 'انحذف تقييمك لأنه بخالف شروط المنصة.',
+  'A complaint has waited more than 48 hours. Please resolve it.': 'في شكوى إلها أكثر من 48 ساعة. لازم تنحل.',
+};
+
+/// Sentences with a name inside. The name stays as it was written.
+final _bodyPatternsAr = <(RegExp, String Function(List<String>))>[
+  (RegExp(r'^Rate your guide, destination, transport and food for (.+)\.$'), (m) => 'قيّم المرشد والمكان والمواصلات والأكل برحلة ${bidi(m[0])}.'),
+  (RegExp(r'^(.+) was accepted by the guide\.$'), (m) => 'المرشد قبل طلبك: ${bidi(m[0])}.'),
+  (RegExp(r'^(.+) was not accepted\. ?(.*)$', dotAll: true), (m) => 'ما انقبل طلبك: ${bidi(m[0])}.${m[1].isEmpty ? '' : ' السبب: ${bidi(m[1])}'}'),
+  (RegExp(r'^(.+) was cancelled by the traveller \((\d+) seat\(s\)\)\.$'), (m) => 'السائح لغى حجزه: ${bidi(m[0])} (عدد المقاعد: ${m[1]}).'),
+  (RegExp(r'^(.+) was cancelled\.$'), (m) => 'انلغى الحجز: ${bidi(m[0])}.'),
+  (RegExp(r'^(.+) needs your answer\.$'), (m) => 'في طلب بانتظار ردك: ${bidi(m[0])}.'),
+  (RegExp(r'^(\d+) seat\(s\) booked on (.+)\.$'), (m) => 'حجز جديد برحلة ${bidi(m[1])} (عدد المقاعد: ${m[0]}).'),
+  (RegExp(r'^About (.+)\.$'), (m) => 'عن ${bidi(m[0])}.'),
+  (RegExp(r'^Your complaint about (.+) was upheld\. You get a full refund\.$'), (m) => 'انقبلت شكواك عن ${bidi(m[0])}. بيرجعلك المبلغ كامل.'),
+  (RegExp(r'^Your complaint about (.+) was upheld\. You get a (\d+) percent refund\.$'), (m) => 'انقبلت شكواك عن ${bidi(m[0])}. بيرجعلك ${m[1]}% من المبلغ.'),
+  (RegExp(r'^Your complaint about (.+) was reviewed\. No refund was issued\.$'), (m) => 'راجعنا شكواك عن ${bidi(m[0])}. ما في مبلغ بيرجع.'),
+];
 
 const _titlesAr = {
   'A traveller is looking for an experience': 'في سائح بيدوّر على تجربة',

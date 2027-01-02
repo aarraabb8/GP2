@@ -307,6 +307,10 @@ class JsHScroll extends StatelessWidget {
       );
 }
 
+/// Margin of a message on a page that has its main button fixed at the bottom,
+/// so the message never covers that button.
+const jsAboveButton = EdgeInsets.fromLTRB(16, 8, 16, 88);
+
 /// Progress bar in brand colours.
 class JsProgress extends StatelessWidget {
   const JsProgress(this.value, {super.key, this.color});
@@ -317,11 +321,14 @@ class JsProgress extends StatelessWidget {
     final c = context.js;
     return ClipRRect(
       borderRadius: BorderRadius.circular(JsRadius.pill),
-      child: LinearProgressIndicator(
-        value: value.clamp(0, 1),
-        minHeight: 6,
-        backgroundColor: c.surfaceAlt,
-        color: color ?? c.primary,
+      // The sentence beside the bar says it in words.
+      child: ExcludeSemantics(
+        child: LinearProgressIndicator(
+          value: value.clamp(0, 1),
+          minHeight: 6,
+          backgroundColor: c.surfaceAlt,
+          color: color ?? c.primary,
+        ),
       ),
     );
   }

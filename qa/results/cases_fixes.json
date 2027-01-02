@@ -1,0 +1,190 @@
+{
+ "FX-01": {
+  "id": "FX-01",
+  "feature": "Group trips",
+  "screen": "Group trips",
+  "role": "tourist",
+  "pre": "Local copy of the server, fixed build.",
+  "severityIfFail": "medium",
+  "title": "Guides’ trips: the nearest trip is first (B-01)",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "at least three trips read",
+    "pass": true,
+    "actual": "[8,9,9,9,9,9,9,15,15,15,16,16,16,16]"
+   },
+   {
+    "expected": "dates go up",
+    "pass": true,
+    "actual": "8, 9, 15, 16"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/fixes/FX-01.jpg"
+  ],
+  "when": "2027-01-02T07:19:37.821Z",
+  "status": "PASS",
+  "seconds": 11
+ },
+ "FX-02": {
+  "id": "FX-02",
+  "feature": "Places",
+  "screen": "Places",
+  "role": "tourist",
+  "pre": "Local copy of the server, fixed build.",
+  "severityIfFail": "medium",
+  "title": "Places: A to Z (B-02)",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "at least eight places read",
+    "pass": true,
+    "actual": "[\"Jerash\",\"Petra\",\"Wadi Rum\",\"Abu Darwish Mosque\",\"Ad-Disah Desert Camping\",\"Ajloun Cable Car\",\"Ajloun Castle\",\"Ajloun Forest Cabins\",\"Ajloun Forest Walk\",\"Ajloun Forest Zip Line\",\"Al Tajrah Trail (Al-Rajef)\",\"Al-Khubtha Trail\",\"Amman Citadel\",\"Aqaba Bird Observatory\",\"Aqaba Fort\",\"Aqaba Marine Reserve\",\"As-Salt Old Town\"]"
+   },
+   {
+    "expected": "A to Z (the first three names are the region cards)",
+    "pass": true,
+    "actual": "abu darwish mosque, ad-disah desert camping, ajloun cable car, ajloun castle, ajloun forest cabins, ajloun forest walk, ajloun forest zip line, al tajrah trail (al-rajef), al-khubtha trail, amman citadel, aqaba bird observatory, aqaba fort, aqaba marine reserve, as-salt old town"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/fixes/FX-02.jpg",
+   "read: Jerash | Petra | Wadi Rum | Abu Darwish Mosque | Ad-Disah Desert Camping | Ajloun Cable Car | Ajloun Castle | Ajloun Forest Cabins | Ajloun Forest Walk | Ajloun Forest Zip Line | Al Tajrah Trail (Al-Rajef) | Al-Khubtha Trail | Amman Citadel | Aqaba Bird Observatory | Aqaba Fort | Aqaba Marine Reserve | As-Salt Old Town"
+  ],
+  "when": "2027-01-02T07:19:48.721Z",
+  "status": "PASS",
+  "seconds": 10
+ },
+ "FX-03": {
+  "id": "FX-03",
+  "feature": "Listings, Earnings",
+  "screen": "Listings, Earnings",
+  "role": "guide",
+  "pre": "Local copy of the server, fixed build.",
+  "severityIfFail": "medium",
+  "title": "Guide: a finished trip still says who came, and is in the income (B-07)",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "2 of 3 booked",
+    "pass": true,
+    "actual": "QA story 3256 | Fri 1 Jan · Ajloun visitor centre | 2 of 3 seats booked | 2/3 booked ¶ Open participants & settings ¶ Today ¶ Requests ¶ Listings ¶ Calendar ¶ Earnings ¶ ListingsBack ¶ Listings ¶ New listing ¶ Ajloun cliffs walk | Wed 20 Jan · Ajloun visitor c"
+   },
+   {
+    "expected": "the trip is in Earnings",
+    "pass": true,
+    "actual": "Back ¶ Earnings ¶ PILOT · explorers pay you directly. In-app payments and payouts are Phase 2. ¶ Expected from booked seats | JOD 40 | Collected by you, not by JordanSide. Cancellations are not deducted here. ¶ QA story 3256 | JOD 40 ¶ Today ¶ Requests ¶ Listings ¶ Calendar ¶ Earnings ¶ Earnings"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/fixes/FX-03_listings.jpg",
+   "qa/evidence/fixes/FX-03_earnings.jpg"
+  ],
+  "when": "2027-01-02T07:19:58.947Z",
+  "status": "PASS",
+  "seconds": 13
+ },
+ "FX-04": {
+  "id": "FX-04",
+  "feature": "Notifications",
+  "screen": "Notifications",
+  "role": "tourist",
+  "pre": "Local copy of the server, fixed build.",
+  "severityIfFail": "medium",
+  "title": "Notifications in Arabic: the review reminder is in Arabic (B-10)",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "no English sentence",
+    "pass": true,
+    "actual": "رجوع ¶ تأكد الحجز | المرشد قبل طلبك: Private trip · Ajloun Castle. | السبت 2 يناير · 10:19 | جديد ¶ انحلّت الشكوى | Your complaint about QA story 3256 was upheld. You get a 50 percent refund. Note: QA"
+   },
+   {
+    "expected": "the Arabic one shows",
+    "pass": true,
+    "actual": "رجوع ¶ تأكد الحجز | المرشد قبل طلبك: Private trip · Ajloun Castle. | السبت 2 يناير · 10:19 | جديد ¶ انحلّت الشكوى | Your complaint about QA story 3256 was upheld. You get a 50 percent refund. Note: QA: half of the price goes back | السبت 2 يناير · 10:18 | جديد ¶ كيف كانت رحلتك؟ | قيّم المرشد والمكان والمواصلات والأكل برحلة QA story 3256. | السبت 2 يناير · 10:18 | جديد ¶ تسجّل حضورك | QA story 3256"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/fixes/FX-04.jpg"
+  ],
+  "when": "2027-01-02T07:20:12.216Z",
+  "status": "PASS",
+  "seconds": 15
+ },
+ "FX-05": {
+  "id": "FX-05",
+  "feature": "Admin listings",
+  "screen": "Admin listings",
+  "role": "guide, admin",
+  "pre": "Local copy of the server, fixed build.",
+  "severityIfFail": "medium",
+  "title": "Admin: a waiting trip has a number in the menu, a box on Overview, and is first in Listings; a hidden trip says who hid it (B-06, B-12)",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "box on Overview",
+    "pass": true,
+    "actual": "JordanSide Admin\nOverview\nPEOPLE\nVerification queue\nProviders\nMARKETPLACE\nListings\n1\nBookings\nGroups & activities\n1\nCooks & rides\nExperience requests\nRewards\nLocal impact\nDisputes\nProblem reports\nReviews\nCONTENT\nPlaces & sources\nPlanner evaluation\nApp feedback\nPLATFORM\nNotifications\nPolicy settings\n"
+   },
+   {
+    "expected": "number beside Listings",
+    "pass": true,
+    "actual": "1"
+   },
+   {
+    "expected": "the waiting trip is first",
+    "pass": true,
+    "actual": "Ajloun cliffs walk\n20 Jan 2027\nWaiting for admin review\n\tgroup trip\tQA Guide\tAjloun\tJOD 20\t1–25\tDraft\tApprove Reject"
+   },
+   {
+    "expected": "Hidden by the guide, not Suspended",
+    "pass": true,
+    "actual": "QA story 3256\n01 Jan 2027\n\tgroup trip\tQA Guide\tAjloun\tJOD 20\t1–3\tHidden By The Guide\t"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/fixes/FX-05_overview.jpg",
+   "qa/evidence/fixes/FX-05_listings.jpg"
+  ],
+  "when": "2027-01-02T07:20:27.156Z",
+  "status": "PASS",
+  "seconds": 7
+ },
+ "FX-06": {
+  "id": "FX-06",
+  "feature": "Sign up, Send feedback",
+  "screen": "Sign up, Send feedback",
+  "role": "guest, tourist",
+  "pre": "Local copy of the server, fixed build.",
+  "severityIfFail": "medium",
+  "title": "Empty names in sign-up have words, feedback with an ended session says sign in (B-09, B-16)",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "Enter your first name",
+    "pass": true,
+    "actual": "Back ¶ Sign up ¶ 1 of 3 ¶ Create account ¶ Start your journey through Jordan. ¶ First name ¶ Last name ¶ First name ¶ Last name ¶ Enter your first name ¶ Enter your last name ¶ Email address ¶ name@example.com ¶ Enter a valid email address ¶ Phone number ¶ +962 ¶ Phone number ¶ Enter a valid phone number ¶ Password ¶ Enter password ¶ Show password ¶ Confirm password ¶ Confirm password ¶ Show passw"
+   },
+   {
+    "expected": "Enter your last name",
+    "pass": true,
+    "actual": ""
+   },
+   {
+    "expected": "it asks to sign in again",
+    "pass": true,
+    "actual": "Back ¶ Send feedback ¶ Idea ¶ Problem ¶ Booking ¶ Content ¶ Other ¶ Your feedback ¶ At least 10 characters ¶ 1,963 characters remaining ¶ Send ¶ Your sign-in has ended. Sign in again, then send. Your text is kept here. ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/fixes/FX-06_signup.jpg",
+   "qa/evidence/fixes/FX-06_signup_top.jpg",
+   "qa/evidence/fixes/FX-06_feedback.jpg"
+  ],
+  "when": "2027-01-02T07:20:33.962Z",
+  "status": "PASS",
+  "seconds": 15
+ }
+}

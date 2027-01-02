@@ -303,9 +303,7 @@ void main() {
       await signUp(tester);
       expect(find.byType(OtpVerificationScreen), findsOneWidget);
       expect(Supabase.instance.client.auth.currentSession, isNull);
-      for (var i = 0; i < 6; i++) {
-        await tester.enterText(find.byType(TextField).at(i), '$i');
-      }
+      await tester.enterText(find.byType(TextField), '012345');
       await tester.pump();
       final verify = find.byType(ElevatedButton).last;
       await tester.ensureVisible(verify);
@@ -352,9 +350,7 @@ void main() {
       // The "code sent" message covers the button for a few seconds.
       await tester.pump(const Duration(seconds: 5));
       await _settle(tester);
-      for (var i = 0; i < 6; i++) {
-        await tester.enterText(find.byType(TextField).at(i), '$i');
-      }
+      await tester.enterText(find.byType(TextField), '012345');
       await tester.tap(find.byType(ElevatedButton).last);
       await _settle(tester);
       expect(find.text('New password'), findsWidgets);

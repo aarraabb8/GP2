@@ -1,0 +1,373 @@
+{
+ "AD-01": {
+  "id": "AD-01",
+  "feature": "admin site",
+  "screen": "Sign in",
+  "role": "tourist",
+  "pre": "Local copy of the server, QA Admin signed in.",
+  "severityIfFail": "critical",
+  "title": "Only an admin gets in: a traveller account is refused",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "no admin page for a traveller",
+    "pass": true,
+    "actual": "JordanSide Admin\nالعربية\nSign in\n\nUse an account that has the admin role on the JordanSide server.\n\nqa.tourist@jordanside.test is signed in but is not an admin. Ask the project owner to give this account the admin role.\n\nSign out"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/admin/AD-01_refused.jpg"
+  ],
+  "when": "2027-01-02T07:25:25.424Z",
+  "status": "PASS",
+  "seconds": 6
+ },
+ "AD-02": {
+  "id": "AD-02",
+  "feature": "admin site",
+  "screen": "Rewards",
+  "role": "admin, tourist",
+  "pre": "Local copy of the server, QA Admin signed in.",
+  "severityIfFail": "critical",
+  "title": "Reward: add, traveller buys it with points, code checked once, second use refused",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "saved",
+    "pass": true,
+    "actual": "Admin\nRewards\nالعربية\nRefresh\nRewards\n\nWhat travellers can take with their points. Add a reward only after a real partner agreed to it in writing.\n\nCheck a reward code\nCheck\nAdd a reward\nREWARD\tPOINTS\tFROM LEVEL\tLEFT\tTAKEN\tUSED\t\nQA tea 31879 · شاي للفحص\nQA partner\n\t50\tBronze\t1\t0\t0\t\nChange\nHide"
+   },
+   {
+    "expected": "one voucher in the database",
+    "pass": true,
+    "actual": "[{\"id\":\"c2fe8288-0e45-4010-a70e-e9541688502b\",\"user_id\":\"267f7570-5eff-439f-84ae-902792a4644c\",\"reward_id\":\"d1a842bb-34cd-4bc9-815c-563c7a87ef1a\",\"code\":\"JS-8DD83F54\",\"cost\":50,\"taken_at\":\"2027-01-02T07:25:45.893Z\",\"until\":\"2027-02-01T07:25:45.893Z\",\"used_at\":null}]"
+   },
+   {
+    "expected": "checked again: Already used",
+    "pass": true,
+    "actual": "Admin\nRewards\nالعربية\nRefresh\nRewards\n\nWhat travellers can take with their points. Add a reward only after a real partner agreed to it in writing.\n\nCheck a reward code\nCheck\nAlready Used\nQA tea 31879 · QA partner · Valid until 01 Feb, 10:25 · Used 02 Jan, 10:25\nAdd a reward\nREWARD\tPOINTS\tFROM LEVEL\t"
+   },
+   {
+    "expected": "marked as used",
+    "pass": true,
+    "actual": "{\"id\":\"c2fe8288-0e45-4010-a70e-e9541688502b\",\"user_id\":\"267f7570-5eff-439f-84ae-902792a4644c\",\"reward_id\":\"d1a842bb-34cd-4bc9-815c-563c7a87ef1a\",\"code\":\"JS-8DD83F54\",\"cost\":50,\"taken_at\":\"2027-01-02T07:25:45.893Z\",\"until\":\"2027-02-01T07:25:45.893Z\",\"used_at\":\"2027-01-02T07:25:50.462Z\"}"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/admin/AD-02_added.jpg",
+   "qa/evidence/admin/AD-02_points.jpg",
+   "qa/evidence/admin/AD-02_reward.jpg",
+   "qa/evidence/admin/AD-02_ask.jpg",
+   "qa/evidence/admin/AD-02_voucher.jpg",
+   "qa/evidence/admin/AD-02_check.jpg",
+   "check says: Check a reward code\nCheck\nGood To Use\nQA tea 31879 · QA partner · Valid until 01 Feb, 10:25\nMark as used\nAdd a reward\nREWARD\tPOINTS\tFROM LEVEL\tLEFT\tTAKEN\tUSED\t\nQA tea 31879 · شاي للفحص\nQA partner\n\t50\tBronze\t1\t0\t0\t\nChange\nHide",
+   "qa/evidence/admin/AD-02_used.jpg"
+  ],
+  "when": "2027-01-02T07:25:31.822Z",
+  "status": "PASS",
+  "seconds": 21
+ },
+ "AD-04": {
+  "id": "AD-04",
+  "feature": "admin site",
+  "screen": "Settings",
+  "role": "admin",
+  "pre": "Local copy of the server, QA Admin signed in.",
+  "severityIfFail": "high",
+  "title": "Change a rule, it is saved and written in the audit log; a value out of range is refused",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "0 is refused (1 to 720 allowed)",
+    "pass": true,
+    "actual": "48"
+   },
+   {
+    "expected": "72 is saved",
+    "pass": true,
+    "actual": "72"
+   },
+   {
+    "expected": "the audit log shows it",
+    "pass": true,
+    "actual": "Admin\nAudit log\nالعربية\nRefresh\nAudit log\n\nWritten by the server for every change to its tables (latest 200). Trips, app bookings and feedback are not logged yet.\n\nExport CSV\nTIME\tADMIN\tACTION\tTARGET\tDETAILS\n2027-01-02 10:26:46\tQA Admin\tapp_settings.update\tapp_settings/complaint_admin_hours\tvalue: 7"
+   },
+   {
+    "expected": "put back",
+    "pass": true,
+    "actual": "48"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/admin/AD-04_zero.jpg",
+   "qa/evidence/admin/AD-04_audit.jpg"
+  ],
+  "when": "2027-01-02T07:26:40.533Z",
+  "status": "PASS",
+  "seconds": 13
+ },
+ "AD-05": {
+  "id": "AD-05",
+  "feature": "admin site",
+  "screen": "Provider page",
+  "role": "admin, guide",
+  "pre": "Local copy of the server, QA Admin signed in.",
+  "severityIfFail": "high",
+  "title": "Message to a guide arrives in the app",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "in the database",
+    "pass": true,
+    "actual": "Admin\nProviders\nQA Guide\nالعربية\nRefresh\nProviders\nQA Guide\n\nLicensed guide · petra · English, Arabic ·\n\nApproved\nSuspend\nDocuments\nDOCUMENT\tNUMBER\tEXPIRES\t\nBadge shown to tourists\n\nThe server stores "
+   },
+   {
+    "expected": "the guide reads it",
+    "pass": true,
+    "actual": "Back ¶ QA note 17351 | Please check your licence photo. | Sat 2 Jan · 10:26 | New ¶ New booking | 1 seat(s) booked on Ajloun cliffs walk. | Sat 2 Jan · 10:22 | New ¶ New private guide request | Private trip · Ajloun Castle needs your answer. | Sat 2 Jan · 10:19 | New ¶ New private guide request | Pr"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/admin/AD-05_sent.jpg",
+   "qa/evidence/admin/AD-05_guide.jpg"
+  ],
+  "when": "2027-01-02T07:26:53.701Z",
+  "status": "PASS",
+  "seconds": 13
+ },
+ "AD-03": {
+  "id": "AD-03",
+  "feature": "admin site",
+  "screen": "Groups & activities",
+  "role": "guide account as organiser, admin, guest",
+  "pre": "Local copy of the server, QA Admin signed in.",
+  "severityIfFail": "high",
+  "title": "A group registers in the app, the admin approves, it adds an activity, approved, a guest sees it",
+  "steps": [
+   "Organiser: New activity, all fields, Send for review",
+   "Admin: Approve"
+  ],
+  "checks": [
+   {
+    "expected": "the group waits for review",
+    "pass": true,
+    "actual": "{\"id\":\"851c7902-2d47-4040-a303-292bd5756e11\",\"status\":\"pending\",\"name\":\"QA walkers 3322\"}"
+   },
+   {
+    "expected": "approved",
+    "pass": true,
+    "actual": "Admin\nGroups & activities\nالعربية\nRefresh\nGroups & activities\n\nLocal groups that organise hikes, trails, camping and evenings. Check the group first (its page and phone), then every activity it adds.\n"
+   },
+   {
+    "expected": "the organiser can add an activity",
+    "pass": true,
+    "actual": "Back ¶ My group ¶ QW | QA walkers 3322 | Approved ¶ Edit the group ¶ New activity ¶ Travellers looking for an experience | Send your offer and price ¶ Coming up ¶ No activities yet ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   },
+   {
+    "expected": "the activity waits for review",
+    "pass": true,
+    "actual": "{\"id\":\"628f6a0c-2a1a-448b-a39a-2d26f88bba2e\",\"status\":\"pending\"}"
+   },
+   {
+    "expected": "a guest does not get it yet",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "approved, and a guest gets it",
+    "pass": true,
+    "actual": "{\"id\":\"628f6a0c-2a1a-448b-a39a-2d26f88bba2e\",\"status\":\"approved\"}"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/admin/AD-03_form.jpg",
+   "fields: Name of the group, About the group, Phone of the group, Your page (optional), Licence or registration (optional)",
+   "qa/evidence/admin/AD-03_sent.jpg",
+   "qa/evidence/admin/AD-03_approved.jpg",
+   "qa/evidence/admin/AD-03_can.jpg",
+   [
+    true,
+    true,
+    true,
+    true
+   ],
+   "qa/evidence/admin/AD-03_activity.jpg"
+  ],
+  "when": "2027-01-02T07:25:53.321Z",
+  "status": "PASS",
+  "seconds": 47
+ },
+ "AD-06": {
+  "id": "AD-06",
+  "feature": "admin site",
+  "screen": "Provider page",
+  "role": "admin, guest",
+  "pre": "Local copy of the server, QA Admin signed in.",
+  "severityIfFail": "critical",
+  "title": "Suspend a guide: their trips disappear for guests; restore brings them back",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "a guest cannot see the trips",
+    "pass": true,
+    "actual": "1 to 0 {\"approval_status\":\"suspended\"}"
+   },
+   {
+    "expected": "back after Restore",
+    "pass": true,
+    "actual": "1"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/admin/AD-06_ask.jpg",
+   "qa/evidence/admin/AD-06_suspended.jpg",
+   "qa/evidence/admin/AD-06_restored.jpg"
+  ],
+  "when": "2027-01-02T07:27:06.265Z",
+  "status": "PASS",
+  "seconds": 8
+ },
+ "AD-07": {
+  "id": "AD-07",
+  "feature": "admin site",
+  "screen": "All pages",
+  "role": "admin",
+  "pre": "Local copy of the server, QA Admin signed in.",
+  "severityIfFail": "high",
+  "title": "Every admin page opens in Arabic without errors and without English left overs",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "right to left",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "overview opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "verification opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "providers opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "listings opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "bookings opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "disputes opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "reviews opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "activities opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "services opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "experiences opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "rewards opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "impact opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "reports opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "places opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "ai opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "feedback opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "notifications opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "settings opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "audit opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   },
+   {
+    "expected": "admins opens, no sideways scroll",
+    "pass": true,
+    "actual": "width over by 0"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/admin/AD-07_ar_overview.jpg",
+   "qa/evidence/admin/AD-07_ar_verification.jpg",
+   "qa/evidence/admin/AD-07_ar_providers.jpg",
+   "qa/evidence/admin/AD-07_ar_listings.jpg",
+   "qa/evidence/admin/AD-07_ar_bookings.jpg",
+   "qa/evidence/admin/AD-07_ar_disputes.jpg",
+   "qa/evidence/admin/AD-07_ar_reviews.jpg",
+   "qa/evidence/admin/AD-07_ar_activities.jpg",
+   "qa/evidence/admin/AD-07_ar_services.jpg",
+   "qa/evidence/admin/AD-07_ar_experiences.jpg",
+   "qa/evidence/admin/AD-07_ar_rewards.jpg",
+   "qa/evidence/admin/AD-07_ar_impact.jpg",
+   "qa/evidence/admin/AD-07_ar_reports.jpg",
+   "qa/evidence/admin/AD-07_ar_places.jpg",
+   "places English: Amman ; Madaba ; Jerash ; Ajloun ; Karak ; Dana",
+   "qa/evidence/admin/AD-07_ar_ai.jpg",
+   "qa/evidence/admin/AD-07_ar_feedback.jpg",
+   "qa/evidence/admin/AD-07_ar_notifications.jpg",
+   "qa/evidence/admin/AD-07_ar_settings.jpg",
+   "qa/evidence/admin/AD-07_ar_audit.jpg",
+   "qa/evidence/admin/AD-07_ar_admins.jpg"
+  ],
+  "when": "2027-01-02T07:27:14.246Z",
+  "status": "PASS",
+  "seconds": 30
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "role": "guide",
+ "vp": "390x844",
+ "lang": "ar",
+ "theme": "light",
+ "errs": [],
+ "out": [
+  {
+   "name": "today",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "requests",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "listings",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "calendar",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "earnings",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  }
+ ]
+}

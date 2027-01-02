@@ -156,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
       final list = await store.groupTrips();
       if (!mounted) return;
       if (!(list.fromServer || DemoMode.isActive)) {
-        setState(() => _tripsFailed = _trips.isEmpty && store.backendUnavailableReason == 'offline');
+        setState(() => _tripsFailed = _trips.isEmpty && const {'offline', 'timeout', 'auth'}.contains(store.backendUnavailableReason));
         return;
       }
       final open = [for (final t in list.trips) if (t.start.isAfter(store.now()) && t.seatsLeft > 0) t]..sort((a, b) => a.start.compareTo(b.start));
@@ -242,7 +242,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 14),
               ],
               JsSearchBar(
-                hint: context.tr('Search trips, places, people', 'ابحث عن رحلات وأماكن وأشخاص'),
+                hint: context.tr('Search places', 'ابحث عن مكان'),
                 onTap: () => _open(const SearchScreen()),
                 onFilter: () => _open(const ResultsScreen(openFiltersOnStart: true)),
               ),
@@ -617,16 +617,20 @@ class _MiniTrip extends StatelessWidget {
     ].join(' · ');
     return SizedBox(
       width: 200,
-      child: InkWell(
+      // The press effect covers the card only, not the free room under it.
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(JsRadius.xl),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          JsPhoto(t.image ?? JsImages.forPlace(t.destinationEn), height: 120),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          JsPhoto(t.image ?? JsImages.forPlace(t.destinationEn), height: 120, width: 200),
           const SizedBox(height: 8),
           JsLabel(context.tr(t.titleEn, t.titleAr), role: JsText.labelL, maxLines: 2),
           if (line.isNotEmpty) JsLabel(line, role: JsText.bodyS, color: context.js.textSecondary, maxLines: 1),
           JsLabel('${jod(context, t.pricePerSeat)}${t.isSample ? ' · ${context.tr('sample', 'تجريبي')}' : ''}', role: JsText.labelM, maxLines: 1),
         ]),
+        ),
       ),
     );
   }

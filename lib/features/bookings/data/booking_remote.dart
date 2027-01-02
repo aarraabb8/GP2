@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/data/backend.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../booking_config.dart';
 import '../models/booking.dart';
@@ -80,7 +83,7 @@ class SupabaseBookingRemote implements BookingRemote {
   Future<T> _guard<T>(Future<T> Function(SupabaseClient db) op, {bool public = false}) async {
     final db = _client(public: public);
     try {
-      return await op(db);
+      return await op(db).timeout(Backend.timeout);
     } on PostgrestException catch (e) {
       const missing = {'PGRST205', 'PGRST202', '42P01', '42883', 'PGRST106'};
       if (missing.contains(e.code)) throw BookingBackendUnavailable('not_deployed:${e.code}');
@@ -92,6 +95,8 @@ class SupabaseBookingRemote implements BookingRemote {
       rethrow;
     } on AuthException {
       throw const BookingBackendUnavailable('auth');
+    } on TimeoutException {
+      throw const BookingBackendUnavailable('timeout');
     } on Exception catch (e) {
       // SocketException / ClientException / TimeoutException: offline.
       final s = e.toString();
@@ -134,7 +139,7 @@ class SupabaseBookingRemote implements BookingRemote {
             .eq('published', true)
             .eq('review_status', 'approved')
             .gte('starts_at', DateTime.now().toUtc().toIso8601String())
-            .order('starts_at');
+            .order('starts_at', ascending: true);
         return [for (final r in rows) GroupTrip.fromJson(r)];
       });
   }
@@ -188,8 +193,20 @@ class SupabaseBookingRemote implements BookingRemote {
 
   @override
   Future<List<Booking>> myBookings() => _guard((db) async {
-        final rows = await db.from('my_bookings').select().order('starts_at');
-        return [for (final r in rows) Booking.fromJson(r)];
+        final rows = await db.from('my_bookings').select().order('starts_at', ascending: true);
+        // The view has no reason for a declined request, the table does.
+        final declined = [for (final r in rows) if (r['status'] == 'declined' && r['decline_reason'] == null) r['id']];
+        final why = <Object?, Object?>{};
+        if (declined.isNotEmpty) {
+          try {
+            for (final r in await db.from('app_bookings').select('id, decline_reason').inFilter('id', declined)) {
+              why[r['id']] = r['decline_reason'];
+            }
+          } on PostgrestException {
+            // The list is still right without the reason.
+          }
+        }
+        return [for (final r in rows) Booking.fromJson(why[r['id']] == null ? r : {...r, 'decline_reason': why[r['id']]})];
       });
 
   @override
@@ -201,8 +218,25 @@ class SupabaseBookingRemote implements BookingRemote {
   @override
   Future<List<GroupTrip>> myTrips() => _guard((db) async {
         final uid = DemoMode.currentUserId();
-        final rows = await db.from('group_trips_public').select().eq('guide_id', uid!).order('starts_at');
-        return [for (final r in rows) GroupTrip.fromJson(r)];
+        final rows = await db.from('group_trips_public').select().eq('guide_id', uid!).order('starts_at', ascending: true);
+        final trips = [for (final r in rows) GroupTrip.fromJson(r)];
+        // The server's seat count leaves out finished bookings, so a trip that
+        // took place would say that nobody came. Count those trips here.
+        final past = [for (final t in trips) if (t.start.isBefore(DateTime.now())) t.id];
+        if (past.isEmpty) return trips;
+        final done = <String, int>{};
+        try {
+          final came = await db.from('app_bookings').select('trip_id, participants').inFilter('trip_id', past).eq('status', 'completed');
+          for (final b in came) {
+            done['${b['trip_id']}'] = (done['${b['trip_id']}'] ?? 0) + ((b['participants'] as num?) ?? 0).toInt();
+          }
+        } on PostgrestException {
+          return trips;
+        }
+        return [
+          for (final t in trips)
+            (done[t.id] ?? 0) > t.bookedSeats ? t.copyWith(bookedSeats: done[t.id]) : t,
+        ];
       });
 
   @override

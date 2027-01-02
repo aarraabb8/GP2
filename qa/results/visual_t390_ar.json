@@ -1,0 +1,204 @@
+{
+ "role": "tourist",
+ "vp": "390x844",
+ "lang": "ar",
+ "theme": "dark",
+ "errs": [],
+ "out": [
+  {
+   "name": "home",
+   "ok": true,
+   "cut": [
+    "تخييم",
+    "طبيعة",
+    "تجارب ثقافية",
+    "تجارب محلية",
+    "مواقع دينية وتراثية"
+   ],
+   "small": [
+    "الفلاتر 36x36",
+    "مغامرة 27x40",
+    "حجوزاتي 67x36",
+    "عرض الكل 77x36",
+    "عرض 88x32"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "home2",
+   "ok": true,
+   "cut": [
+    "جبل اللويبدة: فن وأدراج وقهوة | 12 د.أ"
+   ],
+   "small": [
+    "عرض 88x32",
+    "عرض الكل 77x36",
+    "سهرة حكايات باللويبدة · Stor 350x34"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "places",
+   "ok": true,
+   "cut": [
+    "البترا | 5 أماكن",
+    "البترا",
+    "وادي رم | مكانان",
+    "وادي رم",
+    "تخييم",
+    "طبيعة",
+    "تجارب ثقافية",
+    "تجارب محلية",
+    "مواقع دينية وتراثية"
+   ],
+   "small": [
+    "الخريطة 63x36"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "trips",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "planner",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "عمّان 77x30",
+    "العقبة 67x30",
+    "التاريخ 84x30",
+    "الطبيعة 75x30",
+    "المشي 70x30",
+    "الأكل 74x30",
+    "الثقافة المحلية 114x22",
+    "الصحراء 77x22",
+    "جواهر خفية 97x22",
+    "البحر 61x30",
+    "التصوير 75x30",
+    "الاسترخاء 83x30"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "planner2",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "مكسرات 80x30",
+    "سمسم 72x30",
+    "غلوتين 69x30",
+    "ألبان 58x30",
+    "بيض 61x30",
+    "قشريات 77x30",
+    "هادئة 62x24",
+    "متوازنة 88x24",
+    "مزدحمة 77x24",
+    "2 س 60x30",
+    "3 س 60x30",
+    "4 س 61x30",
+    "5 س 76x30"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "bookings",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "past",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "أكل من أم ليان · Umm Layan | 350x34"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "stamps",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "account",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "اقتراحاتي 84x32",
+    "دون اتصال والمزامنة | 0 خرائ 350x14"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "account2",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "فاتح 117x32",
+    "داكن 117x32",
+    "النظام 117x32",
+    "تسجيل الخروج 350x6"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "cooks",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "activities",
+   "ok": false,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "request",
+   "ok": false,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "suggest",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "notifications",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  }
+ ]
+}

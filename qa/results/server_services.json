@@ -1,0 +1,533 @@
+{
+ "when": "2027-01-02T05:01:51.569Z",
+ "rows": [
+  {
+   "n": "guest cannot make a group",
+   "pass": true
+  },
+  {
+   "n": "bad link",
+   "pass": true
+  },
+  {
+   "n": "make group",
+   "pass": true
+  },
+  {
+   "n": "group not approved yet",
+   "pass": true
+  },
+  {
+   "n": "user cannot approve",
+   "pass": true
+  },
+  {
+   "n": "reject needs a reason",
+   "pass": true
+  },
+  {
+   "n": "admin approves group",
+   "pass": true
+  },
+  {
+   "n": "past time",
+   "pass": true
+  },
+  {
+   "n": "bad kind",
+   "pass": true
+  },
+  {
+   "n": "add activity",
+   "pass": true
+  },
+  {
+   "n": "not on board before review",
+   "pass": true
+  },
+  {
+   "n": "cannot join before review",
+   "pass": true
+  },
+  {
+   "n": "organiser cannot approve own",
+   "pass": true
+  },
+  {
+   "n": "admin approves",
+   "pass": true
+  },
+  {
+   "n": "guest sees it",
+   "pass": true
+  },
+  {
+   "n": "no phone on board",
+   "pass": true
+  },
+  {
+   "n": "guest cannot join",
+   "pass": true
+  },
+  {
+   "n": "organiser cannot join",
+   "pass": true
+  },
+  {
+   "n": "eleven people",
+   "pass": true
+  },
+  {
+   "n": "join 3",
+   "pass": true
+  },
+  {
+   "n": "full",
+   "pass": true
+  },
+  {
+   "n": "change own to 4",
+   "pass": true
+  },
+  {
+   "n": "back to 3",
+   "pass": true
+  },
+  {
+   "n": "second joins",
+   "pass": true
+  },
+  {
+   "n": "joined sees group phone",
+   "pass": true
+  },
+  {
+   "n": "others cannot see people",
+   "pass": true
+  },
+  {
+   "n": "organiser sees people",
+   "pass": true
+  },
+  {
+   "n": "price up refused",
+   "pass": true
+  },
+  {
+   "n": "capacity below joined",
+   "pass": true
+  },
+  {
+   "n": "attendance before start",
+   "pass": true
+  },
+  {
+   "n": "direct table read is empty/denied",
+   "pass": true
+  },
+  {
+   "n": "table hidden",
+   "pass": true
+  },
+  {
+   "n": "admin reads table",
+   "pass": true
+  },
+  {
+   "n": "leave",
+   "pass": true
+  },
+  {
+   "n": "leave after start",
+   "pass": true
+  },
+  {
+   "n": "other cannot mark",
+   "pass": true
+  },
+  {
+   "n": "mark one who left",
+   "pass": true
+  },
+  {
+   "n": "mark attended",
+   "pass": true
+  },
+  {
+   "n": "+50 activity",
+   "pass": true
+  },
+  {
+   "n": "mark twice",
+   "pass": true
+  },
+  {
+   "n": "counted once",
+   "pass": true
+  },
+  {
+   "n": "report",
+   "pass": true
+  },
+  {
+   "n": "report by stranger",
+   "pass": true
+  },
+  {
+   "n": "second activity",
+   "pass": true
+  },
+  {
+   "n": "ok",
+   "pass": true
+  },
+  {
+   "n": "join",
+   "pass": true
+  },
+  {
+   "n": "stranger cannot cancel",
+   "pass": true
+  },
+  {
+   "n": "cancel",
+   "pass": true
+  },
+  {
+   "n": "joiner told",
+   "pass": true
+  },
+  {
+   "n": "suspend",
+   "pass": true
+  },
+  {
+   "n": "suspended cannot edit back",
+   "pass": true
+  },
+  {
+   "n": "pending cook",
+   "pass": true
+  },
+  {
+   "n": "tourist is no cook",
+   "pass": true
+  },
+  {
+   "n": "open kitchen",
+   "pass": true
+  },
+  {
+   "n": "meat+vegetarian",
+   "pass": true
+  },
+  {
+   "n": "unknown fact",
+   "pass": true
+  },
+  {
+   "n": "dish",
+   "pass": true
+  },
+  {
+   "n": "guest sees cook",
+   "pass": true
+  },
+  {
+   "n": "guest order",
+   "pass": true
+  },
+  {
+   "n": "today is too late",
+   "pass": true
+  },
+  {
+   "n": "own order",
+   "pass": true
+  },
+  {
+   "n": "nothing",
+   "pass": true
+  },
+  {
+   "n": "negative",
+   "pass": true
+  },
+  {
+   "n": "too many",
+   "pass": true
+  },
+  {
+   "n": "order 4",
+   "pass": true
+  },
+  {
+   "n": "over the day limit",
+   "pass": true
+  },
+  {
+   "n": "total from server",
+   "pass": true
+  },
+  {
+   "n": "address hidden until accepted",
+   "pass": true
+  },
+  {
+   "n": "other cannot answer",
+   "pass": true
+  },
+  {
+   "n": "accept",
+   "pass": true
+  },
+  {
+   "n": "address after accepting",
+   "pass": true
+  },
+  {
+   "n": "cancel after accept",
+   "pass": true
+  },
+  {
+   "n": "advance too early",
+   "pass": true
+  },
+  {
+   "n": "day off with order",
+   "pass": true
+  },
+  {
+   "n": "day off",
+   "pass": true
+  },
+  {
+   "n": "order on day off",
+   "pass": true
+  },
+  {
+   "n": "cooked",
+   "pass": true
+  },
+  {
+   "n": "is cooked",
+   "pass": true
+  },
+  {
+   "n": "onWay",
+   "pass": true
+  },
+  {
+   "n": "is onWay",
+   "pass": true
+  },
+  {
+   "n": "delivered",
+   "pass": true
+  },
+  {
+   "n": "is delivered",
+   "pass": true
+  },
+  {
+   "n": "no step left",
+   "pass": true
+  },
+  {
+   "n": "address removed",
+   "pass": true
+  },
+  {
+   "n": "admin cannot read address",
+   "pass": true
+  },
+  {
+   "n": "admin reads orders",
+   "pass": true
+  },
+  {
+   "n": "order",
+   "pass": true
+  },
+  {
+   "n": "answer after 24 h",
+   "pass": true
+  },
+  {
+   "n": "food report",
+   "pass": true
+  },
+  {
+   "n": "cook is no driver",
+   "pass": true
+  },
+  {
+   "n": "kitchen closed when not food",
+   "pass": true
+  },
+  {
+   "n": "nine seats in a saloon",
+   "pass": true
+  },
+  {
+   "n": "shared needs a pickup",
+   "pass": true
+  },
+  {
+   "n": "offer",
+   "pass": true
+  },
+  {
+   "n": "hidden before review",
+   "pass": true
+  },
+  {
+   "n": "own approval",
+   "pass": true
+  },
+  {
+   "n": "approve",
+   "pass": true
+  },
+  {
+   "n": "guest sees offer",
+   "pass": true
+  },
+  {
+   "n": "no pickup",
+   "pass": true
+  },
+  {
+   "n": "five people",
+   "pass": true
+  },
+  {
+   "n": "past day",
+   "pass": true
+  },
+  {
+   "n": "own",
+   "pass": true
+  },
+  {
+   "n": "request",
+   "pass": true
+  },
+  {
+   "n": "twice",
+   "pass": true
+  },
+  {
+   "n": "second person",
+   "pass": true
+  },
+  {
+   "n": "phone hidden before accept",
+   "pass": true
+  },
+  {
+   "n": "driver needed",
+   "pass": true
+  },
+  {
+   "n": "accept",
+   "pass": true
+  },
+  {
+   "n": "overlap",
+   "pass": true
+  },
+  {
+   "n": "full now",
+   "pass": true
+  },
+  {
+   "n": "finish early",
+   "pass": true
+  },
+  {
+   "n": "confirm early",
+   "pass": true
+  },
+  {
+   "n": "finish",
+   "pass": true
+  },
+  {
+   "n": "other cannot confirm",
+   "pass": true
+  },
+  {
+   "n": "confirm",
+   "pass": true
+  },
+  {
+   "n": "+50 ride",
+   "pass": true
+  },
+  {
+   "n": "decline",
+   "pass": true
+  },
+  {
+   "n": "guest points",
+   "pass": true
+  },
+  {
+   "n": "ledger is private",
+   "pass": true
+  },
+  {
+   "n": "tourist cannot add reward",
+   "pass": true
+  },
+  {
+   "n": "reward",
+   "pass": true
+  },
+  {
+   "n": "gold",
+   "pass": true
+  },
+  {
+   "n": "gold needs level",
+   "pass": true
+  },
+  {
+   "n": "no points",
+   "pass": true
+  },
+  {
+   "n": "take",
+   "pass": true
+  },
+  {
+   "n": "balance -60",
+   "pass": true
+  },
+  {
+   "n": "sold out is hidden",
+   "pass": true
+  },
+  {
+   "n": "stock",
+   "pass": true
+  },
+  {
+   "n": "other cannot use",
+   "pass": true
+  },
+  {
+   "n": "use",
+   "pass": true
+  },
+  {
+   "n": "use twice",
+   "pass": true
+  },
+  {
+   "n": "stamps 7x10+3x10+15+80=195",
+   "pass": true
+  }
+ ]
+}

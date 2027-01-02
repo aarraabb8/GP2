@@ -74,7 +74,7 @@ void main() {
       // Guest header: sign-in, no personal greeting.
       expect(find.text('Sign in'), findsOneWidget);
       final fold = size.height - 64;
-      final search = tester.getRect(find.text('Search trips, places, people'));
+      final search = tester.getRect(find.text('Search places'));
       expect(search.bottom, lessThan(fold), reason: 'search must stay in the first viewport');
       expect(tester.getRect(find.text('Trips with locals')).top, lessThan(fold));
       // The test server refuses every call: Home says the trips could not be
@@ -95,7 +95,7 @@ void main() {
   testWidgets('Home renders Arabic copy in RTL', (tester) async {
     await pumpAt(tester, const HomeScreen(), direction: TextDirection.rtl);
     expect(tester.takeException(), isNull);
-    expect(find.text('ابحث عن رحلات وأماكن وأشخاص'), findsOneWidget);
+    expect(find.text('ابحث عن مكان'), findsOneWidget);
     expect(find.text('رحلات مع أهل البلد'), findsOneWidget);
     expect(find.text('الرئيسية'), findsOneWidget);
   });

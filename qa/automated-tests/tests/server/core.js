@@ -1,0 +1,2 @@
+// Runs core.sql (accounts, roles, trips, bookings, reviews, complaints, admin). Rolled back.
+const P=require('./pg'),fs=require('fs');(async()=>{const c=await P.connect();try{await c.query(fs.readFileSync(__dirname+'/core.sql','utf8'))}catch(e){if(!e.message.startsWith('RESULTS'))throw e;P.save('core',JSON.parse(e.message.slice(8)).map(r=>({n:r[0]+' ('+r[1]+')',pass:r[2],got:r[3]})))}await c.query('rollback');await c.end()})().catch(e=>{console.log('CRASH',e.message);process.exit(1)})

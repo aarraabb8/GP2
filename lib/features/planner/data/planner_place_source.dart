@@ -12,7 +12,7 @@ abstract final class PlannerPlaceSource {
   static Future<void> refresh() async {
     if (Backend.publicClient == null) return;
     try {
-      final rows = await Backend.read((db) => db.from('planner_places').select(_columns).eq('is_active', true).order('position'));
+      final rows = await Backend.read((db) => db.from('planner_places').select(_columns).eq('is_active', true).order('position', ascending: true));
       PlannerCatalog.useLive([for (final r in rows) ?read(r)]);
     } on BackendFailure {
       // Offline, or the table is not on this server yet.

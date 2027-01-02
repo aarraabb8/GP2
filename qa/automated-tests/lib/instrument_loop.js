@@ -1,0 +1,8 @@
+// Repeats instrument + analyze until the instrumented copy has no error.
+// usage: node instrument_loop.js <work dir with src/ and app/>
+const {execSync,spawnSync}=require('child_process'),fs=require('fs'),path=require('path');process.chdir(process.argv[2]);const ex=fs.existsSync('exclude.json')?JSON.parse(fs.readFileSync('exclude.json')):{};
+for(let i=0;i<9;i++){fs.writeFileSync('exclude.json',JSON.stringify(ex));console.log(execSync('node "'+path.join(__dirname,'instrument.js')+'" src/lib app/lib map.json exclude.json').toString().trim());
+ const r=spawnSync('dart analyze lib',{cwd:'app',shell:true,encoding:'utf8',maxBuffer:1e8}).stdout;const er=[...r.matchAll(/^ +error - (.+?\.dart):(\d+):(\d+) - (.*)$/gm)];console.log('round',i,'errors',er.length);if(!er.length)process.exit(0);
+ const map=JSON.parse(fs.readFileSync('map.json'));const done=new Set();for(const e of er){const f=e[1].replace(/\\/g,'/').replace(/^lib\//,''),src=fs.readFileSync('app/lib/'+f,'utf8').split('\n'),L=+e[2];let hit;for(let k=L;k>Math.max(0,L-40)&&!hit;k--){const upto=k===L?src[k-1].slice(0,+e[3]+30):src[k-1];const ids=[...upto.matchAll(/qa(?:Shown|Run|Hit|Void|VoidN|One|OneN|Fut)\('([^']+)'/g)];if(ids.length)hit=ids.pop()[1]}
+  if(!hit){const m=map.screens.find(x=>x.file===f);console.log('no id',e[0].trim().slice(0,200));continue}if(done.has(hit))continue;done.add(hit);const t=map.controls.find(x=>x.id===hit);ex[hit]=t&&t.tear?(ex[hit]||0)+1:(ex[hit]>=5?6:5)}}
+process.exit(1);

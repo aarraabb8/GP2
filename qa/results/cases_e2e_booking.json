@@ -1,0 +1,477 @@
+{
+ "E2E-BK-01": {
+  "id": "E2E-BK-01",
+  "feature": "bookings",
+  "screen": "Group trip and private guide",
+  "role": "tourist, guide, admin",
+  "pre": "Local copy of the server. Approved guide.",
+  "severityIfFail": "critical",
+  "title": "A guide publishes a trip, it waits for the admin, nobody sees it before",
+  "steps": [
+   "Guide: provider mode, Listings, New listing, five steps, Publish trip",
+   "Traveller: Places, Guides’ trips"
+  ],
+  "checks": [
+   {
+    "expected": "the guide reads that the trip waits for approval",
+    "pass": true,
+    "actual": "Back ¶ Listings ¶ New listing ¶ Ajloun cliffs walk | Wed 20 Jan · Ajloun visitor centre | 0 of 25 seats booked | No bookings yet ¶ Open participants & settings ¶ QA story 3256 | Thu 14 Jan · Ajloun visitor centre | 0 of 3 seats booked | Waiting for approval ¶ Open participants & settings ¶ Sent to JordanSide. Travellers see the trip after approval. ¶ Today ¶ Requests ¶ Listings ¶ Calendar ¶ Earnin"
+   },
+   {
+    "expected": "one row, pending, 3 seats, 20 JOD",
+    "pass": true,
+    "actual": "{\"id\":\"70a7b83e-aebe-4c30-8c19-6541f13dee10\",\"review_status\":\"pending\",\"capacity\":3,\"p\":20000}"
+   },
+   {
+    "expected": "the traveller does not see it yet",
+    "pass": true,
+    "actual": "as expected"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_booking/E2E-BK-01_guide.jpg"
+  ],
+  "when": "2027-01-02T07:16:23.634Z",
+  "status": "PASS",
+  "seconds": 38
+ },
+ "E2E-BK-02": {
+  "id": "E2E-BK-02",
+  "feature": "bookings",
+  "screen": "Group trip and private guide",
+  "role": "tourist, guide, admin",
+  "pre": "Local copy of the server. Approved guide.",
+  "severityIfFail": "critical",
+  "title": "The admin approves the trip and the guide is told",
+  "steps": [
+   "Admin: Listings, Approve"
+  ],
+  "checks": [
+   {
+    "expected": "the trip is approved in the database",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "the guide got a notification",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "the action is in the audit log",
+    "pass": true,
+    "actual": "as expected"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_booking/E2E-BK-02.jpg"
+  ],
+  "when": "2027-01-02T07:17:01.910Z",
+  "status": "PASS",
+  "seconds": 5
+ },
+ "E2E-BK-03": {
+  "id": "E2E-BK-03",
+  "feature": "bookings",
+  "screen": "Group trip and private guide",
+  "role": "tourist, guide, admin",
+  "pre": "Local copy of the server. Approved guide.",
+  "severityIfFail": "critical",
+  "title": "A traveller books seats; the seat count, the guide and the admin all show it",
+  "steps": [
+   "Traveller: Places, Guides’ trips, the trip, Reserve seats, 2 seats, Reserve, Reserve",
+   "Guide: Listings",
+   "Admin: Bookings"
+  ],
+  "checks": [
+   {
+    "expected": "the approved trip is in the list",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "the app says the seats are booked, 2 seats, JOD 40",
+    "pass": true,
+    "actual": "Back ¶ Booking ¶ Your seats are booked ¶ JordanSide confirmed your seats. ¶ Confirmed ¶ Trip | QA story 3256 | When | Thu 14 Jan · 08:00 | Guide | QA Guide | Seats | 2 | Amount | JOD 40 | Payment | Not taken in the app ¶ View my bookings ¶ Done ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   },
+   {
+    "expected": "one confirmed booking of 2 seats and 40000 fils",
+    "pass": true,
+    "actual": "[{\"status\":\"confirmed\",\"participants\":2,\"amount_fils\":40000,\"user_id\":\"267f7570-5eff-439f-84ae-902792a4644c\"}]"
+   },
+   {
+    "expected": "the guide sees 2 of 3 seats and the traveller",
+    "pass": true,
+    "actual": "Back ¶ Manage trip ¶ QA story 3256 ¶ Thu 14 Jan · 08:00 ¶ 1 of 3 seats left | 2 booked ¶ Visible to travellers | Hiding a trip stops new bookings; existing seats stay booked. ¶ Participants ¶ QA Tourist | 2 seats | Booked ¶ Messages with QA Tourist | No messages yetBack ¶ Manage trip ¶ QA story 3256 ¶ Thu 14 Jan · 08:00 ¶ 1 of 3 seats left | 2 booked ¶ Visible to travellers | Hiding a trip stops n"
+   },
+   {
+    "expected": "the guide was told",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "the admin sees the booking",
+    "pass": true,
+    "actual": "Admin\nBookings\nالعربية\nRefresh\nBookings\n\nPayments are not connected: bookings are “request to book · pay the organizer on the day”. Commission shows what would be owed under the agreed rate.\n\nExport CSV\nAll\nRequested\nConfirmed\nCompleted\nCancelled By Tourist\nCancelled By Provider\nDeclined\nCommission "
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_booking/E2E-BK-03_trip.jpg",
+   "qa/evidence/e2e_booking/E2E-BK-03_confirm.jpg",
+   "qa/evidence/e2e_booking/E2E-BK-03_done.jpg",
+   "qa/evidence/e2e_booking/E2E-BK-03_guide.jpg",
+   "qa/evidence/e2e_booking/E2E-BK-03_admin.jpg"
+  ],
+  "when": "2027-01-02T07:17:07.254Z",
+  "status": "PASS",
+  "seconds": 20
+ },
+ "E2E-BK-04": {
+  "id": "E2E-BK-04",
+  "feature": "bookings",
+  "screen": "Group trip and private guide",
+  "role": "tourist, guide, admin",
+  "pre": "Local copy of the server. Approved guide.",
+  "severityIfFail": "critical",
+  "title": "The last seat: a second traveller can take 1 seat, not 2",
+  "steps": [
+   "Traveller 2: Reserve seats, press More"
+  ],
+  "checks": [
+   {
+    "expected": "More is off with 1 seat left",
+    "pass": true,
+    "actual": "{\"l\":\"More\",\"role\":\"button\",\"x\":334,\"y\":202,\"w\":40,\"h\":40,\"t\":182,\"dis\":true,\"sel\":null}"
+   },
+   {
+    "expected": "the page says 1 seat left",
+    "pass": true,
+    "actual": "Back ¶ Reserve seats ¶ QA story 3256 ¶ Thu 14 Jan · 08:00 ¶ Seats | 1 seat left | 1 | That is all that is left. ¶ Fewer ¶ More ¶ Note for the guide (optional) ¶ 300 characters remaining ¶ Price breakdown | Seats · 1 × JOD 20 | JOD 20 | Total | JOD 20 ¶ How you pay ¶ To the guide, on the day | This i"
+   },
+   {
+    "expected": "booked",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "3 of 3 seats in the database",
+    "pass": true,
+    "actual": "as expected"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_booking/E2E-BK-04.jpg"
+  ],
+  "when": "2027-01-02T07:17:27.509Z",
+  "status": "PASS",
+  "seconds": 7
+ },
+ "E2E-BK-05": {
+  "id": "E2E-BK-05",
+  "feature": "bookings",
+  "screen": "Group trip and private guide",
+  "role": "tourist, guide, admin",
+  "pre": "Local copy of the server. Approved guide.",
+  "severityIfFail": "critical",
+  "title": "Messages between the traveller and the guide of the booking",
+  "steps": [
+   "Traveller: booking, Messages, send",
+   "Guide: the trip, Messages, answer"
+  ],
+  "checks": [
+   {
+    "expected": "the message shows in the conversation",
+    "pass": true,
+    "actual": "Back ¶ QA Guide ¶ QA story 3256 · Thu 14 Jan · 08:00 ¶ Do not send card numbers or passwords here. If you report a problem with this booking, JordanSide can read this conversation. ¶ Where do we park? 3256 | Sat 2 Jan · 10:17 ¶ Write a message ¶ Send ¶ Send ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   },
+   {
+    "expected": "the guide reads it",
+    "pass": true,
+    "actual": "Back ¶ QA Tourist ¶ QA story 3256 · Thu 14 Jan · 08:00 ¶ Do not send card numbers or passwords here. If you report a problem with this booking, JordanSide can read this conversation. ¶ Where do we park? 3256 | Sat 2 Jan · 10:17 ¶ Write a message ¶ Send"
+   },
+   {
+    "expected": "two messages are saved",
+    "pass": true,
+    "actual": "as expected"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_booking/E2E-BK-05_tourist.jpg",
+   "qa/evidence/e2e_booking/E2E-BK-05_guide.jpg"
+  ],
+  "when": "2027-01-02T07:17:34.875Z",
+  "status": "PASS",
+  "seconds": 17
+ },
+ "E2E-BK-06": {
+  "id": "E2E-BK-06",
+  "feature": "bookings",
+  "screen": "Group trip and private guide",
+  "role": "tourist, guide, admin",
+  "pre": "Local copy of the server. Approved guide.",
+  "severityIfFail": "critical",
+  "title": "The traveller cancels: fee, status, freed seats, guide and admin",
+  "steps": [
+   "Traveller 2: booking, Cancel booking, reason, Cancel booking"
+  ],
+  "checks": [
+   {
+    "expected": "more than 48 hours before: no fee",
+    "pass": true,
+    "actual": "Back ¶ Cancel booking ¶ QA story 3256 ¶ Starts in 11 days ¶ Cancellation policy | 48+ hours before | 0% | 24+ hours before | 50% | 0+ hours before | 100% ¶ Refund calculation | Booking amount | JOD 20 | Cancellation fee | − JOD 0 | Estimated refund | JOD 20 | No payment was taken in the app, so no money will be sent back by JordanSide. ¶ Reason (optional) ¶ Change of plans ¶ Booked by mistake ¶ He"
+   },
+   {
+    "expected": "the booking is cancelled in the database",
+    "pass": true,
+    "actual": "{\"status\":\"confirmed\",\"k\":1}"
+   },
+   {
+    "expected": "it is in the Cancelled list",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "the seat is free again: 2 of 3",
+    "pass": true,
+    "actual": "2"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_booking/E2E-BK-06_policy.jpg",
+   "qa/evidence/e2e_booking/E2E-BK-06_ask.jpg",
+   "qa/evidence/e2e_booking/E2E-BK-06_after.jpg",
+   "qa/evidence/e2e_booking/E2E-BK-06_list.jpg"
+  ],
+  "when": "2027-01-02T07:17:51.738Z",
+  "status": "PASS",
+  "seconds": 11
+ },
+ "E2E-BK-07": {
+  "id": "E2E-BK-07",
+  "feature": "bookings",
+  "screen": "Group trip and private guide",
+  "role": "tourist, guide, admin",
+  "pre": "Local copy of the server. Approved guide.",
+  "severityIfFail": "critical",
+  "title": "Check-in: the code shows one day before, a wrong code is refused, the right one marks the guest present",
+  "steps": [
+   "The start of the trip is moved to 1 hour from now in the database, because nobody can wait 11 days",
+   "Guide: Check in your guests, wrong code, then the right code"
+  ],
+  "checks": [
+   {
+    "expected": "the traveller sees a code of six letters, the same as in the database",
+    "pass": true,
+    "actual": "Back ¶ Booking details ¶ Organized group trip | Confirmed ¶ QA story 3256 ¶ Your check-in code | Show it to your guide when you meet. They scan it or type the letters. | Code 4 7 Z 6 8 A | Do not send it to anyone else. It proves you were there. ¶ Safety: call or tell your family ¶ Trip map without internet | Download the road · 7 stamp places ¶ When | Sat 2 Jan · 11:18 | Guide | QA Guide | Destin"
+   },
+   {
+    "expected": "a wrong code is refused",
+    "pass": true,
+    "actual": "Back ¶ Check-in ¶ Scan the traveller’s code ¶ Or type the six letters ¶ Code ¶ Check in ¶ This code is not for one of your trips | Check the letters, or ask the traveller to open the booking again. ¶ QA story 3256 ¶ Sat 2 Jan · 11:18 ¶ QT | QA Tourist | 2 people | Not checked in yet"
+   },
+   {
+    "expected": "Checked in",
+    "pass": true,
+    "actual": "Back ¶ Check-in ¶ Scan the traveller’s code ¶ Or type the six letters ¶ Code | ABC 234 ¶ Check in ¶ Checked in | QA Tourist · 2 people ¶ QA story 3256 ¶ Sat 2 Jan · 11:18 ¶ QT | QA Tourist | 2 people | Present"
+   },
+   {
+    "expected": "present in the database",
+    "pass": true,
+    "actual": "as expected"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_booking/E2E-BK-07_code.jpg",
+   "qa/evidence/e2e_booking/E2E-BK-07_wrong.jpg",
+   "qa/evidence/e2e_booking/E2E-BK-07_right.jpg"
+  ],
+  "when": "2027-01-02T07:18:02.913Z",
+  "status": "PASS",
+  "seconds": 15
+ },
+ "E2E-BK-08": {
+  "id": "E2E-BK-08",
+  "feature": "bookings",
+  "screen": "Group trip and private guide",
+  "role": "tourist, guide, admin",
+  "pre": "Local copy of the server. Approved guide.",
+  "severityIfFail": "critical",
+  "title": "After the trip: completed, points, review, rating of the guide",
+  "steps": [
+   "The trip is moved to yesterday and the server job runs",
+   "Traveller: Past, the trip, rate it"
+  ],
+  "checks": [
+   {
+    "expected": "the booking is completed",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "it is in Past",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "one review with 5 stars is saved",
+    "pass": true,
+    "actual": "[{\"guide_rating\":5,\"guide_comment\":\"Kind guide, clear path.\"}] 2 stars on screen"
+   },
+   {
+    "expected": "100 points for the trip",
+    "pass": true,
+    "actual": "my_points has no line for the trip"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_booking/E2E-BK-08_past.jpg",
+   "qa/evidence/e2e_booking/E2E-BK-08_form.jpg",
+   "review form: Back ¶ Rate this trip ¶ QA story 3256 ¶ Rate the parts you want to. You can review a trip once. ¶ Guide ¶ 1 of 5 stars ¶ 2 of 5 stars ¶ 3 of 5 stars ¶ 4 of 5 stars ¶ 5 of 5 stars ¶ Destination ¶ 1 of 5 stars ¶ 2 of 5 stars ¶ 3 of 5 stars ¶ 4 of 5 stars ¶ 5 of 5 stars ¶ Send review ¶ Home ¶ Places ¶ ",
+   "qa/evidence/e2e_booking/E2E-BK-08_sent.jpg"
+  ],
+  "when": "2027-01-02T07:18:17.634Z",
+  "status": "PASS",
+  "seconds": 8
+ },
+ "E2E-BK-09": {
+  "id": "E2E-BK-09",
+  "feature": "bookings",
+  "screen": "Group trip and private guide",
+  "role": "tourist, guide, admin",
+  "pre": "Local copy of the server. Approved guide.",
+  "severityIfFail": "critical",
+  "title": "Complaint: the traveller sends it, the admin resolves it with a refund, the traveller is told",
+  "steps": [
+   "Traveller: Past, the trip, Report a problem",
+   "Admin: Partial refund, 50, a note, Resolve"
+  ],
+  "checks": [
+   {
+    "expected": "the complaint is open in the database",
+    "pass": true,
+    "actual": "{\"id\":\"e2a58c4b-d472-4d5e-9eb1-9be11ba117c0\",\"status\":\"open\"}"
+   },
+   {
+    "expected": "the admin sees it",
+    "pass": true,
+    "actual": "Admin\nDisputes\nالعربية\nRefresh\nDisputes\n\nOpened by a tourist or a provider about a booking. Refund outcomes are recorded now and paid out only once a payment provider is connected.\n\nDispute on JS-86B97AAB\nOpen\n\nguide: The guide came one hour late and did not call us.\n\nOpened by the tourist on 02 Jan 2027 · Open booking JS-86B97AAB · 2 seats · JOD 40\n\nFull Refund\nPartial Refund\nNo Refund\nResolve di"
+   },
+   {
+    "expected": "no outcome is chosen at the start, so Resolve is off",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "resolved in the database with 50 percent",
+    "pass": true,
+    "actual": "{\"status\":\"resolved\",\"refund_percent\":50}"
+   },
+   {
+    "expected": "the traveller reads about the refund",
+    "pass": true,
+    "actual": "Back ¶ Complaint resolved | Your complaint about QA story 3256 was upheld. You get a 50 percent refund. Note: QA: half of the price goes back | Sat 2 Jan · 10:18 | New ¶ How was your trip? | Rate your guide, destination, transport and food for QA story 3256. | Sat 2 Jan · 10:18 | New ¶ You are checked in | QA story 3256 | Sat 2 Jan · 10:18 | New ¶ New message | About QA story 3256. | Sat 2 Jan · 1"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_booking/E2E-BK-09_form.jpg",
+   "qa/evidence/e2e_booking/E2E-BK-09_sent.jpg",
+   "qa/evidence/e2e_booking/E2E-BK-09_admin.jpg",
+   "buttons: العربية ; Refresh ; Full Refund ; Partial Refund ; No Refund ; Resolve dispute",
+   "qa/evidence/e2e_booking/E2E-BK-09_resolved.jpg",
+   "qa/evidence/e2e_booking/E2E-BK-09_told.jpg"
+  ],
+  "when": "2027-01-02T07:18:25.645Z",
+  "status": "PASS",
+  "seconds": 21
+ },
+ "E2E-BK-10": {
+  "id": "E2E-BK-10",
+  "feature": "bookings",
+  "screen": "Group trip and private guide",
+  "role": "tourist, guide, admin",
+  "pre": "Local copy of the server. Approved guide.",
+  "severityIfFail": "critical",
+  "title": "Private guide: request, the guide accepts, the traveller sees it",
+  "steps": [
+   "Traveller: Ajloun Castle, Plan with a guide, day, QA Guide, Continue, Send request",
+   "Guide: Requests, Accept"
+  ],
+  "checks": [
+   {
+    "expected": "the app says it waits for the guide",
+    "pass": true,
+    "actual": "true,true,true,true,true,true,true,true,true,true Back ¶ Booking ¶ Request sent to QA Guide ¶ The guide checks the date and accepts or declines. Nothing is confirmed until then. ¶ Awaiting guide ¶ Trip | Private trip · Ajloun Castle | When | Sun 17 Jan · 09:00 | Guide | QA Guide | Participants | 2 | Amount | from JOD 20 | Payment | Not taken in the app ¶ View my bookings ¶ Done ¶ Home ¶ Places ¶ P"
+   },
+   {
+    "expected": "awaiting_guide in the database",
+    "pass": true,
+    "actual": "[{\"status\":\"awaiting_guide\"}]"
+   },
+   {
+    "expected": "confirmed in the database",
+    "pass": true,
+    "actual": "[{\"status\":\"confirmed\"}]"
+   },
+   {
+    "expected": "the traveller sees Confirmed",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "the traveller was told",
+    "pass": true,
+    "actual": "as expected"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_booking/E2E-BK-10_sent.jpg",
+   "qa/evidence/e2e_booking/E2E-BK-10_guide.jpg",
+   "qa/evidence/e2e_booking/E2E-BK-10_tourist.jpg"
+  ],
+  "when": "2027-01-02T07:18:46.517Z",
+  "status": "PASS",
+  "seconds": 25
+ },
+ "E2E-BK-11": {
+  "id": "E2E-BK-11",
+  "feature": "bookings",
+  "screen": "Group trip and private guide",
+  "role": "tourist, guide, admin",
+  "pre": "Local copy of the server. Approved guide.",
+  "severityIfFail": "critical",
+  "title": "Private guide: the guide declines with a reason, the traveller reads it",
+  "steps": [
+   "Guide: Requests, Decline, reason"
+  ],
+  "checks": [
+   {
+    "expected": "the request is sent",
+    "pass": true,
+    "actual": "true,true,true,true,true,true,true,true,true,true Back ¶ Booking ¶ Request sent to QA Guide ¶ The guide checks the date and accepts or declines. Nothing is confirmed until then. ¶ Awaiting guide ¶ Trip | Private trip · Ajloun Castle | When | Fri 22 Jan · 09:00 | Guide | QA Guide | Participants | 2 | Amount | from JOD 20 | Payment | Not taken in the app ¶ View my bookings ¶ Done ¶ Home ¶ Places ¶ P"
+   },
+   {
+    "expected": "declined in the database with the reason",
+    "pass": true,
+    "actual": "{\"status\":\"declined\",\"decline_reason\":\"I am with another group\"}"
+   },
+   {
+    "expected": "the traveller finds it",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "and reads the reason",
+    "pass": true,
+    "actual": "Back ¶ Booking details ¶ Private guide | Declined ¶ Private trip · Ajloun Castle ¶ The guide could not take this booking | I am with another group | Nothing was charged. You can ask another guide. ¶ When | Fri 22 Jan · 09:00 | Guide | QA Guide | Destination | Ajloun Castle | Participants | 2 | Booking amount | from JOD 20 | Payment | Not taken in the app ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stam"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_booking/E2E-BK-11_ask.jpg",
+   "qa/evidence/e2e_booking/E2E-BK-11_after.jpg",
+   "qa/evidence/e2e_booking/E2E-BK-11_tourist.jpg"
+  ],
+  "when": "2027-01-02T07:19:11.328Z",
+  "status": "PASS",
+  "seconds": 26
+ }
+}

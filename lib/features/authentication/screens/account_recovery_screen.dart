@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/widgets/js_back_button.dart';
+import '../../../core/widgets/v5_kit.dart';
 import '../../../core/widgets/js_components.dart';
 import '../auth_messages.dart';
+import '../code_boxes.dart';
 import '../../../core/theme/js_palette.dart';
 
 // JordanSide A2 — Account Recovery (8 Figma states).
@@ -40,8 +41,8 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
-  final _code = List.generate(6, (_) => TextEditingController());
-  final _focus = List.generate(6, (_) => FocusNode());
+  final _code = TextEditingController();
+  final _focus = FocusNode();
   _RecoveryStep _step = _RecoveryStep.email;
   int _attempts = 0;
   bool _busy = false;
@@ -68,12 +69,8 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
     _email.dispose();
     _password.dispose();
     _confirm.dispose();
-    for (final controller in _code) {
-      controller.dispose();
-    }
-    for (final node in _focus) {
-      node.dispose();
-    }
+    _code.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -100,7 +97,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ).showSnackBar(SnackBar(behavior: SnackBarBehavior.floating, margin: jsAboveButton, content: Text(message)));
   }
 
   Future<void> _sendCode({bool resend = false}) async {
@@ -119,9 +116,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
     try {
       await Supabase.instance.client.auth.resetPasswordForEmail(value);
       if (!mounted) return;
-      for (final controller in _code) {
-        controller.clear();
-      }
+      _code.clear();
       _attempts = 0;
       _verified = false;
       _resendAvailableAt = DateTime.now().add(const Duration(seconds: 60));
@@ -142,7 +137,7 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
 
   Future<void> _verify() async {
     if (_busy || _attempts >= 3) return;
-    final value = _code.map((e) => e.text).join();
+    final value = _code.text;
     if (value.length != 6) {
       _message(context.tr('Enter the 6-digit code', 'أدخل الرمز المكوّن من 6 أرقام'));
       return;
@@ -515,50 +510,17 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
     }
   }
 
-  Widget _otp(bool wrong) => Row(
-    children: List.generate(6, (index) {
-      return Expanded(
-        child: Padding(
-          padding: EdgeInsets.only(right: index == 5 ? 0 : 8),
-          child: SizedBox(
-            height: 56,
-            child: TextField(
-              controller: _code[index],
-              focusNode: _focus[index],
-              keyboardType: TextInputType.number,
-              textAlign: TextAlign.center,
-              maxLength: 1,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              style: TextStyle(
-                color: _ink,
-                fontWeight: FontWeight.bold,
-                fontSize: 19,
-              ),
-              decoration: InputDecoration(
-                counterText: '',
-                contentPadding: EdgeInsets.zero,
-                filled: true,
-                fillColor: wrong ? _redBg : JsPalette.surface,
-                enabledBorder: _otpBorder(wrong ? _red : _line),
-                focusedBorder: _otpBorder(_ink),
-              ),
-              onChanged: (value) {
-                if (value.isNotEmpty && index < 5) {
-                  _focus[index + 1].requestFocus();
-                } else if (value.isEmpty && index > 0) {
-                  _focus[index - 1].requestFocus();
-                }
-              },
-            ),
-          ),
-        ),
-      );
-    }),
-  );
-
-  OutlineInputBorder _otpBorder(Color color) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(10),
-    borderSide: BorderSide(color: color),
+  Widget _otp(bool wrong) => CodeBoxes(
+    controller: _code,
+    focusNode: _focus,
+    label: context.tr('Code from the email, 6 digits', 'الرمز من بريدك الإلكتروني، 6 أرقام'),
+    height: 56,
+    gap: 8,
+    radius: 10,
+    style: TextStyle(color: _ink, fontWeight: FontWeight.bold, fontSize: 19),
+    fill: wrong ? _redBg : JsPalette.surface,
+    line: wrong ? _red : _line,
+    activeLine: _ink,
   );
 
   Widget _input(
@@ -731,6 +693,6 @@ class _AccountRecoveryScreenState extends State<AccountRecoveryScreen> {
   void _demoMessage(String message) {
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ).showSnackBar(SnackBar(behavior: SnackBarBehavior.floating, margin: jsAboveButton, content: Text(message)));
   }
 }

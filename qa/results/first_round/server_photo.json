@@ -1,0 +1,317 @@
+{
+ "when": "2027-01-02T03:53:22.177Z",
+ "rows": [
+  {
+   "n": "21 points",
+   "pass": true
+  },
+  {
+   "n": "guest reads points",
+   "pass": true
+  },
+  {
+   "n": "rainbow-street-walk refuses 330 m away",
+   "pass": true
+  },
+  {
+   "n": "rainbow-street-walk accepts 55 m away",
+   "pass": true
+  },
+  {
+   "n": "rainbow-street-walk gives its stamp",
+   "pass": true
+  },
+  {
+   "n": "jerash-oval-plaza refuses 330 m away",
+   "pass": true
+  },
+  {
+   "n": "jerash-oval-plaza accepts 55 m away",
+   "pass": true
+  },
+  {
+   "n": "jerash-oval-plaza gives its stamp",
+   "pass": true
+  },
+  {
+   "n": "jerash-hadrians-arch refuses 330 m away",
+   "pass": true
+  },
+  {
+   "n": "jerash-hadrians-arch accepts 55 m away",
+   "pass": true
+  },
+  {
+   "n": "jerash-hadrians-arch gives its stamp",
+   "pass": true
+  },
+  {
+   "n": "aqaba-reef-shore refuses 330 m away",
+   "pass": true
+  },
+  {
+   "n": "aqaba-reef-shore accepts 55 m away",
+   "pass": true
+  },
+  {
+   "n": "aqaba-reef-shore gives its stamp",
+   "pass": true
+  },
+  {
+   "n": "aqaba-gulf-beach refuses 330 m away",
+   "pass": true
+  },
+  {
+   "n": "aqaba-gulf-beach accepts 55 m away",
+   "pass": true
+  },
+  {
+   "n": "aqaba-gulf-beach gives its stamp",
+   "pass": true
+  },
+  {
+   "n": "dead-sea-amman-beach refuses 330 m away",
+   "pass": true
+  },
+  {
+   "n": "dead-sea-amman-beach accepts 55 m away",
+   "pass": true
+  },
+  {
+   "n": "dead-sea-amman-beach gives its stamp",
+   "pass": true
+  },
+  {
+   "n": "dana-village-view refuses 330 m away",
+   "pass": true
+  },
+  {
+   "n": "dana-village-view accepts 55 m away",
+   "pass": true
+  },
+  {
+   "n": "dana-village-view gives its stamp",
+   "pass": true
+  },
+  {
+   "n": "qusayr-amra-domes refuses 330 m away",
+   "pass": true
+  },
+  {
+   "n": "qusayr-amra-domes accepts 55 m away",
+   "pass": true
+  },
+  {
+   "n": "qusayr-amra-domes gives its stamp",
+   "pass": true
+  },
+  {
+   "n": "salt-old-houses refuses 330 m away",
+   "pass": true
+  },
+  {
+   "n": "salt-old-houses accepts 55 m away",
+   "pass": true
+  },
+  {
+   "n": "salt-old-houses gives its stamp",
+   "pass": true
+  },
+  {
+   "n": "amman-citadel location far",
+   "pass": true
+  },
+  {
+   "n": "amman-citadel location here",
+   "pass": true
+  },
+  {
+   "n": "roman-theatre location far",
+   "pass": true
+  },
+  {
+   "n": "roman-theatre location here",
+   "pass": true
+  },
+  {
+   "n": "rainbow-street location far",
+   "pass": true
+  },
+  {
+   "n": "rainbow-street location here",
+   "pass": true
+  },
+  {
+   "n": "ajloun-castle location far",
+   "pass": true
+  },
+  {
+   "n": "ajloun-castle location here",
+   "pass": true
+  },
+  {
+   "n": "ajloun-forest location far",
+   "pass": true
+  },
+  {
+   "n": "ajloun-forest location here",
+   "pass": true
+  },
+  {
+   "n": "oval-plaza location far",
+   "pass": true
+  },
+  {
+   "n": "oval-plaza location here",
+   "pass": true
+  },
+  {
+   "n": "hadrians-arch location far",
+   "pass": true
+  },
+  {
+   "n": "hadrians-arch location here",
+   "pass": true
+  },
+  {
+   "n": "treasury location far",
+   "pass": true
+  },
+  {
+   "n": "treasury location here",
+   "pass": true
+  },
+  {
+   "n": "monastery location far",
+   "pass": true
+  },
+  {
+   "n": "monastery location here",
+   "pass": true
+  },
+  {
+   "n": "petra-siq location far",
+   "pass": true
+  },
+  {
+   "n": "petra-siq location here",
+   "pass": true
+  },
+  {
+   "n": "rum-camp location far",
+   "pass": true
+  },
+  {
+   "n": "rum-camp location here",
+   "pass": true
+  },
+  {
+   "n": "um-fruth location far",
+   "pass": true
+  },
+  {
+   "n": "um-fruth location here",
+   "pass": true
+  },
+  {
+   "n": "aqaba-reef location far",
+   "pass": true
+  },
+  {
+   "n": "aqaba-reef location here",
+   "pass": true
+  },
+  {
+   "n": "aqaba-gulf location far",
+   "pass": true
+  },
+  {
+   "n": "aqaba-gulf location here",
+   "pass": true
+  },
+  {
+   "n": "deadsea-shore location far",
+   "pass": true
+  },
+  {
+   "n": "deadsea-shore location here",
+   "pass": true
+  },
+  {
+   "n": "mujib-siq location far",
+   "pass": true
+  },
+  {
+   "n": "mujib-siq location here",
+   "pass": true
+  },
+  {
+   "n": "dana-village location far",
+   "pass": true
+  },
+  {
+   "n": "dana-village location here",
+   "pass": true
+  },
+  {
+   "n": "qusayr-amra location far",
+   "pass": true
+  },
+  {
+   "n": "qusayr-amra location here",
+   "pass": true
+  },
+  {
+   "n": "salt-old-town location far",
+   "pass": true
+  },
+  {
+   "n": "salt-old-town location here",
+   "pass": true
+  },
+  {
+   "n": "royal-tombs location far",
+   "pass": true
+  },
+  {
+   "n": "royal-tombs location here",
+   "pass": true
+  },
+  {
+   "n": "high-place location far",
+   "pass": true
+  },
+  {
+   "n": "high-place location here",
+   "pass": true
+  },
+  {
+   "n": "handle_new_user closed null",
+   "pass": true
+  },
+  {
+   "n": "handle_new_user closed tourist",
+   "pass": true
+  },
+  {
+   "n": "sync_listing_price closed null",
+   "pass": true
+  },
+  {
+   "n": "sync_listing_price closed tourist",
+   "pass": true
+  },
+  {
+   "n": "handle_user_confirmed closed null",
+   "pass": true
+  },
+  {
+   "n": "handle_user_confirmed closed tourist",
+   "pass": true
+  },
+  {
+   "n": "guest reads photos with credit",
+   "pass": true
+  }
+ ]
+}

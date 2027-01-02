@@ -1,0 +1,16 @@
+// Opens every admin page, changes every filter, presses every button (confirm dialogs are closed again,
+// their confirm buttons are used in tests/admin.js). Writes results/crawl_admin.json.
+const D = require('./driver'), fs = require('fs');
+(async () => {
+  const x = await D.admin({ cov: 'crawl_admin' }), p = x.p, rows = []; const pages = process.argv[2].split(',');
+  const state = () => p.evaluate(() => document.body.innerText + [...document.querySelectorAll('input,select,[aria-pressed],[aria-selected],.active')].map(z => (z.value || '') + z.className + z.ariaPressed).join()); let shots = 0;
+  const SEL = 'main button, main [role=tab], main [role=button], main tr[tabindex], main a, main select, main input';
+  for (const pg of pages) { await x.go(pg); await p.waitForTimeout(500); const shot = await x.shot(`crawl/admin/${pg}`); const txt = await x.main(); rows.push({ at: pg, b: '(page)', r: /refus|could not|error/i.test(txt) ? 'page shows a problem' : 'opened', shot, text: txt.slice(0, 200) });
+    const list = await p.$$eval(SEL, e => e.map((z, k) => ({ k, t: (z.innerText || z.ariaLabel || z.title || z.placeholder || z.name || '').trim().replace(/\s+/g, ' ').slice(0, 60), d: z.disabled, tag: z.tagName, type: z.type }))); const seen = {};
+    for (const b of list) { const key = b.tag + b.t.replace(/\d+/g, '#'); seen[key] = (seen[key] || 0) + 1; if (seen[key] > 1 || (b.tag === 'TR' && seen.tr)) continue; if (b.tag === 'TR') seen.tr = 1; if (b.d) { rows.push({ at: pg, b: b.t, r: 'disabled', shot }); continue; }
+      await p.keyboard.press('Escape'); await x.go('overview'); await x.go(pg); await p.waitForTimeout(250); const h0 = x.hits.length, e0 = x.errs.length, n0 = x.net.length, a = await state(); const el = (await p.$$(SEL))[b.k]; if (!el) { rows.push({ at: pg, b: b.t, r: 'NOT FOUND AGAIN' }); continue; }
+      try { if (b.tag === 'SELECT') { const v = await el.$$eval('option', o => o.map(z => z.value)); await el.selectOption(v[1] ?? v[0]); } else if (b.tag === 'INPUT' && !/checkbox|radio/.test(b.type)) await el.fill(/date/.test(b.type) ? '2027-01-20' : /number/.test(b.type) ? '3' : 'a'); else await el.click({ timeout: 3000 }); } catch (e) { rows.push({ at: pg, b: b.t, r: 'CLICK FAILED ' + e.message.split('\n')[0] }); continue; }
+      await p.waitForTimeout(400); const n = await state(), hits = [...new Set(x.hits.slice(h0))], errs = x.errs.slice(e0), dlg = await p.locator('[role=dialog], dialog, .modal').count(); const row = { at: pg, b: b.t || '(no label)', r: dlg ? 'opens a dialog' : n !== a ? 'changed' : 'NO VISIBLE CHANGE', hits, net: x.net.slice(n0).slice(0, 6), shot }; if (!b.t) row.unlabelled = true; if (errs.length) row.errs = errs; if (dlg) row.shot = await x.shot(`crawl/admin/${pg}_d${++shots}`); rows.push(row); }
+    fs.writeFileSync(D.WORK + `/results/crawl_admin_${pages[0]}.json`, JSON.stringify({ rows })); }
+  console.log('admin', pages.length, 'pages', rows.length, 'rows,', new Set(rows.flatMap(r => r.hits || [])).size, 'controls'); for (const r of rows.filter(r => /NO VIS|NOT F|FAILED|problem/.test(r.r) || r.errs || r.unlabelled)) console.log(' ', r.at, '|', r.b, '|', r.r, '|', (r.hits || []).join(), r.errs || ''); await x.close();
+})().catch(e => { console.log('STOPPED', e.message.slice(0, 300)); process.exit(1); });

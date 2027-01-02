@@ -222,7 +222,7 @@ class _ChooseCookScreenState extends State<ChooseCookScreen> {
       await widget.store.demoChangeFood(widget.trip.id, cookId: choice.cook.id, en: choice.en, ar: choice.ar, pricePerSeat: widget.guiding + choice.perPerson);
       navigator.pop();
     } else if (mounted) {
-      messenger.showSnackBar(SnackBar(content: Text(issueText(context, issue, choice.cook))));
+      messenger.showSnackBar(jsMessage(context, issueText(context, issue, choice.cook)));
       setState(() => _busy = false);
     }
   }

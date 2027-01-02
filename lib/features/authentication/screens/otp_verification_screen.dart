@@ -1,13 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'interests_screen.dart';
 import '../../../core/widgets/js_back_button.dart';
+import '../../../core/widgets/v5_kit.dart';
 import '../../../core/widgets/js_components.dart';
 import '../auth_messages.dart';
+import '../code_boxes.dart';
 import '../../../core/theme/js_palette.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
@@ -26,12 +27,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   static Color get muted => JsPalette.muted;
   static Color get borderColor => JsPalette.border;
 
-  final List<TextEditingController> controllers = List.generate(
-    6,
-    (_) => TextEditingController(),
-  );
-
-  final List<FocusNode> focusNodes = List.generate(6, (_) => FocusNode());
+  final TextEditingController codeController = TextEditingController();
+  final FocusNode codeFocus = FocusNode();
 
   Timer? timer;
   int secondsRemaining = 60;
@@ -43,9 +40,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   /// Null shows the default "complete code" message in the current language.
   String? errorMessage;
 
-  String get otpCode => controllers.map((controller) => controller.text).join();
+  String get otpCode => codeController.text;
 
-  bool get isComplete => otpCode.length == 6;
+  bool get isComplete => otpCode.length == CodeBoxes.length;
 
   @override
   void initState() {
@@ -95,27 +92,26 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
       if (!mounted) return;
 
-      for (final controller in controllers) {
-        controller.clear();
-      }
+      codeController.clear();
 
       startTimer();
-      focusNodes.first.requestFocus();
+      codeFocus.requestFocus();
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.tr('A new verification code has been sent.', 'أرسلنا رمز تحقق جديدًا.'))),
+        SnackBar(behavior: SnackBarBehavior.floating, margin: jsAboveButton, content: Text(context.tr('A new verification code has been sent.', 'أرسلنا رمز تحقق جديدًا.'))),
       );
     } on AuthException catch (error) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(authErrorText(context, error))));
+      ).showSnackBar(SnackBar(behavior: SnackBarBehavior.floating, margin: jsAboveButton, content: Text(authErrorText(context, error))));
     } catch (error) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
+          behavior: SnackBarBehavior.floating, margin: jsAboveButton,
           content: Text(context.tr('Could not resend the code. Please try again.', 'تعذّرت إعادة إرسال الرمز. حاول مرة أخرى.')),
         ),
       );
@@ -191,70 +187,12 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     }
   }
 
-  Widget otpField(int index) {
-    return SizedBox(
-      width: 48,
-      height: 58,
-      child: TextField(
-        controller: controllers[index],
-        focusNode: focusNodes[index],
-        enabled: !isVerifying && !isResending,
-        keyboardType: TextInputType.number,
-        textAlign: TextAlign.center,
-        textAlignVertical: TextAlignVertical.center,
-        maxLength: 1,
-        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        style: TextStyle(
-          fontSize: 23,
-          fontWeight: FontWeight.w600,
-          color: dark,
-        ),
-        decoration: InputDecoration(
-          counterText: '',
-          filled: true,
-          fillColor: JsPalette.surface,
-          contentPadding: EdgeInsets.zero,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: borderColor),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: showError ? accent : borderColor),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: accent, width: 1.7),
-          ),
-        ),
-        onChanged: (value) {
-          setState(() {
-            showError = false;
-          });
-
-          if (value.isNotEmpty && index < 5) {
-            focusNodes[index + 1].requestFocus();
-          } else if (value.isEmpty && index > 0) {
-            focusNodes[index - 1].requestFocus();
-          } else if (value.isNotEmpty && index == 5) {
-            focusNodes[index].unfocus();
-          }
-        },
-      ),
-    );
-  }
-
   @override
   void dispose() {
     timer?.cancel();
 
-    for (final controller in controllers) {
-      controller.dispose();
-    }
-
-    for (final node in focusNodes) {
-      node.dispose();
-    }
+    codeController.dispose();
+    codeFocus.dispose();
 
     super.dispose();
   }
@@ -384,15 +322,18 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
               const SizedBox(height: 13),
 
-              // Six OTP fields
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  for (var i = 0; i < 6; i++) ...[
-                    if (i > 0) const SizedBox(width: 6),
-                    Flexible(child: otpField(i)),
-                  ],
-                ],
+              CodeBoxes(
+                controller: codeController,
+                focusNode: codeFocus,
+                label: context.tr('Verification code, 6 digits', 'رمز التحقق، 6 أرقام'),
+                height: 58,
+                gap: 10,
+                enabled: !isVerifying && !isResending,
+                style: TextStyle(fontSize: 23, fontWeight: FontWeight.w600, color: dark),
+                fill: JsPalette.surface,
+                line: showError ? accent : borderColor,
+                activeLine: accent,
+                onChanged: (_) => setState(() => showError = false),
               ),
 
               if (showError) ...[

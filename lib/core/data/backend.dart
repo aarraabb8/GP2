@@ -18,6 +18,10 @@ class BackendFailure implements Exception {
   String toString() => 'BackendFailure($issue, $message)';
 }
 
+/// A write was sent and nothing came back in time, so nobody knows yet if it
+/// was saved.
+const noAnswerText = 'No answer from JordanSide, so it is not certain that this was saved. Look in your list before you try again.';
+
 /// Access to the Supabase project for data classes. Screens never use this
 /// directly; they go through a repository or source.
 abstract final class Backend {

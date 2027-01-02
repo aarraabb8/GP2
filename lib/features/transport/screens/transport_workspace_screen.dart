@@ -429,7 +429,8 @@ class _FinishRideScreenState extends State<FinishRideScreen> {
     final early = context.tr('You can do this after the ride time.', 'بتقدر تعملها بعد وقت المشوار.');
     RideIssue? issue;
     if (!await tryServer(context, () async => issue = await RideStore.instance.finish(widget.rideId, _outcome!))) return;
-    messenger.showSnackBar(SnackBar(content: Text(issue == null ? done : early)));
+    if (!mounted) return;
+    messenger.showSnackBar(issue == null ? SnackBar(content: Text(done)) : jsMessage(context, early));
     if (issue == null) navigator.pop();
   }
 

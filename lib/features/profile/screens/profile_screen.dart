@@ -11,6 +11,7 @@ import '../../../core/theme/js_typography.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../activities/screens/group_screens.dart';
 import '../../authentication/screens/welcome_screen.dart';
+import '../../bookings/data/booking_store.dart';
 import '../../bookings/screens/my_bookings_screen.dart';
 import '../../discover/widgets/discover_widgets.dart';
 import '../../emergency/emergency_screen.dart';
@@ -97,6 +98,7 @@ class ProfileScreen extends StatelessWidget {
         return;
       }
     }
+    await BookingStore.forgetCopies();
     navigator.pushAndRemoveUntil(
       MaterialPageRoute<void>(builder: (_) => const WelcomeScreen()),
       (_) => false,

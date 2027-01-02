@@ -599,6 +599,8 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
     final tooLate = context.tr('Booking for this trip has closed.', 'أُغلق الحجز لهذه الرحلة.');
     final signIn = context.tr('Sign in to reserve a seat. Nothing was booked.', 'سجّل الدخول لحجز مقعد. لم يتم أي حجز.');
     final offline = context.tr('Can’t reach JordanSide. Nothing was booked.', 'تعذّر الوصول إلى JordanSide. لم يتم أي حجز.');
+    final unsure = context.tr('No answer from JordanSide, so this booking is not certain. Look in your bookings before you try again.',
+        'ما وصل رد من JordanSide، فالحجز مش أكيد. شوف حجوزاتك قبل ما تجرّب مرة ثانية.');
     final notAllowed = context.tr('You can’t book this trip with this account.', 'لا يمكنك حجز هذه الرحلة بهذا الحساب.');
     try {
       final booking = await widget.store.bookGroupTrip(
@@ -610,18 +612,21 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
       );
       nav.pushReplacement(MaterialPageRoute<void>(builder: (_) => BookingConfirmationScreen(booking: booking)));
     } on BookingRejected catch (e) {
-      messenger.showSnackBar(SnackBar(
-        content: Text(switch (e.code) {
+      if (!mounted) return;
+      messenger.showSnackBar(jsMessage(
+        context,
+        switch (e.code) {
           'cutoff_passed' || 'trip_unavailable' => tooLate,
           'sign_in_required' => signIn,
           'server_unavailable' => offline,
+          'no_answer' => unsure,
           'not_allowed' => notAllowed,
           _ => seatsGone,
-        }),
+        },
       ));
       if (mounted) await _refreshSeats();
     } on Object catch (e) {
-      if (mounted) messenger.showSnackBar(SnackBar(content: Text(backendMessage(context, e))));
+      if (mounted) messenger.showSnackBar(jsMessage(context, backendMessage(context, e)));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -656,7 +661,7 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
             Expanded(
               child: Text(
                   t.seatsKnown
-                      ? context.tr('${t.seatsLeft} seats left', arCount(t.seatsLeft, one: 'مقعد واحد متاح', two: 'مقعدان متاحان', few: 'مقاعد متاحة', many: 'مقعدًا متاحًا'))
+                      ? context.tr(t.seatsLeft == 1 ? '1 seat left' : '${t.seatsLeft} seats left', arCount(t.seatsLeft, one: 'مقعد واحد متاح', two: 'مقعدان متاحان', few: 'مقاعد متاحة', many: 'مقعدًا متاحًا'))
                       : context.tr('Sign in to reserve', 'سجّل الدخول للحجز'),
                   style: JsType.of(context, JsText.bodyM, color: c.textSecondary)),
             ),

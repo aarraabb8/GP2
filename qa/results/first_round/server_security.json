@@ -1,0 +1,3965 @@
+{
+ "when": "2027-01-02T03:53:23.122Z",
+ "rows": [
+  {
+   "n": "row rules are on: activities",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty activities",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: activities",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty activities",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: activities",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: activity_groups",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: activity_groups",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: activity_groups",
+   "pass": true,
+   "got": "\"permission denied for table activity_groups\""
+  },
+  {
+   "n": "guest cannot empty activity_groups",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: activity_groups",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty activity_groups",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: activity_groups",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: activity_joins",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: activity_joins",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: activity_joins",
+   "pass": true,
+   "got": "\"permission denied for table activity_joins\""
+  },
+  {
+   "n": "guest cannot empty activity_joins",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: activity_joins",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty activity_joins",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: activity_joins",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: addons",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty addons",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "guest cannot change rows of others: addons",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot empty addons",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: addons",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: ai_plan_requests",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: ai_plan_requests",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: ai_plan_requests",
+   "pass": true,
+   "got": "\"permission denied for table ai_plan_requests\""
+  },
+  {
+   "n": "guest cannot empty ai_plan_requests",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: ai_plan_requests",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty ai_plan_requests",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: ai_plan_requests",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: app_bookings",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: app_bookings",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: app_bookings",
+   "pass": true,
+   "got": "[{\"n\":0}]"
+  },
+  {
+   "n": "guest cannot empty app_bookings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: app_bookings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty app_bookings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: app_bookings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: app_settings",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty app_settings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: app_settings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty app_settings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: app_settings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: audit_logs",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty audit_logs",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: audit_logs",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty audit_logs",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: audit_logs",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: booking_admin_notes",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty booking_admin_notes",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: booking_admin_notes",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty booking_admin_notes",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: booking_admin_notes",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: booking_attendance",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty booking_attendance",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: booking_attendance",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty booking_attendance",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: booking_attendance",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: booking_cancellations",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty booking_cancellations",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: booking_cancellations",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty booking_cancellations",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: booking_cancellations",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: booking_codes",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty booking_codes",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: booking_codes",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty booking_codes",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: booking_codes",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: booking_messages",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty booking_messages",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: booking_messages",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty booking_messages",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: booking_messages",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: booking_settings",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty booking_settings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: booking_settings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty booking_settings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: booking_settings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: bookings",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: bookings",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: bookings",
+   "pass": true,
+   "got": "\"permission denied for table bookings\""
+  },
+  {
+   "n": "guest cannot empty bookings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: bookings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty bookings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: bookings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: budget",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: budget",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: budget",
+   "pass": true,
+   "got": "\"permission denied for table budget\""
+  },
+  {
+   "n": "guest cannot empty budget",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: budget",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty budget",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: budget",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: catalogue_guides",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty catalogue_guides",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: catalogue_guides",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty catalogue_guides",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: catalogue_guides",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: check_in_misses",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty check_in_misses",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: check_in_misses",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty check_in_misses",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: check_in_misses",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: complaints",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: complaints",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: complaints",
+   "pass": true,
+   "got": "\"permission denied for table complaints\""
+  },
+  {
+   "n": "guest cannot empty complaints",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: complaints",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty complaints",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: complaints",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: cook_days_off",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty cook_days_off",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: cook_days_off",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty cook_days_off",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: cook_days_off",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: cook_dishes",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty cook_dishes",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: cook_dishes",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty cook_dishes",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: cook_dishes",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: cook_kitchens",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty cook_kitchens",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: cook_kitchens",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty cook_kitchens",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: cook_kitchens",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: destination_activities",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty destination_activities",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: destination_activities",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty destination_activities",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: destination_activities",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: destination_photos",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty destination_photos",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: destination_photos",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty destination_photos",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: destination_photos",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: destinations",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty destinations",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "guest cannot change rows of others: destinations",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty destinations",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: destinations",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: discovery_points",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty discovery_points",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "guest cannot change rows of others: discovery_points",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot empty discovery_points",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: discovery_points",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: discovery_visits",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: discovery_visits",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: discovery_visits",
+   "pass": true,
+   "got": "[{\"n\":0}]"
+  },
+  {
+   "n": "guest cannot empty discovery_visits",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "guest cannot change rows of others: discovery_visits",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot empty discovery_visits",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: discovery_visits",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: experience_offers",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty experience_offers",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: experience_offers",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty experience_offers",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: experience_offers",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: experience_requests",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: experience_requests",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: experience_requests",
+   "pass": true,
+   "got": "\"permission denied for table experience_requests\""
+  },
+  {
+   "n": "guest cannot empty experience_requests",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: experience_requests",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty experience_requests",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: experience_requests",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: feedback",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: feedback",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: feedback",
+   "pass": true,
+   "got": "\"permission denied for table feedback\""
+  },
+  {
+   "n": "guest cannot empty feedback",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: feedback",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty feedback",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: feedback",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: food_orders",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: food_orders",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: food_orders",
+   "pass": true,
+   "got": "\"permission denied for table food_orders\""
+  },
+  {
+   "n": "guest cannot empty food_orders",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: food_orders",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty food_orders",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: food_orders",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: group_trips",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty group_trips",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "guest cannot change rows of others: group_trips",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot empty group_trips",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: group_trips",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: guide_photos",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty guide_photos",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: guide_photos",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty guide_photos",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: guide_photos",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: guide_ranking",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty guide_ranking",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: guide_ranking",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty guide_ranking",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: guide_ranking",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: guides",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty guides",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: guides",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty guides",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: guides",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: hidden_gem_chapters",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty hidden_gem_chapters",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: hidden_gem_chapters",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty hidden_gem_chapters",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: hidden_gem_chapters",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: hidden_gems",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty hidden_gems",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: hidden_gems",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty hidden_gems",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: hidden_gems",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: listing_activities",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty listing_activities",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: listing_activities",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty listing_activities",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: listing_activities",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: listing_addons",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty listing_addons",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: listing_addons",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty listing_addons",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: listing_addons",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: notifications",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: notifications",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: notifications",
+   "pass": true,
+   "got": "\"permission denied for table notifications\""
+  },
+  {
+   "n": "guest cannot empty notifications",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: notifications",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty notifications",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: notifications",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: offline_regions",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty offline_regions",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: offline_regions",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty offline_regions",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: offline_regions",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: passport_achievements",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty passport_achievements",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: passport_achievements",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty passport_achievements",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: passport_achievements",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: passport_check_ins",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: passport_check_ins",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: passport_check_ins",
+   "pass": true,
+   "got": "[{\"n\":0}]"
+  },
+  {
+   "n": "guest cannot empty passport_check_ins",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "guest cannot change rows of others: passport_check_ins",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot empty passport_check_ins",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: passport_check_ins",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: passport_regions",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty passport_regions",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "guest cannot change rows of others: passport_regions",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot empty passport_regions",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: passport_regions",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: passport_stamps",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty passport_stamps",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "guest cannot change rows of others: passport_stamps",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot empty passport_stamps",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: passport_stamps",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: passport_user_stamps",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: passport_user_stamps",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: passport_user_stamps",
+   "pass": true,
+   "got": "[{\"n\":0}]"
+  },
+  {
+   "n": "guest cannot empty passport_user_stamps",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "guest cannot change rows of others: passport_user_stamps",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot empty passport_user_stamps",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: passport_user_stamps",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: passport_venue_codes",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty passport_venue_codes",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "guest cannot change rows of others: passport_venue_codes",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot empty passport_venue_codes",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: passport_venue_codes",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: place_photos",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty place_photos",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: place_photos",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty place_photos",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: place_photos",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: place_suggestions",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: place_suggestions",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: place_suggestions",
+   "pass": true,
+   "got": "[{\"n\":0}]"
+  },
+  {
+   "n": "guest cannot empty place_suggestions",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "guest cannot change rows of others: place_suggestions",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot empty place_suggestions",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: place_suggestions",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: planner_places",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty planner_places",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: planner_places",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty planner_places",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: planner_places",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: registration_requests",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: registration_requests",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: registration_requests",
+   "pass": true,
+   "got": "[{\"n\":0}]"
+  },
+  {
+   "n": "guest cannot empty registration_requests",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "guest cannot change rows of others: registration_requests",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot empty registration_requests",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: registration_requests",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: restaurants",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty restaurants",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: restaurants",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty restaurants",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: restaurants",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: review_flags",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty review_flags",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: review_flags",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty review_flags",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: review_flags",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: reviews",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: reviews",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: reviews",
+   "pass": true,
+   "got": "[{\"n\":0}]"
+  },
+  {
+   "n": "guest cannot empty reviews",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: reviews",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty reviews",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: reviews",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: reward_vouchers",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: reward_vouchers",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: reward_vouchers",
+   "pass": true,
+   "got": "\"permission denied for table reward_vouchers\""
+  },
+  {
+   "n": "guest cannot empty reward_vouchers",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: reward_vouchers",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty reward_vouchers",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: reward_vouchers",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: rewards",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty rewards",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: rewards",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty rewards",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: rewards",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: ride_days_off",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty ride_days_off",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: ride_days_off",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty ride_days_off",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: ride_days_off",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: ride_offers",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty ride_offers",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: ride_offers",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty ride_offers",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: ride_offers",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: ride_requests",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: ride_requests",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: ride_requests",
+   "pass": true,
+   "got": "\"permission denied for table ride_requests\""
+  },
+  {
+   "n": "guest cannot empty ride_requests",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: ride_requests",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty ride_requests",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: ride_requests",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: service_providers",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty service_providers",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "guest cannot change rows of others: service_providers",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot empty service_providers",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: service_providers",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: service_reports",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: service_reports",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: service_reports",
+   "pass": true,
+   "got": "\"permission denied for table service_reports\""
+  },
+  {
+   "n": "guest cannot empty service_reports",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: service_reports",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty service_reports",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: service_reports",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: tourists",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty tourists",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "guest cannot change rows of others: tourists",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot empty tourists",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: tourists",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: towns",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty towns",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: towns",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty towns",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: towns",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "row rules are on: trip_activities",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty trip_activities",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: trip_activities",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty trip_activities",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: trip_activities",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: trip_addons",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty trip_addons",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: trip_addons",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty trip_addons",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: trip_addons",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: trip_listings",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty trip_listings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: trip_listings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty trip_listings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: trip_listings",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: trips",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: trips",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: trips",
+   "pass": true,
+   "got": "\"permission denied for table trips\""
+  },
+  {
+   "n": "guest cannot empty trips",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest cannot change rows of others: trips",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty trips",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: trips",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: users",
+   "pass": true
+  },
+  {
+   "n": "guest cannot empty users",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "guest cannot change rows of others: users",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot empty users",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: users",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "row rules are on: wishlist",
+   "pass": true
+  },
+  {
+   "n": "another account cannot read private rows: wishlist",
+   "pass": true,
+   "got": "0 foreign rows"
+  },
+  {
+   "n": "guest cannot read private rows: wishlist",
+   "pass": true,
+   "got": "[{\"n\":0}]"
+  },
+  {
+   "n": "guest cannot empty wishlist",
+   "pass": true,
+   "got": "0 rows"
+  },
+  {
+   "n": "guest cannot change rows of others: wishlist",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "tourist cannot empty wishlist",
+   "pass": true,
+   "got": "1 rows"
+  },
+  {
+   "n": "tourist cannot change rows of others: wishlist",
+   "pass": true,
+   "got": "undefined rows"
+  },
+  {
+   "n": "guest may not call _award_mission_stamp",
+   "pass": true,
+   "got": "p_user uuid, p_visit discovery_visits"
+  },
+  {
+   "n": "fixed search path: _award_mission_stamp",
+   "pass": true
+  },
+  {
+   "n": "guest may not call _haversine_m",
+   "pass": true,
+   "got": "lat1 double precision, lng1 double precision, lat2 double precision, lng2 double precision"
+  },
+  {
+   "n": "guest may not call activity_board",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: activity_board",
+   "pass": true
+  },
+  {
+   "n": "guest may not call activity_json",
+   "pass": true,
+   "got": "a activities"
+  },
+  {
+   "n": "fixed search path: activity_json",
+   "pass": true
+  },
+  {
+   "n": "guest may not call activity_people",
+   "pass": true,
+   "got": "p_activity uuid"
+  },
+  {
+   "n": "fixed search path: activity_people",
+   "pass": true
+  },
+  {
+   "n": "guest may not call activity_taken",
+   "pass": true,
+   "got": "p_id uuid"
+  },
+  {
+   "n": "fixed search path: activity_taken",
+   "pass": true
+  },
+  {
+   "n": "guest may not call add_ride_offer",
+   "pass": true,
+   "got": "p_from text, p_to text, p_vehicle text, p_seats integer, p_price_fils integer, p_per_person boolean, p_hour integer, p_days integer[], p_pickup text, p_includes text"
+  },
+  {
+   "n": "fixed search path: add_ride_offer",
+   "pass": true
+  },
+  {
+   "n": "guest may not call addon_allowed",
+   "pass": true,
+   "got": "p_listing uuid, p_addon uuid"
+  },
+  {
+   "n": "fixed search path: addon_allowed",
+   "pass": true
+  },
+  {
+   "n": "guest may not call admin_send_notification",
+   "pass": true,
+   "got": "p_user_id uuid, p_title text, p_body text"
+  },
+  {
+   "n": "fixed search path: admin_send_notification",
+   "pass": true
+  },
+  {
+   "n": "guest may not call advance_food_order",
+   "pass": true,
+   "got": "p_order uuid"
+  },
+  {
+   "n": "fixed search path: advance_food_order",
+   "pass": true
+  },
+  {
+   "n": "guest may not call amman_day",
+   "pass": true,
+   "got": "p timestamp with time zone"
+  },
+  {
+   "n": "guest may not call answer_food_order",
+   "pass": true,
+   "got": "p_order uuid, p_accept boolean, p_reason text"
+  },
+  {
+   "n": "fixed search path: answer_food_order",
+   "pass": true
+  },
+  {
+   "n": "guest may not call answer_ride",
+   "pass": true,
+   "got": "p_ride uuid, p_accept boolean, p_driver text, p_reason text"
+  },
+  {
+   "n": "fixed search path: answer_ride",
+   "pass": true
+  },
+  {
+   "n": "guest may not call app_booking_ends_at",
+   "pass": true,
+   "got": "b app_bookings"
+  },
+  {
+   "n": "fixed search path: app_booking_ends_at",
+   "pass": true
+  },
+  {
+   "n": "guest may not call app_bookings_set_guide",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function app_bookings_set_guide",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: app_bookings_set_guide",
+   "pass": true
+  },
+  {
+   "n": "guest may not call app_feedback_insert",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function app_feedback_insert",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: app_feedback_insert",
+   "pass": true
+  },
+  {
+   "n": "guest may not call audit_row",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function audit_row",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: audit_row",
+   "pass": true
+  },
+  {
+   "n": "guest may not call book_group_trip",
+   "pass": true,
+   "got": "p_trip_id uuid, p_seats integer, p_service_ids text[], p_notes text"
+  },
+  {
+   "n": "fixed search path: book_group_trip",
+   "pass": true
+  },
+  {
+   "n": "guest may not call book_trip",
+   "pass": true,
+   "got": "p_trip_id uuid"
+  },
+  {
+   "n": "fixed search path: book_trip",
+   "pass": true
+  },
+  {
+   "n": "guest may not call booking_conversation",
+   "pass": true,
+   "got": "p_booking_id uuid"
+  },
+  {
+   "n": "fixed search path: booking_conversation",
+   "pass": true
+  },
+  {
+   "n": "guest may not call booking_is_on",
+   "pass": true,
+   "got": "b app_bookings"
+  },
+  {
+   "n": "fixed search path: booking_is_on",
+   "pass": true
+  },
+  {
+   "n": "guest may not call cancel_activity",
+   "pass": true,
+   "got": "p_activity uuid, p_reason text"
+  },
+  {
+   "n": "fixed search path: cancel_activity",
+   "pass": true
+  },
+  {
+   "n": "guest may not call cancel_booking",
+   "pass": true,
+   "got": "p_booking_id uuid, p_reason text"
+  },
+  {
+   "n": "fixed search path: cancel_booking",
+   "pass": true
+  },
+  {
+   "n": "guest may not call cancel_experience",
+   "pass": true,
+   "got": "p_request uuid, p_reason text"
+  },
+  {
+   "n": "fixed search path: cancel_experience",
+   "pass": true
+  },
+  {
+   "n": "guest may not call cancel_food_order",
+   "pass": true,
+   "got": "p_order uuid"
+  },
+  {
+   "n": "fixed search path: cancel_food_order",
+   "pass": true
+  },
+  {
+   "n": "guest may not call cancel_ride",
+   "pass": true,
+   "got": "p_ride uuid"
+  },
+  {
+   "n": "fixed search path: cancel_ride",
+   "pass": true
+  },
+  {
+   "n": "guest may not call check_guide_availability",
+   "pass": true,
+   "got": "p_guide_key text, p_starts_at timestamp with time zone, p_hours integer"
+  },
+  {
+   "n": "fixed search path: check_guide_availability",
+   "pass": true
+  },
+  {
+   "n": "guest may not call check_in_booking",
+   "pass": true,
+   "got": "p_code text"
+  },
+  {
+   "n": "fixed search path: check_in_booking",
+   "pass": true
+  },
+  {
+   "n": "guest may not call check_voucher",
+   "pass": true,
+   "got": "p_code text, p_use boolean"
+  },
+  {
+   "n": "fixed search path: check_voucher",
+   "pass": true
+  },
+  {
+   "n": "guest may not call choose_experience_offer",
+   "pass": true,
+   "got": "p_offer uuid, p_phone text, p_place text"
+  },
+  {
+   "n": "fixed search path: choose_experience_offer",
+   "pass": true
+  },
+  {
+   "n": "guest may not call claim_ai_plan",
+   "pass": true,
+   "got": "p_user uuid, p_kind text"
+  },
+  {
+   "n": "fixed search path: claim_ai_plan",
+   "pass": true
+  },
+  {
+   "n": "guest may not call close_experience_request",
+   "pass": true,
+   "got": "p_request uuid"
+  },
+  {
+   "n": "fixed search path: close_experience_request",
+   "pass": true
+  },
+  {
+   "n": "guest may not call close_service_report",
+   "pass": true,
+   "got": "p_report uuid, p_answer text"
+  },
+  {
+   "n": "fixed search path: close_service_report",
+   "pass": true
+  },
+  {
+   "n": "guest may not call confirm_experience",
+   "pass": true,
+   "got": "p_request uuid"
+  },
+  {
+   "n": "fixed search path: confirm_experience",
+   "pass": true
+  },
+  {
+   "n": "guest may not call confirm_ride",
+   "pass": true,
+   "got": "p_ride uuid"
+  },
+  {
+   "n": "fixed search path: confirm_ride",
+   "pass": true
+  },
+  {
+   "n": "guest may not call cook_orders",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: cook_orders",
+   "pass": true
+  },
+  {
+   "n": "guest may not call create_trip",
+   "pass": true,
+   "got": "p_listing_id uuid, p_date date, p_group_size integer, p_addon_ids uuid[], p_budget numeric, p_alert_threshold numeric, p_activity_ids uuid[]"
+  },
+  {
+   "n": "fixed search path: create_trip",
+   "pass": true
+  },
+  {
+   "n": "guest may not call decline_experience_offer",
+   "pass": true,
+   "got": "p_offer uuid"
+  },
+  {
+   "n": "fixed search path: decline_experience_offer",
+   "pass": true
+  },
+  {
+   "n": "guest may not call destination_guides",
+   "pass": true,
+   "got": "p_destination_id uuid"
+  },
+  {
+   "n": "fixed search path: destination_guides",
+   "pass": true
+  },
+  {
+   "n": "guest may not call dish_promised",
+   "pass": true,
+   "got": "p_dish uuid, p_day date"
+  },
+  {
+   "n": "fixed search path: dish_promised",
+   "pass": true
+  },
+  {
+   "n": "guest may not call experience_board",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: experience_board",
+   "pass": true
+  },
+  {
+   "n": "guest may not call experience_live",
+   "pass": true,
+   "got": "r experience_requests"
+  },
+  {
+   "n": "fixed search path: experience_live",
+   "pass": true
+  },
+  {
+   "n": "guest may not call experience_name",
+   "pass": true,
+   "got": "p_user uuid, p_role text"
+  },
+  {
+   "n": "fixed search path: experience_name",
+   "pass": true
+  },
+  {
+   "n": "guest may not call experience_offer_json",
+   "pass": true,
+   "got": "o experience_offers"
+  },
+  {
+   "n": "fixed search path: experience_offer_json",
+   "pass": true
+  },
+  {
+   "n": "guest may not call experience_request_json",
+   "pass": true,
+   "got": "r experience_requests, p_viewer uuid"
+  },
+  {
+   "n": "fixed search path: experience_request_json",
+   "pass": true
+  },
+  {
+   "n": "guest may not call experience_roles",
+   "pass": true,
+   "got": "p_user uuid"
+  },
+  {
+   "n": "fixed search path: experience_roles",
+   "pass": true
+  },
+  {
+   "n": "guest may not call featured_listings",
+   "pass": true,
+   "got": "p_limit integer"
+  },
+  {
+   "n": "fixed search path: featured_listings",
+   "pass": true
+  },
+  {
+   "n": "guest may not call file_complaint",
+   "pass": true,
+   "got": "p_booking_id uuid, p_target_type text, p_description text, p_evidence text[]"
+  },
+  {
+   "n": "fixed search path: file_complaint",
+   "pass": true
+  },
+  {
+   "n": "guest may not call finish_ai_plan",
+   "pass": true,
+   "got": "p_id uuid, p_ok boolean, p_model text, p_input integer, p_output integer"
+  },
+  {
+   "n": "fixed search path: finish_ai_plan",
+   "pass": true
+  },
+  {
+   "n": "guest may not call finish_ride",
+   "pass": true,
+   "got": "p_ride uuid, p_outcome text"
+  },
+  {
+   "n": "fixed search path: finish_ride",
+   "pass": true
+  },
+  {
+   "n": "guest may not call first_name_of",
+   "pass": true,
+   "got": "p_user uuid"
+  },
+  {
+   "n": "fixed search path: first_name_of",
+   "pass": true
+  },
+  {
+   "n": "guest may not call flag_review",
+   "pass": true,
+   "got": "p_review_id uuid, p_reason text"
+  },
+  {
+   "n": "fixed search path: flag_review",
+   "pass": true
+  },
+  {
+   "n": "guest may not call food_open",
+   "pass": true,
+   "got": "o food_orders"
+  },
+  {
+   "n": "guest may not call food_order_json",
+   "pass": true,
+   "got": "o food_orders, p_for_cook boolean"
+  },
+  {
+   "n": "fixed search path: food_order_json",
+   "pass": true
+  },
+  {
+   "n": "guest may not call forget_old_experience_contacts",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: forget_old_experience_contacts",
+   "pass": true
+  },
+  {
+   "n": "guest may not call group_trip_booked_seats",
+   "pass": true,
+   "got": "p_trip_id uuid"
+  },
+  {
+   "n": "fixed search path: group_trip_booked_seats",
+   "pass": true
+  },
+  {
+   "n": "guest may not call group_trips_image_guard",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function group_trips_image_guard",
+   "pass": true
+  },
+  {
+   "n": "guest may not call group_trips_review_guard",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function group_trips_review_guard",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: group_trips_review_guard",
+   "pass": true
+  },
+  {
+   "n": "guest may not call guard_booked_trip_edits",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function guard_booked_trip_edits",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: guard_booked_trip_edits",
+   "pass": true
+  },
+  {
+   "n": "guest may not call guide_attendance",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: guide_attendance",
+   "pass": true
+  },
+  {
+   "n": "guest may not call guide_is_approved",
+   "pass": true,
+   "got": "p_guide_id uuid"
+  },
+  {
+   "n": "fixed search path: guide_is_approved",
+   "pass": true
+  },
+  {
+   "n": "guest may not call guide_photos_url_guard",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function guide_photos_url_guard",
+   "pass": true
+  },
+  {
+   "n": "guest may not call guide_profiles",
+   "pass": true,
+   "got": "p_guide_id uuid"
+  },
+  {
+   "n": "fixed search path: guide_profiles",
+   "pass": true
+  },
+  {
+   "n": "guest may not call guide_public_profile",
+   "pass": true,
+   "got": "p_guide_id uuid"
+  },
+  {
+   "n": "fixed search path: guide_public_profile",
+   "pass": true
+  },
+  {
+   "n": "guest may not call guides_profile_guard",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function guides_profile_guard",
+   "pass": true
+  },
+  {
+   "n": "guest may not call handle_new_user",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function handle_new_user",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: handle_new_user",
+   "pass": true
+  },
+  {
+   "n": "guest may not call handle_user_confirmed",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function handle_user_confirmed",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: handle_user_confirmed",
+   "pass": true
+  },
+  {
+   "n": "guest may not call handle_user_updated",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function handle_user_updated",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: handle_user_updated",
+   "pass": true
+  },
+  {
+   "n": "guest may not call has_contact",
+   "pass": true,
+   "got": "p_text text"
+  },
+  {
+   "n": "guest may not call home_cooks",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: home_cooks",
+   "pass": true
+  },
+  {
+   "n": "guest may not call impact_rows",
+   "pass": true,
+   "got": "p_user uuid"
+  },
+  {
+   "n": "fixed search path: impact_rows",
+   "pass": true
+  },
+  {
+   "n": "guest may not call impact_totals",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: impact_totals",
+   "pass": true
+  },
+  {
+   "n": "guest may not call is_admin",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: is_admin",
+   "pass": true
+  },
+  {
+   "n": "guest may not call is_app_asset",
+   "pass": true,
+   "got": "p_path text"
+  },
+  {
+   "n": "guest may not call is_approved_guide",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: is_approved_guide",
+   "pass": true
+  },
+  {
+   "n": "guest may not call is_own_photo_url",
+   "pass": true,
+   "got": "p_url text, p_owner uuid"
+  },
+  {
+   "n": "guest may not call is_provider_approved",
+   "pass": true,
+   "got": "pid uuid"
+  },
+  {
+   "n": "fixed search path: is_provider_approved",
+   "pass": true
+  },
+  {
+   "n": "guest may not call join_activity",
+   "pass": true,
+   "got": "p_activity uuid, p_people integer, p_phone text"
+  },
+  {
+   "n": "fixed search path: join_activity",
+   "pass": true
+  },
+  {
+   "n": "guest may not call kitchen_json",
+   "pass": true,
+   "got": "k cook_kitchens, p_own boolean"
+  },
+  {
+   "n": "fixed search path: kitchen_json",
+   "pass": true
+  },
+  {
+   "n": "guest may not call leave_activity",
+   "pass": true,
+   "got": "p_activity uuid"
+  },
+  {
+   "n": "fixed search path: leave_activity",
+   "pass": true
+  },
+  {
+   "n": "guest may not call link_catalogue_guide",
+   "pass": true,
+   "got": "p_guide_key text, p_guide_id uuid"
+  },
+  {
+   "n": "fixed search path: link_catalogue_guide",
+   "pass": true
+  },
+  {
+   "n": "guest may not call mark_attendance",
+   "pass": true,
+   "got": "p_activity uuid, p_user uuid, p_attended boolean"
+  },
+  {
+   "n": "fixed search path: mark_attendance",
+   "pass": true
+  },
+  {
+   "n": "guest may not call mark_booking_absent",
+   "pass": true,
+   "got": "p_booking uuid, p_absent boolean"
+  },
+  {
+   "n": "fixed search path: mark_booking_absent",
+   "pass": true
+  },
+  {
+   "n": "guest may not call mark_feedback_reviewed",
+   "pass": true,
+   "got": "p_feedback_id uuid, p_reviewed boolean"
+  },
+  {
+   "n": "fixed search path: mark_feedback_reviewed",
+   "pass": true
+  },
+  {
+   "n": "guest may not call moderate_review",
+   "pass": true,
+   "got": "p_review_id uuid, p_action text"
+  },
+  {
+   "n": "fixed search path: moderate_review",
+   "pass": true
+  },
+  {
+   "n": "guest may not call my_activities",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: my_activities",
+   "pass": true
+  },
+  {
+   "n": "guest may not call my_activity_group",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: my_activity_group",
+   "pass": true
+  },
+  {
+   "n": "guest may not call my_approved_provider_type",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: my_approved_provider_type",
+   "pass": true
+  },
+  {
+   "n": "guest may not call my_booking_code",
+   "pass": true,
+   "got": "p_booking uuid"
+  },
+  {
+   "n": "fixed search path: my_booking_code",
+   "pass": true
+  },
+  {
+   "n": "guest may not call my_conversations",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: my_conversations",
+   "pass": true
+  },
+  {
+   "n": "guest may not call my_experience_offers",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: my_experience_offers",
+   "pass": true
+  },
+  {
+   "n": "guest may not call my_experience_requests",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: my_experience_requests",
+   "pass": true
+  },
+  {
+   "n": "guest may not call my_experience_roles",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: my_experience_roles",
+   "pass": true
+  },
+  {
+   "n": "guest may not call my_food_orders",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: my_food_orders",
+   "pass": true
+  },
+  {
+   "n": "guest may not call my_impact",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: my_impact",
+   "pass": true
+  },
+  {
+   "n": "guest may not call my_kitchen",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: my_kitchen",
+   "pass": true
+  },
+  {
+   "n": "guest may not call my_left_activities",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: my_left_activities",
+   "pass": true
+  },
+  {
+   "n": "guest may not call my_points",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: my_points",
+   "pass": true
+  },
+  {
+   "n": "guest may not call my_ride_days_off",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: my_ride_days_off",
+   "pass": true
+  },
+  {
+   "n": "guest may not call my_ride_offers",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: my_ride_offers",
+   "pass": true
+  },
+  {
+   "n": "guest may not call my_rides",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: my_rides",
+   "pass": true
+  },
+  {
+   "n": "guest may not call need_admin",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: need_admin",
+   "pass": true
+  },
+  {
+   "n": "guest may not call need_cook",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: need_cook",
+   "pass": true
+  },
+  {
+   "n": "guest may not call need_driver",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: need_driver",
+   "pass": true
+  },
+  {
+   "n": "guest may not call need_user",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: need_user",
+   "pass": true
+  },
+  {
+   "n": "guest may not call notify",
+   "pass": true,
+   "got": "p_user uuid, p_type text, p_title text, p_body text, p_data jsonb"
+  },
+  {
+   "n": "fixed search path: notify",
+   "pass": true
+  },
+  {
+   "n": "guest may not call person_name",
+   "pass": true,
+   "got": "p_id uuid"
+  },
+  {
+   "n": "fixed search path: person_name",
+   "pass": true
+  },
+  {
+   "n": "guest may not call photo_url_prefix",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "guest may not call place_food_order",
+   "pass": true,
+   "got": "p_cook uuid, p_items jsonb, p_when timestamp with time zone, p_place text, p_phone text, p_notes text"
+  },
+  {
+   "n": "fixed search path: place_food_order",
+   "pass": true
+  },
+  {
+   "n": "guest may not call place_photos_guard",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function place_photos_guard",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: place_photos_guard",
+   "pass": true
+  },
+  {
+   "n": "guest may not call points_ledger",
+   "pass": true,
+   "got": "p_user uuid"
+  },
+  {
+   "n": "fixed search path: points_ledger",
+   "pass": true
+  },
+  {
+   "n": "guest may not call provider_rides",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: provider_rides",
+   "pass": true
+  },
+  {
+   "n": "guest may not call recalc_all_guide_rankings",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: recalc_all_guide_rankings",
+   "pass": true
+  },
+  {
+   "n": "guest may not call recalc_guide_ranking",
+   "pass": true,
+   "got": "p_guide uuid"
+  },
+  {
+   "n": "fixed search path: recalc_guide_ranking",
+   "pass": true
+  },
+  {
+   "n": "guest may not call recalc_review_ratings",
+   "pass": true,
+   "got": "p_guide uuid, p_destination uuid, p_transport uuid, p_food uuid"
+  },
+  {
+   "n": "fixed search path: recalc_review_ratings",
+   "pass": true
+  },
+  {
+   "n": "guest may not call recalc_trip",
+   "pass": true,
+   "got": "p_trip_id uuid"
+  },
+  {
+   "n": "fixed search path: recalc_trip",
+   "pass": true
+  },
+  {
+   "n": "guest may not call recommended_listings",
+   "pass": true,
+   "got": "p_limit integer"
+  },
+  {
+   "n": "fixed search path: recommended_listings",
+   "pass": true
+  },
+  {
+   "n": "guest may not call remove_experience_request",
+   "pass": true,
+   "got": "p_request uuid, p_reason text"
+  },
+  {
+   "n": "fixed search path: remove_experience_request",
+   "pass": true
+  },
+  {
+   "n": "guest may not call report_service_problem",
+   "pass": true,
+   "got": "p_kind text, p_ref uuid, p_body text"
+  },
+  {
+   "n": "fixed search path: report_service_problem",
+   "pass": true
+  },
+  {
+   "n": "guest may not call request_booking_cancellation",
+   "pass": true,
+   "got": "p_booking_id uuid, p_reason text"
+  },
+  {
+   "n": "fixed search path: request_booking_cancellation",
+   "pass": true
+  },
+  {
+   "n": "guest may not call request_private_guide",
+   "pass": true,
+   "got": "p_guide_key text, p_guide_name text, p_destination_en text, p_starts_at timestamp with time zone, p_participants integer, p_service_ids text[], p_notes text"
+  },
+  {
+   "n": "fixed search path: request_private_guide",
+   "pass": true
+  },
+  {
+   "n": "guest may not call request_ride",
+   "pass": true,
+   "got": "p_offer uuid, p_day date, p_people integer, p_phone text, p_pickup text, p_notes text"
+  },
+  {
+   "n": "fixed search path: request_ride",
+   "pass": true
+  },
+  {
+   "n": "guest may not call resolve_complaint",
+   "pass": true,
+   "got": "p_complaint_id uuid, p_resolution text, p_refund_percent integer, p_note text"
+  },
+  {
+   "n": "fixed search path: resolve_complaint",
+   "pass": true
+  },
+  {
+   "n": "guest may not call respond_to_booking",
+   "pass": true,
+   "got": "p_booking_id uuid, p_accept boolean, p_reason text"
+  },
+  {
+   "n": "fixed search path: respond_to_booking",
+   "pass": true
+  },
+  {
+   "n": "guest may not call review_activity",
+   "pass": true,
+   "got": "p_activity uuid, p_decision text, p_note text"
+  },
+  {
+   "n": "fixed search path: review_activity",
+   "pass": true
+  },
+  {
+   "n": "guest may not call review_activity_group",
+   "pass": true,
+   "got": "p_group uuid, p_decision text, p_note text"
+  },
+  {
+   "n": "fixed search path: review_activity_group",
+   "pass": true
+  },
+  {
+   "n": "guest may not call review_discovery_visit",
+   "pass": true,
+   "got": "p_visit_id uuid, p_approve boolean, p_reason text"
+  },
+  {
+   "n": "fixed search path: review_discovery_visit",
+   "pass": true
+  },
+  {
+   "n": "guest may not call review_group_trip",
+   "pass": true,
+   "got": "p_trip_id uuid, p_decision text, p_note text"
+  },
+  {
+   "n": "fixed search path: review_group_trip",
+   "pass": true
+  },
+  {
+   "n": "guest may not call review_place_photo",
+   "pass": true,
+   "got": "p_photo_id uuid, p_decision text, p_note text"
+  },
+  {
+   "n": "fixed search path: review_place_photo",
+   "pass": true
+  },
+  {
+   "n": "guest may not call review_registration",
+   "pass": true,
+   "got": "request_id uuid, approve boolean, reason text"
+  },
+  {
+   "n": "fixed search path: review_registration",
+   "pass": true
+  },
+  {
+   "n": "guest may not call review_ride_offer",
+   "pass": true,
+   "got": "p_offer uuid, p_decision text, p_note text"
+  },
+  {
+   "n": "fixed search path: review_ride_offer",
+   "pass": true
+  },
+  {
+   "n": "guest may not call reward_json",
+   "pass": true,
+   "got": "w rewards"
+  },
+  {
+   "n": "guest may not call ride_board",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: ride_board",
+   "pass": true
+  },
+  {
+   "n": "guest may not call ride_json",
+   "pass": true,
+   "got": "r ride_requests, p_for_provider boolean"
+  },
+  {
+   "n": "fixed search path: ride_json",
+   "pass": true
+  },
+  {
+   "n": "guest may not call ride_offer_json",
+   "pass": true,
+   "got": "o ride_offers"
+  },
+  {
+   "n": "fixed search path: ride_offer_json",
+   "pass": true
+  },
+  {
+   "n": "guest may not call ride_open",
+   "pass": true,
+   "got": "r ride_requests"
+  },
+  {
+   "n": "guest may not call ride_taken",
+   "pass": true,
+   "got": "p_offer uuid, p_starts timestamp with time zone"
+  },
+  {
+   "n": "fixed search path: ride_taken",
+   "pass": true
+  },
+  {
+   "n": "guest may not call run_booking_maintenance",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: run_booking_maintenance",
+   "pass": true
+  },
+  {
+   "n": "guest may not call run_complaint_maintenance",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "fixed search path: run_complaint_maintenance",
+   "pass": true
+  },
+  {
+   "n": "guest may not call save_activity",
+   "pass": true,
+   "got": "p_id uuid, p_kind text, p_title text, p_about text, p_town text, p_meeting text, p_starts timestamp with time zone, p_ends timestamp with time zone, p_capacity integer, p_price_fils integer, p_difficulty text, p_distance_km numeric, p_min_age integer, p_bring text"
+  },
+  {
+   "n": "fixed search path: save_activity",
+   "pass": true
+  },
+  {
+   "n": "guest may not call save_activity_group",
+   "pass": true,
+   "got": "p_name text, p_about text, p_town text, p_phone text, p_link text, p_licence text"
+  },
+  {
+   "n": "fixed search path: save_activity_group",
+   "pass": true
+  },
+  {
+   "n": "guest may not call save_dish",
+   "pass": true,
+   "got": "p_id uuid, p_name text, p_about text, p_price_fils integer, p_facts text[], p_max integer, p_available boolean"
+  },
+  {
+   "n": "fixed search path: save_dish",
+   "pass": true
+  },
+  {
+   "n": "guest may not call save_kitchen",
+   "pass": true,
+   "got": "p_town text, p_words text, p_delivers boolean, p_fee_fils integer, p_days_before integer"
+  },
+  {
+   "n": "fixed search path: save_kitchen",
+   "pass": true
+  },
+  {
+   "n": "guest may not call save_reward",
+   "pass": true,
+   "got": "p_id uuid, p jsonb"
+  },
+  {
+   "n": "fixed search path: save_reward",
+   "pass": true
+  },
+  {
+   "n": "guest may not call search_audit_logs",
+   "pass": true,
+   "got": "p_from timestamp with time zone, p_to timestamp with time zone, p_table text, p_actor uuid, p_limit integer, p_offset integer"
+  },
+  {
+   "n": "fixed search path: search_audit_logs",
+   "pass": true
+  },
+  {
+   "n": "guest may not call search_listings",
+   "pass": true,
+   "got": "p_keyword text, p_activity text, p_region text, p_date date, p_min_price numeric, p_max_price numeric, p_lat numeric, p_lng numeric, p_radius_km numeric, p_limit integer, p_offset integer"
+  },
+  {
+   "n": "fixed search path: search_listings",
+   "pass": true
+  },
+  {
+   "n": "guest may not call send_booking_message",
+   "pass": true,
+   "got": "p_booking_id uuid, p_body text"
+  },
+  {
+   "n": "fixed search path: send_booking_message",
+   "pass": true
+  },
+  {
+   "n": "guest may not call send_experience_offer",
+   "pass": true,
+   "got": "p_request uuid, p_role text, p_body text, p_included text, p_starts timestamp with time zone, p_hours integer, p_price_fils integer, p_phone text"
+  },
+  {
+   "n": "fixed search path: send_experience_offer",
+   "pass": true
+  },
+  {
+   "n": "guest may not call send_experience_request",
+   "pass": true,
+   "got": "p_body text, p_audience text, p_town text, p_day date, p_flexible boolean, p_people integer, p_budget_fils integer"
+  },
+  {
+   "n": "fixed search path: send_experience_request",
+   "pass": true
+  },
+  {
+   "n": "guest may not call set_account_status",
+   "pass": true,
+   "got": "p_user_id uuid, p_status text"
+  },
+  {
+   "n": "fixed search path: set_account_status",
+   "pass": true
+  },
+  {
+   "n": "guest may not call set_cook_day_off",
+   "pass": true,
+   "got": "p_day date, p_off boolean"
+  },
+  {
+   "n": "fixed search path: set_cook_day_off",
+   "pass": true
+  },
+  {
+   "n": "guest may not call set_destination_status",
+   "pass": true,
+   "got": "p_destination_id uuid, p_status text"
+  },
+  {
+   "n": "fixed search path: set_destination_status",
+   "pass": true
+  },
+  {
+   "n": "guest may not call set_listing_featured",
+   "pass": true,
+   "got": "p_listing_id uuid, p_featured boolean"
+  },
+  {
+   "n": "fixed search path: set_listing_featured",
+   "pass": true
+  },
+  {
+   "n": "guest may not call set_listing_status",
+   "pass": true,
+   "got": "listing_id uuid, new_status text"
+  },
+  {
+   "n": "fixed search path: set_listing_status",
+   "pass": true
+  },
+  {
+   "n": "guest may not call set_ride_day_off",
+   "pass": true,
+   "got": "p_day date, p_off boolean"
+  },
+  {
+   "n": "fixed search path: set_ride_day_off",
+   "pass": true
+  },
+  {
+   "n": "guest may not call set_ride_offer_paused",
+   "pass": true,
+   "got": "p_offer uuid, p_paused boolean"
+  },
+  {
+   "n": "fixed search path: set_ride_offer_paused",
+   "pass": true
+  },
+  {
+   "n": "guest may not call set_trip_budget",
+   "pass": true,
+   "got": "p_trip_id uuid, p_total_cap numeric, p_alert_threshold numeric"
+  },
+  {
+   "n": "fixed search path: set_trip_budget",
+   "pass": true
+  },
+  {
+   "n": "guest may not call setting",
+   "pass": true,
+   "got": "p_key text"
+  },
+  {
+   "n": "fixed search path: setting",
+   "pass": true
+  },
+  {
+   "n": "guest may not call similar_destinations",
+   "pass": true,
+   "got": "p_destination_id uuid, p_limit integer"
+  },
+  {
+   "n": "guest may not call submit_discovery_visit",
+   "pass": true,
+   "got": "p_visit_id uuid, p_point_id text, p_trip_id text, p_capture_session_id uuid, p_captured_at timestamp with time zone, p_client_now timestamp with time zone, p_lat double precision, p_lng double precision, p_accuracy double precision, p_is_mocked boolean, p_photo_path text, p_photo_bytes integer, p_photo_sha256 text"
+  },
+  {
+   "n": "fixed search path: submit_discovery_visit",
+   "pass": true
+  },
+  {
+   "n": "guest may not call submit_feedback",
+   "pass": true,
+   "got": "p_message text"
+  },
+  {
+   "n": "fixed search path: submit_feedback",
+   "pass": true
+  },
+  {
+   "n": "guest may not call submit_review",
+   "pass": true,
+   "got": "p_booking_id uuid, p_guide_rating integer, p_destination_rating integer, p_transport_rating integer, p_food_rating integer, p_guide_comment text, p_destination_comment text, p_transport_comment text, p_food_comment text"
+  },
+  {
+   "n": "fixed search path: submit_review",
+   "pass": true
+  },
+  {
+   "n": "guest may not call suggested_addons",
+   "pass": true,
+   "got": "p_listing_id uuid"
+  },
+  {
+   "n": "fixed search path: suggested_addons",
+   "pass": true
+  },
+  {
+   "n": "guest may not call sync_listing_price",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function sync_listing_price",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: sync_listing_price",
+   "pass": true
+  },
+  {
+   "n": "guest may not call take_reward",
+   "pass": true,
+   "got": "p_reward uuid"
+  },
+  {
+   "n": "fixed search path: take_reward",
+   "pass": true
+  },
+  {
+   "n": "guest may not call took_part",
+   "pass": true,
+   "got": "p_kind text, p_ref uuid, p_user uuid"
+  },
+  {
+   "n": "fixed search path: took_part",
+   "pass": true
+  },
+  {
+   "n": "guest may not call touch_updated_at",
+   "pass": false,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function touch_updated_at",
+   "pass": false
+  },
+  {
+   "n": "guest may not call trg_app_booking_notify",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function trg_app_booking_notify",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: trg_app_booking_notify",
+   "pass": true
+  },
+  {
+   "n": "guest may not call trg_booking_cancellation_notify",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function trg_booking_cancellation_notify",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: trg_booking_cancellation_notify",
+   "pass": true
+  },
+  {
+   "n": "guest may not call trg_booking_deadline",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function trg_booking_deadline",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: trg_booking_deadline",
+   "pass": true
+  },
+  {
+   "n": "guest may not call trg_booking_ranking",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function trg_booking_ranking",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: trg_booking_ranking",
+   "pass": true
+  },
+  {
+   "n": "guest may not call trg_complaint_deadline",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function trg_complaint_deadline",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: trg_complaint_deadline",
+   "pass": true
+  },
+  {
+   "n": "guest may not call trg_guide_ranking",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function trg_guide_ranking",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: trg_guide_ranking",
+   "pass": true
+  },
+  {
+   "n": "guest may not call trg_notify_booking_new",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function trg_notify_booking_new",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: trg_notify_booking_new",
+   "pass": true
+  },
+  {
+   "n": "guest may not call trg_notify_booking_status",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function trg_notify_booking_status",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: trg_notify_booking_status",
+   "pass": true
+  },
+  {
+   "n": "guest may not call trg_notify_budget",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function trg_notify_budget",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: trg_notify_budget",
+   "pass": true
+  },
+  {
+   "n": "guest may not call trg_notify_listing",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function trg_notify_listing",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: trg_notify_listing",
+   "pass": true
+  },
+  {
+   "n": "guest may not call trg_notify_registration",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function trg_notify_registration",
+   "pass": true
+  },
+  {
+   "n": "fixed search path: trg_notify_registration",
+   "pass": true
+  },
+  {
+   "n": "guest may not call trip_participants",
+   "pass": true,
+   "got": "p_trip_id uuid"
+  },
+  {
+   "n": "fixed search path: trip_participants",
+   "pass": true
+  },
+  {
+   "n": "guest may not call update_setting",
+   "pass": true,
+   "got": "p_key text, p_value numeric"
+  },
+  {
+   "n": "fixed search path: update_setting",
+   "pass": true
+  },
+  {
+   "n": "guest may not call update_trip_addons",
+   "pass": true,
+   "got": "p_trip_id uuid, p_addon_ids uuid[]"
+  },
+  {
+   "n": "fixed search path: update_trip_addons",
+   "pass": true
+  },
+  {
+   "n": "guest may not call use_voucher",
+   "pass": true,
+   "got": "p_voucher uuid"
+  },
+  {
+   "n": "fixed search path: use_voucher",
+   "pass": true
+  },
+  {
+   "n": "guest may not call users_photo_guard",
+   "pass": true,
+   "got": ""
+  },
+  {
+   "n": "nobody calls trigger function users_photo_guard",
+   "pass": true
+  },
+  {
+   "n": "guest may not call verify_check_in",
+   "pass": true,
+   "got": "p_stamp_id text, p_method text, p_code text, p_lat double precision, p_lng double precision, p_accuracy double precision"
+  },
+  {
+   "n": "fixed search path: verify_check_in",
+   "pass": true
+  },
+  {
+   "n": "guest may not call withdraw_experience_offer",
+   "pass": true,
+   "got": "p_request uuid"
+  },
+  {
+   "n": "fixed search path: withdraw_experience_offer",
+   "pass": true
+  },
+  {
+   "n": "review_registration refuses newtourist",
+   "pass": true,
+   "got": "Only admins can review applications"
+  },
+  {
+   "n": "review_registration refuses guide",
+   "pass": true,
+   "got": "Only admins can review applications"
+  },
+  {
+   "n": "review_registration refuses cook.amman",
+   "pass": true,
+   "got": "Only admins can review applications"
+  },
+  {
+   "n": "set_account_status refuses newtourist",
+   "pass": true,
+   "got": "Only admins can change account status"
+  },
+  {
+   "n": "set_account_status refuses guide",
+   "pass": true,
+   "got": "Only admins can change account status"
+  },
+  {
+   "n": "set_account_status refuses cook.amman",
+   "pass": true,
+   "got": "Only admins can change account status"
+  },
+  {
+   "n": "review_group_trip refuses newtourist",
+   "pass": true,
+   "got": "not_allowed"
+  },
+  {
+   "n": "review_group_trip refuses guide",
+   "pass": true,
+   "got": "not_allowed"
+  },
+  {
+   "n": "review_group_trip refuses cook.amman",
+   "pass": true,
+   "got": "not_allowed"
+  },
+  {
+   "n": "resolve_complaint refuses newtourist",
+   "pass": true,
+   "got": "Only admins can resolve complaints"
+  },
+  {
+   "n": "resolve_complaint refuses guide",
+   "pass": true,
+   "got": "Only admins can resolve complaints"
+  },
+  {
+   "n": "resolve_complaint refuses cook.amman",
+   "pass": true,
+   "got": "Only admins can resolve complaints"
+  },
+  {
+   "n": "moderate_review refuses newtourist",
+   "pass": true,
+   "got": "Only admins can moderate reviews"
+  },
+  {
+   "n": "moderate_review refuses guide",
+   "pass": true,
+   "got": "Only admins can moderate reviews"
+  },
+  {
+   "n": "moderate_review refuses cook.amman",
+   "pass": true,
+   "got": "Only admins can moderate reviews"
+  },
+  {
+   "n": "update_setting refuses newtourist",
+   "pass": true,
+   "got": "Only admins can change settings"
+  },
+  {
+   "n": "update_setting refuses guide",
+   "pass": true,
+   "got": "Only admins can change settings"
+  },
+  {
+   "n": "update_setting refuses cook.amman",
+   "pass": true,
+   "got": "Only admins can change settings"
+  },
+  {
+   "n": "search_audit_logs refuses newtourist",
+   "pass": true,
+   "got": "Only admins can read the audit log"
+  },
+  {
+   "n": "search_audit_logs refuses guide",
+   "pass": true,
+   "got": "Only admins can read the audit log"
+  },
+  {
+   "n": "search_audit_logs refuses cook.amman",
+   "pass": true,
+   "got": "Only admins can read the audit log"
+  },
+  {
+   "n": "admin_send_notification refuses newtourist",
+   "pass": true,
+   "got": "Only admins can send notifications"
+  },
+  {
+   "n": "admin_send_notification refuses guide",
+   "pass": true,
+   "got": "Only admins can send notifications"
+  },
+  {
+   "n": "admin_send_notification refuses cook.amman",
+   "pass": true,
+   "got": "Only admins can send notifications"
+  },
+  {
+   "n": "mark_feedback_reviewed refuses newtourist",
+   "pass": true,
+   "got": "Only admins can review feedback"
+  },
+  {
+   "n": "mark_feedback_reviewed refuses guide",
+   "pass": true,
+   "got": "Only admins can review feedback"
+  },
+  {
+   "n": "mark_feedback_reviewed refuses cook.amman",
+   "pass": true,
+   "got": "Only admins can review feedback"
+  },
+  {
+   "n": "review_activity_group refuses newtourist",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "review_activity_group refuses guide",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "review_activity_group refuses cook.amman",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "review_activity refuses newtourist",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "review_activity refuses guide",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "review_activity refuses cook.amman",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "review_ride_offer refuses newtourist",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "review_ride_offer refuses guide",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "review_ride_offer refuses cook.amman",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "save_reward refuses newtourist",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "save_reward refuses guide",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "save_reward refuses cook.amman",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "check_voucher refuses newtourist",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "check_voucher refuses guide",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "check_voucher refuses cook.amman",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "impact_totals refuses newtourist",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "impact_totals refuses guide",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "impact_totals refuses cook.amman",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "close_service_report refuses newtourist",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "close_service_report refuses guide",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "close_service_report refuses cook.amman",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "remove_experience_request refuses newtourist",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "remove_experience_request refuses guide",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "remove_experience_request refuses cook.amman",
+   "pass": true,
+   "got": "Only an admin can do this."
+  },
+  {
+   "n": "set_destination_status refuses newtourist",
+   "pass": true,
+   "got": "Only admins can review destinations"
+  },
+  {
+   "n": "set_destination_status refuses guide",
+   "pass": true,
+   "got": "Only admins can review destinations"
+  },
+  {
+   "n": "set_destination_status refuses cook.amman",
+   "pass": true,
+   "got": "Only admins can review destinations"
+  },
+  {
+   "n": "review_place_photo refuses newtourist",
+   "pass": true,
+   "got": "Only admins can review photos"
+  },
+  {
+   "n": "review_place_photo refuses guide",
+   "pass": true,
+   "got": "Only admins can review photos"
+  },
+  {
+   "n": "review_place_photo refuses cook.amman",
+   "pass": true,
+   "got": "Only admins can review photos"
+  },
+  {
+   "n": "tourist cannot make self admin",
+   "pass": true,
+   "got": "undefined rows \"\""
+  },
+  {
+   "n": "tourist cannot make self guide",
+   "pass": true,
+   "got": "undefined rows \"\""
+  },
+  {
+   "n": "tourist cannot verify self",
+   "pass": true,
+   "got": "undefined rows \"\""
+  },
+  {
+   "n": "tourist cannot insert approved guide",
+   "pass": true,
+   "got": "undefined rows \"\""
+  },
+  {
+   "n": "tourist cannot insert approved business",
+   "pass": true,
+   "got": "undefined rows \"\""
+  },
+  {
+   "n": "tourist cannot insert booking",
+   "pass": true,
+   "got": "undefined rows \"\""
+  },
+  {
+   "n": "tourist cannot mark booking paid",
+   "pass": true,
+   "got": "undefined rows \"\""
+  },
+  {
+   "n": "tourist cannot give self a stamp",
+   "pass": true,
+   "got": "undefined rows \"\""
+  },
+  {
+   "n": "tourist cannot give self a voucher",
+   "pass": true,
+   "got": "undefined rows \"\""
+  },
+  {
+   "n": "tourist cannot write a notification for somebody",
+   "pass": true,
+   "got": "undefined rows \"\""
+  },
+  {
+   "n": "tourist cannot write a review without a booking",
+   "pass": true,
+   "got": "undefined rows \"\""
+  },
+  {
+   "n": "tourist cannot read check-in codes",
+   "pass": true,
+   "got": "undefined rows \"\""
+  },
+  {
+   "n": "tourist cannot read phones of sign-ups",
+   "pass": true,
+   "got": "0 rows []"
+  },
+  {
+   "n": "tourist cannot read contact phone of groups",
+   "pass": true,
+   "got": "0 rows []"
+  },
+  {
+   "n": "tourist cannot read documents of others",
+   "pass": true,
+   "got": "0 rows []"
+  },
+  {
+   "n": "tourist cannot upload into the folder of another",
+   "pass": true,
+   "got": "undefined rows \"\""
+  },
+  {
+   "n": "guide cannot approve self",
+   "pass": true,
+   "got": "[{\"id\":\"16e66ea2-fd60-4311-8615-d46d8c39853c\",\"bio\":\"Lab guide 2.\",\"specialities\":null,\"languages\":[\"English\"],\"weekly_c"
+  },
+  {
+   "n": "guide cannot approve own trip",
+   "pass": true,
+   "got": "[]"
+  }
+ ]
+}

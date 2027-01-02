@@ -1,0 +1,262 @@
+{
+ "GP-01": {
+  "id": "GP-01",
+  "feature": "after the audit",
+  "screen": "Reserve seats",
+  "role": "tourist",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "high",
+  "title": "The booking is saved but the connection breaks before the answer: the app shows the booking",
+  "steps": [
+   "Reserve; the server saves it, the answer is cut off",
+   "Cancel it; that answer is cut off too"
+  ],
+  "checks": [
+   {
+    "expected": "one new booking on the server",
+    "pass": true,
+    "actual": "{\"id\":\"15ec6c7b-4209-4e29-846c-fa2f7202f0b4\",\"user_id\":\"22bfd73c-3104-470b-a418-b4d2ef1edc97\",\"model\":\"group_trip\",\"trip_id\":\"5a3b1e00-0000-4000-8000-000000000212\",\"guide_key\":\"5a3b1e00-0000-4000-9000-000000000012\",\"guide_name\":\"Lujain Al-Zaytoun\",\"title_en\":\"Umm Qais: Gadara above the lake\",\"title_ar\":\"أم قيس: جدارا فوق البحيرة\",\"destination_en\":\"Umm Qais\",\"destination_ar\":\"أم قيس\",\"starts_at\":\"2"
+   },
+   {
+    "expected": "the app shows it as booked",
+    "pass": true,
+    "actual": "Back ¶ Booking ¶ Your seats are booked ¶ JordanSide confirmed your seats. ¶ Confirmed ¶ Trip | Umm Qais: Gadara above the lake | When | Sat 16 Jan · 10:00 | Guide | Lujain Al-Zaytoun | Seats | 1 | Amount | JOD 24 | Payment | Not taken in the app ¶ View my bookings ¶ Done ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   },
+   {
+    "expected": "one booking was cancelled on the server",
+    "pass": true,
+    "actual": "[0,1]"
+   },
+   {
+    "expected": "the app says so",
+    "pass": true,
+    "actual": "2 Jan · 10:15 | Cancellation fee | JOD 0 | Refund amount | JOD 24 | No money was charged in the app, so there is nothing to send back. Settle any amount paid directly with the guide. ¶ Messages with Lujain Al-Zaytoun | No messages yet ¶ Booking cancelled ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/gaps/GP-01_after.jpg",
+   "qa/evidence/gaps/GP-01_cancelled.jpg"
+  ],
+  "when": "2027-01-02T07:14:51.031Z",
+  "status": "PASS",
+  "seconds": 17
+ },
+ "GP-02": {
+  "id": "GP-02",
+  "feature": "after the audit",
+  "screen": "Private guide",
+  "role": "tourist",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "high",
+  "title": "A private request arrives but the answer is lost: the app never says \"not sent\"",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "the request is on the server once",
+    "pass": true,
+    "actual": "[1,\"true,true,true,true,true,true,true,true,true,true\"]"
+   },
+   {
+    "expected": "the app says it was sent",
+    "pass": true,
+    "actual": "Back ¶ Booking ¶ Request sent to QA Guide ¶ The guide checks the date and accepts or declines. Nothing is confirmed until then. ¶ Awaiting guide ¶ Trip | Private trip · Ajloun Castle | When | Thu 28 Jan · 09:00 | Guide | QA Guide | Participants | 2 | Amount | from JOD 20 | Payment | Not taken in the app ¶ View my bookings ¶ Done ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/gaps/GP-02_after.jpg"
+  ],
+  "when": "2027-01-02T07:15:07.823Z",
+  "status": "PASS",
+  "seconds": 16
+ },
+ "GP-03": {
+  "id": "GP-03",
+  "feature": "after the audit",
+  "screen": "Reserve seats",
+  "role": "tourist",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "medium",
+  "title": "A failed booking: the message does not lie on Reserve, which can be pressed at once",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "both are on the page",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "pressing Reserve opens the question again",
+    "pass": true,
+    "actual": "Alert ¶ Reserve 1 seat? ¶ Total JOD 24. No payment is taken in the app. |  | The guide takes children from 6 years. ¶ Back ¶ Reserve"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/gaps/GP-03_message.jpg",
+   {
+    "button": [
+     724,
+     44
+    ],
+    "messageWithMargin": [
+     642,
+     138
+    ]
+   }
+  ],
+  "when": "2027-01-02T07:15:23.845Z",
+  "status": "PASS",
+  "seconds": 12
+ },
+ "GP-04": {
+  "id": "GP-04",
+  "feature": "after the audit",
+  "screen": "Account",
+  "role": "tourist",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "high",
+  "title": "After Log out no booking stays on the device",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "the copy is there while signed in",
+    "pass": true,
+    "actual": "1"
+   },
+   {
+    "expected": "gone after Log out",
+    "pass": true,
+    "actual": "0"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/gaps/GP-04_welcome.jpg"
+  ],
+  "when": "2027-01-02T07:15:35.362Z",
+  "status": "PASS",
+  "seconds": 14
+ },
+ "GP-05": {
+  "id": "GP-05",
+  "feature": "after the audit",
+  "screen": "Cook: Dishes, Calendar",
+  "role": "home cook",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "medium",
+  "title": "A cook adds a dish, changes its price, pauses it and takes a day off",
+  "steps": [
+   "Add a dish",
+   "Price 4.5",
+   "Pause it",
+   "Calendar, Take a day off"
+  ],
+  "checks": [
+   {
+    "expected": "the dish is on the server, 3 JOD",
+    "pass": true,
+    "actual": "{\"id\":\"22be46da-6ea3-40a4-8d64-e1833ba822f4\",\"cook_id\":\"5a3b1e00-0000-4000-9000-000000000024\",\"name\":\"QA soup 22232\",\"about\":\"Lentils and lemon\",\"price_fils\":3000,\"facts\":[],\"max_per_day\":20,\"available\":true,\"created_at\":\"2027-01-02T07:16:00.133Z\"}"
+   },
+   {
+    "expected": "4.5 JOD on the server",
+    "pass": true,
+    "actual": "{\"id\":\"22be46da-6ea3-40a4-8d64-e1833ba822f4\",\"cook_id\":\"5a3b1e00-0000-4000-9000-000000000024\",\"name\":\"QA soup 22232\",\"about\":\"Lentils and lemon\",\"price_fils\":4500,\"facts\":[],\"max_per_day\":20,\"available\":true,\"created_at\":\"2027-01-02T07:16:00.133Z\"}"
+   },
+   {
+    "expected": "paused on the server",
+    "pass": true,
+    "actual": "{\"id\":\"22be46da-6ea3-40a4-8d64-e1833ba822f4\",\"cook_id\":\"5a3b1e00-0000-4000-9000-000000000024\",\"name\":\"QA soup 22232\",\"about\":\"Lentils and lemon\",\"price_fils\":4500,\"facts\":[],\"max_per_day\":20,\"available\":false,\"created_at\":\"2027-01-02T07:16:00.133Z\"}"
+   },
+   {
+    "expected": "the day off is on the server",
+    "pass": true,
+    "actual": "[{\"day\":\"2027-01-14\"}]"
+   },
+   {
+    "expected": "and it can be taken back",
+    "pass": true,
+    "actual": "as expected"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/gaps/GP-05_form.jpg",
+   "qa/evidence/gaps/GP-05_price.jpg",
+   "qa/evidence/gaps/GP-05_paused.jpg",
+   "qa/evidence/gaps/GP-05_dayoff.jpg"
+  ],
+  "when": "2027-01-02T07:15:49.519Z",
+  "status": "PASS",
+  "seconds": 16
+ },
+ "GP-06": {
+  "id": "GP-06",
+  "feature": "after the audit",
+  "screen": "Transport: Offers, Calendar",
+  "role": "transport provider",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "medium",
+  "title": "A transport company pauses an offer, a traveller no longer sees it, and marks a day off",
+  "steps": [
+   "Switch the first offer off",
+   "Calendar, Mark days off"
+  ],
+  "checks": [
+   {
+    "expected": "one offer less is open on the server",
+    "pass": true,
+    "actual": "[8,7]"
+   },
+   {
+    "expected": "a guest does not get the paused offer",
+    "pass": true,
+    "actual": "[{\"id\":\"5a3b1e00-0000-4000-8400-000000001061\",\"to\":\"amman\",\"days\":[1,2,3,4,5,6,7],\"from\":\"ajloun\",\"hour\":15,\"seats\":4,\"state\":\"on\",\"taken\":[],\"pickup\":\"\",\"vehicle\":\"saloon\",\"days_off\":[],\"includes\":\"م"
+   },
+   {
+    "expected": "on again",
+    "pass": true,
+    "actual": "8"
+   },
+   {
+    "expected": "the day off is on the server",
+    "pass": true,
+    "actual": "[{\"day\":\"2027-01-15\"}]"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/gaps/GP-06_offers.jpg",
+   "qa/evidence/gaps/GP-06_paused.jpg",
+   "ride_board 200",
+   "qa/evidence/gaps/GP-06_dayoff.jpg"
+  ],
+  "when": "2027-01-02T07:26:59.508Z",
+  "status": "PASS",
+  "seconds": 18
+ },
+ "GP-07": {
+  "id": "GP-07",
+  "feature": "after the audit",
+  "screen": "Admin: Reviews",
+  "role": "admin",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "medium",
+  "title": "The admin hides a review with a reason, the guide page no longer shows it, then restores it",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "hidden on the server",
+    "pass": true,
+    "actual": "hidden"
+   },
+   {
+    "expected": "visible again after Restore",
+    "pass": true,
+    "actual": "visible"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/gaps/GP-07_ask.jpg",
+   "qa/evidence/gaps/GP-07_hidden.jpg"
+  ],
+  "when": "2027-01-02T07:26:44.847Z",
+  "status": "PASS",
+  "seconds": 9
+ }
+}

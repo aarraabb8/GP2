@@ -1,0 +1,590 @@
+{
+ "when": "2027-01-02T05:01:50.953Z",
+ "rows": [
+  {
+   "n": "A1 profile row made at sign-up, role tourist (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "A2 edit own name (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "A3 name read back (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "P1 tourist cannot make self admin (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "P2 tourist sees only own user row (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "P3 tourist cannot edit another user (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "P4 tourist cannot change settings (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "P5 tourist cannot send admin notification (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "P6 tourist cannot read audit log (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "P7 tourist cannot call search_audit_logs (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "P8 guest cannot read users (guest)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "P9 guest cannot read bookings (guest)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "P10 tourist cannot suspend an account (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "P11 tourist cannot insert approved guide row (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "R1 guide applies: guide row (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "R2 guide applies: request (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "R3 unapproved guide cannot publish trip (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "R4 guide cannot approve self (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "R5 other user cannot see the request (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "R6 guide cannot review own request (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "R7 admin sees the request (qa.admin)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "R8 admin approves (qa.admin)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "R9 guide role + status (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "R10 guide was notified (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "V1 provider row (qa.provider)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "V2 provider request (qa.provider)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "V3 reject needs a reason (qa.admin)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "V4 admin rejects (qa.admin)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "V5 provider reads the reason (qa.provider)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "V6 provider applies again (qa.provider)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "V7 admin approves (qa.admin)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "V8 provider role + status (qa.provider)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "G1 approved guide creates trip (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "G2 forced to pending (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "G3 hidden from tourist (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "G4 cannot book pending trip (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "G5 guide cannot approve trip (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "G6 admin approves trip (qa.admin)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "G7 visible to tourist (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "G8 visible to guest (guest)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "G9 other guide cannot edit (qa.guide2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "B1 book 2 seats + food = 26 JOD (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "B2 tourist reads it back (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "B3 seats reduced (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "B4 overbooking refused (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "B5 zero seats refused (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "B6 guide sees participant (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "B7 other tourist sees nothing (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "B8 cannot insert booking directly (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "B9 cannot change own price (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "B10 guest cannot book (guest)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "B11 guide cannot book own trip (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "B12 guide notified of booking (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "B13 same tourist books the same trip twice (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "J1.1 private request sent (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "J1.2 guide receives it (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "J1.3 guide notified (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "J1.4 other guide cannot answer (qa.guide2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "J1.5 guide accepts (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "J1.6 tourist sees confirmed (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "J1.7 tourist notified (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "J1.8 guide now busy (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "J1.9 request to unknown guide refused (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "J1.10 guide cannot request self (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "C1 other cannot cancel (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "C2 tourist cancels (5 days before) (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "C3 cancel shown to tourist (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "C4 seats given back (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "C5 guide notified of cancellation (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "C6 second cancel refused (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "C7 admin sees cancellation (qa.admin)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "W1 review before completion refused (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "W2 trip completed by job (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "W3 other cannot review it (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "W4 rating 6 refused (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "W5 tourist reviews (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "W6 rating counted on guide (guest)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "W7 second review refused (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "W8 review is public (guest)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "W9 guide cannot hide review (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "W10 admin flags (qa.admin)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "D1 complaint filed (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "D2 duplicate refused (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "D3 others cannot read it (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "D4 tourist cannot resolve (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "D5 admin resolves (qa.admin)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "D6 tourist reads the outcome (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "S1 save place (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "S2 other cannot see it (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "S3 cannot save for another (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "S4 remove place (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "S5 check-in at the place (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "S6 check-in from far away (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "S7 wrong staff code answered, not crashed (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "S8 right staff code (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "S9 cannot give self a stamp (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "S10 mark notifications read (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "S11 cannot forge a notification (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "S12 admin message (qa.admin)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "S13 tourist reads the message (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "S14 send feedback (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "S15 suggest a place (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "S16 suggestion private (qa.tourist2)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "S17 admin reads suggestion (qa.admin)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "M1 admin sees all users (qa.admin)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "M2 suspend guide (qa.admin)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "M3 suspended guide cannot create trip (qa.guide)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "M4 suspended guide not listed (guest)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "M5 actions in audit log (qa.admin)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "M6 trip approval in audit log (qa.admin)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "M7 admin reads bookings (qa.admin)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "M8 admin cannot be reached by provider (qa.provider)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "N1 admin note saved (qa.admin)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "N2 traveller cannot read notes (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "N3 traveller cannot write notes (qa.tourist)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "N4 admin flags a restaurant (qa.admin)",
+   "pass": true,
+   "got": null
+  },
+  {
+   "n": "N5 tourist cannot flag a restaurant (qa.tourist)",
+   "pass": true,
+   "got": null
+  }
+ ]
+}

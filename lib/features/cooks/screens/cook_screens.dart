@@ -257,7 +257,7 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
       final (issue, made) = await _store.placeOrder(cook: cook, counts: _counts, when: when, place: _place.text, phone: _phone.text, notes: _notes.text);
       order = made;
       refused = issue != null;
-      if (issue != null && mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(issueText(context, issue, cook))));
+      if (issue != null && mounted) ScaffoldMessenger.of(context).showSnackBar(jsMessage(context, issueText(context, issue, cook)));
     });
     if (!mounted) return;
     setState(() => _busy = false);
@@ -288,7 +288,7 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (order == null) {
-      messenger.showSnackBar(SnackBar(content: Text(issueText(context, issue!, cook))));
+      messenger.showSnackBar(jsMessage(context, issueText(context, issue!, cook)));
       return;
     }
     await navigator.pushReplacement(MaterialPageRoute<void>(builder: (_) => FoodOrderStatusScreen(orderId: order.id)), result: true);

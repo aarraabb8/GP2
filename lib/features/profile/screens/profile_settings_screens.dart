@@ -375,8 +375,10 @@ class _SendFeedbackScreenState extends State<SendFeedbackScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
     final ok = context.tr('Thank you — feedback sent', 'شكرًا — تم إرسال ملاحظاتك');
-    final failed = context.tr('Feedback could not be sent: the feedback service is not connected yet or you are offline. Your text is kept here.',
-        'تعذّر إرسال الملاحظات: خدمة الملاحظات غير مربوطة بعد أو أنت غير متصل. نصّك محفوظ هنا.');
+    final failed = context.tr('Feedback could not be sent. Check your connection and try again. Your text is kept here.',
+        'تعذّر إرسال الملاحظات. تأكد من الاتصال وجرّب مرة ثانية. نصّك محفوظ هنا.');
+    final signIn = context.tr('Your sign-in has ended. Sign in again, then send. Your text is kept here.',
+        'انتهى تسجيل دخولك. سجّل الدخول مرة ثانية وبعدها ابعث. نصّك محفوظ هنا.');
     final user = _user();
     try {
       if (user == null) throw const AuthException('signed_out');
@@ -387,6 +389,10 @@ class _SendFeedbackScreenState extends State<SendFeedbackScreen> {
       });
       messenger.showSnackBar(SnackBar(content: Text(ok)));
       nav.pop();
+    } on AuthException {
+      messenger.showSnackBar(SnackBar(content: Text(signIn)));
+    } on PostgrestException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.code == 'PGRST301' || e.code == '401' ? signIn : failed)));
     } on Object {
       messenger.showSnackBar(SnackBar(content: Text(failed)));
     } finally {

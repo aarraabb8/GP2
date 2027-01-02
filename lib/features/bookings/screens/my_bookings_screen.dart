@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/demo/demo_clock.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../payments/test_payment_screen.dart';
@@ -300,8 +301,13 @@ class BookingDetailScreen extends StatelessWidget {
                 '${b.participants}',
               ),
               for (final s in b.services)
-                KeyValueRow(context.tr(s.titleEn, s.titleAr),
-                    s.price == null ? context.tr('Price set by provider', 'السعر يحدّده المزوّد') : jod(context, s.price!)),
+                KeyValueRow(
+                    s.perPerson && s.price != null && b.participants > 1
+                        ? context.tr('${s.titleEn} · ${b.participants} × ${jod(context, s.price!)}', '${s.titleAr} · ${b.participants} × ${jod(context, s.price!)}')
+                        : context.tr(s.titleEn, s.titleAr),
+                    s.price == null
+                        ? context.tr('Price set by provider', 'السعر يحدّده المزوّد')
+                        : jod(context, s.perPerson ? s.price! * b.participants : s.price!)),
               Divider(color: c.border),
               KeyValueRow(
                 context.tr('Booking amount', 'قيمة الحجز'),
@@ -565,6 +571,10 @@ class _CancelBookingScreenState extends State<CancelBookingScreen> {
     final nav = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final tooLate = context.tr('This booking can no longer be cancelled in the app.', 'لم يعد بالإمكان إلغاء هذا الحجز من التطبيق.');
+    final offline = context.tr('Can’t reach JordanSide. The booking was not cancelled. Try again.', 'تعذّر الوصول إلى JordanSide. الحجز ما انلغى. جرّب مرة ثانية.');
+    final signIn = context.tr('Sign in again to cancel. The booking was not cancelled.', 'سجّل الدخول مرة ثانية عشان تلغي. الحجز ما انلغى.');
+    final unsure = context.tr('No answer from JordanSide, so it is not certain that this was cancelled. Look at the booking before you try again.',
+        'ما وصل رد من JordanSide، فمش أكيد إذا انلغى. شوف الحجز قبل ما تجرّب مرة ثانية.');
     final sent = widget.booking.source == BookingSource.server && widget.booking.payment == PaymentStatus.notCollected
         ? context.tr('Booking cancelled', 'أُلغي الحجز')
         : context.tr('Cancellation requested', 'تم طلب الإلغاء');
@@ -573,9 +583,13 @@ class _CancelBookingScreenState extends State<CancelBookingScreen> {
       messenger.showSnackBar(SnackBar(content: Text(sent)));
       nav.pop();
     } on BookingRejected {
-      messenger.showSnackBar(SnackBar(content: Text(tooLate)));
-    } on BookingBackendUnavailable {
-      messenger.showSnackBar(SnackBar(content: Text(tooLate)));
+      if (mounted) messenger.showSnackBar(jsMessage(context, tooLate));
+    } on BookingBackendUnavailable catch (e) {
+      // The booking is as it was, or nobody knows yet. Never say that it is too
+      // late when only the connection failed.
+      if (mounted) messenger.showSnackBar(jsMessage(context, e.reason == 'timeout' ? unsure : e.reason == 'signed_out' ? signIn : offline));
+    } on Object catch (e) {
+      if (mounted) messenger.showSnackBar(jsMessage(context, backendMessage(context, e)));
     } finally {
       if (mounted) setState(() => busy = false);
     }

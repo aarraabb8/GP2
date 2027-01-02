@@ -1,0 +1,886 @@
+id,feature,screen or widget,event,label nearby,reachable from main.dart
+core/brand/js_logo.dart:332:onTap,core/brand,JsAnimatedLogo,onTap,"",yes
+core/demo/demo_bar.dart:96:onPressed,core/demo,DemoBar,onPressed,"Controls",yes
+core/demo/demo_controls.dart:61:onPressed,core/demo,_DemoControls,onPressed,"Reset",yes
+core/demo/demo_controls.dart:65:onPressed,core/demo,_DemoControls,onPressed,"Keep everything",yes
+core/demo/demo_controls.dart:83:onPressed,core/demo,_DemoControls,onPressed,"OK",yes
+core/demo/demo_controls.dart:114:onTap,core/demo,_DemoControls,onTap,"Jump to the trip day",yes
+core/demo/demo_controls.dart:149:onPressed,core/demo,_DemoControls,onPressed,"Close",yes
+core/demo/demo_role_screen.dart:121:onTap,core/demo,DemoRoleScreen,onTap,"Try the app from four sides. You can switch at any time.",yes
+core/demo/demo_role_screen.dart:153:onPressed,core/demo,DemoRoleScreen,onPressed,"No account, no real money, nothing is sent to anyone. It stays on this",yes
+core/demo/demo_role_screen.dart:160:onPressed,core/demo,DemoRoleScreen,onPressed,"Back to the normal app",yes
+core/navigation/root_shell.dart:150:onTap,core/navigation,RootShell,onTap,"",yes
+core/navigation/root_shell.dart:158:onTap,core/navigation,RootShell,onTap,"",yes
+core/navigation/root_shell.dart:242:onTap,core/navigation,JsTabBar,onTap,"",yes
+core/navigation/root_shell.dart:245:onTap,core/navigation,JsTabBar,onTap,"",yes
+core/navigation/root_shell.dart:352:onTap,core/navigation,JsSideRail,onTap,"",yes
+core/navigation/root_shell.dart:355:onTap,core/navigation,JsSideRail,onTap,"",yes
+core/widgets/backend_state.dart:69:onAction,core/widgets,ServiceLoadState,onAction,"Sign in to continue",yes
+core/widgets/js_back_button.dart:89:onTap,core/widgets,JsBackButton,onTap,"",yes
+core/widgets/js_components.dart:63:onTap,core/widgets,JsSearchBar,onTap,"Filters",yes
+core/widgets/not_active.dart:36:onPressed,core/widgets,NotActiveStrip,onPressed,"OK",yes
+features/activities/screens/activity_screens.dart:50:onTap,activities,ActivityTile,onTap,"to",yes
+features/activities/screens/activity_screens.dart:107:onRefresh,activities,ActivitiesScreen,onRefresh,"These activities and the group are samples.",yes
+features/activities/screens/activity_screens.dart:117:onTap,activities,ActivitiesScreen,onTap,"All",yes
+features/activities/screens/activity_screens.dart:119:onTap,activities,ActivitiesScreen,onTap,"Where",yes
+features/activities/screens/activity_screens.dart:131:onChanged,activities,ActivitiesScreen,onChanged,"No activities yet",yes
+features/activities/screens/activity_screens.dart:148:onTap,activities,ActivitiesScreen,onTap,"Show your activities here and keep them organised",yes
+features/activities/screens/activity_screens.dart:204:onPressed,activities,ActivityScreen,onPressed,"Stay",yes
+features/activities/screens/activity_screens.dart:205:onPressed,activities,ActivityScreen,onPressed,"Leave",yes
+features/activities/screens/activity_screens.dart:247:onPressed,activities,ActivityScreen,onPressed,"Join",yes
+features/activities/screens/activity_screens.dart:345:onPressed,activities,ActivityScreen,onPressed,"Page of the group",yes
+features/activities/screens/activity_screens.dart:359:onChanged,activities,ActivityScreen,onChanged,"Optional. Only the group sees it.",yes
+features/activities/screens/activity_screens.dart:371:onPressed,activities,ActivityScreen,onPressed,"Manage this activity",yes
+features/activities/screens/activity_screens.dart:377:onPressed,activities,ActivityScreen,onPressed,"Leave the activity",yes
+features/activities/screens/activity_screens.dart:381:onPressed,activities,ActivityScreen,onPressed,"Report a problem",yes
+features/activities/screens/group_screens.dart:56:onRefresh,activities,MyGroupScreen,onRefresh,"My group",yes
+features/activities/screens/group_screens.dart:75:onTap,activities,MyGroupScreen,onTap,"${a.taken} of ${a.capacity} joined",yes
+features/activities/screens/group_screens.dart:95:onPressed,activities,MyGroupScreen,onPressed,"JordanSide is checking your group",yes
+features/activities/screens/group_screens.dart:114:onAction,activities,MyGroupScreen,onAction,"Coming up",yes
+features/activities/screens/group_screens.dart:118:onPressed,activities,MyGroupScreen,onPressed,"New activity",yes
+features/activities/screens/group_screens.dart:160:onPressed,activities,MyGroupScreen,onPressed,"Register my group",yes
+features/activities/screens/group_screens.dart:173:onChanged,activities,MyGroupScreen,onChanged,"Town",yes
+features/activities/screens/group_screens.dart:230:onPressed,activities,GroupFormScreen,onPressed,"Send for review",yes
+features/activities/screens/group_screens.dart:233:onChanged,activities,GroupFormScreen,onChanged,"Name of the group",yes
+features/activities/screens/group_screens.dart:240:onChanged,activities,GroupFormScreen,onChanged,"About the group",yes
+features/activities/screens/group_screens.dart:251:onChanged,activities,GroupFormScreen,onChanged,"Phone of the group",yes
+features/activities/screens/group_screens.dart:259:onChanged,activities,GroupFormScreen,onChanged,"Your page (optional)",yes
+features/activities/screens/group_screens.dart:396:onPressed,activities,ActivityFormScreen,onPressed,"Send for review",yes
+features/activities/screens/group_screens.dart:400:onTap,activities,ActivityFormScreen,onTap,"Title",yes
+features/activities/screens/group_screens.dart:403:onChanged,activities,ActivityFormScreen,onChanged,"Title",yes
+features/activities/screens/group_screens.dart:411:onChanged,activities,ActivityFormScreen,onChanged,"What happens",yes
+features/activities/screens/group_screens.dart:417:onChanged,activities,ActivityFormScreen,onChanged,"Meeting point",yes
+features/activities/screens/group_screens.dart:423:onTap,activities,ActivityFormScreen,onTap,"Ends",yes
+features/activities/screens/group_screens.dart:439:onTap,activities,ActivityFormScreen,onTap,"Places",yes
+features/activities/screens/group_screens.dart:449:onChanged,activities,ActivityFormScreen,onChanged,"Places",yes
+features/activities/screens/group_screens.dart:456:onChanged,activities,ActivityFormScreen,onChanged,"Price per person (JOD)",yes
+features/activities/screens/group_screens.dart:467:onTap,activities,ActivityFormScreen,onTap,"Difficulty",yes
+features/activities/screens/group_screens.dart:473:onChanged,activities,ActivityFormScreen,onChanged,"Distance in km (optional)",yes
+features/activities/screens/group_screens.dart:481:onChanged,activities,ActivityFormScreen,onChanged,"Youngest age (optional)",yes
+features/activities/screens/group_screens.dart:558:onRefresh,activities,ManageActivityScreen,onRefresh,"Manage the activity",yes
+features/activities/screens/group_screens.dart:577:onRetry,activities,ManageActivityScreen,onRetry,"Nobody has joined yet",yes
+features/activities/screens/group_screens.dart:600:onTap,activities,ManageActivityScreen,onTap,"Did not come",yes
+features/activities/screens/group_screens.dart:601:onTap,activities,ManageActivityScreen,onTap,"Came",yes
+features/activities/screens/group_screens.dart:612:onPressed,activities,ManageActivityScreen,onPressed,"Change it",yes
+features/activities/screens/group_screens.dart:619:onPressed,activities,ManageActivityScreen,onPressed,"Cancel the activity",yes
+features/ai_planner/screens/ai_planner_screen.dart:93:onPressed,ai_planner,AiPlannerScreen,onPressed,"Generate my plan",no
+features/ai_planner/screens/ai_planner_screen.dart:131:onTap,ai_planner,AiPlannerScreen,onTap,"",no
+features/ai_planner/screens/ai_planner_screen.dart:163:onPressed,ai_planner,AiPlannerScreen,onPressed,"More travellers",no
+features/ai_planner/screens/ai_planner_screen.dart:175:onPressed,ai_planner,AiPlannerScreen,onPressed,"",no
+features/ai_planner/screens/ai_planner_screen.dart:193:onTap,ai_planner,AiPlannerScreen,onTap,"Relaxed",no
+features/ai_planner/screens/ai_planner_screen.dart:211:onSelectionChanged,ai_planner,AiPlannerScreen,onSelectionChanged,"Packed",no
+features/ai_planner/screens/ai_planner_screen.dart:225:onChanged,ai_planner,AiPlannerScreen,onChanged,"Packed",no
+features/ai_planner/screens/ai_plan_screen.dart:105:onPressed,ai_planner,AiPlanScreen,onPressed,"Save to My Trips",no
+features/ai_planner/screens/ai_plan_screen.dart:152:onTap,ai_planner,AiPlanScreen,onTap,",",no
+features/ai_planner/screens/ai_plan_screen.dart:220:onPressed,ai_planner,AiPlanScreen,onPressed,"Reshuffle day",no
+features/ai_planner/screens/ai_plan_screen.dart:242:onTap,ai_planner,_StopRow,onTap,"Reshuffle day",no
+features/assistant/screens/assistant_screen.dart:127:onBack,assistant,AssistantScreen,onBack,"What I learned",yes
+features/assistant/screens/assistant_screen.dart:127:onPressed,assistant,AssistantScreen,onPressed,"The assistant could not start",yes
+features/assistant/screens/assistant_screen.dart:135:onAction,assistant,AssistantScreen,onAction,"Try again",yes
+features/assistant/screens/assistant_screen.dart:147:onPlan,assistant,AssistantScreen,onPlan,"Try again",yes
+features/assistant/screens/assistant_screen.dart:170:onSubmitted,assistant,AssistantScreen,onSubmitted,"Ask about your trip",yes
+features/assistant/screens/assistant_screen.dart:179:onPressed,assistant,AssistantScreen,onPressed,"Send",yes
+features/assistant/screens/assistant_screen.dart:217:onAction,assistant,_TurnView,onAction,"Answers come from our own records with their sources. What you write s",yes
+features/assistant/screens/assistant_screen.dart:236:onPlan,assistant,_TurnView,onPlan,"Trips, activities and food that fit this plan:",yes
+features/assistant/screens/assistant_screen.dart:246:onPressed,assistant,_TurnView,onPressed,"Activities by local groups",yes
+features/assistant/screens/assistant_screen.dart:247:onPressed,assistant,_TurnView,onPressed,"Home cooking",yes
+features/assistant/screens/assistant_screen.dart:253:onPressed,assistant,_TurnView,onPressed,"Home cooking",yes
+features/assistant/screens/assistant_screen.dart:292:onTap,assistant,_Sources,onTap,"Checked ${record.checkedOn}. Prices and times change: confirm before y",yes
+features/assistant/screens/assistant_screen.dart:313:onTap,assistant,_PlaceCard,onTap,"",yes
+features/assistant/screens/assistant_screen.dart:403:onBack,assistant,KnowledgeScreen,onBack,"Not verified",yes
+features/assistant/screens/assistant_screen.dart:410:onTap,assistant,KnowledgeScreen,onTap,"Photo: ${photo[1]}, ${photo[2]}",yes
+features/assistant/screens/assistant_screen.dart:439:onPressed,assistant,KnowledgeScreen,onPressed,"Plan a trip with ${k.town!.nameEn}",yes
+features/assistant/widgets/suggestion_list.dart:68:onTap,assistant,SuggestionList,onTap,"Place",yes
+features/assistant/widgets/suggestion_list.dart:94:onTap,assistant,SuggestionList,onTap,"Price not known",yes
+features/assistant/widgets/suggestion_list.dart:118:onPressed,assistant,SuggestionList,onPressed,"I like this",yes
+features/assistant/widgets/suggestion_list.dart:155:onPressed,assistant,_Consent,onPressed,"Yes, learn from them",yes
+features/assistant/widgets/suggestion_list.dart:156:onPressed,assistant,_Consent,onPressed,"Only on my phone",yes
+features/assistant/widgets/suggestion_list.dart:205:onBack,assistant,TasteScreen,onBack,"Lower prices",yes
+features/assistant/widgets/suggestion_list.dart:220:onChanged,assistant,TasteScreen,onChanged,"You are not signed in, so your answers stay on this phone for now.",yes
+features/assistant/widgets/suggestion_list.dart:239:onPressed,assistant,TasteScreen,onPressed,"Forget everything",yes
+features/authentication/screens/account_recovery_screen.dart:302:onTap,authentication,AccountRecoveryScreen,onTap,"Log in",yes
+features/authentication/screens/account_recovery_screen.dart:355:onTap,authentication,AccountRecoveryScreen,onTap,"Resend code",yes
+features/authentication/screens/account_recovery_screen.dart:395:onChanged,authentication,AccountRecoveryScreen,onChanged,"Confirm new password",yes
+features/authentication/screens/account_recovery_screen.dart:404:onChanged,authentication,AccountRecoveryScreen,onChanged,"Both passwords must match.",yes
+features/authentication/screens/account_recovery_screen.dart:545:onChanged,authentication,AccountRecoveryScreen,onChanged,"",yes
+features/authentication/screens/account_recovery_screen.dart:677:onPressed,authentication,AccountRecoveryScreen,onPressed,"",yes
+features/authentication/screens/all_set_screen.dart:457:onPressed,authentication,AllSetScreen,onPressed,"Suggested for you",yes
+features/authentication/screens/all_set_screen.dart:609:onPressed,authentication,AllSetScreen,onPressed,"Try other areas or a different activity level.",yes
+features/authentication/screens/google_auth_button.dart:86:onPressed,authentication,GoogleAuthButton,onPressed,"Google sign-in failed. Please try again.",yes
+features/authentication/screens/interests_screen.dart:114:onTap,authentication,InterestsScreen,onTap,"",yes
+features/authentication/screens/interests_screen.dart:252:onPressed,authentication,InterestsScreen,onPressed,"",yes
+features/authentication/screens/interests_screen.dart:275:onPressed,authentication,InterestsScreen,onPressed,"Skip",yes
+features/authentication/screens/login_screen.dart:87:onPressed,authentication,LoginScreen,onPressed,"Something went wrong. Check your connection and try again.",yes
+features/authentication/screens/login_screen.dart:229:onPressed,authentication,LoginScreen,onPressed,"Log in",yes
+features/authentication/screens/login_screen.dart:271:onChanged,authentication,LoginScreen,onChanged,"Enter a valid email address",yes
+features/authentication/screens/login_screen.dart:299:onSubmitted,authentication,LoginScreen,onSubmitted,"Password",yes
+features/authentication/screens/login_screen.dart:300:onChanged,authentication,LoginScreen,onChanged,"Enter password",yes
+features/authentication/screens/login_screen.dart:315:onPressed,authentication,LoginScreen,onPressed,"Password is required",yes
+features/authentication/screens/login_screen.dart:338:onTap,authentication,LoginScreen,onTap,"Forgot password?",yes
+features/authentication/screens/login_screen.dart:356:onPressed,authentication,LoginScreen,onPressed,"Forgot password?",yes
+features/authentication/screens/login_screen.dart:412:onPressed,authentication,LoginScreen,onPressed,"New here? ",yes
+features/authentication/screens/login_screen.dart:441:onTap,authentication,LoginScreen,onTap,"Sign up",yes
+features/authentication/screens/otp_verification_screen.dart:230:onChanged,authentication,OtpVerificationScreen,onChanged,"",yes
+features/authentication/screens/otp_verification_screen.dart:286:onPressed,authentication,OtpVerificationScreen,onPressed,"Back",yes
+features/authentication/screens/otp_verification_screen.dart:420:onPressed,authentication,OtpVerificationScreen,onPressed,"Sending...",yes
+features/authentication/screens/otp_verification_screen.dart:449:onPressed,authentication,OtpVerificationScreen,onPressed,"Resend code",yes
+features/authentication/screens/otp_verification_screen.dart:485:onPressed,authentication,OtpVerificationScreen,onPressed,"Change email address",yes
+features/authentication/screens/signup_screen.dart:325:onChanged,authentication,SignUpScreen,onChanged,"",yes
+features/authentication/screens/signup_screen.dart:379:onPressed,authentication,SignUpScreen,onPressed,"Sign up",yes
+features/authentication/screens/signup_screen.dart:540:onPressed,authentication,SignUpScreen,onPressed,"Confirm password",yes
+features/authentication/screens/signup_screen.dart:570:onPressed,authentication,SignUpScreen,onPressed,"Show password",yes
+features/authentication/screens/signup_screen.dart:639:onTap,authentication,SignUpScreen,onTap,"Suggest strong password",yes
+features/authentication/screens/signup_screen.dart:672:onChanged,authentication,SignUpScreen,onChanged,"Save password",yes
+features/authentication/screens/signup_screen.dart:696:onPressed,authentication,SignUpScreen,onPressed,"Save password",yes
+features/authentication/screens/signup_screen.dart:763:onPressed,authentication,SignUpScreen,onPressed,"Log in",yes
+features/authentication/screens/welcome_screen.dart:81:onChanged,authentication,WelcomeScreen,onChanged,"",yes
+features/authentication/screens/welcome_screen.dart:86:onPressed,authentication,WelcomeScreen,onPressed,"Start exploring",yes
+features/authentication/screens/welcome_screen.dart:99:onPressed,authentication,WelcomeScreen,onPressed,"Sign in or create account",yes
+features/authentication/screens/welcome_screen.dart:106:onPressed,authentication,WelcomeScreen,onPressed,"Join as a provider",yes
+features/authentication/screens/welcome_screen.dart:112:onPressed,authentication,WelcomeScreen,onPressed,"Try demo (no account)",yes
+features/authentication/screens/welcome_screen.dart:148:onTap,authentication,_LanguageSwitch,onTap,"",yes
+features/authentication/screens/welcome_screen.dart:197:onTap,authentication,_LanguageSwitch,onTap,"Host, operator or service partner",yes
+features/authentication/screens/welcome_screen.dart:203:onTap,authentication,_LanguageSwitch,onTap,"Home cooking, camps, transport, food",yes
+features/authentication/screens/where_to_screen.dart:365:onTap,authentication,WhereToScreen,onTap,"",yes
+features/authentication/screens/where_to_screen.dart:525:onTap,authentication,WhereToScreen,onTap,"Choose areas",yes
+features/authentication/screens/where_to_screen.dart:578:onTap,authentication,WhereToScreen,onTap,"What is your activity level?",yes
+features/authentication/screens/where_to_screen.dart:613:onPressed,authentication,WhereToScreen,onPressed,"Finish",yes
+features/bookings/screens/booking_confirmation_screen.dart:60:onPressed,bookings,BookingConfirmationScreen,onPressed,"View my bookings",yes
+features/bookings/screens/booking_confirmation_screen.dart:66:onPressed,bookings,BookingConfirmationScreen,onPressed,"Done",yes
+features/bookings/screens/booking_messages_screens.dart:49:onBack,bookings,ConversationLinks,onBack,"",yes
+features/bookings/screens/booking_messages_screens.dart:63:onTap,bookings,_ConversationTile,onTap,"Messages with ${v.otherName}",yes
+features/bookings/screens/booking_messages_screens.dart:122:onRefresh,bookings,ConversationsScreen,onRefresh,"No messages yet",yes
+features/bookings/screens/booking_messages_screens.dart:124:onRetry,bookings,ConversationsScreen,onRetry,"No messages yet",yes
+features/bookings/screens/booking_messages_screens.dart:132:onBack,bookings,ConversationsScreen,onBack,"You can write to the other side once a booking is confirmed.",yes
+features/bookings/screens/booking_messages_screens.dart:217:onRetry,bookings,ConversationScreen,onRetry,"No messages yet",yes
+features/bookings/screens/booking_messages_screens.dart:242:onChanged,bookings,ConversationScreen,onChanged,"Write a message",yes
+features/bookings/screens/booking_messages_screens.dart:248:onPressed,bookings,ConversationScreen,onPressed,"Messages are closed for this booking.",yes
+features/bookings/screens/booking_support_screens.dart:71:onPressed,bookings,BookingAftercare,onPressed,"Rate this trip",yes
+features/bookings/screens/booking_support_screens.dart:77:onPressed,bookings,BookingAftercare,onPressed,"Report a problem",yes
+features/bookings/screens/booking_support_screens.dart:142:onPressed,bookings,ReviewTripScreen,onPressed,"Sending…",yes
+features/bookings/screens/booking_support_screens.dart:162:onPressed,bookings,ReviewTripScreen,onPressed,"Comment (optional)",yes
+features/bookings/screens/booking_support_screens.dart:234:onPressed,bookings,ComplaintScreen,onPressed,"Sending…",yes
+features/bookings/screens/booking_support_screens.dart:246:onSelected,bookings,ComplaintScreen,onSelected,"What is it about?",yes
+features/bookings/screens/booking_support_screens.dart:254:onChanged,bookings,ComplaintScreen,onChanged,"What happened?",yes
+features/bookings/screens/booking_support_screens.dart:328:onRefresh,bookings,GuideRequestList,onRefresh,"No requests yet",yes
+features/bookings/screens/booking_support_screens.dart:330:onRetry,bookings,GuideRequestList,onRetry,"No requests yet",yes
+features/bookings/screens/booking_support_screens.dart:374:onPressed,bookings,GuideRequestList,onPressed,"Decline",yes
+features/bookings/screens/booking_support_screens.dart:381:onPressed,bookings,GuideRequestList,onPressed,"Accept",yes
+features/bookings/screens/booking_support_screens.dart:417:onChanged,bookings,_DeclineDialog,onChanged,"Reason for the traveller",yes
+features/bookings/screens/booking_support_screens.dart:421:onPressed,bookings,_DeclineDialog,onPressed,"Keep",yes
+features/bookings/screens/booking_support_screens.dart:423:onPressed,bookings,_DeclineDialog,onPressed,"Decline",yes
+features/bookings/screens/check_in_screen.dart:47:onTap,bookings,CheckInEntry,onTap,"$here of ${guests.length} bookings checked in",yes
+features/bookings/screens/check_in_screen.dart:157:onRefresh,bookings,CheckInScreen,onRefresh,"Check-in",yes
+features/bookings/screens/check_in_screen.dart:160:onPressed,bookings,CheckInScreen,onPressed,"Scan the traveller’s code",yes
+features/bookings/screens/check_in_screen.dart:177:onSubmitted,bookings,CheckInScreen,onSubmitted,"Code",yes
+features/bookings/screens/check_in_screen.dart:182:onPressed,bookings,CheckInScreen,onPressed,"Check in",yes
+features/bookings/screens/check_in_screen.dart:230:onPressed,bookings,CheckInScreen,onPressed,"Undo",yes
+features/bookings/screens/check_in_screen.dart:233:onPressed,bookings,CheckInScreen,onPressed,"Did not come",yes
+features/bookings/screens/group_trips_screen.dart:78:onPressed,bookings,GroupTripsScreen,onPressed,"For guides",yes
+features/bookings/screens/group_trips_screen.dart:82:onRefresh,bookings,GroupTripsScreen,onRefresh,"Could not load trips",yes
+features/bookings/screens/group_trips_screen.dart:96:onAction,bookings,GroupTripsScreen,onAction,"Try again",yes
+features/bookings/screens/group_trips_screen.dart:133:onPressed,bookings,GroupTripsScreen,onPressed,"Filters · on",yes
+features/bookings/screens/group_trips_screen.dart:148:onAction,bookings,GroupTripsScreen,onAction,"Clear filters",yes
+features/bookings/screens/group_trips_screen.dart:156:onTap,bookings,GroupTripsScreen,onTap,"Clear filters",yes
+features/bookings/screens/group_trips_screen.dart:202:onChanged,bookings,_FilterSheet,onChanged,"Your youngest child",yes
+features/bookings/screens/group_trips_screen.dart:213:onChanged,bookings,_FilterSheet,onChanged,"SEATS",yes
+features/bookings/screens/group_trips_screen.dart:222:onChanged,bookings,_FilterSheet,onChanged,"Hide fully booked trips",yes
+features/bookings/screens/group_trips_screen.dart:226:onPressed,bookings,_FilterSheet,onPressed,"Show trips",yes
+features/bookings/screens/group_trips_screen.dart:233:onPressed,bookings,_FilterSheet,onPressed,"Clear all",yes
+features/bookings/screens/group_trips_screen.dart:300:onPressed,bookings,GroupTripCard,onPressed,"Fully booked",yes
+features/bookings/screens/group_trips_screen.dart:339:onTap,bookings,TripFoodCard,onTap,"Included. It is brought to the trip, and ${cook.nameEn} is paid for it",yes
+features/bookings/screens/group_trips_screen.dart:393:onPressed,bookings,GroupTripDetailScreen,onPressed,"Fully booked",yes
+features/bookings/screens/group_trips_screen.dart:585:onPressed,bookings,GroupBookingScreen,onPressed,"Back",yes
+features/bookings/screens/group_trips_screen.dart:586:onPressed,bookings,GroupBookingScreen,onPressed,"Reserve",yes
+features/bookings/screens/group_trips_screen.dart:641:onPressed,bookings,GroupBookingScreen,onPressed,"Continue to payment · ${jod(context, quote.total)}",yes
+features/bookings/screens/group_trips_screen.dart:663:onChanged,bookings,GroupBookingScreen,onChanged,"This trip is fully booked.",yes
+features/bookings/screens/group_trips_screen.dart:699:onChanged,bookings,GroupBookingScreen,onChanged,"Note for the guide (optional)",yes
+features/bookings/screens/group_trips_screen.dart:729:onTap,bookings,GroupBookingScreen,onTap,"Booked as soon as you pay",yes
+features/bookings/screens/guide_trips_screen.dart:68:onPressed,bookings,GuideTripsScreen,onPressed,"New trip",yes
+features/bookings/screens/guide_trips_screen.dart:84:onAction,bookings,GuideTripsScreen,onAction,"Try again",yes
+features/bookings/screens/guide_trips_screen.dart:108:onTap,bookings,GuideTripsScreen,onTap,"Publish a scheduled trip with a fixed number of seats.",yes
+features/bookings/screens/guide_trips_screen.dart:199:onChanged,bookings,ManageTripScreen,onChanged,"Participants",yes
+features/bookings/screens/guide_trips_screen.dart:445:onTap,bookings,CreateGroupTripScreen,onTap,"Our suggestion: adults only",yes
+features/bookings/screens/guide_trips_screen.dart:473:onChanged,bookings,CreateGroupTripScreen,onChanged,"Adults only (18+)",yes
+features/bookings/screens/guide_trips_screen.dart:504:onBack,bookings,CreateGroupTripScreen,onBack,"Choose who can come to continue.",yes
+features/bookings/screens/guide_trips_screen.dart:513:onPressed,bookings,CreateGroupTripScreen,onPressed,"Continue",yes
+features/bookings/screens/guide_trips_screen.dart:522:onChanged,bookings,CreateGroupTripScreen,onChanged,"Trip title",yes
+features/bookings/screens/guide_trips_screen.dart:524:onChanged,bookings,CreateGroupTripScreen,onChanged,"Destination",yes
+features/bookings/screens/guide_trips_screen.dart:533:onTap,bookings,CreateGroupTripScreen,onTap,"Starts ${startTime.format(context)}",yes
+features/bookings/screens/guide_trips_screen.dart:543:onTap,bookings,CreateGroupTripScreen,onTap,"This time has already passed. Choose a later one.",yes
+features/bookings/screens/guide_trips_screen.dart:557:onChanged,bookings,CreateGroupTripScreen,onChanged,"Meeting point",yes
+features/bookings/screens/guide_trips_screen.dart:560:onChanged,bookings,CreateGroupTripScreen,onChanged,"Meeting point",yes
+features/bookings/screens/guide_trips_screen.dart:565:onChanged,bookings,CreateGroupTripScreen,onChanged,"Capacity (seats)",yes
+features/bookings/screens/guide_trips_screen.dart:571:onChanged,bookings,CreateGroupTripScreen,onChanged,"Price per seat (JOD)",yes
+features/bookings/screens/guide_trips_screen.dart:583:onChanged,bookings,CreateGroupTripScreen,onChanged,"Optional services travellers may add. Their prices are set by the prov",yes
+features/bookings/screens/guide_trips_screen.dart:586:onChanged,bookings,CreateGroupTripScreen,onChanged,"Optional services travellers may add. Their prices are set by the prov",yes
+features/bookings/screens/guide_trips_screen.dart:592:onChanged,bookings,CreateGroupTripScreen,onChanged,"Transportation",yes
+features/bookings/screens/guide_trips_screen.dart:593:onChanged,bookings,CreateGroupTripScreen,onChanged,"Food & restaurant",yes
+features/bookings/screens/my_bookings_screen.dart:123:onAction,bookings,MyBookingsScreen,onAction,"Browse group trips",yes
+features/bookings/screens/my_bookings_screen.dart:128:onPressed,bookings,MyBookingsScreen,onPressed,"Book a private guide",yes
+features/bookings/screens/my_bookings_screen.dart:135:onRefresh,bookings,MyBookingsScreen,onRefresh,"Book a private guide",yes
+features/bookings/screens/my_bookings_screen.dart:142:onTap,bookings,MyBookingsScreen,onTap,"Book a private guide",yes
+features/bookings/screens/my_bookings_screen.dart:322:onPressed,bookings,BookingDetailScreen,onPressed,"Pay ${jod(context, b.amount)}",yes
+features/bookings/screens/my_bookings_screen.dart:344:onPressed,bookings,BookingDetailScreen,onPressed,"Cancel booking",yes
+features/bookings/screens/my_bookings_screen.dart:554:onPressed,bookings,CancelBookingScreen,onPressed,"Keep booking",yes
+features/bookings/screens/my_bookings_screen.dart:557:onPressed,bookings,CancelBookingScreen,onPressed,"Cancel booking",yes
+features/bookings/screens/my_bookings_screen.dart:598:onPressed,bookings,CancelBookingScreen,onPressed,"Cancel booking",yes
+features/bookings/screens/my_bookings_screen.dart:603:onPressed,bookings,CancelBookingScreen,onPressed,"Keep my booking",yes
+features/bookings/screens/my_bookings_screen.dart:680:onSelected,bookings,CancelBookingScreen,onSelected,"Reason (optional)",yes
+features/bookings/screens/private_guide_screen.dart:277:onBack,bookings,PrivateGuideScreen,onBack,"from ${jod(context, _quote.total)}",yes
+features/bookings/screens/private_guide_screen.dart:290:onPressed,bookings,PrivateGuideScreen,onPressed,"Continue",yes
+features/bookings/screens/private_guide_screen.dart:337:onRetry,bookings,PrivateGuideScreen,onRetry,"Choose a guide",yes
+features/bookings/screens/private_guide_screen.dart:370:onPressed,bookings,PrivateGuideScreen,onPressed,"Change",yes
+features/bookings/screens/private_guide_screen.dart:397:onSelected,bookings,PrivateGuideScreen,onSelected,"Destination",yes
+features/bookings/screens/private_guide_screen.dart:404:onPressed,bookings,PrivateGuideScreen,onPressed,"Show all places (${all.length})",yes
+features/bookings/screens/private_guide_screen.dart:456:onTap,bookings,PrivateGuideScreen,onTap,"Date",yes
+features/bookings/screens/private_guide_screen.dart:476:onTap,bookings,PrivateGuideScreen,onTap,"Start time",yes
+features/bookings/screens/private_guide_screen.dart:497:onTap,bookings,PrivateGuideScreen,onTap,"Hours",yes
+features/bookings/screens/private_guide_screen.dart:509:onChanged,bookings,PrivateGuideScreen,onChanged,"Participants",yes
+features/bookings/screens/private_guide_screen.dart:517:onChanged,bookings,PrivateGuideScreen,onChanged,"Participants",yes
+features/bookings/screens/private_guide_screen.dart:523:onPressed,bookings,PrivateGuideScreen,onPressed,"Check availability",yes
+features/bookings/screens/private_guide_screen.dart:551:onChanged,bookings,PrivateGuideScreen,onChanged,"Guide",yes
+features/bookings/screens/trip_day_screens.dart:81:onPressed,bookings,ConfirmTripScreen,onPressed,"Yes, it happened",yes
+features/bookings/screens/trip_day_screens.dart:85:onPressed,bookings,ConfirmTripScreen,onPressed,"Report a problem",yes
+features/bookings/screens/trip_day_screens.dart:116:onAction,bookings,TripDayNotice,onAction,"Your guide marked that you did not come",yes
+features/bookings/screens/trip_day_screens.dart:171:onPressed,bookings,AttendanceList,onPressed,"Did not come",yes
+features/bookings/screens/trip_day_screens.dart:178:onPressed,bookings,AttendanceList,onPressed,"Present",yes
+features/bookings/widgets/booking_widgets.dart:396:onTap,bookings,ServiceOptionTile,onTap,"",yes
+features/bookings/widgets/booking_widgets.dart:418:onChanged,bookings,ServiceOptionTile,onChanged,"${jod(context, price)} per person",yes
+features/bookings/widgets/booking_widgets.dart:494:onPressed,bookings,CountStepper,onPressed,"Fewer",yes
+features/bookings/widgets/check_in_code_card.dart:82:onAction,bookings,CheckInCodeCard,onAction,"Your check-in code opens here one day before",yes
+features/bookings/widgets/place_trips.dart:123:onPressed,bookings,PlaceTripsSection,onPressed,"Suggest a plan for me",yes
+features/bookings/widgets/place_trips.dart:145:onAction,bookings,PlaceTripsSection,onAction,"Try again",yes
+features/bookings/widgets/place_trips.dart:169:onPressed,bookings,PlaceTripsSection,onPressed,"Trips here with a guide",yes
+features/bookings/widgets/place_trips.dart:179:onAction,bookings,PlaceTripsSection,onAction,"See all",yes
+features/bookings/widgets/place_trips.dart:183:onTap,bookings,PlaceTripsSection,onTap,"See all",yes
+features/bookings/widgets/place_trips.dart:185:onPressed,bookings,PlaceTripsSection,onPressed,"See all",yes
+features/bookings/widgets/place_trips.dart:243:onPressed,bookings,PlaceTripsButton,onPressed,"Plan with a guide",yes
+features/bookings/widgets/place_trips.dart:246:onPressed,bookings,PlaceTripsButton,onPressed,"See the trip",yes
+features/cooks/screens/cook_screens.dart:51:onRefresh,cooks,HomeCooksScreen,onRefresh,"These cooks, dishes and prices are samples, not real people.",yes
+features/cooks/screens/cook_screens.dart:67:onTap,cooks,HomeCooksScreen,onTap,"Cooks appear here after JordanSide checks their papers.",yes
+features/cooks/screens/cook_screens.dart:129:onPressed,cooks,CookScreen,onPressed,"Order for delivery",yes
+features/cooks/screens/cook_screens.dart:179:onChanged,cooks,CookScreen,onChanged,"Delivery in ${cook.town.nameEn}",yes
+features/cooks/screens/cook_screens.dart:203:onTap,cooks,CookScreen,onTap,"Trips with this food",yes
+features/cooks/screens/cook_screens.dart:326:onPressed,cooks,FoodOrderScreen,onPressed,"Send the order · ${jod(context, total)}",yes
+features/cooks/screens/cook_screens.dart:350:onChanged,cooks,FoodOrderScreen,onChanged,"When",yes
+features/cooks/screens/cook_screens.dart:362:onTap,cooks,FoodOrderScreen,onTap,"Lunch, 13:00",yes
+features/cooks/screens/cook_screens.dart:369:onTap,cooks,FoodOrderScreen,onTap,"Dinner, 19:00",yes
+features/cooks/screens/cook_screens.dart:370:onTap,cooks,FoodOrderScreen,onTap,"Deliver to",yes
+features/cooks/screens/cook_screens.dart:469:onPressed,cooks,FoodOrderStatusScreen,onPressed,"Choose another day",yes
+features/cooks/screens/cook_screens.dart:479:onTap,cooks,FoodOrderStatusScreen,onTap,"You cancelled this order",yes
+features/cooks/screens/cook_screens.dart:519:onPressed,cooks,FoodOrderStatusScreen,onPressed,"Demo: next step as the cook",yes
+features/cooks/screens/cook_screens.dart:523:onPressed,cooks,FoodOrderStatusScreen,onPressed,"Cancel the order",yes
+features/cooks/screens/cook_screens.dart:525:onPressed,cooks,FoodOrderStatusScreen,onPressed,"Report a problem",yes
+features/cooks/screens/cook_screens.dart:558:onChanged,cooks,_AskText,onChanged,"Cancel",yes
+features/cooks/screens/cook_screens.dart:560:onPressed,cooks,_AskText,onPressed,"Cancel",yes
+features/cooks/screens/cook_screens.dart:561:onPressed,cooks,_AskText,onPressed,"Cancel",yes
+features/cooks/screens/cook_screens.dart:576:onTap,cooks,FoodOrderTile,onTap,"Food from ${order.cookName}",yes
+features/cooks/screens/cook_workspace_screen.dart:85:onPressed,cooks,CookWorkspaceScreen,onPressed,"Refresh",yes
+features/cooks/screens/cook_workspace_screen.dart:104:onRefresh,cooks,CookWorkspaceScreen,onRefresh,"You are approved. Your tools open here as soon as JordanSide turns thi",yes
+features/cooks/screens/cook_workspace_screen.dart:105:onRequests,cooks,CookWorkspaceScreen,onRequests,"You are approved. Your tools open here as soon as JordanSide turns thi",yes
+features/cooks/screens/cook_workspace_screen.dart:119:onDestinationSelected,cooks,CookWorkspaceScreen,onDestinationSelected,"",yes
+features/cooks/screens/cook_workspace_screen.dart:145:onTap,cooks,_OrderCard,onTap,"Trip: ${o.tripEn}",yes
+features/cooks/screens/cook_workspace_screen.dart:169:onPressed,cooks,_NextStep,onPressed,"Mark as ready",yes
+features/cooks/screens/cook_workspace_screen.dart:259:onTap,cooks,_Requests,onTap,"No orders waiting",yes
+features/cooks/screens/cook_workspace_screen.dart:291:onPressed,cooks,CookOrderScreen,onPressed,"Order",yes
+features/cooks/screens/cook_workspace_screen.dart:313:onPressed,cooks,CookOrderScreen,onPressed,"Decline",yes
+features/cooks/screens/cook_workspace_screen.dart:315:onPressed,cooks,CookOrderScreen,onPressed,"Accept",yes
+features/cooks/screens/cook_workspace_screen.dart:384:onTap,cooks,_Dishes,onTap,"Available",yes
+features/cooks/screens/cook_workspace_screen.dart:394:onChanged,cooks,_Dishes,onChanged,"Delivery",yes
+features/cooks/screens/cook_workspace_screen.dart:400:onPressed,cooks,_Dishes,onPressed,"Add a dish",yes
+features/cooks/screens/cook_workspace_screen.dart:411:onChanged,cooks,_Dishes,onChanged,"Area",yes
+features/cooks/screens/cook_workspace_screen.dart:417:onChanged,cooks,_Dishes,onChanged,"Delivery price",yes
+features/cooks/screens/cook_workspace_screen.dart:428:onTap,cooks,_Dishes,onTap,"See my page as others do",yes
+features/cooks/screens/cook_workspace_screen.dart:435:onTap,cooks,_Dishes,onTap,"See my page as others do",yes
+features/cooks/screens/cook_workspace_screen.dart:469:onChanged,cooks,_PriceDialog,onChanged,"Price (JOD)",yes
+features/cooks/screens/cook_workspace_screen.dart:473:onPressed,cooks,_PriceDialog,onPressed,"Cancel",yes
+features/cooks/screens/cook_workspace_screen.dart:474:onPressed,cooks,_PriceDialog,onPressed,"Save",yes
+features/cooks/screens/cook_workspace_screen.dart:528:onPressed,cooks,AddDishScreen,onPressed,"Save dish",yes
+features/cooks/screens/cook_workspace_screen.dart:531:onChanged,cooks,AddDishScreen,onChanged,"Dish name",yes
+features/cooks/screens/cook_workspace_screen.dart:538:onChanged,cooks,AddDishScreen,onChanged,"Price for one portion (JOD)",yes
+features/cooks/screens/cook_workspace_screen.dart:548:onTap,cooks,AddDishScreen,onTap,"Most portions in one day",yes
+features/cooks/screens/cook_workspace_screen.dart:554:onChanged,cooks,AddDishScreen,onChanged,"Most portions in one day",yes
+features/cooks/screens/cook_workspace_screen.dart:611:onTap,cooks,_Calendar,onTap,"Day off",yes
+features/cooks/screens/cook_workspace_screen.dart:646:onPressed,cooks,_Calendar,onPressed,"Done",yes
+features/cooks/screens/cook_workspace_screen.dart:657:onTap,cooks,_Calendar,onTap,"Take a day off",yes
+features/cooks/screens/cook_workspace_screen.dart:748:onChanged,cooks,_OpenKitchen,onChanged,"A few words about your cooking",yes
+features/cooks/screens/cook_workspace_screen.dart:761:onChanged,cooks,_OpenKitchen,onChanged,"Delivery price (JOD)",yes
+features/cooks/screens/cook_workspace_screen.dart:771:onChanged,cooks,_OpenKitchen,onChanged,"Order before (days)",yes
+features/cooks/screens/cook_workspace_screen.dart:776:onPressed,cooks,_OpenKitchen,onPressed,"Open my kitchen",yes
+features/cooks/screens/guide_food.dart:62:onTap,cooks,FoodPicker,onTap,"Dishes",yes
+features/cooks/screens/guide_food.dart:68:onTap,cooks,FoodPicker,onTap,"Dishes",yes
+features/cooks/screens/guide_food.dart:79:onTap,cooks,FoodPicker,onTap,"Food for $people",yes
+features/cooks/screens/guide_food.dart:110:onChanged,cooks,EatingPlaceField,onChanged,"Eaten at",yes
+features/cooks/screens/guide_food.dart:162:onPressed,cooks,TripFoodPanel,onPressed,"Choose another cook",yes
+features/cooks/screens/guide_food.dart:167:onPressed,cooks,TripFoodPanel,onPressed,"Run the trip without food · ${jod(context, _withoutFood(order))}",yes
+features/cooks/screens/guide_food.dart:178:onPressed,cooks,TripFoodPanel,onPressed,"Demo: accept as the cook",yes
+features/cooks/screens/guide_food.dart:238:onPressed,cooks,ChooseCookScreen,onPressed,"Ask this cook",yes
+features/cooks/screens/guide_food.dart:242:onChanged,cooks,ChooseCookScreen,onChanged,"Ask this cook",yes
+features/cooks/screens/guide_food.dart:244:onChanged,cooks,ChooseCookScreen,onChanged,"Ask this cook",yes
+features/cooks/widgets.dart:90:onPressed,cooks,DishCounter,onPressed,"Fewer: $name",yes
+features/discover/screens/explore_screen.dart:49:onTap,discover,ExploreScreen,onTap,"Explore",yes
+features/discover/screens/explore_screen.dart:81:onTap,discover,ExploreScreen,onTap,"Explore",yes
+features/discover/screens/explore_screen.dart:137:onTap,discover,ExploreScreen,onTap,"",yes
+features/discover/screens/explore_screen.dart:189:onTap,discover,_BookingEntries,onTap,"",yes
+features/discover/screens/filters_screen.dart:50:onSelected,discover,FiltersScreen,onSelected,"",yes
+features/discover/screens/filters_screen.dart:128:onPressed,discover,FiltersScreen,onPressed,"Close",yes
+features/discover/screens/filters_screen.dart:194:onChanged,discover,FiltersScreen,onChanged,"JOD ${price.start.round()} – ${price.end.round()}",yes
+features/discover/screens/filters_screen.dart:212:onPressed,discover,FiltersScreen,onPressed,"Reset",yes
+features/discover/screens/filters_screen.dart:224:onPressed,discover,FiltersScreen,onPressed,"Show places",yes
+features/discover/screens/gallery_screen.dart:26:onHorizontalDragEnd,discover,GalleryScreen,onHorizontalDragEnd,"${selected + 1} / ${images.length}",yes
+features/discover/screens/gallery_screen.dart:33:onTap,discover,GalleryScreen,onTap,"",yes
+features/discover/screens/home_screen.dart:226:onRefresh,discover,HomeScreen,onRefresh,"",yes
+features/discover/screens/home_screen.dart:235:onProfile,discover,HomeScreen,onProfile,"",yes
+features/discover/screens/home_screen.dart:238:onSignIn,discover,HomeScreen,onSignIn,"See Jordan with its people",yes
+features/discover/screens/home_screen.dart:246:onTap,discover,HomeScreen,onTap,"Search trips, places, people",yes
+features/discover/screens/home_screen.dart:247:onFilter,discover,HomeScreen,onFilter,"Search trips, places, people",yes
+features/discover/screens/home_screen.dart:250:onSelected,discover,HomeScreen,onSelected,"Search trips, places, people",yes
+features/discover/screens/home_screen.dart:251:onShowAll,discover,HomeScreen,onShowAll,"Search trips, places, people",yes
+features/discover/screens/home_screen.dart:263:onAction,discover,HomeScreen,onAction,"Trips with locals",yes
+features/discover/screens/home_screen.dart:271:onTap,discover,HomeScreen,onTap,"Trips with locals",yes
+features/discover/screens/home_screen.dart:276:onAction,discover,HomeScreen,onAction,"Couldn’t load the trips",yes
+features/discover/screens/home_screen.dart:286:onAction,discover,HomeScreen,onAction,"Local trips from approved guides and hosts will appear here",yes
+features/discover/screens/home_screen.dart:294:onAction,discover,HomeScreen,onAction,"Plan your own trip meanwhile",yes
+features/discover/screens/home_screen.dart:297:onTap,discover,HomeScreen,onTap,"Plan your own trip meanwhile",yes
+features/discover/screens/home_screen.dart:301:onTap,discover,HomeScreen,onTap,"Plan your own trip meanwhile",yes
+features/discover/screens/home_screen.dart:314:onAction,discover,HomeScreen,onAction,"Plan a trip",yes
+features/discover/screens/home_screen.dart:357:onAction,discover,HomeScreen,onAction,"All places",yes
+features/discover/screens/home_screen.dart:366:onTap,discover,HomeScreen,onTap,"All places",yes
+features/discover/screens/home_screen.dart:382:onTap,discover,HomeScreen,onTap,"Day by day, on your dates",yes
+features/discover/screens/home_screen.dart:411:onTap,discover,HomeScreen,onTap,"Day by day, on your dates",yes
+features/discover/screens/home_screen.dart:414:onTap,discover,HomeScreen,onTap,"",yes
+features/discover/screens/location_permission_screen.dart:18:onPressed,discover,LocationPermissionScreen,onPressed,"Allow",no
+features/discover/screens/location_permission_screen.dart:26:onPressed,discover,LocationPermissionScreen,onPressed,"Not now",no
+features/discover/screens/map_screen.dart:68:onTap,discover,MapScreen,onTap,"",yes
+features/discover/screens/map_screen.dart:80:onTap,discover,MapScreen,onTap,"",yes
+features/discover/screens/map_screen.dart:115:onSelectionChanged,discover,MapScreen,onSelectionChanged,"List",yes
+features/discover/screens/map_screen.dart:181:onOpen,discover,MapScreen,onOpen,"No matching places yet",yes
+features/discover/screens/place_details_screen.dart:113:onPressed,discover,PlaceDetailsScreen,onPressed,"",yes
+features/discover/screens/place_details_screen.dart:139:onPressed,discover,PlaceDetailsScreen,onPressed,"8 photos",yes
+features/discover/screens/place_details_screen.dart:231:onTap,discover,PlaceDetailsScreen,onTap,"Local guide",yes
+features/discover/screens/results_screen.dart:133:onTap,discover,ResultsScreen,onTap,"",yes
+features/discover/screens/results_screen.dart:160:onTap,discover,ResultsScreen,onTap,"Filters",yes
+features/discover/screens/results_screen.dart:188:onPressed,discover,ResultsScreen,onPressed,"",yes
+features/discover/screens/results_screen.dart:208:onPressed,discover,ResultsScreen,onPressed,"Filters",yes
+features/discover/screens/results_screen.dart:229:onPressed,discover,ResultsScreen,onPressed,"Map",yes
+features/discover/screens/results_screen.dart:262:onPressed,discover,ResultsScreen,onPressed,"Can’t find it? Suggest a place",yes
+features/discover/screens/results_screen.dart:275:onOpen,discover,ResultsScreen,onOpen,"Can’t find it? Suggest a place",yes
+features/discover/screens/saved_screen.dart:33:onSelected,discover,SavedScreen,onSelected,"Saved places",yes
+features/discover/screens/saved_screen.dart:43:onOpen,discover,SavedScreen,onOpen,"No saved places in this category",yes
+features/discover/screens/search_screen.dart:124:onChanged,discover,SearchScreen,onChanged,"",yes
+features/discover/screens/search_screen.dart:127:onSubmitted,discover,SearchScreen,onSubmitted,"Search places",yes
+features/discover/screens/search_screen.dart:143:onPressed,discover,SearchScreen,onPressed,"Cancel",yes
+features/discover/screens/search_screen.dart:200:onTap,discover,SearchScreen,onTap,"RECENT",yes
+features/discover/screens/search_screen.dart:232:onPressed,discover,SearchScreen,onPressed,"No recent searches yet",yes
+features/discover/screens/search_screen.dart:234:onTap,discover,SearchScreen,onTap,"No recent searches yet",yes
+features/discover/widgets/category_widgets.dart:91:onTap,discover,DiscoverCategoryBar,onTap,"All",yes
+features/discover/widgets/category_widgets.dart:217:onPressed,discover,SaveButton,onPressed,"Save",yes
+features/discover/widgets/category_widgets.dart:238:onTap,discover,DiscoverCard,onTap,"",yes
+features/discover/widgets/category_widgets.dart:373:onAction,discover,DiscoverLoading,onAction,"Try again",yes
+features/discover/widgets/discover_detail_view.dart:82:onTap,discover,DiscoverDetailView,onTap,"Passport stamp available",yes
+features/discover/widgets/discover_widgets.dart:397:onPressed,discover,PlaceTile,onPressed,"Save",yes
+features/discover/widgets/discover_widgets.dart:431:onTap,discover,DiscoverNav,onTap,"",yes
+features/discover/widgets/live_destination_view.dart:97:onPressed,discover,LiveDestinationView,onPressed,"Price source",yes
+features/discover/widgets/live_destination_view.dart:144:onPressed,discover,LiveDestinationView,onPressed,"Open in maps",yes
+features/discover/widgets/live_destination_view.dart:298:onHorizontalDragEnd,discover,_PhotoPager,onHorizontalDragEnd,"",yes
+features/discover/widgets/live_destination_view.dart:313:onTap,discover,_PhotoPager,onTap,"Photo: ${p.credit}",yes
+features/discover/widgets/live_destination_view.dart:322:onPressed,discover,_PhotoPager,onPressed,"Next photo",yes
+features/discover/widgets/live_destination_view.dart:328:onPressed,discover,_PhotoPager,onPressed,"Next photo",yes
+features/emergency/emergency_screen.dart:137:onTap,emergency,EmergencyScreen,onTap,"Call 911",yes
+features/emergency/emergency_screen.dart:198:onPressed,emergency,EmergencyScreen,onPressed,"Show on map",yes
+features/emergency/emergency_screen.dart:206:onPressed,emergency,EmergencyScreen,onPressed,"Directions",yes
+features/emergency/emergency_screen.dart:236:onPressed,emergency,EmergencyScreen,onPressed,"Open map",yes
+features/emergency/emergency_screen.dart:240:onPressed,emergency,EmergencyScreen,onPressed,"Refresh",yes
+features/emergency/emergency_screen.dart:250:onPressed,emergency,EmergencyScreen,onPressed,"Allow location",yes
+features/emergency/emergency_screen.dart:260:onPressed,emergency,EmergencyScreen,onPressed,"Try again",yes
+features/emergency/emergency_screen.dart:261:onPressed,emergency,EmergencyScreen,onPressed,"Open settings",yes
+features/emergency/emergency_screen.dart:266:onPressed,emergency,EmergencyScreen,onPressed,"Turn on location",yes
+features/emergency/emergency_screen.dart:272:onPressed,emergency,EmergencyScreen,onPressed,"Try again",yes
+features/emergency/trip_safety.dart:46:onPressed,emergency,TripSafetyButton,onPressed,"Safety: call or tell your family",yes
+features/emergency/trip_safety.dart:120:onPressed,emergency,_SafetySheet,onPressed,"Call 911: police, ambulance, fire",yes
+features/emergency/trip_safety.dart:126:onPressed,emergency,_SafetySheet,onPressed,"Tourist Police: ${EmergencyNumbers.touristPolice}",yes
+features/emergency/trip_safety.dart:131:onPressed,emergency,_SafetySheet,onPressed,"Nearest hospital or police station",yes
+features/emergency/trip_safety.dart:148:onChanged,emergency,_SafetySheet,onChanged,"Your location is not available. You can send the message without it.",yes
+features/emergency/trip_safety.dart:153:onPressed,emergency,_SafetySheet,onPressed,"Send by WhatsApp",yes
+features/emergency/trip_safety.dart:160:onPressed,emergency,_SafetySheet,onPressed,"Text message",yes
+features/emergency/trip_safety.dart:165:onPressed,emergency,_SafetySheet,onPressed,"Copy",yes
+features/experiences/screens/experiences_screen.dart:58:onTap,experiences,ExperiencesScreen,onTap,"Cooking, hiking, crafts…",yes
+features/experiences/screens/experiences_screen.dart:64:onTap,experiences,ExperiencesScreen,onTap,"Cooking, hiking, crafts…",yes
+features/experiences/screens/experiences_screen.dart:81:onTap,experiences,ExperiencesScreen,onTap,"${items.length} experiences",yes
+features/experiences/screens/experiences_screen.dart:98:onSelected,experiences,ExperiencesScreen,onSelected,"${items.length} experiences",yes
+features/experiences/widgets/experience_widgets.dart:57:onPressed,experiences,,onPressed,"Add to my trip",yes
+features/experiences/widgets/experience_widgets.dart:112:onTap,experiences,ExperienceRow,onTap,"",yes
+features/experience_requests/screens/experience_widgets.dart:59:onPressed,experience_requests,ReachButtons,onPressed,"Call",yes
+features/experience_requests/screens/experience_widgets.dart:67:onPressed,experience_requests,ReachButtons,onPressed,"WhatsApp",yes
+features/experience_requests/screens/experience_widgets.dart:116:onPressed,experience_requests,RequestCard,onPressed,"Back",yes
+features/experience_requests/screens/experience_widgets.dart:117:onPressed,experience_requests,RequestCard,onPressed,"Back",yes
+features/experience_requests/screens/local_screens.dart:52:onTap,experience_requests,TravellerRequestsRow,onTap,"They chose you",yes
+features/experience_requests/screens/local_screens.dart:109:onRefresh,experience_requests,TravellerRequestsScreen,onRefresh,"Send an offer to the ones that fit you.",yes
+features/experience_requests/screens/local_screens.dart:115:onTap,experience_requests,TravellerRequestsScreen,onTap,"My offers",yes
+features/experience_requests/screens/local_screens.dart:116:onTap,experience_requests,TravellerRequestsScreen,onTap,"You have not sent an offer yet",yes
+features/experience_requests/screens/local_screens.dart:127:onTap,experience_requests,TravellerRequestsScreen,onTap,"You have not sent an offer yet",yes
+features/experience_requests/screens/local_screens.dart:158:onTap,experience_requests,TravellerRequestsScreen,onTap,"Be the first to answer",yes
+features/experience_requests/screens/local_screens.dart:243:onPressed,experience_requests,TravellerRequestScreen,onPressed,"Send an offer",yes
+features/experience_requests/screens/local_screens.dart:248:onRefresh,experience_requests,TravellerRequestScreen,onRefresh,"Your offer was chosen",yes
+features/experience_requests/screens/local_screens.dart:324:onPressed,experience_requests,TravellerRequestScreen,onPressed,"I can’t make it",yes
+features/experience_requests/screens/local_screens.dart:328:onPressed,experience_requests,TravellerRequestScreen,onPressed,"Take my offer back",yes
+features/experience_requests/screens/local_screens.dart:339:onPressed,experience_requests,TravellerRequestScreen,onPressed,"Report this request",yes
+features/experience_requests/screens/local_screens.dart:434:onPressed,experience_requests,OfferFormScreen,onPressed,"Send offer",yes
+features/experience_requests/screens/local_screens.dart:450:onTap,experience_requests,OfferFormScreen,onTap,"What will you do for them?",yes
+features/experience_requests/screens/local_screens.dart:479:onTap,experience_requests,OfferFormScreen,onTap,"Time in Jordan",yes
+features/experience_requests/screens/local_screens.dart:482:onTap,experience_requests,OfferFormScreen,onTap,"Choose a time that has not passed.",yes
+features/experience_requests/screens/local_screens.dart:488:onChanged,experience_requests,OfferFormScreen,onChanged,"Price for everyone, in JOD",yes
+features/experience_requests/screens/traveller_screens.dart:164:onPressed,experience_requests,ExperienceFormScreen,onPressed,"Send my request",yes
+features/experience_requests/screens/traveller_screens.dart:179:onChanged,experience_requests,ExperienceFormScreen,onChanged,"What would you like to do?",yes
+features/experience_requests/screens/traveller_screens.dart:195:onTap,experience_requests,ExperienceFormScreen,onTap,"Where",yes
+features/experience_requests/screens/traveller_screens.dart:203:onChanged,experience_requests,ExperienceFormScreen,onChanged,"Day",yes
+features/experience_requests/screens/traveller_screens.dart:210:onTap,experience_requests,ExperienceFormScreen,onTap,"Choose a day",yes
+features/experience_requests/screens/traveller_screens.dart:215:onChanged,experience_requests,ExperienceFormScreen,onChanged,"Two days before or after is fine",yes
+features/experience_requests/screens/traveller_screens.dart:223:onChanged,experience_requests,ExperienceFormScreen,onChanged,"People",yes
+features/experience_requests/screens/traveller_screens.dart:231:onChanged,experience_requests,ExperienceFormScreen,onChanged,"Your budget for everyone, in JOD",yes
+features/experience_requests/screens/traveller_screens.dart:282:onTap,experience_requests,ExperienceRequestTile,onTap,"With ${offerName(context, r.chosen!)}",yes
+features/experience_requests/screens/traveller_screens.dart:315:onPressed,experience_requests,MyExperienceRequestsScreen,onPressed,"New request",yes
+features/experience_requests/screens/traveller_screens.dart:319:onRefresh,experience_requests,MyExperienceRequestsScreen,onRefresh,"Up to 3 open at the same time",yes
+features/experience_requests/screens/traveller_screens.dart:409:onPressed,experience_requests,ExperienceRequestScreen,onPressed,"Ask for something like it again",yes
+features/experience_requests/screens/traveller_screens.dart:416:onRefresh,experience_requests,ExperienceRequestScreen,onRefresh,"This request is not here any more",yes
+features/experience_requests/screens/traveller_screens.dart:461:onTap,experience_requests,ExperienceRequestScreen,onTap,"No offers yet",yes
+features/experience_requests/screens/traveller_screens.dart:483:onPressed,experience_requests,ExperienceRequestScreen,onPressed,"Close request",yes
+features/experience_requests/screens/traveller_screens.dart:496:onPressed,experience_requests,ExperienceRequestScreen,onPressed,"Yes, it happened",yes
+features/experience_requests/screens/traveller_screens.dart:536:onPressed,experience_requests,ExperienceRequestScreen,onPressed,"Cancel this experience",yes
+features/experience_requests/screens/traveller_screens.dart:542:onPressed,experience_requests,ExperienceRequestScreen,onPressed,"Report a problem",yes
+features/experience_requests/screens/traveller_screens.dart:578:onPressed,experience_requests,ExperienceRequestScreen,onPressed,"Report a problem",yes
+features/experience_requests/screens/traveller_screens.dart:588:onTap,experience_requests,ExperienceRequestScreen,onTap,"Activities",yes
+features/experience_requests/screens/traveller_screens.dart:595:onTap,experience_requests,ExperienceRequestScreen,onTap,"You reported a problem",yes
+features/experience_requests/screens/traveller_screens.dart:726:onPressed,experience_requests,ExperienceOfferScreen,onPressed,"Not for me",yes
+features/experience_requests/screens/traveller_screens.dart:730:onPressed,experience_requests,ExperienceOfferScreen,onPressed,"Choose",yes
+features/experience_requests/screens/traveller_screens.dart:818:onPressed,experience_requests,ChooseOfferScreen,onPressed,"Confirm with $who",yes
+features/experience_requests/screens/traveller_screens.dart:833:onChanged,experience_requests,ChooseOfferScreen,onChanged,"Where should the food arrive?",yes
+features/explore/places_explore_screen.dart:95:onPressed,explore,PlacesExploreScreen,onPressed,"Map",yes
+features/explore/places_explore_screen.dart:99:onChanged,explore,PlacesExploreScreen,onChanged,"Map",yes
+features/explore/places_explore_screen.dart:110:onSelected,explore,PlacesExploreScreen,onSelected,"",yes
+features/explore/places_explore_screen.dart:125:onShowAll,explore,PlacesExploreScreen,onShowAll,"",yes
+features/explore/places_explore_screen.dart:161:onAction,explore,PlacesExploreScreen,onAction,"Map",yes
+features/explore/places_explore_screen.dart:170:onTap,explore,PlacesExploreScreen,onTap,"Map",yes
+features/food/screens/restaurants_screen.dart:107:onTap,food,RestaurantsScreen,onTap,"All towns",yes
+features/food/screens/restaurants_screen.dart:118:onSelected,food,RestaurantsScreen,onSelected,"${townName(context, t)} (${RestaurantCatalog.inTown(t).length})",yes
+features/food/screens/restaurants_screen.dart:127:onSelected,food,RestaurantsScreen,onSelected,"Vegetarian-friendly",yes
+features/food/screens/restaurants_screen.dart:137:onSelected,food,RestaurantsScreen,onSelected,"No places match these filters.",yes
+features/food/screens/restaurants_screen.dart:154:onTap,food,RestaurantsScreen,onTap,"No places match these filters.",yes
+features/food/screens/restaurants_screen.dart:243:onPressed,food,RestaurantDetailScreen,onPressed,"Directions",yes
+features/food/screens/restaurants_screen.dart:249:onPressed,food,RestaurantDetailScreen,onPressed,"Call",yes
+features/food/screens/restaurants_screen.dart:255:onPressed,food,RestaurantDetailScreen,onPressed,"Website",yes
+features/food/screens/restaurants_screen.dart:299:onTap,food,RestaurantDetailScreen,onTap,"Sources · checked ${Restaurant.verifiedOn}",yes
+features/guides_providers/screens/guides_screen.dart:43:onTap,guides_providers,GuidesScreen,onTap,"Top ranked",yes
+features/guides_providers/screens/guides_screen.dart:49:onTap,guides_providers,GuidesScreen,onTap,"No guides found for this language",yes
+features/guides_providers/screens/guides_screen.dart:62:onTap,guides_providers,GuidesScreen,onTap,"No guides found for this language",yes
+features/guides_providers/screens/guide_details_screen.dart:98:onChanged,guides_providers,GuideDetailsScreen,onChanged,"Confirm date",yes
+features/guides_providers/screens/guide_details_screen.dart:216:onTap,guides_providers,GuideDetailsScreen,onTap,"",yes
+features/guides_providers/screens/guide_details_screen.dart:468:onPressed,guides_providers,GuideDetailsScreen,onPressed,"View full availability calendar",yes
+features/guides_providers/screens/guide_details_screen.dart:492:onTap,guides_providers,GuideDetailsScreen,onTap,"Transport",yes
+features/guides_providers/screens/guide_details_screen.dart:503:onTap,guides_providers,GuideDetailsScreen,onTap,"Local food",yes
+features/guides_providers/screens/guide_details_screen.dart:522:onPressed,guides_providers,GuideDetailsScreen,onPressed,"See all",yes
+features/guides_providers/screens/live_guides_view.dart:68:onRefresh,guides_providers,LiveGuidesView,onRefresh,"Local guides",yes
+features/guides_providers/screens/live_guides_view.dart:75:onRetry,guides_providers,LiveGuidesView,onRetry,"Local guides",yes
+features/guides_providers/screens/live_guides_view.dart:93:onSelected,guides_providers,LiveGuidesView,onSelected,"All languages",yes
+features/guides_providers/screens/live_guides_view.dart:129:onTap,guides_providers,LiveGuideCard,onTap,"Profiles appear here once JordanSide approves a guide.",yes
+features/guides_providers/screens/live_guides_view.dart:193:onPressed,guides_providers,LiveGuideScreen,onPressed,"Request this guide",yes
+features/guides_providers/screens/live_guides_view.dart:239:onRetry,guides_providers,LiveGuideScreen,onRetry,"No reviews yet. Travellers can review a guide after a completed trip.",yes
+features/guides_providers/screens/locals_screen.dart:43:onTap,guides_providers,LocalsScreen,onTap,"Sample people, not checked",yes
+features/guides_providers/screens/locals_screen.dart:55:onTap,guides_providers,LocalsScreen,onTap,"Sample people, not checked",yes
+features/guides_providers/screens/locals_screen.dart:76:onTap,guides_providers,LocalsScreen,onTap,"",yes
+features/guides_providers/screens/local_food_screen.dart:35:onTap,guides_providers,LocalFoodScreen,onTap,"Near Wadi Musa",yes
+features/guides_providers/screens/packages_screen.dart:41:onTap,guides_providers,PackagesScreen,onTap,"No packages available",yes
+features/guides_providers/screens/packages_screen.dart:82:onTap,guides_providers,PackagesScreen,onTap,"No packages available",yes
+features/guides_providers/screens/packages_screen.dart:161:onPressed,guides_providers,PackagesScreen,onPressed,"From ",yes
+features/guides_providers/screens/provider_details_screen.dart:98:onPressed,guides_providers,ProviderDetailsScreen,onPressed,"See all",yes
+features/guides_providers/screens/reviews_screen.dart:122:onTap,guides_providers,ReviewsScreen,onTap,"With photos",yes
+features/guides_providers/screens/transport_screen.dart:36:onTap,guides_providers,TransportScreen,onTap,"Near Wadi Musa",yes
+features/guides_providers/widgets/local_services_grid.dart:40:onTap,guides_providers,LocalServicesGrid,onTap,"Trips run by locals",yes
+features/guide_partner_signup/guide_partner_signup.dart:522:onTap,guide_partner_signup,GuidePartnerSignupScreen,onTap,"Back",yes
+features/guide_partner_signup/guide_partner_signup.dart:608:onPressed,guide_partner_signup,GuidePartnerSignupScreen,onPressed,"",yes
+features/guide_partner_signup/guide_partner_signup.dart:775:onTap,guide_partner_signup,GuidePartnerSignupScreen,onTap,"Upload",yes
+features/guide_partner_signup/screens/guide_services_screen.dart:8:onTap,guide_partner_signup,,onTap,"",yes
+features/guide_partner_signup/screens/partner_type_screen.dart:21:onTap,guide_partner_signup,,onTap,"",yes
+features/hidden_gems/screens/gem_story_screen.dart:100:onPressed,hidden_gems,GemStoryScreen,onPressed,"Open in Maps",yes
+features/hidden_gems/screens/gem_story_screen.dart:113:onPressed,hidden_gems,GemStoryScreen,onPressed,"Find a guide here",yes
+features/hidden_gems/screens/gem_story_screen.dart:183:onPressed,hidden_gems,_AudioCard,onPressed,"Pause",yes
+features/hidden_gems/screens/gem_story_screen.dart:190:onPressed,hidden_gems,_AudioCard,onPressed,"Next chapter",yes
+features/hidden_gems/screens/gem_story_screen.dart:196:onPressed,hidden_gems,_AudioCard,onPressed,"${i + 1}/${ch.length}",yes
+features/hidden_gems/screens/hidden_gems_screen.dart:59:onTap,hidden_gems,HiddenGemsScreen,onTap,"Places most visitors drive past — chosen with local guides.",yes
+features/hidden_gems/screens/hidden_gems_screen.dart:79:onTap,hidden_gems,HiddenGemsScreen,onTap,"No hidden gems in this region yet.",yes
+features/hidden_gems/screens/hidden_gems_screen.dart:96:onTap,hidden_gems,HiddenGemsScreen,onTap,"No hidden gems in this region yet.",yes
+features/hidden_gems/screens/hidden_gems_screen.dart:100:onTap,hidden_gems,HiddenGemsScreen,onTap,"No hidden gems in this region yet.",yes
+features/impact/screens/impact_screen.dart:63:onRefresh,impact,ImpactScreen,onRefresh,"Your local impact",yes
+features/map/screens/explore_map_screen.dart:147:onPressed,map,ExploreMapScreen,onPressed,"Allow while using the app",yes
+features/map/screens/explore_map_screen.dart:149:onPressed,map,ExploreMapScreen,onPressed,"Choose an area instead",yes
+features/map/screens/explore_map_screen.dart:186:onPressed,map,ExploreMapScreen,onPressed,"Open settings",yes
+features/map/screens/explore_map_screen.dart:197:onTap,map,ExploreMapScreen,onTap,"Open settings",yes
+features/map/screens/explore_map_screen.dart:237:onTap,map,ExploreMapScreen,onTap,"${pts.length} on the map",yes
+features/map/screens/explore_map_screen.dart:291:onTap,map,ExploreMapScreen,onTap,"All",yes
+features/map/screens/explore_map_screen.dart:298:onTap,map,ExploreMapScreen,onTap,"All",yes
+features/map/screens/explore_map_screen.dart:316:onSelect,map,ExploreMapScreen,onSelect,"",yes
+features/map/screens/explore_map_screen.dart:320:onMapTap,map,ExploreMapScreen,onMapTap,"",yes
+features/map/screens/explore_map_screen.dart:321:onShowList,map,ExploreMapScreen,onShowList,"Around ${_manualArea!.nameEn} · chosen manually",yes
+features/map/screens/explore_map_screen.dart:341:onTap,map,ExploreMapScreen,onTap,"Show as list",yes
+features/map/screens/explore_map_screen.dart:344:onTap,map,ExploreMapScreen,onTap,"Show as list",yes
+features/map/screens/explore_map_screen.dart:355:onOpen,map,ExploreMapScreen,onOpen,"Show as list",yes
+features/map/screens/trip_map_screen.dart:88:onPressed,map,TripMapScreen,onPressed,"Wait for Wi-Fi",yes
+features/map/screens/trip_map_screen.dart:89:onPressed,map,TripMapScreen,onPressed,"Download anyway",yes
+features/map/screens/trip_map_screen.dart:106:onPressed,map,TripMapScreen,onPressed,"Cancel",yes
+features/map/screens/trip_map_screen.dart:107:onPressed,map,TripMapScreen,onPressed,"Remove",yes
+features/map/screens/trip_map_screen.dart:149:onLocate,map,TripMapScreen,onLocate,"A Passport stamp place. Collecting this stamp in the app is not open y",yes
+features/map/screens/trip_map_screen.dart:215:onAction,map,TripMapScreen,onAction,"Choose the towns",yes
+features/map/screens/trip_map_screen.dart:247:onSelect,map,TripMapScreen,onSelect,"Where am I",yes
+features/map/screens/trip_map_screen.dart:263:onPressed,map,TripMapScreen,onPressed,"Works without internet",yes
+features/map/screens/trip_map_screen.dart:281:onDownload,map,TripMapScreen,onDownload,"The road",yes
+features/map/screens/trip_map_screen.dart:282:onPause,map,TripMapScreen,onPause,"The road",yes
+features/map/screens/trip_map_screen.dart:283:onRemove,map,TripMapScreen,onRemove,"The road",yes
+features/map/screens/trip_map_screen.dart:290:onAction,map,TripMapScreen,onAction,"${route.km} km by road. The line follows real roads but does not guide",yes
+features/map/screens/trip_map_screen.dart:305:onTap,map,TripMapScreen,onTap,"Stamp places",yes
+features/map/screens/trip_map_screen.dart:318:onTap,map,TripMapScreen,onTap,"Not on the map because its place is not verified: ${missing.map((s) =>",yes
+features/map/screens/trip_map_screen.dart:329:onTap,map,TripMapScreen,onTap,"Places",yes
+features/map/screens/trip_map_screen.dart:451:onSelected,map,_TownsSheet,onSelected,"Draw the road",yes
+features/map/screens/trip_map_screen.dart:455:onPressed,map,_TownsSheet,onPressed,"Draw the road",yes
+features/map/widgets/jordan_map_view.dart:17:onSelect,map,JordanMapView,onSelect,"",yes
+features/map/widgets/js_map.dart:149:onRetry,map,JsMap,onRetry,"Check your connection. Places and experiences are still available as a",yes
+features/map/widgets/js_map.dart:172:onTap,map,JsMap,onTap,"",yes
+features/map/widgets/js_map.dart:205:onTap,map,JsMap,onTap,"Stop ${i + 1}: ${widget.stops[i].label}",yes
+features/map/widgets/meeting_point_picker.dart:61:onMapTap,map,MeetingPointPicker,onMapTap,"Tap the map to move the pin.",yes
+features/map/widgets/meeting_point_picker.dart:74:onChanged,map,MeetingPointPicker,onChanged,"A public landmark, not a house number.",yes
+features/map/widgets/meeting_point_picker.dart:79:onChanged,map,MeetingPointPicker,onChanged,"Show only an approximate area until a booking is accepted",yes
+features/map/widgets/trip_map_card.dart:68:onTap,map,TripMapCard,onTap,"",yes
+features/marketplace/listing_detail_screen.dart:97:onPressed,marketplace,ListingDetailScreen,onPressed,"See it in a plan",yes
+features/marketplace/listing_detail_screen.dart:104:onPressed,marketplace,ListingDetailScreen,onPressed,"OK",yes
+features/marketplace/listing_detail_screen.dart:194:onTap,marketplace,ListingDetailScreen,onTap,"",yes
+features/marketplace/listing_detail_screen.dart:268:onPressed,marketplace,ListingDetailScreen,onPressed,"Book",yes
+features/missions/screens/discovery_map_screen.dart:95:onLocate,missions,DiscoveryMapScreen,onLocate,"Check my location once",yes
+features/missions/screens/discovery_map_screen.dart:114:onPressed,missions,DiscoveryMapScreen,onPressed,"Check my location once",yes
+features/missions/screens/discovery_map_screen.dart:160:onSelect,missions,DiscoveryMapScreen,onSelect,"No discovery points here yet",yes
+features/missions/screens/discovery_map_screen.dart:204:onTap,missions,DiscoveryMapScreen,onTap,"$dist away · ${p.type.label(context)}",yes
+features/missions/screens/discovery_map_screen.dart:329:onPressed,missions,PointSheet,onPressed,"View this visit",yes
+features/missions/screens/discovery_map_screen.dart:380:onPressed,missions,PointSheet,onPressed,"Capture Your Moment",yes
+features/missions/screens/mission_camera_screen.dart:262:onPrimary,missions,MissionCameraScreen,onPrimary,"Already in your passport",yes
+features/missions/screens/mission_camera_screen.dart:273:onPrimary,missions,MissionCameraScreen,onPrimary,"Back to the map",yes
+features/missions/screens/mission_camera_screen.dart:277:onSecondary,missions,MissionCameraScreen,onSecondary,"Allow camera to capture",yes
+features/missions/screens/mission_camera_screen.dart:288:onPrimary,missions,MissionCameraScreen,onPrimary,"Try again",yes
+features/missions/screens/mission_camera_screen.dart:292:onSecondary,missions,MissionCameraScreen,onSecondary,"Allow location for this capture",yes
+features/missions/screens/mission_camera_screen.dart:303:onPrimary,missions,MissionCameraScreen,onPrimary,"Not now",yes
+features/missions/screens/mission_camera_screen.dart:305:onSecondary,missions,MissionCameraScreen,onSecondary,"Allow location for this capture",yes
+features/missions/screens/mission_camera_screen.dart:316:onPrimary,missions,MissionCameraScreen,onPrimary,"Try again",yes
+features/missions/screens/mission_camera_screen.dart:320:onSecondary,missions,MissionCameraScreen,onSecondary,"Location services are off",yes
+features/missions/screens/mission_camera_screen.dart:331:onPrimary,missions,MissionCameraScreen,onPrimary,"Back to the map",yes
+features/missions/screens/mission_camera_screen.dart:335:onSecondary,missions,MissionCameraScreen,onSecondary,"The camera can’t start",yes
+features/missions/screens/mission_camera_screen.dart:347:onPrimary,missions,MissionCameraScreen,onPrimary,"Back to the point",yes
+features/missions/screens/mission_camera_screen.dart:349:onSecondary,missions,MissionCameraScreen,onSecondary,"Back to the point",yes
+features/missions/screens/mission_camera_screen.dart:401:onPressed,missions,MissionCameraScreen,onPressed,"Close",yes
+features/missions/screens/mission_camera_screen.dart:413:onPressed,missions,MissionCameraScreen,onPressed,"Check location again",yes
+features/missions/screens/mission_camera_screen.dart:440:onPressed,missions,MissionCameraScreen,onPressed,"Check again",yes
+features/missions/screens/mission_camera_screen.dart:466:onTap,missions,MissionCameraScreen,onTap,"New photos only · saved privately to your trip",yes
+features/missions/screens/mission_camera_screen.dart:490:onTap,missions,_Shutter,onTap,"Take photo",yes
+features/missions/screens/mission_visit_screen.dart:76:onPressed,missions,MissionVisitScreen,onPressed,"Cancel",yes
+features/missions/screens/mission_visit_screen.dart:77:onPressed,missions,MissionVisitScreen,onPressed,"Delete",yes
+features/missions/screens/mission_visit_screen.dart:148:onPressed,missions,_PendingView,onPressed,"Retry upload",yes
+features/missions/screens/mission_visit_screen.dart:161:onPressed,missions,_PendingView,onPressed,"Delete photo",yes
+features/missions/screens/mission_visit_screen.dart:245:onPressed,missions,_OfficialView,onPressed,"See it in my passport",yes
+features/missions/screens/mission_visit_screen.dart:251:onPressed,missions,_OfficialView,onPressed,"Open trip history",yes
+features/missions/screens/mission_visit_screen.dart:342:onPressed,missions,_RejectedView,onPressed,"Capture again on site",yes
+features/missions/screens/mission_visit_screen.dart:348:onPressed,missions,_RejectedView,onPressed,"Contact support",yes
+features/missions/screens/mission_visit_screen.dart:372:onPressed,missions,_RejectedView,onPressed,"Copy reference",yes
+features/missions/screens/mission_visit_screen.dart:378:onPressed,missions,_RejectedView,onPressed,"Close",yes
+features/missions/screens/offline_maps_screen.dart:69:onPressed,missions,OfflineMapsScreen,onPressed,"Wait for Wi-Fi",yes
+features/missions/screens/offline_maps_screen.dart:70:onPressed,missions,OfflineMapsScreen,onPressed,"Download anyway",yes
+features/missions/screens/offline_maps_screen.dart:95:onPressed,missions,OfflineMapsScreen,onPressed,"Manage downloads",yes
+features/missions/screens/offline_maps_screen.dart:118:onDownload,missions,OfflineMapsScreen,onDownload,"Available to download",yes
+features/missions/screens/offline_maps_screen.dart:126:onDownload,missions,OfflineMapsScreen,onDownload,"Available to download",yes
+features/missions/screens/offline_maps_screen.dart:148:onPressed,missions,OfflineMapsScreen,onPressed,"Sync status",yes
+features/missions/screens/offline_maps_screen.dart:413:onPressed,missions,_RegionRow,onPressed,"Remove",yes
+features/missions/screens/offline_maps_screen.dart:423:onPressed,missions,_RegionRow,onPressed,"Manage downloads",yes
+features/missions/screens/offline_maps_screen.dart:429:onPressed,missions,_RegionRow,onPressed,"Not now",yes
+features/missions/screens/offline_maps_screen.dart:452:onPressed,missions,ManageDownloadsScreen,onPressed,"Cancel",yes
+features/missions/screens/offline_maps_screen.dart:453:onPressed,missions,ManageDownloadsScreen,onPressed,"Remove",yes
+features/missions/screens/offline_maps_screen.dart:495:onPressed,missions,ManageDownloadsScreen,onPressed,"No maps on this phone yet.",yes
+features/missions/screens/offline_maps_screen.dart:525:onPressed,missions,ManageDownloadsScreen,onPressed,"Update",yes
+features/missions/screens/offline_maps_screen.dart:529:onPressed,missions,ManageDownloadsScreen,onPressed,"Remove",yes
+features/missions/screens/offline_maps_screen.dart:540:onChanged,missions,ManageDownloadsScreen,onChanged,"Download on Wi-Fi only",yes
+features/missions/screens/offline_maps_screen.dart:547:onChanged,missions,ManageDownloadsScreen,onChanged,"Update maps automatically",yes
+features/missions/screens/photo_confirm_screen.dart:94:onBack,missions,PhotoConfirmScreen,onBack,"The photo will remain private in your Trip History. Your stamp will ap",yes
+features/missions/screens/photo_confirm_screen.dart:104:onPressed,missions,PhotoConfirmScreen,onPressed,"Retake",yes
+features/missions/screens/photo_confirm_screen.dart:112:onPressed,missions,PhotoConfirmScreen,onPressed,"Confirm & save",yes
+features/missions/screens/provisional_stamp_screen.dart:99:onPressed,missions,ProvisionalStampScreen,onPressed,"View in my passport",yes
+features/missions/screens/provisional_stamp_screen.dart:109:onPressed,missions,ProvisionalStampScreen,onPressed,"Continue exploring",yes
+features/missions/screens/sync_status_screen.dart:82:onRefresh,missions,SyncStatusScreen,onRefresh,"Syncing now…",yes
+features/missions/screens/sync_status_screen.dart:156:onPressed,missions,SyncStatusScreen,onPressed,"Retry failed uploads",yes
+features/missions/screens/sync_status_screen.dart:273:onTap,missions,_QueueItem,onTap,"Photo received · checking your visit",yes
+features/missions/screens/sync_status_screen.dart:293:onPressed,missions,_QueueItem,onPressed,"Retry",yes
+features/missions/screens/trip_history_screen.dart:162:onTap,missions,_PhotoTile,onTap,"",yes
+features/missions/widgets/mission_entry.dart:51:onTap,missions,MissionsEntryCard,onTap,"",yes
+features/notifications/screens/notification_list.dart:156:onRefresh,notifications,NotificationList,onRefresh,"You’re all caught up",yes
+features/notifications/screens/notification_list.dart:158:onRetry,notifications,NotificationList,onRetry,"You’re all caught up",yes
+features/notifications/screens/notification_list.dart:176:onTap,notifications,NotificationList,onTap,"Booking updates and complaint results will appear here.",yes
+features/passport/screens/experience_screens.dart:60:onPressed,passport,MyExperiencesScreen,onPressed,"Document an experience",yes
+features/passport/screens/experience_screens.dart:80:onTap,passport,MyExperiencesScreen,onTap,"Experiences you document show here.",yes
+features/passport/screens/experience_screens.dart:258:onPressed,passport,DocumentExperienceScreen,onPressed,"Saving…",yes
+features/passport/screens/experience_screens.dart:270:onTap,passport,DocumentExperienceScreen,onTap,"When?",yes
+features/passport/screens/experience_screens.dart:277:onTap,passport,DocumentExperienceScreen,onTap,"Your photo",yes
+features/passport/screens/experience_screens.dart:284:onTap,passport,DocumentExperienceScreen,onTap,"Choose a photo",yes
+features/passport/screens/experience_screens.dart:310:onPressed,passport,DocumentExperienceScreen,onPressed,"Change photo",yes
+features/passport/screens/experience_screens.dart:362:onChanged,passport,_ItemPicker,onChanged,"What did you try?",yes
+features/passport/screens/experience_screens.dart:375:onTap,passport,_ItemPicker,onTap,"No experience matches.",yes
+features/passport/screens/experience_screens.dart:444:onPressed,passport,ExperienceStatusScreen,onPressed,"Points and rewards",yes
+features/passport/screens/experience_screens.dart:452:onAction,passport,ExperienceStatusScreen,onAction,"Demo: finish the check",yes
+features/passport/screens/experience_screens.dart:456:onPressed,passport,ExperienceStatusScreen,onPressed,"Back to my passport",yes
+features/passport/screens/passport_detail_screens.dart:119:onTap,passport,RegionScreen,onTap,"",yes
+features/passport/screens/passport_detail_screens.dart:126:onTap,passport,RegionScreen,onTap,"Pending stamps become official once your visit is verified online. Syn",yes
+features/passport/screens/passport_detail_screens.dart:141:onPressed,passport,RegionScreen,onPressed,"Discovery points",yes
+features/passport/screens/passport_detail_screens.dart:159:onPressed,passport,RegionScreen,onPressed,"Check in at ${next.nameEn}",yes
+features/passport/screens/passport_detail_screens.dart:230:onTap,passport,StampDetailScreen,onTap,"",yes
+features/passport/screens/passport_detail_screens.dart:275:onAction,passport,StampDetailScreen,onAction,"A line or two about this visit — only you will see it.",yes
+features/passport/screens/passport_detail_screens.dart:298:onPressed,passport,StampDetailScreen,onPressed,"Check in",yes
+features/passport/screens/passport_detail_screens.dart:306:onPressed,passport,StampDetailScreen,onPressed,"About this place",yes
+features/passport/screens/passport_detail_screens.dart:380:onPressed,passport,_MemorySheet,onPressed,"Keep editing",yes
+features/passport/screens/passport_detail_screens.dart:381:onPressed,passport,_MemorySheet,onPressed,"Discard",yes
+features/passport/screens/passport_detail_screens.dart:414:onPressed,passport,_MemorySheet,onPressed,"Save memory",yes
+features/passport/screens/passport_detail_screens.dart:481:onPressed,passport,CheckInScreen,onPressed,"OK",yes
+features/passport/screens/passport_detail_screens.dart:501:onPressed,passport,CheckInScreen,onPressed,"Cancel",yes
+features/passport/screens/passport_detail_screens.dart:502:onPressed,passport,CheckInScreen,onPressed,"Check in",yes
+features/passport/screens/passport_detail_screens.dart:530:onTap,passport,CheckInScreen,onTap,"Photo check-in is not set up for this place yet.",yes
+features/passport/screens/passport_detail_screens.dart:658:onPressed,passport,LocationCheckInScreen,onPressed,"Continue",yes
+features/passport/screens/passport_detail_screens.dart:666:onPressed,passport,LocationCheckInScreen,onPressed,"Not now",yes
+features/passport/screens/passport_detail_screens.dart:770:onPressed,passport,StampCollectedScreen,onPressed,"Add a memory",yes
+features/passport/screens/passport_detail_screens.dart:782:onPressed,passport,StampCollectedScreen,onPressed,"Done",yes
+features/passport/screens/passport_detail_screens.dart:826:onTap,passport,AchievementsScreen,onTap,"Earned",yes
+features/passport/screens/passport_detail_screens.dart:888:onTap,passport,VisitHistoryScreen,onTap,"",yes
+features/passport/screens/passport_screen.dart:123:onTap,passport,PassportScreen,onTap,"Trip history and private photos",yes
+features/passport/screens/passport_screen.dart:130:onTap,passport,PassportScreen,onTap,"Only you see them",yes
+features/passport/screens/passport_screen.dart:166:onTap,passport,PassportScreen,onTap,"Visit history",yes
+features/passport/screens/passport_screen.dart:178:onOpen,passport,PassportScreen,onOpen,"Points and rewards",yes
+features/passport/screens/passport_screen.dart:188:onTap,passport,PassportScreen,onTap,"Sign in to collect stamps. You can explore every region and see how ea",yes
+features/passport/screens/passport_screen.dart:216:onFind,passport,PassportScreen,onFind,"Points and rewards",yes
+features/passport/screens/passport_screen.dart:225:onTap,passport,PassportScreen,onTap,"Latest stamps",yes
+features/passport/screens/passport_screen.dart:238:onAction,passport,PassportScreen,onAction,"Visit history",yes
+features/passport/screens/passport_screen.dart:252:onTap,passport,PassportScreen,onTap,"Regions",yes
+features/passport/screens/passport_screen.dart:277:onTap,passport,PassportScreen,onTap,"Challenges",yes
+features/passport/screens/passport_screen.dart:288:onAction,passport,PassportScreen,onAction,"All current challenges completed. New ones will appear here.",yes
+features/passport/screens/passport_screen.dart:304:onAction,passport,PassportScreen,onAction,"See all",yes
+features/passport/screens/passport_screen.dart:312:onTap,passport,PassportScreen,onTap,"Earned",yes
+features/passport/screens/progress_screens.dart:114:onTap,passport,LevelCard,onTap,"${s.level.nameEn} level, lifetime total ${s.points} points",yes
+features/passport/screens/progress_screens.dart:177:onTap,passport,PendingVisitsStrip,onTap,"1 visit is waiting for verification. Its points count once it is offic",yes
+features/passport/screens/progress_screens.dart:279:onTap,passport,ChallengeTile,onTap,"",yes
+features/passport/screens/progress_screens.dart:346:onPressed,passport,LevelPointsScreen,onPressed,"Points history",yes
+features/passport/screens/progress_screens.dart:354:onPressed,passport,LevelPointsScreen,onPressed,"How it works",yes
+features/passport/screens/progress_screens.dart:573:onPressed,passport,LevelReachedScreen,onPressed,"Continue",yes
+features/passport/screens/progress_screens.dart:706:onPressed,passport,ChallengeDetailScreen,onPressed,"Great",yes
+features/passport/screens/progress_screens.dart:855:onPressed,passport,DemoProgressTools,onPressed,"Load sample progress",yes
+features/passport/screens/progress_screens.dart:860:onPressed,passport,DemoProgressTools,onPressed,"Reset demo passport",yes
+features/payments/test_payment_screen.dart:131:onPressed,payments,TestPaymentScreen,onPressed,"Pay ${jod(context, _total)}",yes
+features/payments/test_payment_screen.dart:135:onPressed,payments,TestPaymentScreen,onPressed,"Try another card",yes
+features/payments/test_payment_screen.dart:136:onPressed,payments,TestPaymentScreen,onPressed,"Go back",yes
+features/payments/test_payment_screen.dart:219:onPressed,payments,TestPaymentScreen,onPressed,"Fill in the test card",yes
+features/planner/screens/change_plan_screen.dart:99:onPressed,planner,ChangePlanScreen,onPressed,"Change my plan",yes
+features/planner/screens/change_plan_screen.dart:102:onPressed,planner,ChangePlanScreen,onPressed,"Edit by hand, free",yes
+features/planner/screens/change_plan_screen.dart:105:onPressed,planner,ChangePlanScreen,onPressed,"Cancel",yes
+features/planner/screens/change_plan_screen.dart:107:onPressed,planner,ChangePlanScreen,onPressed,"Try again",yes
+features/planner/screens/change_plan_screen.dart:108:onPressed,planner,ChangePlanScreen,onPressed,"Edit by hand",yes
+features/planner/screens/change_plan_screen.dart:158:onTap,planner,ChangePlanScreen,onTap,"Or write it",yes
+features/planner/screens/plan_screen.dart:415:onBack,planner,TripPlannerScreen,onBack,"Plan your trip",yes
+features/planner/screens/plan_screen.dart:431:onPressed,planner,TripPlannerScreen,onPressed,"Skip and use the quick plan",yes
+features/planner/screens/plan_screen.dart:440:onPressed,planner,TripPlannerScreen,onPressed,"Fewer: $label",yes
+features/planner/screens/plan_screen.dart:442:onPressed,planner,TripPlannerScreen,onPressed,"More: $label",yes
+features/planner/screens/plan_screen.dart:467:onAction,planner,TripPlannerScreen,onAction,"Your plan will include",yes
+features/planner/screens/plan_screen.dart:484:onPressed,planner,TripPlannerScreen,onPressed,"Days",yes
+features/planner/screens/plan_screen.dart:494:onSelected,planner,TripPlannerScreen,onSelected,"Who’s coming?",yes
+features/planner/screens/plan_screen.dart:506:onSelected,planner,TripPlannerScreen,onSelected,"Budget (optional)",yes
+features/planner/screens/plan_screen.dart:545:onSelected,planner,TripPlannerScreen,onSelected,"Local trips whose organizer hasn’t confirmed they can accommodate your",yes
+features/planner/screens/plan_screen.dart:554:onChanged,planner,TripPlannerScreen,onChanged,"Vegetarian",yes
+features/planner/screens/plan_screen.dart:561:onSelected,planner,TripPlannerScreen,onSelected,"Longest drive in a day",yes
+features/planner/screens/plan_screen.dart:567:onSelected,planner,TripPlannerScreen,onSelected,"Must include (optional)",yes
+features/planner/screens/plan_screen.dart:572:onSelected,planner,TripPlannerScreen,onSelected,"Must include (optional)",yes
+features/planner/screens/plan_screen.dart:577:onChanged,planner,TripPlannerScreen,onChanged,"Suggest local trips that fit",yes
+features/planner/screens/plan_screen.dart:661:onTap,planner,TripPlannerScreen,onTap,"No guide has a trip on these dates. You can ask a guide for a private ",yes
+features/planner/screens/plan_screen.dart:681:onOpen,planner,TripPlannerScreen,onOpen,"Not verified / not included",yes
+features/planner/screens/plan_screen.dart:684:onRemove,planner,TripPlannerScreen,onRemove,"Not verified / not included",yes
+features/planner/screens/plan_screen.dart:691:onPressed,planner,TripPlannerScreen,onPressed,"Change something",yes
+features/planner/screens/plan_screen.dart:693:onPressed,planner,TripPlannerScreen,onPressed,"Change answers",yes
+features/planner/screens/plan_screen.dart:702:onSeeInPlan,planner,TripPlannerScreen,onSeeInPlan,"Compare",yes
+features/planner/screens/plan_screen.dart:731:onPressed,planner,TripPlannerScreen,onPressed,"Close",yes
+features/planner/screens/plan_screen.dart:818:onPressed,planner,_DayCard,onPressed,"Lunch · ${r.nameEn}",yes
+features/planner/widgets/local_trips_strip.dart:37:onPressed,planner,LocalTripsStrip,onPressed,"Plan your own trip meanwhile",no
+features/planner/widgets/local_trips_strip.dart:70:onTap,planner,_ListingCard,onTap,"Group trip",no
+features/planner/widgets/local_trips_strip.dart:117:onPressed,planner,_ListingCard,onPressed,"See it in a plan",no
+features/profile/screens/profile_screen.dart:78:onPressed,profile,ProfileScreen,onPressed,"Cancel",yes
+features/profile/screens/profile_screen.dart:82:onPressed,profile,ProfileScreen,onPressed,"Log out",yes
+features/profile/screens/profile_screen.dart:120:onTap,profile,ProfileScreen,onTap,"Account",yes
+features/profile/screens/profile_screen.dart:170:onTap,profile,ProfileScreen,onTap,"Suggest a place",yes
+features/profile/screens/profile_screen.dart:185:onPressed,profile,ProfileScreen,onPressed,"My suggestions",yes
+features/profile/screens/profile_screen.dart:195:onTap,profile,ProfileScreen,onTap,"Switch to provider mode",yes
+features/profile/screens/profile_screen.dart:293:onSelectionChanged,profile,ProfileScreen,onSelectionChanged,"Language",yes
+features/profile/screens/profile_screen.dart:311:onTap,profile,ProfileScreen,onTap,"English · left-to-right",yes
+features/profile/screens/profile_screen.dart:321:onPressed,profile,ProfileScreen,onPressed,"Exit demo",yes
+features/profile/screens/profile_settings_screens.dart:97:onPressed,profile,EditProfileScreen,onPressed,"Save changes",yes
+features/profile/screens/profile_settings_screens.dart:103:onChanged,profile,EditProfileScreen,onChanged,"First name",yes
+features/profile/screens/profile_settings_screens.dart:189:onPressed,profile,ChangePasswordScreen,onPressed,"Change password",yes
+features/profile/screens/profile_settings_screens.dart:196:onPressed,profile,ChangePasswordScreen,onPressed,"Update password",yes
+features/profile/screens/profile_settings_screens.dart:204:onChanged,profile,ChangePasswordScreen,onChanged,"Current password",yes
+features/profile/screens/profile_settings_screens.dart:212:onChanged,profile,ChangePasswordScreen,onChanged,"New password",yes
+features/profile/screens/profile_settings_screens.dart:221:onChanged,profile,ChangePasswordScreen,onChanged,"Confirm new password",yes
+features/profile/screens/profile_settings_screens.dart:275:onPressed,profile,PrivacySecurityScreen,onPressed,"Open settings",yes
+features/profile/screens/profile_settings_screens.dart:404:onPressed,profile,SendFeedbackScreen,onPressed,"Send",yes
+features/profile/screens/profile_settings_screens.dart:409:onSelected,profile,SendFeedbackScreen,onSelected,"Send",yes
+features/profile/screens/profile_settings_screens.dart:416:onChanged,profile,SendFeedbackScreen,onChanged,"Your feedback",yes
+features/provider/provider_workspace_screen.dart:104:onAction,provider,ProviderWorkspaceScreen,onAction,"Your application is under review",yes
+features/provider/provider_workspace_screen.dart:113:onAction,provider,ProviderWorkspaceScreen,onAction,"Your application was not approved",yes
+features/provider/provider_workspace_screen.dart:121:onAction,provider,ProviderWorkspaceScreen,onAction,"Your provider account is suspended",yes
+features/provider/provider_workspace_screen.dart:136:onAction,provider,ProviderWorkspaceScreen,onAction,"Today",yes
+features/provider/provider_workspace_screen.dart:162:onAction,provider,ProviderWorkspaceScreen,onAction,"Provider mode",yes
+features/provider/provider_workspace_screen.dart:172:onRefresh,provider,ProviderWorkspaceScreen,onRefresh,"Provider mode",yes
+features/provider/provider_workspace_screen.dart:178:onRefresh,provider,ProviderWorkspaceScreen,onRefresh,"Provider mode",yes
+features/provider/provider_workspace_screen.dart:180:onRequests,provider,ProviderWorkspaceScreen,onRequests,"Provider mode",yes
+features/provider/provider_workspace_screen.dart:180:onOpen,provider,ProviderWorkspaceScreen,onOpen,"Provider mode",yes
+features/provider/provider_workspace_screen.dart:180:onNew,provider,ProviderWorkspaceScreen,onNew,"Provider mode",yes
+features/provider/provider_workspace_screen.dart:182:onOpen,provider,ProviderWorkspaceScreen,onOpen,"Provider mode",yes
+features/provider/provider_workspace_screen.dart:182:onNew,provider,ProviderWorkspaceScreen,onNew,"Provider mode",yes
+features/provider/provider_workspace_screen.dart:183:onRequests,provider,ProviderWorkspaceScreen,onRequests,"Not connected to JordanSide · listings are saved on this device only a",yes
+features/provider/provider_workspace_screen.dart:183:onOpen,provider,ProviderWorkspaceScreen,onOpen,"Not connected to JordanSide · listings are saved on this device only a",yes
+features/provider/provider_workspace_screen.dart:204:onDestinationSelected,provider,ProviderWorkspaceScreen,onDestinationSelected,"Your guide account is suspended · travellers can’t see your trips. Con",yes
+features/provider/provider_workspace_screen.dart:292:onTap,provider,_Today,onTap,"This week",yes
+features/provider/provider_workspace_screen.dart:303:onTap,provider,_Today,onTap,"${_date(context, t.start)} · ${context.tr(t.titleEn, t.titleAr)}",yes
+features/provider/provider_workspace_screen.dart:419:onTap,provider,_Listings,onTap,"No listings yet.",yes
+features/provider/provider_workspace_screen.dart:453:onTap,provider,_Calendar,onTap,"You can’t block days off yet. Decline a request when you are not free.",yes
+features/provider/provider_workspace_screen.dart:515:onChanged,provider,NewListingScreen,onChanged,"Only the meeting point name is saved with the trip. The map pin is not",yes
+features/provider/provider_workspace_screen.dart:525:onPressed,provider,NewListingScreen,onPressed,"Continue",yes
+features/rewards/screens/rewards_screens.dart:111:onTap,rewards,PointsRewardsScreen,onTap,"Sign in to see your points",yes
+features/rewards/screens/rewards_screens.dart:157:onPressed,rewards,PointsRewardsScreen,onPressed,"See the rewards",yes
+features/rewards/screens/rewards_screens.dart:175:onAction,rewards,PointsRewardsScreen,onAction,"My vouchers and codes",yes
+features/rewards/screens/rewards_screens.dart:188:onTap,rewards,PointsRewardsScreen,onTap,"Points history",yes
+features/rewards/screens/rewards_screens.dart:195:onTap,rewards,PointsRewardsScreen,onTap,"Sample points in the demo. They have no value outside it.",yes
+features/rewards/screens/rewards_screens.dart:234:onTap,rewards,LedgerScreen,onTap,"Nothing here yet",yes
+features/rewards/screens/rewards_screens.dart:278:onTap,rewards,RewardsCatalogScreen,onTap,"Sample partners",yes
+features/rewards/screens/rewards_screens.dart:282:onTap,rewards,RewardsCatalogScreen,onTap,"Sample partners",yes
+features/rewards/screens/rewards_screens.dart:337:onPressed,rewards,RewardDetailScreen,onPressed,"Yes, take it",yes
+features/rewards/screens/rewards_screens.dart:339:onPressed,rewards,RewardDetailScreen,onPressed,"Not now",yes
+features/rewards/screens/rewards_screens.dart:375:onPressed,rewards,RewardDetailScreen,onPressed,"Take for ${_r.cost} points",yes
+features/rewards/screens/rewards_screens.dart:385:onPressed,rewards,RewardDetailScreen,onPressed,"Take for ${_r.cost} points",yes
+features/rewards/screens/rewards_screens.dart:447:onPressed,rewards,VoucherScreen,onPressed,"Not now",yes
+features/rewards/screens/rewards_screens.dart:448:onPressed,rewards,VoucherScreen,onPressed,"Yes, used",yes
+features/rewards/screens/rewards_screens.dart:537:onPressed,rewards,VoucherScreen,onPressed,"Copy code",yes
+features/rewards/screens/rewards_screens.dart:548:onPressed,rewards,VoucherScreen,onPressed,"I used it",yes
+features/rewards/screens/rewards_screens.dart:590:onTap,rewards,VouchersScreen,onTap,"Nothing here yet",yes
+features/rewards/screens/rewards_screens.dart:605:onTap,rewards,VouchersScreen,onTap,"until ${jsShortDate(context, v.until)}",yes
+features/rewards/screens/rewards_screens.dart:667:onPressed,rewards,CompletedScreen,onPressed,"Points and rewards",yes
+features/rewards/screens/rewards_screens.dart:673:onPressed,rewards,CompletedScreen,onPressed,"Write a review",yes
+features/rewards/screens/rewards_screens.dart:678:onPressed,rewards,CompletedScreen,onPressed,"Done",yes
+features/rewards/widgets/reward_widgets.dart:181:onTap,rewards,RewardTile,onTap,"",yes
+features/suggest_place/suggest_place_screen.dart:144:onPressed,suggest_place,SuggestPlaceScreen,onPressed,"My suggestions",yes
+features/suggest_place/suggest_place_screen.dart:146:onBack,suggest_place,SuggestPlaceScreen,onBack,"My suggestions",yes
+features/suggest_place/suggest_place_screen.dart:150:onPressed,suggest_place,SuggestPlaceScreen,onPressed,"Continue",yes
+features/suggest_place/suggest_place_screen.dart:165:onChanged,suggest_place,SuggestPlaceScreen,onChanged,"Place name",yes
+features/suggest_place/suggest_place_screen.dart:167:onChanged,suggest_place,SuggestPlaceScreen,onChanged,"Town, area or nearest landmark",yes
+features/suggest_place/suggest_place_screen.dart:179:onPressed,suggest_place,SuggestPlaceScreen,onPressed,"Use my current location",yes
+features/suggest_place/suggest_place_screen.dart:194:onChanged,suggest_place,SuggestPlaceScreen,onChanged,"What is it and why visit?",yes
+features/suggest_place/suggest_place_screen.dart:222:onPressed,suggest_place,SuggestPlaceScreen,onPressed,"Remove",yes
+features/suggest_place/suggest_place_screen.dart:229:onTap,suggest_place,SuggestPlaceScreen,onTap,"Remove",yes
+features/suggest_place/suggest_place_screen.dart:255:onChanged,suggest_place,SuggestPlaceScreen,onChanged,"Guide name (optional)",yes
+features/suggest_place/suggest_place_screen.dart:263:onChanged,suggest_place,SuggestPlaceScreen,onChanged,"Guide phone or email (if available)",yes
+features/suggest_place/suggest_place_screen.dart:274:onChanged,suggest_place,SuggestPlaceScreen,onChanged,"Your email for follow-up",yes
+features/suggest_place/suggest_place_screen.dart:311:onPressed,suggest_place,SuggestionSentScreen,onPressed,"My suggestions",yes
+features/transport/screens/getting_there_screen.dart:90:onChanged,transport,GettingThereScreen,onChanged,"Getting there",yes
+features/transport/screens/getting_there_screen.dart:108:onPressed,transport,GettingThereScreen,onPressed,"Compare ways to get there",yes
+features/transport/screens/getting_there_screen.dart:128:onTap,transport,GettingThereScreen,onTap,"People",yes
+features/transport/screens/getting_there_screen.dart:137:onChanged,transport,GettingThereScreen,onChanged,"From your plan",yes
+features/transport/screens/getting_there_screen.dart:151:onTap,transport,GettingThereScreen,onTap,"Date not set",yes
+features/transport/screens/getting_there_screen.dart:162:onPressed,transport,GettingThereScreen,onPressed,"All fare estimates and sources",yes
+features/transport/screens/getting_there_screen.dart:256:onTap,transport,CompareWaysScreen,onTap,"Easiest",yes
+features/transport/screens/getting_there_screen.dart:257:onTap,transport,CompareWaysScreen,onTap,"We have no checked information for this route",yes
+features/transport/screens/getting_there_screen.dart:272:onTap,transport,CompareWaysScreen,onTap,"Booking a ride in the app is not active yet",yes
+features/transport/screens/getting_there_screen.dart:283:onPressed,transport,CompareWaysScreen,onPressed,"All ride offers",yes
+features/transport/screens/getting_there_screen.dart:422:onPressed,transport,RouteStepsScreen,onPressed,"Open $title",yes
+features/transport/screens/getting_there_screen.dart:434:onPressed,transport,RouteStepsScreen,onPressed,"Sources, checked ${TransportEstimator.checkedOn}",yes
+features/transport/screens/getting_there_screen.dart:441:onPressed,transport,RouteStepsScreen,onPressed,"Add to my plan",yes
+features/transport/screens/getting_there_screen.dart:456:onPressed,transport,RouteStepsScreen,onPressed,"Price is different? Tell us",yes
+features/transport/screens/ride_screens.dart:98:onPressed,transport,RideOffersScreen,onPressed,"Other dates",yes
+features/transport/screens/ride_screens.dart:148:onTap,transport,_OfferCard,onTap,"",yes
+features/transport/screens/ride_screens.dart:272:onPressed,transport,RideOfferScreen,onPressed,"Send request · ${jod(context, o.totalFor(_people))}",yes
+features/transport/screens/ride_screens.dart:310:onChanged,transport,RideOfferScreen,onChanged,"Full on this date",yes
+features/transport/screens/ride_screens.dart:367:onPressed,transport,RideStatusScreen,onPressed,"Keep it",yes
+features/transport/screens/ride_screens.dart:368:onPressed,transport,RideStatusScreen,onPressed,"Cancel ride",yes
+features/transport/screens/ride_screens.dart:430:onAction,transport,RideStatusScreen,onAction,"Sami K.",yes
+features/transport/screens/ride_screens.dart:463:onPressed,transport,RideStatusScreen,onPressed,"Other rides",yes
+features/transport/screens/ride_screens.dart:468:onPressed,transport,RideStatusScreen,onPressed,"See other ways to get there",yes
+features/transport/screens/ride_screens.dart:475:onPressed,transport,RideStatusScreen,onPressed,"Cancel request",yes
+features/transport/screens/ride_screens.dart:518:onPressed,transport,_ProblemDialog,onPressed,"Close",yes
+features/transport/screens/ride_screens.dart:519:onPressed,transport,_ProblemDialog,onPressed,"Save",yes
+features/transport/screens/ride_screens.dart:569:onPressed,transport,ConfirmRideScreen,onPressed,"Yes, it happened",yes
+features/transport/screens/ride_screens.dart:571:onPressed,transport,ConfirmRideScreen,onPressed,"Report a problem",yes
+features/transport/screens/ride_screens.dart:598:onAction,transport,RideDoneNotice,onAction,"Confirm the ride",yes
+features/transport/screens/ride_screens.dart:612:onTap,transport,RideTile,onTap,"Confirm the ride",yes
+features/transport/screens/transport_estimator_screen.dart:67:onChanged,transport,TransportEstimatorScreen,onChanged,"Getting around",yes
+features/transport/screens/transport_estimator_screen.dart:92:onPressed,transport,TransportEstimatorScreen,onPressed,"To",yes
+features/transport/screens/transport_estimator_screen.dart:105:onChanged,transport,TransportEstimatorScreen,onChanged,"Pick two different towns.",yes
+features/transport/screens/transport_estimator_screen.dart:131:onPressed,transport,TransportEstimatorScreen,onPressed,"",yes
+features/transport/screens/transport_estimator_screen.dart:146:onTap,transport,TransportEstimatorScreen,onTap,"Sample providers — not real businesses yet.",yes
+features/transport/screens/transport_workspace_screen.dart:77:onPressed,transport,TransportWorkspaceScreen,onPressed,"Refresh",yes
+features/transport/screens/transport_workspace_screen.dart:97:onRefresh,transport,TransportWorkspaceScreen,onRefresh,"You are approved. Your tools open here as soon as JordanSide turns thi",yes
+features/transport/screens/transport_workspace_screen.dart:98:onRequests,transport,TransportWorkspaceScreen,onRequests,"You are approved. Your tools open here as soon as JordanSide turns thi",yes
+features/transport/screens/transport_workspace_screen.dart:111:onDestinationSelected,transport,TransportWorkspaceScreen,onDestinationSelected,"",yes
+features/transport/screens/transport_workspace_screen.dart:185:onTap,transport,_RideCard,onTap,"Later this week",yes
+features/transport/screens/transport_workspace_screen.dart:231:onTap,transport,_Requests,onTap,"Nothing here yet",yes
+features/transport/screens/transport_workspace_screen.dart:263:onPressed,transport,ProviderRideScreen,onPressed,"You already have a ride at this time.",yes
+features/transport/screens/transport_workspace_screen.dart:303:onPressed,transport,ProviderRideScreen,onPressed,"Decline",yes
+features/transport/screens/transport_workspace_screen.dart:305:onPressed,transport,ProviderRideScreen,onPressed,"Accept",yes
+features/transport/screens/transport_workspace_screen.dart:311:onPressed,transport,ProviderRideScreen,onPressed,"Finish the ride",yes
+features/transport/screens/transport_workspace_screen.dart:402:onChanged,transport,_DriverDialog,onChanged,"Driver’s name",yes
+features/transport/screens/transport_workspace_screen.dart:403:onChanged,transport,_DriverDialog,onChanged,"Plate number",yes
+features/transport/screens/transport_workspace_screen.dart:406:onPressed,transport,_DriverDialog,onPressed,"Cancel",yes
+features/transport/screens/transport_workspace_screen.dart:407:onPressed,transport,_DriverDialog,onPressed,"Accept",yes
+features/transport/screens/transport_workspace_screen.dart:452:onPressed,transport,FinishRideScreen,onPressed,"Save",yes
+features/transport/screens/transport_workspace_screen.dart:466:onTap,transport,FinishRideScreen,onTap,"How did it go?",yes
+features/transport/screens/transport_workspace_screen.dart:501:onPressed,transport,_Offers,onPressed,"Add an offer",yes
+features/transport/screens/transport_workspace_screen.dart:528:onChanged,transport,_Offers,onChanged,"Offer on",yes
+features/transport/screens/transport_workspace_screen.dart:536:onPressed,transport,_Offers,onPressed,"Demo: approve as the admin",yes
+features/transport/screens/transport_workspace_screen.dart:605:onChanged,transport,NewOfferScreen,onChanged,"New offer",yes
+features/transport/screens/transport_workspace_screen.dart:621:onPressed,transport,NewOfferScreen,onPressed,"Send for review",yes
+features/transport/screens/transport_workspace_screen.dart:640:onTap,transport,NewOfferScreen,onTap,"Seats",yes
+features/transport/screens/transport_workspace_screen.dart:650:onChanged,transport,NewOfferScreen,onChanged,"Whole car",yes
+features/transport/screens/transport_workspace_screen.dart:655:onTap,transport,NewOfferScreen,onTap,"Shared, per person",yes
+features/transport/screens/transport_workspace_screen.dart:656:onTap,transport,NewOfferScreen,onTap,"Leaves at",yes
+features/transport/screens/transport_workspace_screen.dart:663:onChanged,transport,NewOfferScreen,onChanged,"${h.toString().padLeft(2, ",yes
+features/transport/screens/transport_workspace_screen.dart:670:onChanged,transport,NewOfferScreen,onChanged,"Meeting point",yes
+features/transport/screens/transport_workspace_screen.dart:678:onChanged,transport,NewOfferScreen,onChanged,"Price per person (JOD)",yes
+features/transport/screens/transport_workspace_screen.dart:686:onTap,transport,NewOfferScreen,onTap,"What is included (optional)",yes
+features/transport/screens/transport_workspace_screen.dart:751:onTap,transport,_Calendar,onTap,"Day off",yes
+features/transport/screens/transport_workspace_screen.dart:786:onPressed,transport,_Calendar,onPressed,"Done",yes
+features/transport/screens/transport_workspace_screen.dart:797:onTap,transport,_Calendar,onTap,"Mark days off",yes
+features/trips/plan_trip_sheet.dart:32:onTap,trips,,onTap,"",yes
+features/trips/screens/my_trips_screen.dart:113:onTap,trips,MyTripsScreen,onTap,"",yes
+features/trips/screens/my_trips_screen.dart:164:onRefresh,trips,MyTripsScreen,onRefresh,"My bookings",yes
+features/trips/screens/my_trips_screen.dart:173:onPressed,trips,MyTripsScreen,onPressed,"The list may not be complete",yes
+features/trips/screens/my_trips_screen.dart:178:onChanged,trips,MyTripsScreen,onChanged,"The list may not be complete",yes
+features/trips/screens/my_trips_screen.dart:186:onTap,trips,MyTripsScreen,onTap,"Trip maps without internet",yes
+features/trips/screens/my_trips_screen.dart:196:onTap,trips,MyTripsScreen,onTap,"Download the road and the stamp places",yes
+features/trips/screens/my_trips_screen.dart:210:onTap,trips,MyTripsScreen,onTap,"Around now · open it for your trip day",yes
+features/trips/screens/my_trips_screen.dart:228:onAction,trips,MyTripsScreen,onAction,"You joined",yes
+features/trips/screens/my_trips_screen.dart:233:onTap,trips,MyTripsScreen,onTap,"You joined",yes
+features/trips/screens/my_trips_screen.dart:247:onAction,trips,MyTripsScreen,onAction,"Nothing cancelled",yes
+features/trips/screens/my_trips_screen.dart:260:onTap,trips,MyTripsScreen,onTap,"Cancelled by the group",yes
+features/trips/screens/my_trips_screen.dart:275:onRestored,trips,MyTripsScreen,onRestored,"Your local impact",yes
+features/trips/screens/my_trips_screen.dart:283:onTap,trips,MyTripsScreen,onTap,"Trip history",yes
+features/trips/screens/my_trips_screen.dart:292:onTap,trips,MyTripsScreen,onTap,"No past trips yet",yes
+features/trips/screens/my_trips_screen.dart:304:onTap,trips,MyTripsScreen,onTap,"Attended",yes
+features/trips/screens/my_trips_screen.dart:323:onPressed,trips,MyTripsScreen,onPressed,"All bookings, cancellations & refunds",yes
+features/trips/screens/my_trips_screen.dart:380:onTap,trips,_TripCard,onTap,"Your plan: ${plan.title}",yes
+features/trips/screens/my_trips_screen.dart:426:onPressed,trips,_DeletedPlanCard,onPressed,"Bring it back",yes
+features/trips/screens/my_trips_screen.dart:434:onPressed,trips,_DeletedPlanCard,onPressed,"Delete for good",yes
+features/trips/screens/my_trips_screen.dart:510:onTap,trips,_Tabs,onTap,"",yes
+features/trips/screens/trip_details_screen.dart:85:onPressed,trips,TripDetailsScreen,onPressed,"Keep",yes
+features/trips/screens/trip_details_screen.dart:89:onPressed,trips,TripDetailsScreen,onPressed,"Delete",yes
+features/trips/screens/trip_details_screen.dart:202:onTap,trips,TripDetailsScreen,onTap,"Getting there",yes
+features/trips/screens/trip_details_screen.dart:210:onTap,trips,TripDetailsScreen,onTap,"Fare estimates between towns",yes
+features/trips/screens/trip_details_screen.dart:220:onTap,trips,TripDetailsScreen,onTap,"Delete trip plan",yes
+features/trips/screens/trip_details_screen.dart:319:onTap,trips,TripDetailsScreen,onTap,"Travellers",yes
+features/trips/screens/trip_details_screen.dart:335:onPressed,trips,TripDetailsScreen,onPressed,"More travellers",yes
+features/trips/screens/trip_details_screen.dart:344:onPressed,trips,TripDetailsScreen,onPressed,"More travellers",yes
+features/trips/screens/trip_details_screen.dart:400:onPressed,trips,TripDetailsScreen,onPressed,"Remove ${item.title}",yes
+features/trips/trip_actions.dart:55:onTap,trips,,onTap,"New trip plan",yes
+features/trips/trip_actions.dart:60:onTap,trips,,onTap,"New trip plan",yes
+features/trips/trip_actions.dart:85:onPressed,trips,,onPressed,"New trip plan",yes

@@ -1,0 +1,3 @@
+const W=process.env.QA_WORK||'D:/js-qa';const pg=require(W+'/lab/node_modules/pg'),fs=require('fs'),path=require('path');
+exports.Client=pg.Client;exports.connect=async()=>{const c=new pg.Client({host:'127.0.0.1',port:+(process.env.QA_RULES_PORT||54358),user:'postgres',password:'postgres',database:'postgres'});await c.connect();return c};
+exports.save=(name,rows)=>{const d=path.join(__dirname,'../../../results');fs.mkdirSync(d,{recursive:true});fs.writeFileSync(d+'/server_'+name+'.json',JSON.stringify({when:new Date().toISOString(),rows},null,1));console.log(name+': '+rows.filter(r=>r.pass).length+' passed of '+rows.length);for(const r of rows.filter(r=>!r.pass))console.log('  FAIL',r.n,JSON.stringify(r.got||'').slice(0,200))};

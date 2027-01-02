@@ -43,7 +43,7 @@ Future<bool> tryServer(BuildContext context, Future<void> Function() step) async
     await step();
     return true;
   } catch (e) {
-    if (context.mounted) messenger.showSnackBar(SnackBar(content: Text(backendMessage(context, e))));
+    if (context.mounted) messenger.showSnackBar(jsMessage(context, backendMessage(context, e)));
     return false;
   }
 }

@@ -1,0 +1,145 @@
+{
+ "AN-01": {
+  "id": "AN-01",
+  "feature": "android",
+  "screen": "Welcome, tabs",
+  "role": "guest",
+  "pre": "Release APK of this code, Android emulator, local server copy.",
+  "severityIfFail": "high",
+  "title": "The app opens as a guest and the five tabs work",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "installs",
+    "pass": true,
+    "actual": ""
+   },
+   {
+    "expected": "every step of guest_smoke.yaml works",
+    "pass": true,
+    "actual": "exit 0"
+   },
+   {
+    "expected": "no crash",
+    "pass": true,
+    "actual": ""
+   }
+  ],
+  "evidence": [
+   "qa/evidence/android/01_welcome.png",
+   "qa/evidence/android/02_home.png",
+   "qa/evidence/android/03_places.png",
+   "qa/evidence/android/04_planner.png",
+   "qa/evidence/android/05_bookings.png",
+   "qa/evidence/android/06_stamps.png"
+  ],
+  "when": "2027-01-02T07:30:33.713Z",
+  "status": "PASS",
+  "seconds": 63
+ },
+ "AN-02": {
+  "id": "AN-02",
+  "feature": "android",
+  "screen": "Log in, Trip, Reserve seats",
+  "role": "tourist",
+  "pre": "Release APK of this code, Android emulator, local server copy.",
+  "severityIfFail": "critical",
+  "title": "Sign in, book a seat, restart the app: the booking is there and in the database",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "every step of tourist_booking.yaml works",
+    "pass": true,
+    "actual": "exit 0"
+   },
+   {
+    "expected": "a new confirmed booking in the database",
+    "pass": true,
+    "actual": "{\"before\":\"c5a96cad-4da9-4edd-a329-c0baa5e7da41\",\"after\":{\"id\":\"2d8e4be3-9fef-4930-ac31-7b99158f431f\",\"status\":\"confirmed\",\"participants\":1,\"amount_fils\":55000,\"title_en\":\"A night in Wadi Rum\"}}"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/android/11_signed_in.png",
+   "qa/evidence/android/12_trip.png",
+   "qa/evidence/android/13_form.png",
+   "qa/evidence/android/14_booked.png",
+   "qa/evidence/android/15_after_restart.png"
+  ],
+  "when": "2027-01-02T07:31:37.200Z",
+  "status": "PASS",
+  "seconds": 60
+ },
+ "AN-03": {
+  "id": "AN-03",
+  "feature": "android",
+  "screen": "Home, Bookings",
+  "role": "tourist",
+  "pre": "Release APK of this code, Android emulator, local server copy.",
+  "severityIfFail": "high",
+  "title": "Opened without internet: the bookings of the last time show, and a line says the list can be old",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "online: the booking shows",
+    "pass": true,
+    "actual": ""
+   },
+   {
+    "expected": "the booking shows",
+    "pass": true,
+    "actual": "My bookings ¶ Plan a trip ¶ Upcoming · 2 ¶ Plans · 0 ¶ Past · 0 ¶ Cancelled · 3 ¶ The list may not be complete | JordanSide could not be reached. Tap to try again. ¶ Trip maps without internet | Download the road and the stamp places ¶ A night in Wadi Rum | Fri 8 Jan · 13:00 · Saqer Al-Ramli | Confirmed ¶ Old Amman: the Citadel, the stairs and the markets | Sat 16 Jan · 10:00 · Rand Al-Daraj | Con"
+   },
+   {
+    "expected": "it says that the list can be old",
+    "pass": true,
+    "actual": "My bookings ¶ Plan a trip ¶ Upcoming · 2 ¶ Plans · 0 ¶ Past · 0 ¶ Cancelled · 3 ¶ The list may not be complete | JordanSide could not be reached. Tap to try again. ¶ Trip maps without internet | Download the road and the stamp places ¶ A night in Wadi Rum | Fri 8 Jan · 13:00 · Saqer Al-Ramli | Confirmed ¶ Old Amman: the Citadel, the stairs and the markets | Sat 16 Jan · 10:00 · Rand Al-Daraj | Con"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/android/21_offline_start.png",
+   "qa/evidence/android/22_offline_bookings.png"
+  ],
+  "when": "2027-01-02T07:32:36.928Z",
+  "status": "PASS",
+  "seconds": 63
+ },
+ "AN-04": {
+  "id": "AN-04",
+  "feature": "android",
+  "screen": "Trip page",
+  "role": "tourist",
+  "pre": "Release APK of this code, Android emulator, local server copy.",
+  "severityIfFail": "high",
+  "title": "Back key of the phone: from an inner page to the page before, the app does not close",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "a link to press",
+    "pass": true,
+    "actual": "Marhaba, QA | Where to today? ¶ Account | Q ¶ Notifications ¶ Search places ¶ Filters ¶ All ¶ Hiking ¶ Historical Sites ¶ Adventure ¶ Your next trip | A night in Wadi Rum | Fri 8 Jan · 13:00 · Saqer A"
+   },
+   {
+    "expected": "an inner page opened",
+    "pass": true,
+    "actual": "Back ¶ Group trips ¶ For guides ¶ Scheduled trips led by local guides. Book a seat and join the group. ¶ 30 trips ¶ Filters ¶ Organized group trip | A night in Wadi Rum | Fri 8 Jan · 13:00 · Wadi Rum "
+   },
+   {
+    "expected": "Home again",
+    "pass": true,
+    "actual": "Marhaba, QA | Where to today? ¶ Account | Q ¶ Notifications ¶ Search places ¶ Filters ¶ All ¶ Hiking ¶ Historical Sites ¶ Adventure ¶ Your next trip | A night in Wadi Rum | Fri 8 Jan · 13:00 · Saqer A"
+   },
+   {
+    "expected": "no crash in the whole run",
+    "pass": true,
+    "actual": ""
+   }
+  ],
+  "evidence": [
+   "qa/evidence/android/31_inner.png",
+   "qa/evidence/android/32_back.png"
+  ],
+  "when": "2027-01-02T07:33:39.886Z",
+  "status": "PASS",
+  "seconds": 32
+ }
+}

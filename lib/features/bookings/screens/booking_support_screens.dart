@@ -126,7 +126,7 @@ class _ReviewTripScreenState extends State<ReviewTripScreen> {
     } on Object catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
-      messenger.showSnackBar(SnackBar(content: Text(backendMessage(context, e))));
+      if (mounted) messenger.showSnackBar(jsMessage(context, backendMessage(context, e)));
     }
   }
 
@@ -213,7 +213,7 @@ class _ComplaintScreenState extends State<ComplaintScreen> {
     } on Object catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
-      messenger.showSnackBar(SnackBar(content: Text(backendMessage(context, e))));
+      if (mounted) messenger.showSnackBar(jsMessage(context, backendMessage(context, e)));
     }
   }
 
@@ -313,7 +313,7 @@ class _GuideRequestListState extends State<GuideRequestList> {
     try {
       await widget.support.respond(r.id, accept: accept, reason: reason);
     } on Object catch (e) {
-      if (mounted) messenger.showSnackBar(SnackBar(content: Text(backendMessage(context, e))));
+      if (mounted) messenger.showSnackBar(jsMessage(context, backendMessage(context, e)));
     }
     // Also after a refusal: the request may have expired or been cancelled.
     await _load();

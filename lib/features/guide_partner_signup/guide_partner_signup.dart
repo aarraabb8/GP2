@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import '../../core/widgets/js_back_button.dart';
+import '../../core/widgets/v5_kit.dart';
 import '../../core/widgets/js_components.dart';
 import '../../core/theme/js_palette.dart';
 import '../../core/data/backend.dart';
@@ -310,7 +311,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
     final application = _application();
     if (application == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_t('Choose the documents again, then send.'))),
+        SnackBar(behavior: SnackBarBehavior.floating, margin: jsAboveButton, content: Text(_t('Choose the documents again, then send.'))),
       );
       return;
     }
@@ -320,7 +321,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
       if (!mounted) return;
       if (!complete) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_t('Your application was sent, but the server cannot keep the service details yet.'))),
+          SnackBar(behavior: SnackBarBehavior.floating, margin: jsAboveButton, content: Text(_t('Your application was sent, but the server cannot keep the service details yet.'))),
         );
       }
       setState(() {
@@ -342,6 +343,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
       });
       if (e.issue == BackendIssue.signedOut) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        behavior: SnackBarBehavior.floating, margin: jsAboveButton,
         content: Text(e.issue == BackendIssue.refused && e.message != null
             ? _t(e.message!)
             : e.issue == BackendIssue.offline
@@ -376,7 +378,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
       final picked = result.files.single;
       if (picked.size > (photo ? profilePhotoMaxBytes : registrationMaxBytes)) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_t(photo ? 'The photo must be JPEG, PNG or WebP, up to 5 MB.' : 'The file is larger than 10 MB. Choose a smaller one.'))),
+          SnackBar(behavior: SnackBarBehavior.floating, margin: jsAboveButton, content: Text(_t(photo ? 'The photo must be JPEG, PNG or WebP, up to 5 MB.' : 'The file is larger than 10 MB. Choose a smaller one.'))),
         );
         return;
       }
@@ -392,6 +394,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
+            behavior: SnackBarBehavior.floating, margin: jsAboveButton,
             content: Text(_t('Could not select file. Please try again.')),
           ),
         );
@@ -405,7 +408,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
 
     if (guide && step == 1 && draft.services.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_t('Select at least one service'))),
+        SnackBar(behavior: SnackBarBehavior.floating, margin: jsAboveButton, content: Text(_t('Select at least one service'))),
       );
       return;
     }
@@ -428,7 +431,7 @@ class _GuidePartnerSignupScreenState extends State<GuidePartnerSignupScreen> {
 
       if (missing.isNotEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.tr('Please upload: ${missing.join(', ')}', 'يُرجى رفع: ${missing.map(_t).join('، ')}'))),
+          SnackBar(behavior: SnackBarBehavior.floating, margin: jsAboveButton, content: Text(context.tr('Please upload: ${missing.join(', ')}', 'يُرجى رفع: ${missing.map(_t).join('، ')}'))),
         );
         return;
       }

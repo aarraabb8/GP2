@@ -1,0 +1,22 @@
+# Opens the app as a guest and walks the five tabs.
+appId: com.example.jordan_side
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "(?s).*(Start exploring|ابدأ الاستكشاف|ابدأ).*"
+    timeout: 60000
+- takeScreenshot: 01_welcome
+- tapOn: "(?s).*(Start exploring|ابدأ الاستكشاف|ابدأ).*"
+- extendedWaitUntil:
+    visible: "(?s).*(Places|أماكن).*"
+    timeout: 30000
+- takeScreenshot: 02_home
+- tapOn: "(?s)(Places|أماكن).*"
+- takeScreenshot: 03_places
+- tapOn: "(?s)(Planner|رتّبلي).*"
+- takeScreenshot: 04_planner
+- tapOn: "(?s)(Bookings|حجوزاتي).*"
+- takeScreenshot: 05_bookings
+- tapOn: "(?s)(Stamps|أختامي).*"
+- takeScreenshot: 06_stamps

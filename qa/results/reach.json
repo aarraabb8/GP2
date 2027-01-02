@@ -1,0 +1,515 @@
+{
+ "LiveGuideScreen app": {
+  "when": "2027-01-02T06:22:16.525Z",
+  "opened": true,
+  "log": [
+   "Home:ok",
+   "/^Locals/:ok",
+   "/\\| .*(Arabic|English)/:ok"
+  ],
+  "evidence": "qa/evidence/reach/LiveGuideScreen_app.jpg",
+  "errors": [],
+  "net": [
+   "GET rest/discovery_points 200",
+   "GET rest/booking_settings 200",
+   "POST rest/rpc/my_experience_roles 200"
+  ],
+  "built": [
+   "SplashScreen",
+   "WelcomeScreen",
+   "HomeScreen",
+   "GuidesScreen",
+   "LiveGuideScreen"
+  ]
+ },
+ "ConversationsScreen app": {
+  "when": "2027-01-02T06:22:24.392Z",
+  "opened": false,
+  "log": [
+   "Home:ok",
+   "/^Notifications/:ok",
+   "/message/i:NO"
+  ],
+  "evidence": "qa/evidence/reach/ConversationsScreen_app.jpg",
+  "errors": [],
+  "net": [
+   "GET rest/discovery_points 200",
+   "GET rest/passport_user_stamps 200",
+   "POST rest/rpc/my_experience_roles 200"
+  ],
+  "built": [
+   "SplashScreen",
+   "HomeScreen",
+   "NotificationsScreen"
+  ]
+ },
+ "ExperiencesScreen app": {
+  "when": "2027-01-02T05:57:40.910Z",
+  "opened": false,
+  "log": [
+   "Places:ok",
+   "/^Experiences/:NO"
+  ],
+  "evidence": "qa/evidence/reach/ExperiencesScreen_app.jpg",
+  "errors": [],
+  "net": [
+   "GET rest/discovery_points 200",
+   "GET rest/destinations 200",
+   "GET rest/booking_settings 200"
+  ],
+  "built": [
+   "SplashScreen",
+   "WelcomeScreen",
+   "HomeScreen",
+   "PlacesExploreScreen"
+  ]
+ },
+ "KnowledgeScreen app": {
+  "when": "2027-01-02T06:22:34.577Z",
+  "opened": true,
+  "log": [
+   "Planner:ok",
+   "/trip assistant/i:ok",
+   "Tell me about Jerash:ok",
+   "/^Send/:ok",
+   "/^(About|Jerash|Details|Open)/:ok"
+  ],
+  "evidence": "qa/evidence/reach/KnowledgeScreen_app.jpg",
+  "errors": [],
+  "net": [
+   "GET rest/discovery_points 200",
+   "GET rest/destinations 200",
+   "POST rest/rpc/home_cooks 200"
+  ],
+  "built": [
+   "SplashScreen",
+   "WelcomeScreen",
+   "HomeScreen",
+   "TripPlannerScreen",
+   "AssistantScreen",
+   "KnowledgeScreen"
+  ]
+ },
+ "LocalFoodScreen app": {
+  "when": "2027-01-02T05:58:00.123Z",
+  "opened": false,
+  "log": [
+   "Places:ok",
+   "/^(Food|Restaurants)/:ok",
+   "/^(Local food|Food providers|Home)/:ok"
+  ],
+  "evidence": "qa/evidence/reach/LocalFoodScreen_app.jpg",
+  "errors": [],
+  "net": [
+   "GET rest/discovery_points 200",
+   "GET rest/destinations 200",
+   "POST rest/rpc/my_points 403"
+  ],
+  "built": [
+   "SplashScreen",
+   "WelcomeScreen",
+   "HomeScreen",
+   "PlacesExploreScreen",
+   "RestaurantsScreen"
+  ]
+ },
+ "TransportScreen app": {
+  "when": "2027-01-02T06:00:12.351Z",
+  "opened": false,
+  "log": [
+   "Home:ok",
+   "/Getting (there|around)/:ok",
+   "/^All fare/:ok",
+   "/(providers|companies|operators|Transport)/:ok"
+  ],
+  "evidence": "qa/evidence/reach/TransportScreen_app.jpg",
+  "errors": [],
+  "net": [
+   "GET rest/discovery_points 200",
+   "GET rest/destinations 200",
+   "GET rest/booking_settings 200"
+  ],
+  "built": [
+   "SplashScreen",
+   "WelcomeScreen",
+   "HomeScreen",
+   "GettingThereScreen",
+   "TransportEstimatorScreen"
+  ]
+ },
+ "LevelPointsScreen app": {
+  "when": "2027-01-02T06:00:19.955Z",
+  "opened": false,
+  "log": [
+   "Stamps:ok",
+   "/explorer|DIGITAL PASSPORT/i:ok",
+   "/level|points/i:ok"
+  ],
+  "evidence": "qa/evidence/reach/LevelPointsScreen_app.jpg",
+  "errors": [],
+  "net": [
+   "GET rest/discovery_points 200",
+   "GET rest/passport_user_stamps 200",
+   "POST rest/rpc/my_experience_roles 200"
+  ],
+  "built": [
+   "SplashScreen",
+   "HomeScreen",
+   "PassportScreen",
+   "PointsRewardsScreen"
+  ]
+ },
+ "LocationCheckInScreen app": {
+  "when": "2027-01-02T06:23:02.130Z",
+  "opened": true,
+  "log": [
+   "Stamps:ok",
+   "/^Amman,/:ok",
+   "/^Roman Theatre/:ok",
+   "/check in/i:ok",
+   "/location/i:ok"
+  ],
+  "evidence": "qa/evidence/reach/LocationCheckInScreen_app.jpg",
+  "errors": [],
+  "net": [
+   "GET rest/discovery_points 200",
+   "GET rest/passport_user_stamps 200",
+   "POST rest/rpc/my_experience_roles 200"
+  ],
+  "built": [
+   "SplashScreen",
+   "HomeScreen",
+   "PassportScreen",
+   "RegionScreen",
+   "StampDetailScreen",
+   "CheckInScreen",
+   "LocationCheckInScreen"
+  ]
+ },
+ "LocalsScreen demo": {
+  "when": "2027-01-02T06:23:16.483Z",
+  "opened": true,
+  "log": [
+   "/^(Locals|Meet|Guides)/:ok"
+  ],
+  "evidence": "qa/evidence/reach/LocalsScreen_demo.jpg",
+  "errors": [],
+  "net": [],
+  "built": [
+   "SplashScreen",
+   "DemoRoleScreen",
+   "HomeScreen",
+   "LocalsScreen"
+  ]
+ },
+ "GuideDetailsScreen demo": {
+  "when": "2027-01-02T06:23:23.188Z",
+  "opened": true,
+  "log": [
+   "/^(Locals|Meet|Guides)/:ok",
+   "/^HA \\|/:ok"
+  ],
+  "evidence": "qa/evidence/reach/GuideDetailsScreen_demo.jpg",
+  "errors": [],
+  "net": [],
+  "built": [
+   "SplashScreen",
+   "DemoRoleScreen",
+   "HomeScreen",
+   "LocalsScreen",
+   "GuideDetailsScreen"
+  ]
+ },
+ "ConfirmTripScreen demo": {
+  "when": "2027-01-02T05:58:42.808Z",
+  "opened": false,
+  "log": [
+   "Bookings:ok",
+   "/(Confirm|happened|Did)/:NO"
+  ],
+  "evidence": "qa/evidence/reach/ConfirmTripScreen_demo.jpg",
+  "errors": [],
+  "net": [],
+  "built": [
+   "SplashScreen",
+   "DemoRoleScreen",
+   "HomeScreen",
+   "MyTripsScreen"
+  ]
+ },
+ "LevelPointsScreen demo": {
+  "when": "2027-01-02T06:00:53.411Z",
+  "opened": false,
+  "log": [
+   "Stamps:ok",
+   "/^JORDANSIDE ·/:ok",
+   "/level|points/i:ok"
+  ],
+  "evidence": "qa/evidence/reach/LevelPointsScreen_demo.jpg",
+  "errors": [],
+  "net": [],
+  "built": [
+   "SplashScreen",
+   "DemoRoleScreen",
+   "HomeScreen",
+   "PassportScreen",
+   "PointsRewardsScreen"
+  ]
+ },
+ "DocumentExperienceScreen demo": {
+  "when": "2027-01-02T06:24:09.758Z",
+  "opened": true,
+  "log": [
+   "Stamps:ok",
+   "/experience/i:ok",
+   "/^(Add|Document|Share)/:ok"
+  ],
+  "evidence": "qa/evidence/reach/DocumentExperienceScreen_demo.jpg",
+  "errors": [],
+  "net": [],
+  "built": [
+   "SplashScreen",
+   "DemoRoleScreen",
+   "HomeScreen",
+   "PassportScreen",
+   "MyExperiencesScreen",
+   "DocumentExperienceScreen"
+  ]
+ },
+ "ReviewsScreen demo": {
+  "when": "2027-01-02T06:23:31.099Z",
+  "opened": true,
+  "log": [
+   "/^(Locals|Meet|Guides)/:ok",
+   "/^HA \\|/:ok",
+   "/^See all$/:ok"
+  ],
+  "evidence": "qa/evidence/reach/ReviewsScreen_demo.jpg",
+  "errors": [],
+  "net": [],
+  "built": [
+   "SplashScreen",
+   "DemoRoleScreen",
+   "HomeScreen",
+   "LocalsScreen",
+   "GuideDetailsScreen",
+   "ReviewsScreen"
+  ]
+ },
+ "MapScreen app": {
+  "when": "2027-01-02T06:22:43.341Z",
+  "opened": true,
+  "log": [
+   "Home:ok",
+   "/^Filters/:ok",
+   "/^(Show|Apply|See)/:ok",
+   "/map/i:ok"
+  ],
+  "evidence": "qa/evidence/reach/MapScreen_app.jpg",
+  "errors": [],
+  "net": [
+   "GET rest/discovery_points 200",
+   "POST rest/rpc/home_cooks 200",
+   "POST rest/rpc/my_experience_roles 200"
+  ],
+  "built": [
+   "SplashScreen",
+   "WelcomeScreen",
+   "HomeScreen",
+   "ResultsScreen",
+   "FiltersScreen",
+   "MapScreen"
+  ]
+ },
+ "GalleryScreen app": {
+  "when": "2027-01-02T06:22:53.749Z",
+  "opened": false,
+  "log": [
+   "Home:ok",
+   "/^Filters/:ok",
+   "/^(Show|Apply|See)/:ok",
+   "/Petra/:NO"
+  ],
+  "evidence": "qa/evidence/reach/GalleryScreen_app.jpg",
+  "errors": [],
+  "net": [
+   "GET rest/discovery_points 200",
+   "GET rest/booking_settings 200",
+   "POST rest/rpc/home_cooks 200"
+  ],
+  "built": [
+   "SplashScreen",
+   "WelcomeScreen",
+   "HomeScreen",
+   "ResultsScreen",
+   "FiltersScreen"
+  ]
+ },
+ "PointSheet app": {
+  "when": "2027-01-02T06:23:10.335Z",
+  "opened": false,
+  "log": [
+   "Stamps:ok",
+   "/(Find|map|camera|photo)/i:ok",
+   "/(Treasury|Roman|Citadel)/:NO"
+  ],
+  "evidence": "qa/evidence/reach/PointSheet_app.jpg",
+  "errors": [],
+  "net": [
+   "GET rest/discovery_points 200",
+   "GET rest/passport_user_stamps 200",
+   "POST rest/rpc/my_experience_roles 200"
+  ],
+  "built": [
+   "SplashScreen",
+   "HomeScreen",
+   "PassportScreen",
+   "PlacesExploreScreen"
+  ]
+ },
+ "LocalFoodScreen demo": {
+  "when": "2027-01-02T06:23:38.379Z",
+  "opened": false,
+  "log": [
+   "Places:ok",
+   "/^Food/:ok",
+   "/(home|local|cook)/i:ok"
+  ],
+  "evidence": "qa/evidence/reach/LocalFoodScreen_demo.jpg",
+  "errors": [],
+  "net": [],
+  "built": [
+   "SplashScreen",
+   "DemoRoleScreen",
+   "HomeScreen",
+   "PlacesExploreScreen",
+   "RestaurantsScreen"
+  ]
+ },
+ "ExperiencesScreen demo": {
+  "when": "2027-01-02T06:25:59.034Z",
+  "opened": true,
+  "log": [
+   "Places:ok",
+   "/^Experiences/:ok"
+  ],
+  "evidence": "qa/evidence/reach/ExperiencesScreen_demo.jpg",
+  "errors": [],
+  "net": [],
+  "built": [
+   "SplashScreen",
+   "DemoRoleScreen",
+   "HomeScreen",
+   "PlacesExploreScreen",
+   "ExperiencesScreen"
+  ]
+ },
+ "TransportScreen demo": {
+  "when": "2027-01-02T06:23:53.430Z",
+  "opened": false,
+  "log": [
+   "Home:ok",
+   "/^Getting there/:ok",
+   "/^All fare/:ok",
+   "/(drivers|providers|companies)/i:ok"
+  ],
+  "evidence": "qa/evidence/reach/TransportScreen_demo.jpg",
+  "errors": [],
+  "net": [],
+  "built": [
+   "SplashScreen",
+   "DemoRoleScreen",
+   "HomeScreen",
+   "GettingThereScreen",
+   "TransportEstimatorScreen"
+  ]
+ },
+ "ExperienceStatusScreen demo": {
+  "when": "2027-01-02T06:26:06.161Z",
+  "opened": true,
+  "log": [
+   "Stamps:ok",
+   "/^Document an experience/:ok",
+   "/^Cooking class/:ok"
+  ],
+  "evidence": "qa/evidence/reach/ExperienceStatusScreen_demo.jpg",
+  "errors": [],
+  "net": [],
+  "built": [
+   "SplashScreen",
+   "DemoRoleScreen",
+   "HomeScreen",
+   "PassportScreen",
+   "MyExperiencesScreen",
+   "ExperienceStatusScreen"
+  ]
+ },
+ "_MemorySheet demo": {
+  "when": "2027-01-02T06:26:14.085Z",
+  "opened": true,
+  "log": [
+   "Stamps:ok",
+   "/^Ajloun Forest/:ok",
+   "/^Add$/:ok"
+  ],
+  "evidence": "qa/evidence/reach/_MemorySheet_demo.jpg",
+  "errors": [],
+  "net": [],
+  "built": [
+   "SplashScreen",
+   "DemoRoleScreen",
+   "HomeScreen",
+   "PassportScreen",
+   "StampDetailScreen",
+   "_MemorySheet"
+  ]
+ },
+ "ListingDetailScreen demo": {
+  "when": "2027-01-02T06:24:23.919Z",
+  "opened": false,
+  "log": [
+   "Home:ok",
+   "/^View$/:ok"
+  ],
+  "evidence": "qa/evidence/reach/ListingDetailScreen_demo.jpg",
+  "errors": [],
+  "net": [],
+  "built": [
+   "SplashScreen",
+   "DemoRoleScreen",
+   "HomeScreen",
+   "GroupTripDetailScreen"
+  ]
+ },
+ "ChooseCookScreen demo": {
+  "when": "2027-01-02T06:24:31.650Z",
+  "opened": false,
+  "log": [
+   "/^Listings/:ok",
+   "/(food|cook)/i:NO"
+  ],
+  "evidence": "qa/evidence/reach/ChooseCookScreen_demo.jpg",
+  "errors": [],
+  "net": [],
+  "built": [
+   "SplashScreen",
+   "DemoRoleScreen",
+   "ProviderWorkspaceScreen"
+  ]
+ },
+ "FinishRideScreen demo": {
+  "when": "2027-01-02T06:24:38.712Z",
+  "opened": false,
+  "log": [
+   "/^Trips/:NO"
+  ],
+  "evidence": "qa/evidence/reach/FinishRideScreen_demo.jpg",
+  "errors": [],
+  "net": [],
+  "built": [
+   "SplashScreen",
+   "DemoRoleScreen",
+   "TransportWorkspaceScreen"
+  ]
+ }
+}

@@ -1,0 +1,293 @@
+{
+ "when": "2027-01-02T03:53:21.855Z",
+ "rows": [
+  {
+   "n": "code looks right",
+   "pass": true
+  },
+  {
+   "n": "same code again",
+   "pass": true
+  },
+  {
+   "n": "other traveller cannot read the code",
+   "pass": true
+  },
+  {
+   "n": "guide cannot read the code",
+   "pass": true
+  },
+  {
+   "n": "guest cannot",
+   "pass": true
+  },
+  {
+   "n": "booking_codes closed to tourist",
+   "pass": true
+  },
+  {
+   "n": "booking_codes closed to guide",
+   "pass": true
+  },
+  {
+   "n": "booking_codes closed to admin",
+   "pass": true
+  },
+  {
+   "n": "check_in_misses closed to tourist",
+   "pass": true
+  },
+  {
+   "n": "check_in_misses closed to guide",
+   "pass": true
+  },
+  {
+   "n": "check_in_misses closed to admin",
+   "pass": true
+  },
+  {
+   "n": "attendance table empty for tourist",
+   "pass": true
+  },
+  {
+   "n": "attendance table empty for guide",
+   "pass": true
+  },
+  {
+   "n": "no direct write",
+   "pass": true
+  },
+  {
+   "n": "helper closed",
+   "pass": true
+  },
+  {
+   "n": "rows closed",
+   "pass": true
+  },
+  {
+   "n": "waiting private request has no code",
+   "pass": true
+  },
+  {
+   "n": "no guide, no code",
+   "pass": true
+  },
+  {
+   "n": "wrong code",
+   "pass": true
+  },
+  {
+   "n": "another guide cannot use it",
+   "pass": true
+  },
+  {
+   "n": "traveller cannot check in himself",
+   "pass": true
+  },
+  {
+   "n": "guest cannot check in",
+   "pass": true
+  },
+  {
+   "n": "absent before start",
+   "pass": true
+  },
+  {
+   "n": "list shows it",
+   "pass": true
+  },
+  {
+   "n": "list has no code",
+   "pass": true
+  },
+  {
+   "n": "other guide list",
+   "pass": true
+  },
+  {
+   "n": "qr text accepted",
+   "pass": true
+  },
+  {
+   "n": "second time says already",
+   "pass": true
+  },
+  {
+   "n": "one row",
+   "pass": true
+  },
+  {
+   "n": "one notification",
+   "pass": true
+  },
+  {
+   "n": "no points before the end",
+   "pass": true
+  },
+  {
+   "n": "traveller sees present",
+   "pass": true
+  },
+  {
+   "n": "no impact before the end",
+   "pass": true
+  },
+  {
+   "n": "150 points after the end",
+   "pass": true
+  },
+  {
+   "n": "no second time after completion",
+   "pass": true
+  },
+  {
+   "n": "impact has it",
+   "pass": true
+  },
+  {
+   "n": "impact of another person is separate",
+   "pass": true
+  },
+  {
+   "n": "impact needs an account",
+   "pass": true
+  },
+  {
+   "n": "cancelled: no points",
+   "pass": true
+  },
+  {
+   "n": "cancelled: no code",
+   "pass": true
+  },
+  {
+   "n": "rejected cancellation: points stay",
+   "pass": true
+  },
+  {
+   "n": "absent",
+   "pass": true
+  },
+  {
+   "n": "absent twice",
+   "pass": true
+  },
+  {
+   "n": "traveller sees absent",
+   "pass": true
+  },
+  {
+   "n": "other guide cannot mark",
+   "pass": true
+  },
+  {
+   "n": "take back",
+   "pass": true
+  },
+  {
+   "n": "open again",
+   "pass": true
+  },
+  {
+   "n": "absent again",
+   "pass": true
+  },
+  {
+   "n": "code replaces absent",
+   "pass": true
+  },
+  {
+   "n": "present cannot become absent",
+   "pass": true
+  },
+  {
+   "n": "present cannot be removed",
+   "pass": true
+  },
+  {
+   "n": "too early",
+   "pass": true
+  },
+  {
+   "n": "too late",
+   "pass": true
+  },
+  {
+   "n": "absent too late",
+   "pass": true
+  },
+  {
+   "n": "completed without attendance: no points",
+   "pass": true
+  },
+  {
+   "n": "guessing stops",
+   "pass": true
+  },
+  {
+   "n": "another guide not blocked",
+   "pass": true
+  },
+  {
+   "n": "totals admin only",
+   "pass": true
+  },
+  {
+   "n": "totals add up",
+   "pass": true
+  },
+  {
+   "n": "totals match rows",
+   "pass": true
+  },
+  {
+   "n": "admin reads attendance",
+   "pass": true
+  },
+  {
+   "n": "attendance is in the audit log",
+   "pass": true
+  },
+  {
+   "n": "codes are not in the audit log",
+   "pass": true
+  },
+  {
+   "n": "take reward with trip points",
+   "pass": true
+  },
+  {
+   "n": "voucher check admin only",
+   "pass": true
+  },
+  {
+   "n": "look",
+   "pass": true
+  },
+  {
+   "n": "look again",
+   "pass": true
+  },
+  {
+   "n": "use",
+   "pass": true
+  },
+  {
+   "n": "used",
+   "pass": true
+  },
+  {
+   "n": "unknown",
+   "pass": true
+  },
+  {
+   "n": "no name in the answer",
+   "pass": true
+  },
+  {
+   "n": "traveller cannot use it again",
+   "pass": true
+  }
+ ]
+}

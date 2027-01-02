@@ -1,0 +1,340 @@
+{
+ "ED-01": {
+  "id": "ED-01",
+  "feature": "edge cases",
+  "screen": "Reserve seats",
+  "role": "nora",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "Reserve pressed twice very fast makes one booking",
+  "steps": [
+   "Two clicks within 60 ms on the last Reserve"
+  ],
+  "checks": [
+   {
+    "expected": "exactly one new booking",
+    "pass": true,
+    "actual": "1 to 2"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/edge/ED-01.jpg"
+  ],
+  "when": "2027-01-02T07:20:48.978Z",
+  "status": "PASS",
+  "seconds": 15
+ },
+ "ED-02": {
+  "id": "ED-02",
+  "feature": "edge cases",
+  "screen": "Reserve seats",
+  "role": "nora",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "The internet goes off while booking: no false success, no booking, works again after",
+  "steps": [
+   "Offline, then Reserve"
+  ],
+  "checks": [
+   {
+    "expected": "no success message",
+    "pass": true,
+    "actual": "Back ¶ Reserve seats ¶ Old Amman: the Citadel, the stairs and the markets ¶ Sat 16 Jan · 10:00 ¶ Seats | 14 seats left | 1 ¶ Fewer ¶ More ¶ The guide takes children from 6 years. | Everyone you book for must be that age or older. ¶ Optional services ¶ Add if you need them — nothing is pre-selected. ¶ Tasting box by Umm Layan | Cooked by a local home cook and brought to the group | JOD 5 per person"
+   },
+   {
+    "expected": "it says what is wrong",
+    "pass": true,
+    "actual": "Back ¶ Reserve seats ¶ Old Amman: the Citadel, the stairs and the markets ¶ Sat 16 Jan · 10:00 ¶ Seats | 14 seats left | 1 ¶ Fewer ¶ More ¶ The guide takes children from 6 years. | Everyone you book for must be that age or older. ¶ Optional services ¶ Add if you need them — nothing is pre-selected. ¶ Tasting box by Umm Layan | Cooked by a local home cook and brought to the group | JOD 5 per person"
+   },
+   {
+    "expected": "nothing in the database",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "the second try works once online",
+    "pass": true,
+    "actual": "Back ¶ Booking ¶ Your seats are booked ¶ JordanSide confirmed your seats. ¶ Confirmed ¶ Trip | Old Amman: the Citadel, the stairs and the markets | When | Sat 16 Jan · 10:00 | Guide | Rand Al-Daraj | Seats | 1 | Amount | JOD 15 | Payment | Not taken in the app ¶ View my bookings ¶ Done ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   }
+  ],
+  "evidence": [
+   "told after 7 s",
+   "qa/evidence/edge/ED-02_offline.jpg",
+   "qa/evidence/edge/ED-02_again.jpg"
+  ],
+  "when": "2027-01-02T07:21:04.268Z",
+  "status": "PASS",
+  "seconds": 24
+ },
+ "ED-03": {
+  "id": "ED-03",
+  "feature": "edge cases",
+  "screen": "Home, Bookings",
+  "role": "tourist",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "high",
+  "title": "The internet goes off while the app is open: bookings and places still readable, clear message (a cold start offline is AN-03)",
+  "steps": [
+   "Offline: move between all tabs"
+  ],
+  "checks": [
+   {
+    "expected": "Home is not empty",
+    "pass": true,
+    "actual": "Marhaba, QA | Where to today? ¶ Account | Q ¶ Notifications ¶ Search places ¶ Filters ¶ All ¶ Hiking ¶ Historical Sites ¶ Adventure ¶ Camping ¶ Nature ¶ Cultural Experiences ¶ Local Experiences ¶ Reli"
+   },
+   {
+    "expected": "Places is not empty",
+    "pass": true,
+    "actual": "All ¶ Hiking ¶ Historical Sites ¶ Adventure ¶ Camping ¶ Nature ¶ Cultural Experiences ¶ Local Experiences ¶ Religious & Heritage Sites ¶ Places in Jordan ¶ Map ¶ Places, regions, things to do ¶ Region"
+   },
+   {
+    "expected": "Planner is not empty",
+    "pass": true,
+    "actual": "Plan your trip ¶ Step 1 of 2 · five quick answers. Everything else is optional. ¶ Not sure yet? Ask first | Describe your trip, or ask about places, food and transport. Works without internet. | Ask t"
+   },
+   {
+    "expected": "Bookings is not empty",
+    "pass": true,
+    "actual": "My bookings ¶ Plan a trip ¶ Upcoming · 3 ¶ Plans · 0 ¶ Past · 0 ¶ Cancelled · 1 ¶ The list may not be complete | JordanSide could not be reached. Tap to try again. ¶ Trip maps without internet | Downl"
+   },
+   {
+    "expected": "Stamps is not empty",
+    "pass": true,
+    "actual": "My stamps | Every stamp is a place you really visited. | Visit history ¶ JORDANSIDE · DIGITAL PASSPORT | QA Nora | 0 of 21 stamps · 0 of 8 regions 0 ¶ Your points | Bronze | 0 points | 300 more to Sil"
+   },
+   {
+    "expected": "the bookings stay",
+    "pass": true,
+    "actual": "My bookings ¶ Plan a trip ¶ Upcoming · 3 ¶ Plans · 0 ¶ Past · 0 ¶ Cancelled · 1 ¶ The list may not be complete | JordanSide could not be reached. Tap to try again. ¶ Trip maps without internet | Download the road and the stamp places ¶ Umm Qais: Gadara above the lake | Sat 16 Jan · 10:00 · Lujain Al-Zaytoun | Confirmed ¶ Old Amman: the Citadel, the stairs and the markets | Sat 16 Jan · 10:00 · Ran"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/edge/ED-03_Home.jpg",
+   "qa/evidence/edge/ED-03_Places.jpg",
+   "qa/evidence/edge/ED-03_Planner.jpg",
+   "qa/evidence/edge/ED-03_Bookings.jpg",
+   "qa/evidence/edge/ED-03_Stamps.jpg",
+   "qa/evidence/edge/ED-03_cooks.jpg",
+   "cooks offline: Back ¶ Home cooks ¶ Jordanian food made at home, brought to you. You pay the cook when it arrives. ¶ أل | أم ليان · Umm Layan | مجدّرة · Mujaddara, مقلوبة دجاج · Chicken maqluba, صندوق تذوّق · Tasting box | Home cook · Amman ¶ أي | أم يزن · Umm Yazan | ورق دوالي · Stuffed vine leaves, فتوش · Fattous"
+  ],
+  "when": "2027-01-02T07:21:28.746Z",
+  "status": "PASS",
+  "seconds": 17
+ },
+ "ED-04": {
+  "id": "ED-04",
+  "feature": "edge cases",
+  "screen": "Reserve seats",
+  "role": "nora",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "high",
+  "title": "Slow server (4 seconds an answer): a sign of waiting shows and the button cannot be pressed again",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "the button is off while waiting",
+    "pass": true,
+    "actual": "[]"
+   },
+   {
+    "expected": "then it is booked",
+    "pass": true,
+    "actual": "Back ¶ Booking ¶ Your seats are booked ¶ JordanSide confirmed your seats. ¶ Confirmed ¶ Trip | Salt: the old town and its courtyards | When | Sat 9 Jan · 10:00 | Guide | Zaid Al-Safsaf | Seats | 1 | Amount | JOD 16 | Payment | Not taken in the app ¶ View my bookings ¶ Done ¶ Home ¶ Places ¶ Planner "
+   }
+  ],
+  "evidence": [
+   "qa/evidence/edge/ED-04_waiting.jpg",
+   "qa/evidence/edge/ED-04_done.jpg"
+  ],
+  "when": "2027-01-02T07:21:45.821Z",
+  "status": "PASS",
+  "seconds": 15
+ },
+ "ED-06": {
+  "id": "ED-06",
+  "feature": "edge cases",
+  "screen": "Request an experience",
+  "role": "tourist",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "Hostile and very long text in a request: stored as text, shown as text, does not break the page",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "kept exactly as typed",
+    "pass": true,
+    "actual": "<img src=x onerror=\"window.__x=1\"> '); drop table feedback;-- طططططططططططططططططططططططططططططططططططططططططططططططططططططططططط"
+   },
+   {
+    "expected": "no code ran on the admin page",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "the page is not pushed wide",
+    "pass": true,
+    "actual": "0"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/edge/ED-06_admin.jpg"
+  ],
+  "when": "2027-01-02T07:22:25.193Z",
+  "status": "PASS",
+  "seconds": 13
+ },
+ "ED-07": {
+  "id": "ED-07",
+  "feature": "edge cases",
+  "screen": "Any",
+  "role": "tourist",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "high",
+  "title": "The session ends on the server: the app says so and never shows a false result",
+  "errorsExpected": true,
+  "steps": [
+   "All answers are 401: JWT expired"
+  ],
+  "checks": [
+   {
+    "expected": "no thank you message",
+    "pass": true,
+    "actual": "Back ¶ Send feedback ¶ Idea ¶ Problem ¶ Booking ¶ Content ¶ Other ¶ Your feedback ¶ At least 10 characters ¶ 1,971 characters remaining ¶ Send ¶ Your sign-in has ended. Sign in again, then send. Your text is kept here. ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   },
+   {
+    "expected": "it says to sign in or try again",
+    "pass": true,
+    "actual": "Back ¶ Send feedback ¶ Idea ¶ Problem ¶ Booking ¶ Content ¶ Other ¶ Your feedback ¶ At least 10 characters ¶ 1,971 characters remaining ¶ Send ¶ Your sign-in has ended. Sign in again, then send. Your text is kept here. ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/edge/ED-07.jpg"
+  ],
+  "when": "2027-01-02T07:22:38.693Z",
+  "status": "PASS",
+  "seconds": 10
+ },
+ "ED-08": {
+  "id": "ED-08",
+  "feature": "edge cases",
+  "screen": "Plan, Trip page",
+  "role": "tourist",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "high",
+  "title": "Refresh in the middle of a form and the back key of the browser",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "after browser back the app is still there",
+    "pass": true,
+    "actual": "http://127.0.0.1:8837/ Back ¶ Group trips ¶ For guides ¶ Scheduled trips led by local guides. Book a seat and join the group. ¶ 30 trips ¶ Filters ¶ Organized group trip | A night in Wadi Rum | Fri 8 Jan · 13:00 · Wadi Rum "
+   },
+   {
+    "expected": "after a refresh the person is still signed in",
+    "pass": true,
+    "actual": "as expected"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/edge/ED-08_back.jpg",
+   "browser back leads to: Back ¶ Group trips ¶ For guides ¶ Scheduled trips led by local guides. Book a seat and join the group. ¶ 30 trips ¶ Filters ¶ Organized group trip | A night in "
+  ],
+  "when": "2027-01-02T07:22:48.262Z",
+  "status": "PASS",
+  "seconds": 12
+ },
+ "ED-05": {
+  "id": "ED-05",
+  "feature": "edge cases",
+  "screen": "Reserve seats",
+  "role": "nora, tourist2",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "Two travellers want the last seat at the same moment: one gets it, the other is told",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "exactly one success",
+    "pass": true,
+    "actual": "1 successes"
+   },
+   {
+    "expected": "the other reads why",
+    "pass": true,
+    "actual": "Back ¶ Reserve seats ¶ Ajloun cliffs walk ¶ Fri 22 Jan · 10:22 ¶ Seats | 0 seats left | 1 | This trip is fully booked. ¶ Fewer ¶ More ¶ The guide takes children from 10 years. | High edges ¶ Note for the guide (optional) ¶ 300 characters remaining ¶ Price breakdown | Seats · 1 × JOD 20 | JOD 20 | Total | JOD 20 ¶ How you pay ¶ To the guide, on the day | This is how you pay now ¶ By card in the app"
+   },
+   {
+    "expected": "never more than the seats",
+    "pass": true,
+    "actual": "1 of 1"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/edge/ED-05_a.jpg",
+   "qa/evidence/edge/ED-05_b.jpg"
+  ],
+  "when": "2027-01-02T07:22:01.056Z",
+  "status": "PASS",
+  "seconds": 24
+ },
+ "ED-09": {
+  "id": "ED-09",
+  "feature": "edge cases",
+  "screen": "Reserve seats",
+  "role": "nora",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "high",
+  "title": "The server never answers a booking: after a reasonable time the person is told",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "told within 40 seconds",
+    "pass": true,
+    "actual": "12 s, still waiting"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/edge/ED-09.jpg"
+  ],
+  "when": "2027-01-02T07:23:00.666Z",
+  "status": "PASS",
+  "seconds": 23
+ },
+ "ED-10": {
+  "id": "ED-10",
+  "feature": "edge cases",
+  "screen": "Cancel booking",
+  "role": "nora",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "high",
+  "title": "Cancelling without internet: it says that this is not certain and to look first, never \"too late\" or \"cancelled\"; works when the internet is back",
+  "steps": [
+   "Offline, Cancel booking, confirm"
+  ],
+  "checks": [
+   {
+    "expected": "says that it is not sure, or not cancelled",
+    "pass": true,
+    "actual": "| Estimated refund | JOD 24 | No payment was taken in the app, so no money will be sent back by JordanSide. ¶ Reason (optional) ¶ Change of plans ¶ Booked by mistake ¶ Health or safety ¶ Weather ¶ Other ¶ Cancel booking ¶ Keep my booking ¶ No answer from JordanSide, so it is not certain that this was cancelled. Look at the booking before you try again. ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   },
+   {
+    "expected": "the booking is still there",
+    "pass": true,
+    "actual": "2"
+   },
+   {
+    "expected": "cancelled when the internet is back",
+    "pass": true,
+    "actual": "2 to 1"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/edge/ED-10_offline.jpg",
+   "qa/evidence/edge/ED-10_online.jpg"
+  ],
+  "when": "2027-01-02T07:25:52.029Z",
+  "status": "PASS",
+  "seconds": 35
+ }
+}

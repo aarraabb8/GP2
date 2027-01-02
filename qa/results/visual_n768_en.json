@@ -1,0 +1,38 @@
+{
+ "role": "guest",
+ "vp": "768x1024",
+ "lang": "en",
+ "theme": "light",
+ "errs": [],
+ "out": [
+  {
+   "name": "welcome",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "Join as a provider 146x32"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "login",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "Forgot password? 106x18",
+    "Sign up 46x18"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "provider",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  }
+ ]
+}

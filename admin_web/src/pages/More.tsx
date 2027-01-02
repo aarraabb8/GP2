@@ -10,7 +10,7 @@ export function Disputes() {
   const { disputes, bookings, mode } = useAdminState();
   const allowed = useCan('resolve_disputes');
   const { run } = useFeedback();
-  const [draft, setDraft] = useState<Record<string, { outcome: DisputeOutcome; note: string; percent?: number }>>({});
+  const [draft, setDraft] = useState<Record<string, { outcome?: DisputeOutcome; note: string; percent?: number }>>({});
   // The server's resolve_complaint has no "no action" outcome.
   const outcomes = mode === 'live' ? OUTCOMES.filter((o) => o !== 'no_action') : OUTCOMES;
   const open = disputes.filter((d) => d.status === 'open');
@@ -22,7 +22,7 @@ export function Disputes() {
       {open.length === 0 && <Card><Empty text={t('No open disputes.')} /></Card>}
       {open.map((d) => {
         const b = bookings.find((x) => x.id === d.bookingId);
-        const v = draft[d.id] ?? { outcome: (mode === 'live' ? 'no_refund' : 'no_action') as DisputeOutcome, note: '' };
+        const v = draft[d.id] ?? { note: '' };
         return (
           <Card key={d.id} title={t('Dispute on {ref}', { ref: b?.ref ?? d.bookingId })} right={<><StatusPill status={d.status} />{d.isDemo && <DemoTag />}</>}>
             <p>{d.summary}</p>
@@ -39,7 +39,7 @@ export function Disputes() {
             )}
             <textarea aria-label={t('Resolution note')} disabled={!allowed} placeholder={mode === 'live' ? t('Resolution note (sent to the tourist)') : t('Resolution note (sent to both sides)')} value={v.note} onChange={(e) => setDraft((x) => ({ ...x, [d.id]: { ...v, note: e.target.value } }))} />
             <div className="row end">
-              <button className="btn btn-primary" disabled={!allowed || !v.note.trim()} onClick={() => run(() => api.resolveDispute(d.id, v.outcome, v.note, v.percent), mode === 'live' ? t('Dispute resolved. The tourist gets a notification with your note.') : t('Dispute resolved — both sides have a message queued'))}>{t('Resolve dispute')}</button>
+              <button className="btn btn-primary" disabled={!allowed || !v.outcome || !v.note.trim() || (v.outcome === 'partial_refund' && mode === 'live' && !v.percent)} onClick={() => v.outcome && run(() => api.resolveDispute(d.id, v.outcome!, v.note, v.percent), mode === 'live' ? t('Dispute resolved. The tourist gets a notification with your note.') : t('Dispute resolved — both sides have a message queued'))}>{t('Resolve dispute')}</button>
             </div>
           </Card>
         );

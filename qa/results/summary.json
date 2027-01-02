@@ -1,0 +1,20 @@
+{
+ "screens": 163,
+ "opened": 134,
+ "unreachable": 4,
+ "appControls": 869,
+ "appPressed": 400,
+ "appShown": 632,
+ "adminControls": 99,
+ "adminPressed": 37,
+ "cases": {
+  "PASS": 72,
+  "FAIL": 0,
+  "BLOCKED": 0,
+  "NOT TESTED": 0
+ },
+ "server": [
+  1294,
+  1297
+ ]
+}

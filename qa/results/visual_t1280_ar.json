@@ -1,0 +1,200 @@
+{
+ "role": "tourist",
+ "vp": "1280x850",
+ "lang": "ar",
+ "theme": "light",
+ "errs": [],
+ "out": [
+  {
+   "name": "home",
+   "ok": true,
+   "cut": [
+    "مواقع دينية وتراثية"
+   ],
+   "small": [
+    "الفلاتر 36x36",
+    "حجوزاتي 67x36",
+    "عرض الكل 77x36",
+    "عرض 88x32"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "home2",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "عرض الكل 77x36",
+    "خرائط بدون نت | استخدمها بدو 334x30",
+    "أهل البلد | المرشدون المحليو 334x30"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "places",
+   "ok": true,
+   "cut": [
+    "مواقع دينية وتراثية"
+   ],
+   "small": [
+    "الخريطة 63x36"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "trips",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "planner",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "عمّان 77x30",
+    "العقبة 67x30",
+    "التاريخ 84x30",
+    "الطبيعة 75x30",
+    "المشي 70x30",
+    "الأكل 74x30",
+    "الثقافة المحلية 114x30",
+    "الصحراء 77x30",
+    "جواهر خفية 97x30",
+    "البحر 61x30",
+    "التصوير 75x30",
+    "الاسترخاء 83x30"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "planner2",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "مكسرات 80x30",
+    "سمسم 72x30",
+    "غلوتين 69x30",
+    "ألبان 58x30",
+    "بيض 61x30",
+    "قشريات 77x30",
+    "هادئة 62x30",
+    "متوازنة 88x30",
+    "مزدحمة 77x30",
+    "2 س 60x30",
+    "3 س 60x30",
+    "4 س 61x30",
+    "5 س 76x30",
+    "جرش 64x30",
+    "عجلون 69x30",
+    "عمّان 61x30",
+    "مادبا 59x30",
+    "البحر الميت (سويمة) 144x30",
+    "الكرك 65x30",
+    "ضانا 58x30",
+    "البترا (وادي موسى) 136x4",
+    "قرية وادي رم 102x4",
+    "العقبة 67x4"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "bookings",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "past",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "stamps",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "اعثر على وجهتك الأولى 680x28"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "account",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "اقتراحاتي 84x32",
+    "الإشعارات 680x26"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "account2",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "فاتح 227x32",
+    "داكن 227x32",
+    "النظام 227x32"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "cooks",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "activities",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "request",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "suggest",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "notifications",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "انقبل طلب الأكل | F-13 | الس 680x30"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  }
+ ]
+}

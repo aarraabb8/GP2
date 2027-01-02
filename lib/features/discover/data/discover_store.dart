@@ -30,7 +30,7 @@ class SupabaseDestinationSource implements DestinationSource {
       .select('*, destination_photos(*), destination_activities(*)')
       .eq('status', 'approved')
       .not('slug', 'is', null)
-      .order('title'));
+      .order('title', ascending: true));
 }
 
 /// Shows the bundled records at once, then replaces them with the real places

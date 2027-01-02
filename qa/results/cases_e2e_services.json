@@ -1,0 +1,359 @@
+{
+ "E2E-CK-01": {
+  "id": "E2E-CK-01",
+  "feature": "home cooks",
+  "screen": "home cooks",
+  "role": "tourist and provider",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "Food order: sent, accepted, made ready, delivered, both sides agree",
+  "steps": [
+   "Traveller: Home cooks, Umm Layan, 2 portions, address, phone, Send the order",
+   "Cook: Requests, Accept",
+   "The delivery is moved to today; the cook: Mark as ready, Delivered"
+  ],
+  "checks": [
+   {
+    "expected": "the order waits for the cook",
+    "pass": true,
+    "actual": "waiting Back ¶ Food order ¶ Waiting for the cook ¶ Order from أم ليان · Umm Layan ¶ F-18 · Sun 3 Jan · 13:00 ¶ Order sent | أم ليان · Umm Layan accepted | The answer comes within 24 hours | Cooked | On its way | Delivered ¶ 2 × مجدّرة · Mujaddara | JOD 7 | Delivery | JOD 2 | Total | JOD 9 | Payment | To the cook, on delivery | Deliver to | Lobby of the QA hotel, 2nd circle ¶ Cancel the order ¶ Hom"
+   },
+   {
+    "expected": "the address and phone are hidden before accepting",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "accepted in the database",
+    "pass": true,
+    "actual": "accepted"
+   },
+   {
+    "expected": "now the cook sees the address and the phone",
+    "pass": true,
+    "actual": "Back ¶ Order ¶ Accepted ¶ 2 × مجدّرة · Mujaddara ¶ From | QA Tourist | Ready by | Sun 3 Jan · 13:00 | Deliver to | Lobby of the QA hotel, 2nd circle | Phone | 0790000000 | You collect on delivery | JOD 9 ¶ Allergies or notes | No nuts please ¶ Your address is never shown in the app | You arrange the driver. Guests do not come to your home."
+   },
+   {
+    "expected": "delivered in the database",
+    "pass": true,
+    "actual": "delivered Back ¶ Today ¶ Sat 2 Jan ¶ Home cook · أم ليان · Umm Layan ¶ Cook today ¶ Nothing to cook today ¶ Today ¶ Requests ¶ Dishes ¶ Calendar ¶ Earnings"
+   },
+   {
+    "expected": "the traveller sees Delivered in Past",
+    "pass": true,
+    "actual": "My bookings ¶ Plan a trip ¶ Upcoming · 2 ¶ Plans · 3 ¶ Past · 4 ¶ Cancelled · 1 ¶ Your local impact | 2 local people and groups ¶ Trip history | Your private mission photos ¶ QA story 3256 | Fri 1 Jan · 14:18 · QA Guide | Completed ¶ Petra: the Siq, the Treasury and the Royal Tombs | Mon 28 Dec · 05:30 · Laith Al-Wardi | Confirmed ¶ Food from أم ليان · Umm Layan | 2 × مجدّرة · Mujaddara · Sat 2 Ja"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_services/E2E-CK-01_sent.jpg",
+   "qa/evidence/e2e_services/E2E-CK-01_request.jpg",
+   "qa/evidence/e2e_services/E2E-CK-01_detail.jpg",
+   "cook sees: Back ¶ Order ¶ Accepted ¶ 2 × مجدّرة · Mujaddara ¶ From | QA Tourist | Ready by | Sun 3 Jan · 13:00 | Deliver to | Lobby of the QA hotel, 2nd circle | Phone | 0790000000 | You collect on delivery | JOD 9 ¶ Allergies or notes | No nuts please ¶ Your address is never shown in the app | You arrange the",
+   "qa/evidence/e2e_services/E2E-CK-01_end.jpg",
+   "qa/evidence/e2e_services/E2E-CK-01_tourist.jpg"
+  ],
+  "when": "2027-01-02T07:21:56.400Z",
+  "status": "PASS",
+  "seconds": 65
+ },
+ "E2E-CK-02": {
+  "id": "E2E-CK-02",
+  "feature": "home cooks",
+  "screen": "home cooks",
+  "role": "tourist and provider",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "Food order: the traveller cancels before the answer",
+  "steps": [
+   "Traveller: the order, Cancel the order"
+  ],
+  "checks": [
+   {
+    "expected": "sent",
+    "pass": true,
+    "actual": "waiting"
+   },
+   {
+    "expected": "cancelled in the database",
+    "pass": true,
+    "actual": "cancelled"
+   },
+   {
+    "expected": "it is in the Cancelled list",
+    "pass": true,
+    "actual": "My bookings ¶ Plan a trip ¶ Upcoming · 3 ¶ Plans · 0 ¶ Past · 1 ¶ Cancelled · 4 ¶ Petra: the Siq, the Treasury and the Royal Tombs | Around now · open it for your trip day ¶ Private trip · Ajloun Castle | Fri 22 Jan · 09:00 · QA Guide | Declined ¶ Salt: the old town and its courtyards | Sat 9 Jan · 10:00 · Zaid Al-Safsaf | Cancelled ¶ QA story 3256 | Fri 1 Jan · 14:18 · QA Guide | Cancelled ¶ Food"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_services/E2E-CK-02_sent.jpg",
+   "qa/evidence/e2e_services/E2E-CK-02_ask.jpg",
+   "qa/evidence/e2e_services/E2E-CK-02_list.jpg"
+  ],
+  "when": "2027-01-02T07:23:01.362Z",
+  "status": "PASS",
+  "seconds": 15
+ },
+ "E2E-CK-03": {
+  "id": "E2E-CK-03",
+  "feature": "home cooks",
+  "screen": "home cooks",
+  "role": "tourist and provider",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "Food order: the cook declines with a reason, the traveller reads it",
+  "steps": [
+   "Cook: the order, Decline, reason"
+  ],
+  "checks": [
+   {
+    "expected": "declined with the reason",
+    "pass": true,
+    "actual": "{\"id\":\"83012c52-7306-4306-8be7-3f891cbd54ba\",\"number\":\"F-20\",\"cook_id\":\"5a3b1e00-0000-4000-9000-000000000021\",\"user_id\":\"cf8dab8c-21ba-4e5f-a3b8-16d47c64645a\",\"lines\":[{\"n\":2,\"id\":\"5a3b1e00-0000-4000-8300-000000002103\",\"name\":\"مجدّرة · Mujaddara\",\"price\":3500}],\"food_fils\":7000,\"delivery_fils\":2000,\"deliver_at\":\"2027-01-03T10:00:00.000Z\",\"place\":null,\"phone\":null,\"notes\":\"No nuts please\",\"status\":"
+   },
+   {
+    "expected": "the traveller reads the reason",
+    "pass": true,
+    "actual": "Back ¶ Food order ¶ Cannot be made ¶ أم ليان · Umm Layan can’t cook this order ¶ F-20 · Sun 3 Jan · 13:00 ¶ You pay nothing for this order | Missing ingredients ¶ Choose another day ¶ Other cooks ¶ أي | أم يزن · Umm Yazan | ورق دوالي · Stuffed vine leaves, فتوش · Fattoush, كوسا محشي · Stuffed zucchini | Home cook · Madaba ¶ أت | أم تيم · Umm Taym | قلاية بندورة · Galayet bandora, معكرونة باللبن · "
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_services/E2E-CK-03_ask.jpg",
+   "qa/evidence/e2e_services/E2E-CK-03_tourist.jpg"
+  ],
+  "when": "2027-01-02T07:23:16.297Z",
+  "status": "PASS",
+  "seconds": 26
+ },
+ "E2E-RD-01": {
+  "id": "E2E-RD-01",
+  "feature": "rides",
+  "screen": "rides",
+  "role": "tourist and provider",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "Ride: compare, request, the company accepts with driver and plate, the traveller sees them",
+  "steps": [
+   "Traveller: Getting around, Petra, day, Compare, an offer, Request",
+   "Company ride.zaytouna: Requests, Accept, driver and plate"
+  ],
+  "checks": [
+   {
+    "expected": "the request waits for the company",
+    "pass": true,
+    "actual": "waiting Back ¶ Your ride request ¶ Waiting ¶ Amman to Petra (Wadi Musa) ¶ Mon 11 Jan · 08:00 ¶ زيتونة · Zaytouna Rides has until Sun 3 Jan · 10:23 to answer | 23 hours left. Nothing is confirmed yet. ¶ Provider | زيتونة · Zaytouna Rides | People | 2 | Pickup | Hotel lobby, 2nd circle | Price | JOD 75 | Payment | To the driver, on the day ¶ Cancel request ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stam"
+   },
+   {
+    "expected": "address and phone are hidden before accepting",
+    "pass": true,
+    "actual": "Back ¶ Ride request ¶ 23 h left to answer ¶ Amman to Petra (Wadi Musa) ¶ Tourist | QA Tourist | Date and time | Mon 11 Jan · 08:00 | People | 2 | Pickup | Shown after you accept | Paid to you on the day | JOD 75 ¶ No other ride at this time ¶ Decline ¶ Accept"
+   },
+   {
+    "expected": "confirmed in the database with the driver",
+    "pass": true,
+    "actual": "{\"id\":\"d835b25e-e5f5-4fe4-a337-38066107d728\",\"offer_id\":\"5a3b1e00-0000-4000-8400-000000001010\",\"provider_id\":\"5a3b1e00-0000-4000-9000-000000000041\",\"user_id\":\"267f7570-5eff-439f-84ae-902792a4644c\",\"from_town\":\"amman\",\"to_town\":\"wadiMusa\",\"starts_at\":\"2027-01-11T05:00:00.000Z\",\"people\":2,\"seats\":4,\"per_person\":false,\"price_fils\":75000,\"pickup\":\"Hotel lobby, 2nd circle\",\"phone\":\"0790000000\",\"notes\":"
+   },
+   {
+    "expected": "the traveller sees the driver",
+    "pass": true,
+    "actual": "Back ¶ Your ride ¶ Confirmed ¶ Amman to Petra (Wadi Musa) ¶ Mon 11 Jan · 08:00 ¶ DS | Driver Sami 12-34567 · Driver Sami 12-34567 | Driver and plate, from the provider ¶ Provider | زيتونة · Zaytouna Rides | People | 2 | Pickup | Hotel lobby, 2nd circle | Price | JOD 75 | Payment | To the driver, on the day ¶ Safety: call or tell your family ¶ Cancel ride ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stam"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_services/E2E-RD-01_ways.jpg",
+   "qa/evidence/e2e_services/E2E-RD-01_offer.jpg",
+   "offer page: Back ¶ Ride detail ¶ Amman to Petra (Wadi Musa) ¶ زيتونة · Zaytouna Rides ¶ Date and time | Mon 11 Jan · 08:00 | Vehicle | Saloon, 4 seats | Pickup | At your address | Drop-off | Petra (Wadi Musa) | Includes | ماء · Water | Payment | To the driver, on the day | For the car | JOD 75 ¶ People | 2 ¶ Fewer ¶ More ¶ Pickup address ¶ 120 characters remaining ¶ Your phone number ¶ The driver sees it only",
+   "qa/evidence/e2e_services/E2E-RD-01_sent.jpg",
+   "qa/evidence/e2e_services/E2E-RD-01_request.jpg",
+   "qa/evidence/e2e_services/E2E-RD-01_detail.jpg",
+   "qa/evidence/e2e_services/E2E-RD-01_driver.jpg",
+   "qa/evidence/e2e_services/E2E-RD-01_accepted.jpg",
+   "qa/evidence/e2e_services/E2E-RD-01_tourist.jpg"
+  ],
+  "when": "2027-01-02T07:23:42.172Z",
+  "status": "PASS",
+  "seconds": 25
+ },
+ "E2E-AC-01": {
+  "id": "E2E-AC-01",
+  "feature": "activities",
+  "screen": "activities",
+  "role": "tourist and provider",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "Activity: join with 2 people, the group sees it, leave, the places are free again",
+  "steps": [
+   "Traveller: Activities, an activity, 2 people, Join",
+   "Traveller: Leave the activity, Leave"
+  ],
+  "checks": [
+   {
+    "expected": "2 more people in the database",
+    "pass": true,
+    "actual": "[0,2]"
+   },
+   {
+    "expected": "the page says that you joined",
+    "pass": true,
+    "actual": "Back ¶ Cycling trail ¶ When | Fri 8 Jan · 09:00 to 12:00 | Town | Madaba | Meet at | كنيسة القديس جاورجيوس · St George's Church | Difficulty | Medium | Distance | 20 km | Age | 14 and over | Bring | بسكليت وخوذة ومي · A bike, a helmet, water | Price per person | JOD 5 ¶ Organised by ¶ د· | دراجة · Darraja Cycling | مسيرات بسكليتات هادية، والخوذة شرط. | Easy group rides. Helmets are a must. ¶ Pay د"
+   },
+   {
+    "expected": "the places are free again",
+    "pass": true,
+    "actual": "[0,0]"
+   },
+   {
+    "expected": "it is in the Cancelled list",
+    "pass": true,
+    "actual": "My bookings ¶ Plan a trip ¶ Upcoming · 2 ¶ Plans · 3 ¶ Past · 5 ¶ Cancelled · 3 ¶ من مادبا لنيبو · Madaba to Nebo | Fri 8 Jan · 09:00 · Madaba | دراجة · Darraja Cycling | You left | JOD 5 ¶ Amman to Petra (Wadi Musa) | Wed 13 Jan · 08:00 · زيتونة · Zaytouna Rides | Cancelled ¶ Amman · Tue 29 Dec 2026 | Removed | We want to bake bread with a family and eat it together | 2 people · JOD 40 for everyo"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_services/E2E-AC-01_joined.jpg",
+   "qa/evidence/e2e_services/E2E-AC-01_ask.jpg",
+   "qa/evidence/e2e_services/E2E-AC-01_list.jpg"
+  ],
+  "when": "2027-01-02T07:24:42.856Z",
+  "status": "PASS",
+  "seconds": 12
+ },
+ "E2E-EX-01": {
+  "id": "E2E-EX-01",
+  "feature": "experience requests",
+  "screen": "experience requests",
+  "role": "tourist and provider",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "Experience request: write, offer from a cook, choose the offer, both see the phone",
+  "steps": [
+   "Traveller: Request an experience, text, day, budget, Send my request",
+   "Cook: Travellers looking, the request, Send an offer",
+   "Traveller: the offer, Choose, phone and place"
+  ],
+  "checks": [
+   {
+    "expected": "the request is saved",
+    "pass": true,
+    "actual": "Back ¶ Your request ¶ Your request is out | We tell you as soon as an offer arrives. Offers until Sat 9 Jan · 10:25. ¶ Amman · Sun 10 Jan | Open | We want to learn bread baking, story 11320 | 2 people · JOD 40 for everyone ¶ No offers yet | Approved guides, home cooks and groups can see your request. ¶ Your phone number stays hidden | Only the person you choose sees it. ¶ Close request ¶ Home ¶ Pl"
+   },
+   {
+    "expected": "the offer is saved",
+    "pass": true,
+    "actual": "Back ¶ Amman · Sun 10 Jan ¶ Waiting for an answer ¶ What they want ¶ We want to learn bread baking, story 11320 ¶ From | QA | Day | Sun 10 Jan | People | 2 | Budget for everyone | JOD 40 | Offers until | Sat 9 Jan · 10:25 ¶ Your offer ¶ We bake bread in our kitchen and then eat it together ¶ When | Sun 10 Jan · 10:00 | How long | 3 hours | Included | Bread, tea, olive oil | They pay you | JOD 30 ¶"
+   },
+   {
+    "expected": "the phone is hidden before choosing",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "the traveller now sees the phone of the cook",
+    "pass": true,
+    "actual": "Back ¶ Your experience ¶ You and أم ليان · Umm Layan are confirmed | أم ليان · Umm Layan has your number and the place. ¶ أل | أم ليان · Umm Layan | Home cook · delivery ¶ 0790000001 ¶ Call ¶ WhatsApp ¶ When | Sun 10 Jan · 10:00 | How long | 3 hours | Place | Hotel near the Roman Theatre | Included | Bread, tea, olive oil | You pay أم ليان · Umm Layan | JOD 30 ¶ We bake bread in our kitchen and th"
+   },
+   {
+    "expected": "chosen in the database",
+    "pass": true,
+    "actual": "{\"status\":\"chosen\"}"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_services/E2E-EX-01_sent.jpg",
+   "qa/evidence/e2e_services/E2E-EX-01_offer.jpg",
+   "qa/evidence/e2e_services/E2E-EX-01_read.jpg",
+   "qa/evidence/e2e_services/E2E-EX-01_choose.jpg",
+   "qa/evidence/e2e_services/E2E-EX-01_done.jpg"
+  ],
+  "when": "2027-01-02T07:24:54.836Z",
+  "status": "PASS",
+  "seconds": 30
+ },
+ "E2E-RD-02": {
+  "id": "E2E-RD-02",
+  "feature": "rides",
+  "screen": "rides",
+  "role": "tourist and provider",
+  "pre": "The ride of RD-01, its time moved to two hours ago in the local database.",
+  "severityIfFail": "critical",
+  "title": "After the ride: the company finishes it, the traveller reports a problem, then confirms",
+  "steps": [
+   "Company: Today, Finish the ride, Ride completed, Save",
+   "Traveller: Bookings, Confirm the ride, Report a problem, then Yes, it happened"
+  ],
+  "checks": [
+   {
+    "expected": "waits for the traveller, address and phone are deleted",
+    "pass": true,
+    "actual": "{\"id\":\"d835b25e-e5f5-4fe4-a337-38066107d728\",\"offer_id\":\"5a3b1e00-0000-4000-8400-000000001010\",\"provider_id\":\"5a3b1e00-0000-4000-9000-000000000041\",\"user_id\":\"267f7570-5eff-439f-84ae-902792a4644c\",\"from_town\":\"amman\",\"to_town\":\"wadiMusa\",\"starts_at\":\"2027-01-02T05:24:06.868Z\",\"people\":2,\"seats\":4,\"per_person\":false,\"price_fils\":75000,\"pickup\":null,\"phone\":null,\"notes\":null,\"driver\":\"Driver Sami 12"
+   },
+   {
+    "expected": "the problem is saved for the admin",
+    "pass": true,
+    "actual": "[0,1]"
+   },
+   {
+    "expected": "completed in the database",
+    "pass": true,
+    "actual": "completed"
+   },
+   {
+    "expected": "it is under Past",
+    "pass": true,
+    "actual": "My bookings ¶ Plan a trip ¶ Upcoming · 2 ¶ Plans · 3 ¶ Past · 5 ¶ Cancelled · 1 ¶ Your local impact | 3 local people and groups ¶ Trip history | Your private mission photos ¶ QA story 3256 | Fri 1 Jan · 14:18 · QA Guide | Completed ¶ Petra: the Siq, the Treasury and the Royal Tombs | Mon 28 Dec · 05:30 · Laith Al-Wardi | Confirmed ¶ Amman to Petra (Wadi Musa) | Sat 2 Jan · 08:24 · زيتونة · Zaytoun"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_services/E2E-RD-02_finish.jpg",
+   "qa/evidence/e2e_services/E2E-RD-02_finished.jpg",
+   "qa/evidence/e2e_services/E2E-RD-02_ask.jpg",
+   "qa/evidence/e2e_services/E2E-RD-02_reported.jpg",
+   "qa/evidence/e2e_services/E2E-RD-02_confirmed.jpg",
+   "qa/evidence/e2e_services/E2E-RD-02_past.jpg"
+  ],
+  "when": "2027-01-02T07:24:06.694Z",
+  "status": "PASS",
+  "seconds": 23
+ },
+ "E2E-RD-03": {
+  "id": "E2E-RD-03",
+  "feature": "rides",
+  "screen": "rides",
+  "role": "tourist and provider",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "The traveller asks for a ride and cancels it: the company is told and the address is deleted",
+  "steps": [
+   "Cancel request, Cancel ride"
+  ],
+  "checks": [
+   {
+    "expected": "the request waits",
+    "pass": true,
+    "actual": "waiting"
+   },
+   {
+    "expected": "cancelled, without address and phone",
+    "pass": true,
+    "actual": "{\"id\":\"9317f886-49c8-40ee-88ed-fc6e53c6109b\",\"offer_id\":\"5a3b1e00-0000-4000-8400-000000001010\",\"provider_id\":\"5a3b1e00-0000-4000-9000-000000000041\",\"user_id\":\"267f7570-5eff-439f-84ae-902792a4644c\",\"from_town\":\"amman\",\"to_town\":\"wadiMusa\",\"starts_at\":\"2027-01-13T05:00:00.000Z\",\"people\":2,\"seats\":4,\"per_person\":false,\"price_fils\":75000,\"pickup\":null,\"phone\":null,\"notes\":null,\"driver\":null,\"status\":\""
+   },
+   {
+    "expected": "the company is told",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "it is in the Cancelled list",
+    "pass": true,
+    "actual": "My bookings ¶ Plan a trip ¶ Upcoming · 2 ¶ Plans · 3 ¶ Past · 5 ¶ Cancelled · 2 ¶ Amman to Petra (Wadi Musa) | Wed 13 Jan · 08:00 · زيتونة · Zaytouna Rides | Cancelled ¶ Amman · Tue 29 Dec 2026 | Removed | We want to bake bread with a family and eat it together | 2 people · JOD 40 for everyone ¶ All bookings, cancellations & refunds ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/e2e_services/E2E-RD-03_ways.jpg",
+   "qa/evidence/e2e_services/E2E-RD-03_offer.jpg",
+   "qa/evidence/e2e_services/E2E-RD-03_ask.jpg",
+   "qa/evidence/e2e_services/E2E-RD-03_after.jpg"
+  ],
+  "when": "2027-01-02T07:24:29.748Z",
+  "status": "PASS",
+  "seconds": 13
+ }
+}

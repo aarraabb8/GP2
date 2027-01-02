@@ -433,6 +433,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
               // First and Last Name
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: Column(
@@ -444,6 +445,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           hint: context.tr('First name', 'الاسم الأول'),
                           error: submitted && firstName.text.trim().isEmpty,
                         ),
+                        if (submitted && firstName.text.trim().isEmpty) ...[
+                          const SizedBox(height: 5),
+                          Text(
+                            context.tr('Enter your first name', 'اكتب اسمك الأول'),
+                            style: TextStyle(color: accent, fontSize: 11),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -460,6 +468,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           hint: context.tr('Last name', 'اسم العائلة'),
                           error: submitted && lastName.text.trim().isEmpty,
                         ),
+                        if (submitted && lastName.text.trim().isEmpty) ...[
+                          const SizedBox(height: 5),
+                          Text(
+                            context.tr('Enter your last name', 'اكتب اسم العائلة'),
+                            style: TextStyle(color: accent, fontSize: 11),
+                          ),
+                        ],
                       ],
                     ),
                   ),

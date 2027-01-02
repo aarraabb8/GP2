@@ -1,0 +1,211 @@
+{
+ "role": "tourist",
+ "vp": "768x1024",
+ "lang": "en",
+ "theme": "dark",
+ "errs": [],
+ "out": [
+  {
+   "name": "home",
+   "ok": true,
+   "cut": [
+    "Local Experiences",
+    "Religious & Heritage Sites",
+    "A slow day at the Dead Sea | JOD 25"
+   ],
+   "small": [
+    "Filters 36x36",
+    "Cultural Experiences 21x40",
+    "My bookings 104x36",
+    "See all 60x36",
+    "View 87x32"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "home2",
+   "ok": true,
+   "cut": [
+    "A slow day at the Dead Sea | JOD 25"
+   ],
+   "small": [
+    "View 87x32",
+    "See all 60x36"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "places",
+   "ok": true,
+   "cut": [
+    "Local Experiences",
+    "Religious & Heritage Sites",
+    "Aqaba | 2 places",
+    "Dead Sea | 2 places",
+    "Dead Sea"
+   ],
+   "small": [
+    "Map 45x36"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "trips",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "planner",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "Amman 95x30",
+    "Aqaba 71x30",
+    "History 93x30",
+    "Nature 75x30",
+    "Hiking 73x30",
+    "Food 80x30",
+    "Local culture 110x30",
+    "Desert 74x30",
+    "Hidden gems 113x30",
+    "Beaches 83x30",
+    "Photography 111x30",
+    "Relaxation 96x30"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "planner2",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "Nuts 62x30",
+    "Sesame 80x30",
+    "Gluten 73x30",
+    "Dairy 66x30",
+    "Eggs 63x30",
+    "Shellfish 85x30",
+    "Relaxed 81x30",
+    "Balanced 104x30",
+    "Busy 63x30",
+    "2 h 52x30",
+    "3 h 52x30",
+    "4 h 53x30",
+    "5 h 68x30",
+    "Jerash 73x30",
+    "Ajloun 72x30",
+    "Amman 79x30",
+    "Madaba 80x30",
+    "Dead Sea (Sweimeh) 156x30",
+    "Karak 68x30",
+    "Dana 64x30",
+    "Petra (Wadi Musa) 142x30",
+    "Wadi Rum Village 139x30",
+    "Aqaba 71x30"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "bookings",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "All bookings, cancellations  305x32"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "past",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "All bookings, cancellations  305x32"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "stamps",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "account",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "My suggestions 131x32"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "account2",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "Light 243x32",
+    "Dark 243x32",
+    "System 243x32"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "cooks",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "activities",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "حارات اللويبدة · Lanes of al 680x5"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "request",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "suggest",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "notifications",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "Your food order was accepted 680x14"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  }
+ ]
+}

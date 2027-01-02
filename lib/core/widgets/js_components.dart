@@ -250,6 +250,30 @@ class JsTopBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
+/// A short message for the page of [context]. When the page has its main
+/// button fixed at the bottom (a [JsCtaBar]) the message lies above it, so the
+/// button can be pressed again at once.
+SnackBar jsMessage(BuildContext context, String text) {
+  double? bar;
+  void look(Element e) {
+    if (bar != null) return;
+    if (e.widget is JsCtaBar) {
+      final box = e.findRenderObject();
+      if (box is RenderBox && box.hasSize) bar = box.size.height;
+      return;
+    }
+    e.visitChildren(look);
+  }
+
+  final page = ModalRoute.of(context)?.subtreeContext;
+  if (page is Element) look(page);
+  return SnackBar(
+    content: Text(text),
+    behavior: bar == null ? null : SnackBarBehavior.floating,
+    margin: bar == null ? null : EdgeInsets.fromLTRB(16, 8, 16, bar! + 12),
+  );
+}
+
 /// Fixed bottom action bar (Figma "CTA bar").
 class JsCtaBar extends StatelessWidget {
   const JsCtaBar({super.key, required this.children});

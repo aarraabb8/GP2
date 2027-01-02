@@ -1,0 +1,903 @@
+{
+ "AU-08": {
+  "id": "AU-08",
+  "title": "Foreign accounts through the server itself: read and change what belongs to others, and own rows that must not change",
+  "role": "auditor",
+  "when": "2027-01-02T07:04:46.215Z",
+  "checks": [
+   {
+    "expected": "nora cannot read a booking of tourist",
+    "pass": true,
+    "actual": "200 []"
+   },
+   {
+    "expected": "nora reads only her own bookings",
+    "pass": true,
+    "actual": "9"
+   },
+   {
+    "expected": "nora cannot cancel it",
+    "pass": true,
+    "actual": "400 {\"code\":\"P0001\",\"message\":\"not_allowed\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "nora cannot read its messages",
+    "pass": true,
+    "actual": "400 {\"code\":\"22023\",\"message\":\"Booking not found\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "nora cannot write in its messages",
+    "pass": true,
+    "actual": "400 {\"code\":\"22023\",\"message\":\"Booking not found\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "nora cannot cancel a ride of tourist",
+    "pass": true,
+    "actual": "400 {\"code\":\"22023\",\"message\":\"This ride cannot be cancelled.\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "nora cannot pause the offer of a company",
+    "pass": true,
+    "actual": "403 {\"code\":\"42501\",\"message\":\"Only approved transport providers can do this.\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "nora cannot close an experience request of tourist",
+    "pass": true,
+    "actual": "400 {\"code\":\"22023\",\"message\":\"This request is not open any more.\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "nora cannot read its check-in code",
+    "pass": true,
+    "actual": "400 {\"code\":\"22023\",\"message\":\"Booking not found.\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "nora cannot review it",
+    "pass": true,
+    "actual": "400 {\"code\":\"22023\",\"message\":\"Booking not found\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "nora cannot complain about it",
+    "pass": true,
+    "actual": "400 {\"code\":\"22023\",\"message\":\"Booking not found\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "nora cannot change her own booking: make it free",
+    "pass": true,
+    "actual": "403 {\"code\":\"42501\",\"message\":\"permission denied for table app_bookings\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "nora cannot change her own booking: mark it paid",
+    "pass": true,
+    "actual": "403 {\"code\":\"42501\",\"message\":\"permission denied for table app_bookings\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "nora cannot change her own booking: mark it completed",
+    "pass": true,
+    "actual": "403 {\"code\":\"42501\",\"message\":\"permission denied for table app_bookings\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "nora cannot change her own booking: add seats",
+    "pass": true,
+    "actual": "403 {\"code\":\"42501\",\"message\":\"permission denied for table app_bookings\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "nora cannot delete her own booking",
+    "pass": true,
+    "actual": "403 {\"code\":\"42501\",\"message\":\"permission denied for table app_bookings\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "nora cannot make herself admin",
+    "pass": true,
+    "actual": "403 {\"code\":\"42501\",\"message\":\"permission denied for table users\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "nora cannot answer her own private request",
+    "pass": true,
+    "actual": "400 {\"code\":\"22023\",\"message\":\"Booking not found\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "nora sees no email or phone of other people",
+    "pass": true,
+    "actual": "{\"code\":\"42703\",\"message\":\"column t.phone does not exist\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "a guide cannot read a booking of another guide",
+    "pass": true,
+    "actual": "200 []"
+   },
+   {
+    "expected": "a guide cannot answer it",
+    "pass": true,
+    "actual": "400 {\"code\":\"22023\",\"message\":\"Booking not found\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "a guide cannot change the trip of another guide",
+    "pass": true,
+    "actual": "200 []"
+   },
+   {
+    "expected": "a guide cannot list travellers of another guide",
+    "pass": true,
+    "actual": "200 []"
+   },
+   {
+    "expected": "a guide cannot approve trips",
+    "pass": true,
+    "actual": "400 {\"code\":\"P0001\",\"message\":\"not_allowed\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "a cook cannot answer an order of another cook",
+    "pass": true,
+    "actual": "400 {\"code\":\"22023\",\"message\":\"This order is no longer open.\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "tourist cannot cancel a food order of nora",
+    "pass": true,
+    "actual": "400 {\"code\":\"22023\",\"message\":\"The cook has answered already.\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "tourist cannot read it",
+    "pass": true,
+    "actual": "403 {\"code\":\"42501\",\"message\":\"permission denied for table food_orders\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "a guest reads nothing from app_bookings",
+    "pass": true,
+    "actual": "200 []"
+   },
+   {
+    "expected": "a guest reads nothing from users",
+    "pass": true,
+    "actual": "200 []"
+   },
+   {
+    "expected": "a guest reads nothing from food_orders",
+    "pass": true,
+    "actual": "403 {\"code\":\"42501\",\"message\":\"permission denied for table food_orders\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "a guest reads nothing from ride_requests",
+    "pass": true,
+    "actual": "403 {\"code\":\"42501\",\"message\":\"permission denied for table ride_requests\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "a guest reads nothing from complaints",
+    "pass": true,
+    "actual": "403 {\"code\":\"42501\",\"message\":\"permission denied for table complaints\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "a guest reads nothing from notifications",
+    "pass": true,
+    "actual": "403 {\"code\":\"42501\",\"message\":\"permission denied for table notifications\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "a guest reads nothing from booking_messages",
+    "pass": true,
+    "actual": "403 {\"code\":\"42501\",\"message\":\"permission denied for table booking_messages\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "a guest reads nothing from registration_requests",
+    "pass": true,
+    "actual": "200 []"
+   },
+   {
+    "expected": "a guest reads nothing from reward_vouchers",
+    "pass": true,
+    "actual": "403 {\"code\":\"42501\",\"message\":\"permission denied for table reward_vouchers\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "a guest reads nothing from booking_codes",
+    "pass": true,
+    "actual": "403 {\"code\":\"42501\",\"message\":\"permission denied for table booking_codes\",\"details\":null,\"hint\":null}"
+   }
+  ],
+  "evidence": [],
+  "notes": [
+   "{\"bookingOfTourist\":true,\"bookingOfNora\":true}"
+  ],
+  "status": "PASS",
+  "pageErrors": [],
+  "seconds": 1
+ },
+ "AU-01": {
+  "id": "AU-01",
+  "title": "Group booking with an optional service and 3 seats, then cancel; money and seats in the database",
+  "role": "auditor",
+  "when": "2027-01-02T06:50:32.622Z",
+  "checks": [
+   {
+    "expected": "the trip opens",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "booked on the screen",
+    "pass": true,
+    "actual": "Back ¶ Booking ¶ Your seats are booked ¶ JordanSide confirmed your seats. ¶ Confirmed ¶ Trip | A night in Wadi Rum | When | Fri 8 Jan · 13:00 | Guide | Saqer Al-Ramli | Seats | 3 | Amount | JOD 192 | Payment | Not taken in the app ¶ View my bookings ¶ Done ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   },
+   {
+    "expected": "3 seats and the right money in the database",
+    "pass": true,
+    "actual": "{\"want\":192000,\"got\":192000,\"seats\":3,\"services\":[{\"id\":\"svc-food\",\"kind\":\"food\",\"title_ar\":\"عشا زرب من أبو فلاح\",\"title_en\":\"Zarb dinner by Abu Falah\",\"detail_ar\":\"بتطبخه طبّاخة محلية وبيوصل للمجموعة\",\"detail_en\":\"Cooked by a local home cook and brought to the group\",\"per_person\":true,\"price_fils\":9000}]}"
+   },
+   {
+    "expected": "the screen shows the same money",
+    "pass": true,
+    "actual": "Back ¶ Booking ¶ Your seats are booked ¶ JordanSide confirmed your seats. ¶ Confirmed ¶ Trip | A night in Wadi Rum | When | Fri 8 Jan · 13:00 | Guide | Saqer Al-Ramli | Seats | 3 | Amount | JOD 192 | Payment | Not taken in the app ¶ View my bookings ¶ Done ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   },
+   {
+    "expected": "3 more seats taken",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "one cancellation, reason Weather, no fee",
+    "pass": true,
+    "actual": "[{\"booking_id\":\"94fa8a50-fedb-4b89-83e5-b6ce5e4e989c\",\"requested_at\":\"2027-01-02T06:50:45.274Z\",\"reason\":\"Weather\",\"fee_fils\":0,\"refund_fils\":192000,\"status\":\"requested\",\"decided_at\":null,\"decision_note\":null}]"
+   },
+   {
+    "expected": "the seats are free again",
+    "pass": true,
+    "actual": "as expected"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-01_form.jpg",
+   "qa/evidence/audit/AU-01_booked.jpg",
+   "qa/evidence/audit/AU-01_ask.jpg",
+   "qa/evidence/audit/AU-01_cancelled.jpg"
+  ],
+  "notes": [
+   "confirm page: Alert ¶ Reserve 3 seats? ¶ Total JOD 192. No payment is taken in the app. |  | The guide takes children from 8 years. ¶ Back ¶ Reserve"
+  ],
+  "status": "PASS",
+  "pageErrors": [],
+  "seconds": 15
+ },
+ "AU-02": {
+  "id": "AU-02",
+  "title": "The server books the seats but the connection breaks before the answer",
+  "role": "auditor",
+  "when": "2027-01-02T06:48:52.334Z",
+  "checks": [
+   {
+    "expected": "the app does not say \"Nothing was booked\" when a booking was saved",
+    "pass": false,
+    "actual": "Back ¶ Reserve seats ¶ Umm Qais: Gadara above the lake ¶ Sat 16 Jan · 10:00 ¶ Seats | 10 seats left | 1 ¶ Fewer ¶ More ¶ The guide takes children from 6 years. | Everyone you book for must be that age or older. ¶ Optional services ¶ Add if you need them — nothing is pre-selected. ¶ Lunch by Abu Zaid: makmoura | Cooked by a local home cook and brought to the group | JOD 7 per person ¶ Shared ride from Amman and back | Leaves from 7th Circle | JOD 15 per person ¶ Note for the guide (optional) ¶ 30"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-02.jpg"
+  ],
+  "notes": [
+   "{\"saved\":true,\"text\":\" from Amman and back | Leaves from 7th Circle | JOD 15 per person ¶ Note for the guide (optional) ¶ 300 characters remaining ¶ Price breakdown | Seats · 1 × JOD 24 | JOD 24 | Total | JOD 24 ¶ Reserve · JOD 24 ¶ Can’t reach JordanSide. Nothing was booked. ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps\"}",
+   "the booking saved on the server: true"
+  ],
+  "status": "FAIL",
+  "pageErrors": [],
+  "seconds": 15
+ },
+ "AU-03": {
+  "id": "AU-03",
+  "title": "The server books the seats and the answer never comes",
+  "role": "auditor",
+  "when": "2027-01-02T06:49:08.402Z",
+  "checks": [
+   {
+    "expected": "the saved booking is found and shown",
+    "pass": true,
+    "actual": "11738 ms Back ¶ Booking ¶ Your seats are booked ¶ JordanSide confirmed your seats. ¶ Confirmed ¶ Trip | Umm Qais: Gadara above the lake | When | Sat 16 Jan · 10:00 | Guide | Lujain Al-Zaytoun | Seats | 1 | Amount | JOD 24 | Payment | Not taken in the app ¶ View my bookings ¶ Done ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-03.jpg"
+  ],
+  "notes": [],
+  "status": "PASS",
+  "pageErrors": [],
+  "seconds": 26
+ },
+ "AU-04": {
+  "id": "AU-04",
+  "title": "A private request reaches the server but the connection breaks before the answer",
+  "role": "auditor",
+  "when": "2027-01-02T06:49:34.573Z",
+  "checks": [
+   {
+    "expected": "the app does not claim that the request was not sent when it was",
+    "pass": false,
+    "actual": "Back ¶ Booking ¶ Request saved ¶ It has not been sent to the guide. ¶ Not sent to the guide ¶ Saved on this device only. Sign in and book again to send it to JordanSide and the guide. This is not a confirmed booking. ¶ Trip | Private trip · Ajloun Castle | When | Mon 25 Jan · 09:00 | Guide | QA Guide | Participants | 2 | Amount | from JOD 20 | Payment | Not taken in the app ¶ View my bookings ¶ Done ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-04.jpg",
+   "qa/evidence/audit/AU-04_list.jpg"
+  ],
+  "notes": [
+   "{\"way\":\"true,true,true,true,true,true,true,true,true,true\",\"rows\":1,\"text\":\"Back ¶ Booking ¶ Request saved ¶ It has not been sent to the guide. ¶ Not sent to the guide ¶ Saved on this device only. Sign in and book again to send it to JordanSide and the guide. This is not a confirmed booking. ¶ Trip | Private trip · Ajloun Castle | When | Mon 25 Jan · 09:00 | Guide | QA Guide | Participants | 2 | Amount | from JOD 20 | Payment | Not taken in the app ¶ View my bookings ¶ Done ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps\"}",
+   "list: My bookings ¶ Plan a trip ¶ Upcoming · 5 ¶ Plans · 0 ¶ Past · 0 ¶ Cancelled · 2 ¶ Trip maps without internet | Download the road and the stamp places ¶ Old Amman: the Citadel, the stairs and the markets | Sat 16 Jan · 10:00 · Rand Al-Daraj | Confirmed ¶ Umm Qais: Gadara above the lake | Sat 16 Jan · 10:00 · Lujain Al-Zaytoun | Confirmed ¶ Umm Qais: Gadara above the lake | Sat 16 Jan · 10:00 · Lujain Al-Zaytoun | Confirmed ¶ Umm Qais: Gadara above the lake | Sat 16 Jan · 10:00 · Lujain Al-Zaytoun | Confirmed ¶ Private trip · Ajloun Castle | Mon 25 Jan · 09:00 · QA Guide | Not sent to the "
+  ],
+  "status": "FAIL",
+  "pageErrors": [],
+  "seconds": 19
+ },
+ "AU-05": {
+  "id": "AU-05",
+  "title": "Private request with an Arabic note: traveller asks, guide accepts",
+  "role": "auditor",
+  "when": "2027-01-02T06:49:54.051Z",
+  "checks": [
+   {
+    "expected": "sent",
+    "pass": true,
+    "actual": "true,true,true,true,true,true,true,true,true,true Back ¶ Booking ¶ Request sent to QA Guide ¶ The guide checks the date and accepts or declines. Nothing is confirmed until then. ¶ Awaiting guide ¶ Trip | Private trip · Ajloun Castle | When | Wed 27 Jan · 09:00 | Guide | QA Guide | Participants | 2 | Amount | from JOD 20 | Payment | Not taken in the app ¶ View my bookings ¶ Done ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   },
+   {
+    "expected": "waits for the guide",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "the guide reads the note in Arabic",
+    "pass": true,
+    "actual": "Back ¶ Requests ¶ Travellers looking for an experience | Send your offer and price | 1 open ¶ Needs your answer | Private trip · Ajloun Castle | Wed 27 Jan · 09:00 | People: 2 | طلب المدقق 836 ¶ Decline ¶ Accept ¶ Needs your answer | Private trip · Ajloun Castle | Mon 25 Jan · 09:00 | People: 2 | Audit lost answer 14720 ¶ Decline ¶ Accept ¶ Declined | Private trip · Ajloun Castle | Fri 22 Jan · 09:00 | People: 2 | Decline me 26828 ¶ Accepted | Private trip · Ajloun Castle | Sun 17 Jan · 09:00 | People: 2 | Quiet paths 26828 | Messages with QA Tourist | No messages yet ¶ Today ¶ Requests ¶ List"
+   },
+   {
+    "expected": "my request is the one that was accepted",
+    "pass": true,
+    "actual": "confirmed"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-05_sent.jpg",
+   "qa/evidence/audit/AU-05_guide.jpg"
+  ],
+  "notes": [
+   "accepted rows: [{\"notes\":\"طلب المدقق 836\",\"status\":\"confirmed\"},{\"notes\":\"Audit lost answer 14720\",\"status\":\"awaiting_guide\"},{\"notes\":null,\"status\":\"confirmed\"},{\"notes\":\"Decline me 26828\",\"status\":\"declined\"}]"
+  ],
+  "status": "PASS",
+  "pageErrors": [],
+  "seconds": 24
+ },
+ "AU-06": {
+  "id": "AU-06",
+  "title": "Food order from another cook: address hidden, accepted, visible to the traveller",
+  "role": "auditor",
+  "when": "2027-01-02T06:50:48.679Z",
+  "checks": [
+   {
+    "expected": "the order is saved and waits",
+    "pass": true,
+    "actual": "{\"id\":\"514c3d57-1fa1-4df2-85ab-38584c5ff29d\",\"number\":\"F-21\",\"cook_id\":\"5a3b1e00-0000-4000-9000-000000000021\",\"user_id\":\"22bfd73c-3104-470b-a418-b4d2ef1edc97\",\"lines\":[{\"n\":1,\"id\":\"5a3b1e00-0000-4000-8300-000000002103\",\"name\":\"مجدّرة · Mujaddara\",\"price\":3500}],\"food_fils\":3500,\"delivery_fils\":2000,\"deliver_at\":\"2027-01-03T10:00:00.000Z\",\"place\":\"Audit street 9, third floor\",\"phone\":\"0790000009\",\"notes\":\"AUDIT no sesame\",\"status\":\"waiting\",\"reason\":null,\"created_at\":\"2027-01-02T06:50:59.279Z\",\"answered_at\":null}"
+   },
+   {
+    "expected": "the server does not give the address to the cook before the yes, not even outside the app",
+    "pass": true,
+    "actual": "[{\"id\":\"514c3d57-1fa1-4df2-85ab-38584c5ff29d\",\"when\":\"2027-01-03T13:00:00+03:00\",\"lines\":[{\"n\":1,\"id\":\"5a3b1e00-0000-4000-8300-000000002103\",\"name\":\"مجدّرة · Mujaddara\",\"price\":3500}],\"notes\":\"AUDIT no sesame\",\"phone\":\"\",\"place\":\"\",\"number\":\"F-21\",\"person\":\"QA Nora\",\"reason\":null,\"status\":\"waiting\","
+   },
+   {
+    "expected": "nor through the table",
+    "pass": true,
+    "actual": "{\"code\":\"42501\",\"message\":\"permission denied for table food_orders\",\"details\":null,\"hint\":null}"
+   },
+   {
+    "expected": "the cook sees the address after the yes",
+    "pass": true,
+    "actual": "Back ¶ Order ¶ Accepted ¶ 1 × مجدّرة · Mujaddara ¶ From | QA Nora | Ready by | Sun 3 Jan · 13:00 | Deliver to | Audit street 9, third floor | Phone | 0790000009 | You collect on delivery | JOD 5.50 ¶ Allergies or notes | AUDIT no sesame ¶ Your address is never shown in the app | You arrange the driver. Guests do not come to your home."
+   },
+   {
+    "expected": "the traveller sees the order",
+    "pass": true,
+    "actual": "My bookings ¶ Plan a trip ¶ Upcoming · 8 ¶ Plans · 0 ¶ Past · 0 ¶ Cancelled · 3 ¶ Trip maps without internet | Download the road and the stamp places ¶ Old Amman: the Citadel, the stairs and the markets | Sat 16 Jan · 10:00 · Rand Al-Daraj | Confirmed ¶ Umm Qais: Gadara above the lake | Sat 16 Jan · 10:00 · Lujain Al-Zaytoun | Confirmed ¶ Umm Qais: Gadara above the lake | Sat 16 Jan · 10:00 · Lujain Al-Zaytoun | Confirmed ¶ Umm Qais: Gadara above the lake | Sat 16 Jan · 10:00 · Lujain Al-Zaytoun | Confirmed ¶ Private trip · Ajloun Castle | Mon 25 Jan · 09:00 · QA Guide | Awaiting guide ¶ Priva"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-06_form.jpg",
+   "qa/evidence/audit/AU-06_cook.jpg",
+   "qa/evidence/audit/AU-06_list.jpg"
+  ],
+  "notes": [],
+  "status": "PASS",
+  "pageErrors": [],
+  "seconds": 30
+ },
+ "AU-07": {
+  "id": "AU-07",
+  "title": "Admin: a trip of a guide is rejected with a reason, then a second one approved; what the guide and a guest see",
+  "role": "auditor",
+  "when": "2027-01-02T06:51:20.061Z",
+  "checks": [
+   {
+    "expected": "a guide who writes review_status=approved is still pending",
+    "pass": true,
+    "actual": "[{\"s\":\"pending\",\"r\":null,\"p\":true},{\"s\":\"pending\",\"r\":null,\"p\":true},[{\"id\":\"d426fb96-f85a-4f03-a1e8-fc9d396d7615\",\"image\":null,\"family\":{},\"ends_at\":\"2027-01-20T13:51:20.162+03:00\",\"capacity\":4,\"guide_id\":\"8df888f7-ecae-464f-b518-30aab862f706\",\"services\":[],\"title_ar\":\"Audit no 31064\",\"title_en\":\"Audit no 31064\",\"itinerary\":[],\"published\":true,\"starts_at\":\"2027-01-20T09:51:20.162+03:00\",\"created_at\":\"2027-01-02T09:51:20.171179+03:00\",\"guide_name\":\"QA Guide\",\"review_note\":null,\"reviewed_at\":null,\"reviewed_by\":null,\"review_status\":\"pending\",\"description_ar\":\"\",\"description_en\":\"\",\"destination_a"
+   },
+   {
+    "expected": "rejected with the reason",
+    "pass": true,
+    "actual": "{\"s\":\"rejected\",\"r\":\"Audit: the meeting point is not clear\",\"p\":true}"
+   },
+   {
+    "expected": "approved",
+    "pass": true,
+    "actual": "{\"s\":\"approved\",\"r\":null,\"p\":true}"
+   },
+   {
+    "expected": "a guest sees only the approved one",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "the guide reads why it was rejected",
+    "pass": true,
+    "actual": "ipants & settings ¶ Audit no 31064 | Wed 20 Jan · Gate | JordanSide: Audit: the meeting point is not clear | 0 of 4 seats booked | Not approved ¶ Open participants & settings ¶ QA story 26828 | Fri 1 Jan · Ajloun visitor centre | 2 of 3 seats booked | 2/3 booked ¶ Today ¶ Requests ¶ Listings ¶ Calendar ¶ Earnings ¶ Lis"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-07_reject.jpg",
+   "qa/evidence/audit/AU-07_rows.jpg",
+   "qa/evidence/audit/AU-07_guide.jpg"
+  ],
+  "notes": [
+   "{\"ra\":201,\"rb\":201}",
+   "rejected row: Audit no 31064\n20 Jan 2027\nAudit: the meeting point is not clear\n\tgroup trip\tQA Guide\tAjloun\tJOD 11\t1–4\tRejected\tRestore"
+  ],
+  "status": "PASS",
+  "pageErrors": [],
+  "seconds": 19
+ },
+ "AU-09": {
+  "id": "AU-09",
+  "title": "After Log out the saved copy of the bookings is gone from the device (claim of B-24)",
+  "role": "auditor",
+  "when": "2027-01-02T06:51:39.858Z",
+  "checks": [
+   {
+    "expected": "the copy is there while signed in",
+    "pass": true,
+    "actual": "[[\"flutter.bookings_server_copy_22bfd73c-3104-470b-a418-b4d2ef1edc97\",7803]]"
+   },
+   {
+    "expected": "gone on the welcome page after Log out",
+    "pass": false,
+    "actual": "[[\"flutter.bookings_server_copy_(nora)\",\"7803 letters\"]]"
+   },
+   {
+    "expected": "gone after the app is opened again",
+    "pass": false,
+    "actual": "1"
+   },
+   {
+    "expected": "gone when somebody else signs in",
+    "pass": false,
+    "actual": "2"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-09_welcome.jpg"
+  ],
+  "notes": [],
+  "status": "FAIL",
+  "pageErrors": [],
+  "seconds": 27
+ },
+ "AU-10": {
+  "id": "AU-10",
+  "title": "The code field: paste, paste again, fast typing, Arabic digits, a sentence",
+  "role": "auditor",
+  "when": "2027-01-02T06:52:07.778Z",
+  "checks": [
+   {
+    "expected": "first paste",
+    "pass": true,
+    "actual": "482913"
+   },
+   {
+    "expected": "press the boxes and paste a second code: it replaces the first",
+    "pass": true,
+    "actual": "735264"
+   },
+   {
+    "expected": "six digits typed without a pause",
+    "pass": true,
+    "actual": "204816"
+   },
+   {
+    "expected": "Arabic digits",
+    "pass": true,
+    "actual": "735264"
+   },
+   {
+    "expected": "a pasted sentence",
+    "pass": true,
+    "actual": "318842"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-10_first.jpg",
+   "qa/evidence/audit/AU-10_half.jpg"
+  ],
+  "notes": [
+   "{\"fields\":1,\"label\":\"Code from the email, 6 digits\"}",
+   "third paste without pressing first: 735264",
+   "a sentence with another number: 202731",
+   "paste over a half written code (12): 127352"
+  ],
+  "status": "PASS",
+  "pageErrors": [],
+  "seconds": 17
+ },
+ "AU-11": {
+  "id": "AU-11",
+  "title": "Cold start while the server does not answer: how long until the saved bookings show",
+  "role": "auditor",
+  "when": "2027-01-02T06:52:25.422Z",
+  "checks": [
+   {
+    "expected": "the saved bookings show",
+    "pass": true,
+    "actual": "My bookings ¶ Plan a trip ¶ Upcoming · 7 ¶ Plans · 0 ¶ Past · 0 ¶ Cancelled · 3 ¶ Trip maps without internet | Download the road and the stamp places ¶ Old Amman: the Citadel, the stairs and the markets | Sat 16 Jan · 10:00 · Rand Al-Daraj | Confirmed ¶ Umm Qais: Gadara above the lake | Sat 16 Jan · 10:00 · Lujain Al-Zaytoun | Confirmed ¶ Umm Qais: Gadara above the lake | Sat 16 Jan · 10:00 · Luja"
+   },
+   {
+    "expected": "within 5 seconds",
+    "pass": true,
+    "actual": "2.7 s after the start"
+   },
+   {
+    "expected": "Home says that the trips could not be read",
+    "pass": false,
+    "actual": "Marhaba, QA | Where to today? ¶ Account | Q ¶ Notifications ¶ Search places ¶ Filters ¶ All ¶ Hiking ¶ Historical Sites ¶ Adventure ¶ Camping ¶ Nature ¶ Cultural Experiences ¶ Local Experiences ¶ Religious & Heritage Sites ¶ Your next trip | Old Amman: the Citadel, the stairs and the markets | Sat 16 Jan · 10:00 · Rand Al-Daraj | Confirmed ¶ My bookings ¶ Request an experience | Say what you want and your budget. Locals send you offers. ¶ Trips with locals ¶ Local trips from approved guides and hosts will appear here | Plan your own trip meanwhile ¶ Plan a trip | Day by day, on your dates ¶ Ge"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-11_home.jpg",
+   "qa/evidence/audit/AU-11_bookings.jpg",
+   "qa/evidence/audit/AU-11_home_end.jpg"
+  ],
+  "notes": [
+   "online: My bookings ¶ Plan a trip ¶ Upcoming · 8 ¶ Plans · 0 ¶ Past · 0 ¶ Cancelled · 3 ¶ Trip maps without internet | Download the road and the stamp places ¶ Old Amman: the Citadel, the stairs and the marke"
+  ],
+  "status": "FAIL",
+  "pageErrors": [],
+  "seconds": 14
+ },
+ "AU-12": {
+  "id": "AU-12",
+  "title": "The message after a failed booking covers the button that must be pressed again (B-08 on other pages)",
+  "role": "auditor",
+  "when": "2027-01-02T06:52:39.748Z",
+  "checks": [
+   {
+    "expected": "the message does not lie on Reserve",
+    "pass": false,
+    "actual": "the message covers the button"
+   },
+   {
+    "expected": "pressing Reserve at once opens the question again",
+    "pass": false,
+    "actual": "300 characters remaining ¶ Price breakdown | Seats · 1 × JOD 24 | JOD 24 | Total | JOD 24 ¶ Reserve · JOD 24 ¶ Can’t reach JordanSide. Nothing was booked. ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-12.jpg"
+  ],
+  "notes": [
+   "{\"button\":[724,44],\"message\":[716,64]}"
+  ],
+  "status": "FAIL",
+  "pageErrors": [],
+  "seconds": 11
+ },
+ "AU-13": {
+  "id": "AU-13",
+  "title": "The admin really resolves a dispute with a refund and the traveller reads it (BK-09 stops before this)",
+  "role": "auditor",
+  "when": "2027-01-02T06:56:29.058Z",
+  "checks": [
+   {
+    "expected": "resolved in the database with the note",
+    "pass": true,
+    "actual": "{\"id\":\"fc5fc550-4e9e-4686-8b60-db4673261ea3\",\"booking_id\":\"ccbaedab-5b19-4fd0-bae9-e7a844354004\",\"tourist_id\":\"267f7570-5eff-439f-84ae-902792a4644c\",\"target_type\":\"guide\",\"target_id\":\"8df888f7-ecae-464f-b518-30aab862f706\",\"description\":\"The guide came one hour late and did not call us.\",\"evidence\":[],\"status\":\"resolved\",\"resolution\":\"partial_refund\",\"resolution_note\":\"Audit: we spoke with the guide, half of the price goes back\",\"refund_percent\":50,\"refund_amount\":\"20.000\",\"resolved_by\":\"28ebb2e4-b6bf-42d7-8ae6-90c4f3dcb980\",\"resolved_at\":\"2027-01-02T06:56:32.738Z\",\"admin_deadline\":\"2027-01-04T"
+   },
+   {
+    "expected": "the traveller is told about the refund in the app",
+    "pass": true,
+    "actual": "Back ¶ Complaint resolved | Your complaint about QA story 26828 was upheld. You get a 50 percent refund. Note: Audit: we spoke with the guide, half of the price goes back | Sat 2 Jan · 09:56 | New ¶ Complaint resolved | Your complaint about QA story 26828 was reviewed. No refund was issued. Note: Audit: we spoke with the guide, half of the price goes back | Sat 2 Jan · 09:53 | New ¶ How was your ride? | Please confirm that it happened. | Sat 2 Jan · 09:29 ¶ You have a new offer | أم ليان · Umm Layan | Sat 2 Jan · 09:28 | New ¶ Your ride is confirmed | Driver Sami 12-34567 · Driver Sami 12-3456"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-13_admin.jpg",
+   "qa/evidence/audit/AU-13_traveller.jpg"
+  ],
+  "notes": [
+   "the last complaint was opened again in the local database, because one provider can be reported once per trip",
+   "card: Dispute on JS-CCBAEDAB\nOpen\n\nguide: The guide came one hour late and did not call us.\n\nOpened by the tourist on 02 Jan 2027 · Open booking JS-CCBAEDAB · 2 seats · JOD 40\n\nFull Refund\nPartial Refund\nNo Refund\nResolve dispute"
+  ],
+  "status": "PASS",
+  "pageErrors": [],
+  "seconds": 13
+ },
+ "AU-14": {
+  "id": "AU-14",
+  "title": "Old map page: what its bottom bar opens in the normal app",
+  "role": "auditor",
+  "when": "2027-01-02T06:55:19.645Z",
+  "checks": [
+   {
+    "expected": "the filters open",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "the old map opens",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "one bottom bar",
+    "pass": true,
+    "actual": "1 bars"
+   },
+   {
+    "expected": "no old Packages page",
+    "pass": true,
+    "actual": "the old page with Packages opened"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-14_results.jpg",
+   "qa/evidence/audit/AU-14_map.jpg",
+   "qa/evidence/audit/AU-14_places.jpg",
+   "qa/evidence/audit/AU-14_places_end.jpg"
+  ],
+  "notes": [
+   "filters: Dialog ¶ Filters ¶ Close ¶ ACTIVITY ¶ All ¶ Hiking ¶ Historical Sites ¶ Adventure ¶ Camping ¶ Nature ¶ Cultural Experiences ¶ Local Experiences ¶ Religious & Heritage Sites ¶ REGION ¶ All ¶ Amman ¶ Ajloun ¶ Wadi Musa ¶ Wadi Rum ¶ Tafilah ¶ Madaba ¶ PRICE ¶ =1 ¶ =1 ¶ JOD 0 – 100 ¶ Reset ¶ Show places",
+   "results: Search places ¶ Filters ¶ Hiking ¶ Historical Sites ¶ Adventure ¶ Camping ¶ Nature ¶ Cultural Experiences ¶ Local Experiences ¶ 110 places ¶ Map ¶ List ¶ Religious & Heritage Sites | Abu Darwish Mosque | Jabal al-Ashrafiyeh, Amman ¶ Save ¶ Camping | Ad-Disah Desert Camping | Ad-Disah, Aqaba ¶ Save ¶",
+   "map: Search the map | Map | List | Your 110 results are not pinned on this map yet. The pins show towns with researched restaurants. Use List to see your results. | flutter_map | Ajloun · places to eat | Jerash · places to eat | Amman · places to eat | Madaba · places to eat | Karak · places to eat | Dana · places to eat | Petra (Wadi Musa) · places to eat | Aqaba · places to eat | Attributions | Home | Places | Planner | Bookings | Stamps",
+   "after: All ¶ Hiking ¶ Historical Sites ¶ Adventure ¶ Camping ¶ Nature ¶ Cultural Experiences ¶ Local Experiences ¶ Religious & Heritage Sites ¶ Places in Jordan ¶ Map ¶ Places, regions, things to do ¶ Regions ¶ Map ¶ Amman | 3 places ¶ Amman ¶ Ajloun | 2 places ¶ Ajloun ¶ Jerash | 2 places ¶ Petra | 5 places ¶ Petra ¶ Wadi Rum | 2 places ¶ Wadi Rum ¶ Plan on your own ¶ Hidden gems ¶ Map ¶ Food ¶ Guides’ trips ¶ Getting around ¶ All places & activities ¶ 110 results ¶ Religious & Heritage Sites | Abu Da"
+  ],
+  "status": "PASS",
+  "pageErrors": [],
+  "seconds": 12
+ },
+ "AU-15": {
+  "id": "AU-15",
+  "title": "Home after the time limit of 12 seconds, server silent",
+  "role": "auditor",
+  "when": "2027-01-02T06:53:50.815Z",
+  "checks": [
+   {
+    "expected": "Home does not say that there are no trips",
+    "pass": false,
+    "actual": "Marhaba, QA | Where to today? ¶ Account | Q ¶ Notifications ¶ Search places ¶ Filters ¶ All ¶ Hiking ¶ Historical Sites ¶ Adventure ¶ Camping ¶ Nature ¶ Cultural Experiences ¶ Local Experiences ¶ Religious & Heritage Sites ¶ Your next trip | Old Amman: the Citadel, the stairs and the markets | Sat 16 Jan · 10:00 · Rand Al-Daraj | Confirmed ¶ My bookings ¶ Request an experience | Say what you want and your budget. Locals send you offers. ¶ Trips with locals ¶ Local trips from approved guides and hosts will appear here | Plan your own trip meanwhile ¶ Plan a trip | Day by day, on your dates ¶ Ge"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-15.jpg"
+  ],
+  "notes": [],
+  "status": "FAIL",
+  "pageErrors": [],
+  "seconds": 40
+ },
+ "AU-16": {
+  "id": "AU-16",
+  "title": "Free use in Arabic, signed in",
+  "role": "auditor",
+  "when": "2027-01-02T06:55:32.452Z",
+  "checks": [
+   {
+    "expected": "the app is in Arabic",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "opens places",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "opens planner",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "opens bookings",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "opens stamps",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "no error in the page",
+    "pass": true,
+    "actual": "[]"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-16_home.jpg",
+   "qa/evidence/audit/AU-16_places.jpg",
+   "qa/evidence/audit/AU-16_planner.jpg",
+   "qa/evidence/audit/AU-16_bookings.jpg",
+   "qa/evidence/audit/AU-16_stamps.jpg",
+   "qa/evidence/audit/AU-16_account.jpg"
+  ],
+  "notes": [
+   "home lines only in Latin letters: []",
+   "places lines only in Latin letters: []",
+   "planner lines only in Latin letters: []",
+   "bookings lines only in Latin letters: []",
+   "stamps lines only in Latin letters: []",
+   "account lines only in Latin letters: [\"QN | QA Nora | qa.nora@jordanside.test\"]"
+  ],
+  "status": "PASS",
+  "pageErrors": [],
+  "seconds": 29
+ },
+ "AU-17": {
+  "id": "AU-17",
+  "title": "Free use in Arabic, deeper pages",
+  "role": "auditor",
+  "when": "2027-01-02T07:02:45.197Z",
+  "checks": [
+   {
+    "expected": "opens notifications",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "opens booking",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "opens private",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "opens cooks",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "opens getting_there",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "opens activities",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "no error in the page",
+    "pass": true,
+    "actual": "[]"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-17_notifications.jpg",
+   "qa/evidence/audit/AU-17_booking.jpg",
+   "qa/evidence/audit/AU-17_private.jpg",
+   "qa/evidence/audit/AU-17_cooks.jpg",
+   "qa/evidence/audit/AU-17_getting_there.jpg",
+   "qa/evidence/audit/AU-17_activities.jpg"
+  ],
+  "notes": [
+   "notifications: [\"Private trip · Ajloun Castle was accepted by the guide.\"]",
+   "booking: [\"Lujain Al-Zaytoun\",\"الرسائل مع Lujain Al-Zaytoun\"]",
+   "private: [\"رحلة خاصة · Ajloun Castle\",\"QA Guide\"]",
+   "cooks: [\"أم ليان · Umm Layan\",\"مجدّرة · Mujaddara، مقلوبة دجاج · Chicken maqluba، صندوق تذوّق · Tasting box\",\"أم يزن · Umm Yazan\",\"ورق دوالي · Stuffed vine leaves، فتوش · Fattoush، كوسا محشي · Stuffed zucchini\",\"أم تيم · Umm Taym\",\"قلاية بندورة · Galayet bandora، معكرونة باللبن · Pasta in yoghurt، مسخّن · Msakhan\",\"أبو زيد · Abu Zaid\",\"مكمورة · Makmoura، شوربة عدس · Lentil soup، مناقيش زعتر · Zaatar manakish\",\"أم هاشم · Umm Hashem\",\"منسف · Mansaf، رشوف · Rashouf، سلطة عربية · Arabic salad\",\"أم نايف · Umm Nayef\",\"فريكة بالدجاج · Freekeh with chicken، خبز طابون وزيت · Taboon bread and oil، شوربة",
+   "getting_there: []",
+   "activities: [\"سهرة حكايات باللويبدة · Story night in al-Weibdeh\",\"حارة · Hara Walks\",\"من مادبا لنيبو · Madaba to Nebo\",\"دراجة · Darraja Cycling\",\"ليلة نجوم برم · A night of stars in Rum\",\"قمرا · Qamra Desert Nights\",\"شط العقبة · Aqaba shoreline\",\"موجة · Mawja Shore Club\"]"
+  ],
+  "status": "PASS",
+  "pageErrors": [],
+  "seconds": 45
+ },
+ "AU-18": {
+  "id": "AU-18",
+  "title": "A group adds an activity, the admin approves it, a guest sees it (AD-03 stops before this)",
+  "role": "auditor",
+  "when": "2027-01-02T07:03:37.548Z",
+  "checks": [
+   {
+    "expected": "the activity waits for review",
+    "pass": true,
+    "actual": "{\"id\":\"ccb9e90d-5361-485d-888b-b8d51dbbf955\",\"status\":\"pending\",\"title\":\"Audit walk 16016\"}"
+   },
+   {
+    "expected": "approved",
+    "pass": true,
+    "actual": "{\"id\":\"ccb9e90d-5361-485d-888b-b8d51dbbf955\",\"status\":\"approved\",\"title\":\"Audit walk 16016\"}"
+   },
+   {
+    "expected": "a guest gets it from the server",
+    "pass": true,
+    "actual": "[{\"id\":\"5a3b1e00-0000-4000-8600-000000000041\",\"kind\":\"evening\",\"town\":\"amman\",\"about\":\"كل واحد بحكي قصة عن حارته.\\nEveryone tells a story about their street.\",\"bring\":\"جاكيت · A jacket\",\"group\":{\"id\":"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-18_form.jpg",
+   "qa/evidence/audit/AU-18_typed.jpg",
+   "qa/evidence/audit/AU-18_filled.jpg",
+   "qa/evidence/audit/AU-18_sent.jpg",
+   "qa/evidence/audit/AU-18_admin.jpg"
+  ],
+  "notes": [
+   "form: Back ¶ New activity ¶ Hiking ¶ Walking trail ¶ Cycling trail ¶ Camping ¶ Evening gathering ¶ Other ¶ Title ¶ 80 characters remaining ¶ What happens ¶ The plan of the day, what is included and what is not. ¶ 1,000 characters remaining ¶ Town | Ajloun ¶ Meeting point ¶ 160 characters remaining ¶ Starts | Sat 9 Jan · 08:00 ¶ Ends | Sat 9 Jan · 12:00 ¶ Places | 15 ¶ Fewer ¶ More ¶ Price per person (JOD) ¶ Leave it empty when it is free. People pay you directly. ¶ Difficulty ¶ Easy ¶ Medium ¶ Hard ¶ Distance in km (optional) ¶ Youngest age (optional) ¶ What to bring (optional) ¶ 300 character",
+   "[true,true]",
+   "after typing: 64 characters remaining,953 characters remaining,160 characters remaining,300 characters remaining",
+   "[true,true]",
+   "after all: 64 characters remaining,953 characters remaining,139 characters remaining,300 characters remaining",
+   "labels: 0 Title=Audit walk 16016 ; 1 What happens=Slow walk in the oak forest with tea at the end ; 2 Meeting point=Ajloun visitor centre ; 3 Price per person (JOD)=4 ; 4 Distance in km (optional)= ; 5 Youngest age (optional)= ; 6 What to bring (optional)=",
+   "filled: Back ¶ New activity ¶ Hiking ¶ Walking trail ¶ Cycling trail ¶ Camping ¶ Evening gathering ¶ Other ¶ Title ¶ 64 characters remaining ¶ What happens ¶ The plan of the day, what is included and what is not. ¶ 953 characters remaining ¶ Town | Ajloun ¶ Meeting point ¶ 139 characters remaining ¶ Starts | Sat 9 Jan · 08:00 ¶ Ends | Sat 9 Jan · 12:00 ¶ Places | 15 ¶ Fewer ¶ More ¶ Price per person (JOD) ¶ Leave it empty when it is free. People pay you directly. ¶ Difficulty ¶ Easy ¶ Medium ¶ Hard ¶ Distance in km (optional) ¶ Youngest age (optional) ¶ What to bring (optional) ¶ 300 character"
+  ],
+  "status": "PASS",
+  "pageErrors": [],
+  "seconds": 23
+ },
+ "AU-19": {
+  "id": "AU-19",
+  "title": "A long text typed in the new activity form, then the page is scrolled down and up: with and without the screen reader layer",
+  "role": "auditor",
+  "when": "2027-01-02T07:02:00.489Z",
+  "checks": [
+   {
+    "expected": "the text stays with the reader layer on",
+    "pass": false,
+    "actual": "not so"
+   },
+   {
+    "expected": "pictures taken without the reader layer",
+    "pass": true,
+    "actual": "as expected"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-19_reader_typed.jpg",
+   "qa/evidence/audit/AU-19_reader_after.jpg",
+   "qa/evidence/audit/AU-19_plain_typed.jpg",
+   "qa/evidence/audit/AU-19_plain_after.jpg"
+  ],
+  "notes": [
+   "/^Account/ {\"l\":\"Account | Q\",\"role\":\"button\",\"x\":78,\"y\":30,\"w\":40,\"h\":40,\"t\":10,\"dis\":false,\"sel\":null}",
+   "/^My group and its/ null",
+   "/^New activity/ {\"l\":\"New activity\",\"role\":\"button\",\"x\":195,\"y\":165,\"w\":350,\"h\":44,\"t\":143,\"dis\":false,\"sel\":null}",
+   "[true,true,true]",
+   "field at 256",
+   "with the reader layer: text LOST",
+   "reader layer on: false"
+  ],
+  "status": "FAIL",
+  "pageErrors": [],
+  "seconds": 44
+ },
+ "AU-20": {
+  "id": "AU-20",
+  "title": "Guest: is the level page really only in the demo build, as not_tested.json says?",
+  "role": "auditor",
+  "when": "2027-01-02T07:04:13.523Z",
+  "checks": [
+   {
+    "expected": "the level page does not open in the normal app",
+    "pass": true,
+    "actual": "Amman, 0 of 3 ¶ Ajloun, 0 of 2 ¶ Jerash, 0 of 2 ¶ Petra, 0 of 5 ¶ Wadi Rum, 0 of 2 ¶ Aqaba, 0 of 2 ¶ Dead Sea, 0 of 2 ¶ More of Jordan, 0 of 3 ¶ Achievements ¶ See all ¶ First Destination | 0 / 1 ¶ First Region Completed | 0 / 1 ¶ Heritage Explorer | 0 / 3 ¶ Stamps are only added after a verified vi"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/audit/AU-20.jpg"
+  ],
+  "notes": [
+   "stamps: My stamps | Every stamp is a place you really visited. | Visit history ¶ JORDANSIDE · DIGITAL PASSPORT | Traveller | 0 of 21 stamps · 0 of 8 regions 0 ¶ Sign in to collect stamps. You can explore every region and see how each stamp is earned without an account. ¶ The Treasury, locked | Desert Camp, locked | Ajloun Castle, locked | Your first stamp is waiting | Visit a destination, check in on site, and its stamp lands here with the date — a keepsake of the places you really went. | 1 | Pick a place — each one says what counts as a visit. | 2 | On site, take a photo with the app’s camer",
+   "{\"ok\":false,\"page\":\"Amman, 0 of 3 ¶ Ajloun, 0 of 2 ¶ Jerash, 0 of 2 ¶ Petra, 0 of 5 ¶ Wadi Rum, 0 of 2 ¶ Aqaba, 0 of 2 ¶ Dead Sea, 0 of 2 ¶ More of Jordan, 0 of 3 ¶ Achievements ¶ See all ¶ First Destination | 0 / 1 ¶ First Region Completed | 0 / 1 ¶ Heritage Explorer | 0 / 3 ¶ Stamps are only added after a verified visit. Your passport is private unless you choose to share it. ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps\"}"
+  ],
+  "status": "PASS",
+  "pageErrors": [],
+  "seconds": 6
+ }
+}

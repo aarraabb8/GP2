@@ -215,7 +215,7 @@ class ChildrenCard extends StatelessWidget {
 /// Seats for a card. A guest cannot see how many are booked, so a guest gets
 /// the size of the group and never a number of free seats.
 String seatsShort(BuildContext context, GroupTrip t) => t.seatsKnown
-    ? context.tr('${t.seatsLeft} seats left', arCount(t.seatsLeft, one: 'مقعد واحد متبقٍ', two: 'مقعدان متبقيان', few: 'مقاعد متبقية', many: 'مقعدًا متبقيًا'))
+    ? context.tr(t.seatsLeft == 1 ? '1 seat left' : '${t.seatsLeft} seats left', arCount(t.seatsLeft, one: 'مقعد واحد متبقٍ', two: 'مقعدان متبقيان', few: 'مقاعد متبقية', many: 'مقعدًا متبقيًا'))
     : context.tr('Up to ${t.capacity} people', 'حتى ${arCount(t.capacity, one: 'شخص واحد', two: 'شخصين', few: 'أشخاص', many: 'شخصًا')}');
 
 /// Seats left with a bar (Figma "V3/Capacity Meter").
@@ -241,7 +241,7 @@ class CapacityMeter extends StatelessWidget {
     };
     final label = switch (a) {
       SeatAvailability.full => context.tr('Fully booked', 'مكتملة الحجز'),
-      _ => context.tr('${trip.seatsLeft} of ${trip.capacity} seats left', '${trip.seatsLeft} من ${trip.capacity} مقعدًا متاحة'),
+      _ => context.tr('${trip.seatsLeft} of ${trip.capacity} ${trip.capacity == 1 ? 'seat' : 'seats'} left', '${trip.seatsLeft} من ${trip.capacity} مقعدًا متاحة'),
     };
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
@@ -252,12 +252,14 @@ class CapacityMeter extends StatelessWidget {
       const SizedBox(height: 6),
       ClipRRect(
         borderRadius: BorderRadius.circular(4),
-        child: LinearProgressIndicator(
-          value: trip.capacity == 0 ? 1 : trip.bookedSeats / trip.capacity,
-          minHeight: 6,
-          backgroundColor: c.surfaceAlt,
-          valueColor: AlwaysStoppedAnimation(color),
-          semanticsLabel: label,
+        // The two texts above say it in words.
+        child: ExcludeSemantics(
+          child: LinearProgressIndicator(
+            value: trip.capacity == 0 ? 1 : trip.bookedSeats / trip.capacity,
+            minHeight: 6,
+            backgroundColor: c.surfaceAlt,
+            valueColor: AlwaysStoppedAnimation(color),
+          ),
         ),
       ),
     ]);

@@ -279,7 +279,9 @@ export class LiveAdminApi implements AdminApi {
         maxGroup: Number(t.capacity ?? 0),
         status,
         suspendedReason: t.review_status === 'rejected' ? str(t.review_note) || undefined
-          : t.review_status === 'approved' && !t.published ? 'Hidden by the guide' : undefined,
+          : undefined,
+        hiddenByGuide: t.review_status === 'approved' && !t.published,
+        rejected: t.review_status === 'rejected',
         reviewNote: t.review_status === 'pending' ? 'Waiting for admin review' : undefined,
         startsAt: str(t.starts_at),
         isDemo: false,

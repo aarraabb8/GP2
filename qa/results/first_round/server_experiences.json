@@ -1,0 +1,193 @@
+{
+ "when": "2027-01-02T03:53:21.270Z",
+ "rows": [
+  {
+   "n": "guest cannot ask",
+   "pass": true
+  },
+  {
+   "n": "phone refused",
+   "pass": true
+  },
+  {
+   "n": "arabic digits phone refused",
+   "pass": true
+  },
+  {
+   "n": "tomorrow night too soon or past",
+   "pass": true
+  },
+  {
+   "n": "too far",
+   "pass": true
+  },
+  {
+   "n": "unknown town",
+   "pass": true
+  },
+  {
+   "n": "zero people",
+   "pass": true
+  },
+  {
+   "n": "sent",
+   "pass": true
+  },
+  {
+   "n": "cook of the town is told",
+   "pass": true
+  },
+  {
+   "n": "tourist sees no board",
+   "pass": true
+  },
+  {
+   "n": "guest no board",
+   "pass": true
+  },
+  {
+   "n": "cook sees it",
+   "pass": true
+  },
+  {
+   "n": "board has only the first name",
+   "pass": true
+  },
+  {
+   "n": "table closed",
+   "pass": true
+  },
+  {
+   "n": "tourist cannot offer",
+   "pass": true
+  },
+  {
+   "n": "wrong role",
+   "pass": true
+  },
+  {
+   "n": "wrong day",
+   "pass": true
+  },
+  {
+   "n": "bad phone",
+   "pass": true
+  },
+  {
+   "n": "cook offers",
+   "pass": true
+  },
+  {
+   "n": "twice",
+   "pass": true
+  },
+  {
+   "n": "group offers",
+   "pass": true
+  },
+  {
+   "n": "guide offers",
+   "pass": true
+  },
+  {
+   "n": "three offers",
+   "pass": true
+  },
+  {
+   "n": "no phone before choosing",
+   "pass": true
+  },
+  {
+   "n": "guide takes it back",
+   "pass": true
+  },
+  {
+   "n": "other tourist cannot choose",
+   "pass": true
+  },
+  {
+   "n": "decline group",
+   "pass": true
+  },
+  {
+   "n": "withdrawn cannot be chosen",
+   "pass": true
+  },
+  {
+   "n": "choose cook",
+   "pass": true
+  },
+  {
+   "n": "phone after choosing",
+   "pass": true
+  },
+  {
+   "n": "cook gets phone and place",
+   "pass": true
+  },
+  {
+   "n": "group does not",
+   "pass": true
+  },
+  {
+   "n": "cannot say done before",
+   "pass": true
+  },
+  {
+   "n": "stranger cannot cancel",
+   "pass": true
+  },
+  {
+   "n": "local needs reason",
+   "pass": true
+  },
+  {
+   "n": "local cancels",
+   "pass": true
+  },
+  {
+   "n": "cancelled by local",
+   "pass": true
+  },
+  {
+   "n": "cook does not see a guide-only one",
+   "pass": true
+  },
+  {
+   "n": "guide offers 2",
+   "pass": true
+  },
+  {
+   "n": "choose 2",
+   "pass": true
+  },
+  {
+   "n": "late cancel refused",
+   "pass": true
+  },
+  {
+   "n": "done",
+   "pass": true
+  },
+  {
+   "n": "day limit or open limit holds",
+   "pass": true
+  },
+  {
+   "n": "fourth open refused",
+   "pass": true
+  },
+  {
+   "n": "tourist cannot remove",
+   "pass": true
+  },
+  {
+   "n": "admin removes",
+   "pass": true
+  },
+  {
+   "n": "admin reads all",
+   "pass": true
+  }
+ ]
+}

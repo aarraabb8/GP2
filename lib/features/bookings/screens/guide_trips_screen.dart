@@ -202,7 +202,7 @@ class _ManageTripScreenState extends State<ManageTripScreen> {
               await widget.store.setTripPublished(t, v);
               setState(() => published = v);
             } on Object catch (e) {
-              if (context.mounted) messenger.showSnackBar(SnackBar(content: Text(backendMessage(context, e))));
+              if (context.mounted) messenger.showSnackBar(jsMessage(context, backendMessage(context, e)));
             }
           },
         ),
@@ -227,7 +227,7 @@ class _ManageTripScreenState extends State<ManageTripScreen> {
                 ListTile(
                   leading: const CircleAvatar(child: Icon(Icons.person_outline)),
                   title: Text(p.name),
-                  subtitle: Text(context.tr('${p.seats} seat(s)', '${p.seats} مقعد')),
+                  subtitle: Text(context.tr(p.seats == 1 ? '1 seat' : '${p.seats} seats', arCount(p.seats, one: 'مقعد واحد', two: 'مقعدان', few: 'مقاعد', many: 'مقعدًا'))),
                   trailing: StatusPill(
                     p.status.name == 'cancelled' ? context.tr('Cancelled', 'ملغى') : context.tr('Booked', 'محجوز'),
                     tone: p.status.name == 'cancelled' ? PillTone.danger : PillTone.success,
@@ -398,9 +398,9 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
       messenger.showSnackBar(SnackBar(content: Text(cookFood != null ? askedCook : server ? onServer : onDevice)));
       nav.pop();
     } on BookingRejected catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.code == 'not_allowed' ? notGuide : e.message ?? e.code)));
+      if (mounted) messenger.showSnackBar(jsMessage(context, e.code == 'not_allowed' ? notGuide : e.message ?? e.code));
     } on Object catch (e) {
-      if (mounted) messenger.showSnackBar(SnackBar(content: Text(backendMessage(context, e))));
+      if (mounted) messenger.showSnackBar(jsMessage(context, backendMessage(context, e)));
     } finally {
       if (mounted) setState(() => busy = false);
     }

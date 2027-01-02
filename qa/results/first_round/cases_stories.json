@@ -1,0 +1,227 @@
+{
+ "PL-01": {
+  "id": "PL-01",
+  "feature": "Planner",
+  "screen": "Planner",
+  "role": "tourist",
+  "pre": "Local copy of the server, QA Tourist signed in.",
+  "severityIfFail": "high",
+  "title": "Plan: build, remove a stop, save, open, delete, bring back",
+  "steps": [
+   "Planner, History, Next, Build my plan",
+   "Remove one stop",
+   "Save to my plans",
+   "Open it, Delete it"
+  ],
+  "checks": [
+   {
+    "expected": "a plan with days shows",
+    "pass": true,
+    "actual": "Back ¶ Your plan ¶ Built by JordanSide’s planning engine from catalogue data, without AI. Times and transport costs are estimates; unverified items are listed below. ¶ The AI planner is not available yet. This plan follows our own planning rules. ¶ Known costs: JOD 84–114 ¶ Guides’ trips on your dat"
+   },
+   {
+    "expected": "Plans · 1 after a restart",
+    "pass": true,
+    "actual": "My bookings ¶ Plan a trip ¶ Upcoming · 5 ¶ Plans · 1 ¶ Past · 4 ¶ Cancelled · 2 ¶ Trip maps without internet | Download the road and the stamp places ¶ Your plan: 4-day plan: Amman, Ajloun, Petra (Wadi Musa) | Sat 16 Jan · 2 people · 14 stops | Saved on device · not booked ¶ All bookings, cancellations & refunds ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   },
+   {
+    "expected": "Plans · 0",
+    "pass": true,
+    "actual": "My bookings ¶ Plan a trip ¶ Upcoming · 5 ¶ Plans · 0 ¶ Past · 4 ¶ Cancelled · 3 ¶ Trip maps without internet | Download the road and the stamp places ¶ Private trip · Ajloun Castle | Sun 17 Jan · 09:00 · QA Guide | Confirmed ¶ سهرة حكايات باللويبدة · Story night in al-Weibdeh | Thu 7 Jan · 19:00 · Amman | حارة · Hara Walks | You joined | JOD 3 ¶ من مادبا لنيبو · Madaba to Nebo | Fri 8 Jan · 09:00 "
+   },
+   {
+    "expected": "it is in Cancelled as Removed",
+    "pass": true,
+    "actual": "My bookings ¶ Plan a trip ¶ Upcoming · 5 ¶ Plans · 0 ¶ Past · 4 ¶ Cancelled · 3 ¶ أدراج عمّان القديمة · Old stairs of Amman | Sat 2 Jan · 10:00 · Amman | حارة · Hara Walks | You left | Free ¶ Amman · Tue 29 Dec 2026 | Removed | We want to bake bread with a family and eat it together | 2 people · JOD 40 for everyone ¶ Your plan: 4-day plan: Amman, Ajloun, Petra (Wadi Musa) | Plan deleted ¶ Bring it"
+   },
+   {
+    "expected": "it is back in Plans",
+    "pass": true,
+    "actual": "My bookings ¶ Plan a trip ¶ Upcoming · 5 ¶ Plans · 1 ¶ Past · 4 ¶ Cancelled · 2 ¶ Trip maps without internet | Download the road and the stamp places ¶ Your plan: 4-day plan: Amman, Ajloun, Petra (Wadi Musa) | Sat 16 Jan · 2 people · 14 stops | Saved on device · not booked ¶ All bookings, cancellations & refunds ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/stories/PL-01_plan.jpg",
+   "remove pressed: true, remove buttons seen before: 0",
+   "qa/evidence/stories/PL-01_removed.jpg",
+   "qa/evidence/stories/PL-01_saved.jpg",
+   "qa/evidence/stories/PL-01_list.jpg",
+   "qa/evidence/stories/PL-01_open.jpg",
+   "qa/evidence/stories/PL-01_delete.jpg",
+   "after delete press: Alert ¶ Delete this trip plan? ¶ \"4-day plan: Amman, Ajloun, Petra (Wadi Musa)\" moves to Bookings › Cancelled. You can bring it back from there. ¶ Keep ¶ Delete",
+   "qa/evidence/stories/PL-01_cancelled.jpg"
+  ],
+  "when": "2027-01-02T04:30:53.626Z",
+  "status": "PASS",
+  "seconds": 25
+ },
+ "FB-01": {
+  "id": "FB-01",
+  "feature": "Send feedback",
+  "screen": "Send feedback",
+  "role": "tourist",
+  "pre": "Local copy of the server, QA Tourist signed in.",
+  "severityIfFail": "high",
+  "title": "Feedback: too short is refused, a real one is saved and the admin sees it",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "5 letters are not sent",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "saved in the database",
+    "pass": true,
+    "actual": "[{\"id\":\"aa36ac8a-c7b6-4f14-80b5-c8dfe6e00aea\",\"user_id\":\"267f7570-5eff-439f-84ae-902792a4644c\",\"topic\":\"problem\",\"message\":\"QA feedback 140770: the map button is hard to find.\",\"created_at\":\"2027-01-02T04:29:02.142Z\"}]"
+   },
+   {
+    "expected": "the admin sees it",
+    "pass": true,
+    "actual": "Admin\nApp feedback\nالعربية\nRefresh\nApp feedback\n\nSuggestions and problems sent from the tourist, guide and partner apps.\n\nExport CSV\nFROM\tAREA\tMESSAGE\tDATE\tSTATUS\t\nQA Tourist\tproblem\tQA feedback 140770: the map button is hard to find.\t02 Jan 2027\tNew\t\nDone\nSuggested places\n\nApproving tells the trave"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/stories/FB-01_sent.jpg",
+   "after: Saved places ¶ Offline maps | Use them with no signal ¶ Trip history and private photos ¶ Join as a guide, cook or driver ¶ My group and its activities | For hiking, cycling and camping groups ¶ Offli",
+   "qa/evidence/stories/FB-01_admin.jpg"
+  ],
+  "when": "2027-01-02T04:28:51.805Z",
+  "status": "PASS",
+  "seconds": 16
+ },
+ "NT-01": {
+  "id": "NT-01",
+  "feature": "Notifications",
+  "screen": "Notifications",
+  "role": "tourist",
+  "pre": "Local copy of the server, QA Tourist signed in.",
+  "severityIfFail": "high",
+  "title": "Notifications: opening one marks it read on the server",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "fewer unread after opening one",
+    "pass": true,
+    "actual": "12 to 11"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/stories/NT-01_list.jpg",
+   "qa/evidence/stories/NT-01_open.jpg"
+  ],
+  "when": "2027-01-02T04:29:07.816Z",
+  "status": "PASS",
+  "seconds": 10
+ },
+ "PL-02": {
+  "id": "PL-02",
+  "feature": "Trip assistant",
+  "screen": "Trip assistant",
+  "role": "tourist",
+  "pre": "Local copy of the server, QA Tourist signed in.",
+  "severityIfFail": "high",
+  "title": "Trip assistant answers questions in English and Arabic, and refuses what it cannot know",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "an answer about the trip",
+    "pass": true,
+    "actual": "اج عمّان القديمة · Old stairs of Amman | Activity · Amman · 2 Jan | History · on your route | Free ¶ I like this ¶ Not for me ¶ Madaba mosaics and Mount Nebo | Trip · Madaba · 23 Jan | History | JOD 20 each · JOD 40 for 2 ¶ I like this ¶ Not for me ¶ سوق جرش والبلد · Jerash town and market | Activity · Jerash · 23 Jan | History | JOD 2 each · JOD 4 for 2 ¶ I like this ¶ Not for me ¶ In March ¶ In "
+   },
+   {
+    "expected": "an Arabic question is understood (restaurants in Amman)",
+    "pass": true,
+    "actual": " for: Mansaf, Grilled meats, Shish kebab, Home-baked bread. ¶ Sufra Restaurant | Amman | Jordanian home cooking in an early-20th-century villa with a garden terrace; listed among MENA's 50 Best Restaurants (No. 20 in 2025). Known for: Mansaf, Clay-pot dishes, Mezze, Fresh-baked bread. ¶ More like these ¶ Show my plan ¶ Ask about your trip ¶ Send ¶ Send ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   },
+   {
+    "expected": "no invented price",
+    "pass": true,
+    "actual": "est Restaurants (No. 20 in 2025). Known for: Mansaf, Clay-pot dishes, Mezze, Fresh-baked bread. ¶ What is the price of a hotel room in Petra tonight? | JordanSide has no checked list of places to stay yet, so I will not guess one. I can help with places, food, transport or a plan. ¶ Plan 3 days ¶ Best mansaf in Amman ¶ Ask about your trip ¶ Send ¶ Send ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/stories/PL-02_open.jpg",
+   "qa/evidence/stories/PL-02_en.jpg",
+   "qa/evidence/stories/PL-02_ar.jpg",
+   "qa/evidence/stories/PL-02_unknown.jpg"
+  ],
+  "when": "2027-01-02T04:31:18.172Z",
+  "status": "PASS",
+  "seconds": 25
+ },
+ "SG-01": {
+  "id": "SG-01",
+  "feature": "Suggest a place",
+  "screen": "Suggest a place",
+  "role": "tourist",
+  "pre": "Local copy of the server, QA Tourist signed in.",
+  "severityIfFail": "high",
+  "title": "Suggest a place: all steps, saved, listed for the person, seen by the admin",
+  "steps": [
+   "Step: end",
+   "Step: end",
+   "Step: end",
+   "Step: end",
+   "Step: end"
+  ],
+  "checks": [
+   {
+    "expected": "saved in the database",
+    "pass": true,
+    "actual": "[{\"place_name\":\"QA spring 85408\",\"status\":\"submitted\"}]"
+   },
+   {
+    "expected": "it is in My suggestions",
+    "pass": true,
+    "actual": "Back ¶ My suggestions ¶ QA spring 85408 | Submitted | Near Ajloun, by the old mill ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/stories/SG-01_s0.jpg",
+   "qa/evidence/stories/SG-01_s1.jpg",
+   "qa/evidence/stories/SG-01_s2.jpg",
+   "qa/evidence/stories/SG-01_s3.jpg",
+   "qa/evidence/stories/SG-01_s4.jpg",
+   "qa/evidence/stories/SG-01_end.jpg",
+   "qa/evidence/stories/SG-01_mine.jpg"
+  ],
+  "when": "2027-01-02T04:29:38.363Z",
+  "status": "PASS",
+  "seconds": 19
+ },
+ "SV-01": {
+  "id": "SV-01",
+  "feature": "Saved places",
+  "screen": "Saved places",
+  "role": "tourist",
+  "pre": "Local copy of the server, QA Tourist signed in.",
+  "severityIfFail": "high",
+  "title": "Save a place with the heart, see it in Saved places, remove it",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "one more in the database",
+    "pass": true,
+    "actual": "3 to 4 true"
+   },
+   {
+    "expected": "it is in Saved places",
+    "pass": true,
+    "actual": "Back ¶ Saved places ¶ All ¶ Hiking ¶ Historical Sites ¶ Adventure ¶ Camping ¶ Nature ¶ Cultural Experiences ¶ Local Experiences ¶ Religious & Heritage Sites ¶ Local Experiences | Zarb Dinner in the Desert | Wadi Rum, Aqaba ¶ Remove from saved ¶ Adventure | Mujib Siq Trail | Mujib Biosphere Reserve, "
+   },
+   {
+    "expected": "removed again",
+    "pass": true,
+    "actual": "3"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/stories/SV-01_search.jpg",
+   "qa/evidence/stories/SV-01_saved.jpg"
+  ],
+  "when": "2027-01-02T04:30:28.744Z",
+  "status": "PASS",
+  "seconds": 15
+ }
+}

@@ -1,0 +1,217 @@
+{
+ "role": "tourist",
+ "vp": "390x844",
+ "lang": "en",
+ "theme": "light",
+ "errs": [],
+ "out": [
+  {
+   "name": "home",
+   "ok": true,
+   "cut": [
+    "Camping",
+    "Nature",
+    "Cultural Experiences",
+    "Local Experiences",
+    "Religious & Heritage Sites",
+    "Salt: the old town and its courtyards | ",
+    "Jabal al-Weibdeh: art, stairs and coffee"
+   ],
+   "small": [
+    "Filters 36x36",
+    "Adventure 27x40",
+    "My bookings 104x36",
+    "See all 60x36",
+    "View 87x13"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "home2",
+   "ok": true,
+   "cut": [
+    "Jabal al-Weibdeh: art, stairs and coffee"
+   ],
+   "small": [
+    "View 87x32",
+    "See all 60x36"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "places",
+   "ok": true,
+   "cut": [
+    "Camping",
+    "Nature",
+    "Cultural Experiences",
+    "Local Experiences",
+    "Religious & Heritage Sites",
+    "Petra | 5 places",
+    "Petra",
+    "Wadi Rum | 2 places",
+    "Wadi Rum"
+   ],
+   "small": [
+    "Map 45x36",
+    "Save 40x6"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "trips",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "planner",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "Amman 95x30",
+    "Aqaba 71x30",
+    "History 93x30",
+    "Nature 75x30",
+    "Hiking 73x30",
+    "Food 80x30",
+    "Local culture 110x30",
+    "Desert 74x30",
+    "Hidden gems 113x30",
+    "Beaches 83x20",
+    "Photography 111x20",
+    "Relaxation 96x20"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "planner2",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "Nuts 62x30",
+    "Sesame 80x30",
+    "Gluten 73x30",
+    "Dairy 66x30",
+    "Eggs 63x30",
+    "Shellfish 85x30",
+    "Relaxed 81x30",
+    "Balanced 104x30",
+    "Busy 63x30",
+    "2 h 52x15",
+    "3 h 52x15",
+    "4 h 53x15",
+    "5 h 68x15",
+    "Jerash 73x30",
+    "Ajloun 72x30",
+    "Amman 79x30",
+    "Madaba 80x30",
+    "Dead Sea (Sweimeh) 156x30",
+    "Karak 68x30",
+    "Dana 64x30"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "bookings",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "Amman to Petra (Wadi Musa) | 350x6"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "past",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "All bookings, cancellations  305x32"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "stamps",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "account",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "My suggestions 131x32",
+    "Offline & sync | 0 maps read 350x22"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "account2",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "Light 117x32",
+    "Dark 117x32",
+    "System 117x32",
+    "Log out 350x6"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "cooks",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "activities",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "ليلة نجوم برم · A night of s 350x8"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "request",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "suggest",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "notifications",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  }
+ ]
+}

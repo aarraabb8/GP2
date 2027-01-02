@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/data/backend.dart';
 import '../../../core/demo/demo_clock.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../booking_config.dart';
@@ -92,6 +93,36 @@ class BookingStore extends ChangeNotifier {
 
   static String get _owner => DemoMode.onboardingUserId() ?? 'guest';
   static String _key(String owner) => 'bookings_v1_$owner';
+  static String _copyKey(String owner) => 'bookings_server_copy_$owner';
+
+  /// The server's bookings as they were last read, kept on the phone so they
+  /// can be read after the app is opened again without internet.
+  void _setServer(List<Booking> list) {
+    _server = list;
+    final owner = _serverOwner;
+    if (owner == null || owner == 'guest') return;
+    SharedPreferences.getInstance()
+        .then((p) => p.setString(_copyKey(owner), jsonEncode([for (final b in list) b.toJson()])))
+        .ignore();
+  }
+
+  Future<List<Booking>> _readCopy(String owner) async {
+    try {
+      final raw = (await SharedPreferences.getInstance()).getString(_copyKey(owner));
+      return raw == null ? const [] : [for (final b in jsonDecode(raw) as List) Booking.fromJson(Map<String, Object?>.from(b as Map))];
+    } on Object {
+      return const [];
+    }
+  }
+
+  /// Removes the kept bookings of every account but [except]. Called when
+  /// somebody logs out, so nothing stays on a shared phone.
+  static Future<void> forgetCopies({String? except}) async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final k in prefs.getKeys().toList()) {
+      if (k.startsWith(_copyKey('')) && k != _copyKey(except ?? '')) await prefs.remove(k);
+    }
+  }
 
   Future<void> ensureLoaded({bool force = false}) async {
     final owner = _owner;
@@ -142,6 +173,11 @@ class BookingStore extends ChangeNotifier {
       // Another account: never show it the bookings of the one before.
       _server = const [];
       _serverOwner = owner;
+      await forgetCopies(except: owner);
+      if (owner != 'guest') {
+        final copy = await _readCopy(owner);
+        if (turn == _turn && owner == _owner) _server = copy;
+      }
     }
     try {
       BookingConfig.current = await _remote.loadConfig();
@@ -152,14 +188,14 @@ class BookingStore extends ChangeNotifier {
       final mine = await _remote.myBookings();
       // A booking made meanwhile, or a newer read, is more recent than this.
       if (turn != _turn || owner != _owner) return;
-      _server = mine;
+      _setServer(mine);
       backendUnavailableReason = null;
       _lastError = null;
       _loadFailed = false;
     } on BookingBackendUnavailable catch (e) {
       if (turn != _turn) return;
       backendUnavailableReason = e.reason;
-      _loadFailed = e.reason == 'offline' || e.reason == 'auth';
+      _loadFailed = const {'offline', 'auth', 'timeout'}.contains(e.reason);
       if (!_loadFailed) _server = const [];
     } on Object catch (e) {
       if (turn != _turn) return;
@@ -259,6 +295,38 @@ class BookingStore extends ChangeNotifier {
     }
   }
 
+  /// The server took the request but did not answer in time. Read the bookings
+  /// again: if it is there, it worked; if not, say that it is not certain.
+  Future<Booking> _afterNoAnswer(GroupTrip trip, int seats, DateTime started, String reason) async {
+    final (read, b) = await _foundOnServer(started, (b) => b.tripId == trip.id && b.participants == seats);
+    if (b != null) return b;
+    // The connection broke, it is back, and the booking is not there.
+    throw BookingRejected(read && reason == 'offline' ? 'server_unavailable' : 'no_answer');
+  }
+
+  /// A lost connection looks the same before and after the server saved
+  /// something, so neither reason proves that nothing was saved.
+  static bool _mayHaveArrived(String reason) => reason == 'timeout' || reason == 'offline';
+
+  /// Whether the list could be read, and the new booking if it is there.
+  Future<(bool, Booking?)> _foundOnServer(DateTime started, bool Function(Booking b) same) async {
+    final before = {for (final b in _server) b.id};
+    try {
+      final all = await _remote.myBookings();
+      _turn++;
+      _setServer(all);
+      notifyListeners();
+      final since = started.subtract(const Duration(minutes: 15));
+      for (final b in all) {
+        if (!before.contains(b.id) && same(b) && b.isUpcoming && b.createdAt.isAfter(since)) return (true, b);
+      }
+      return (true, null);
+    } on Object {
+      // Still no answer.
+    }
+    return (false, null);
+  }
+
   /// Books [seats] on [trip]. Server bookings are confirmed by the server's
   /// seat check; device bookings stay "pending" and say so.
   Future<Booking> bookGroupTrip({
@@ -274,6 +342,7 @@ class BookingStore extends ChangeNotifier {
       throw const BookingRejected('cutoff_passed');
     }
     if (!trip.isSample) {
+      final started = _now();
       try {
         final b = await _remote.bookGroupTrip(
           trip: trip,
@@ -282,11 +351,14 @@ class BookingStore extends ChangeNotifier {
           notes: notes,
         );
         _turn++;
-        _server = [..._server, b];
+        _setServer([..._server, b]);
         notifyListeners();
         return b;
       } on BookingBackendUnavailable catch (e) {
         backendUnavailableReason = e.reason;
+        if (e.reason == 'timeout' || (e.reason == 'offline' && _freshLocalTrip(trip.id) == null)) {
+          return _afterNoAnswer(trip, seats, started, e.reason);
+        }
         // A real trip can only be booked on the server.
         if (_freshLocalTrip(trip.id) == null) {
           throw BookingRejected(e.reason == 'signed_out' ? 'sign_in_required' : 'server_unavailable');
@@ -384,11 +456,19 @@ class BookingStore extends ChangeNotifier {
     try {
       final b = await _remote.requestPrivateGuide(draft);
       _turn++;
-      _server = [..._server, b];
+      _setServer([..._server, b]);
       notifyListeners();
       return b;
     } on BookingBackendUnavailable catch (e) {
       backendUnavailableReason = e.reason;
+      if (_mayHaveArrived(e.reason)) {
+        // It may have arrived. A copy on the phone that says "not sent" could
+        // be wrong, and sending again could ask the guide twice.
+        final (read, b) = await _foundOnServer(
+            draft.createdAt, (b) => b.model == BookingModel.privateGuide && b.guideKey == guideKey && b.start.isAtSameMomentAs(start));
+        if (b != null) return b;
+        if (!read || e.reason == 'timeout') throw const BackendFailure(BackendIssue.refused, noAnswerText);
+      }
     }
     _device = [..._device, draft];
     await _save();
@@ -404,9 +484,21 @@ class BookingStore extends ChangeNotifier {
   Future<Booking> requestCancellation(Booking booking, {String? reason}) async {
     if (!booking.canRequestCancellation(_now())) throw const BookingRejected('too_late');
     if (booking.source == BookingSource.server) {
-      final updated = await _remote.requestCancellation(bookingId: booking.id, reason: reason);
+      final Booking updated;
+      try {
+        updated = await _remote.requestCancellation(bookingId: booking.id, reason: reason);
+      } on BookingBackendUnavailable catch (e) {
+        if (!_mayHaveArrived(e.reason)) rethrow;
+        // It may have been cancelled before the connection was lost.
+        await refreshFromServer();
+        if (_loadFailed) throw const BookingBackendUnavailable('timeout');
+        for (final b in _server) {
+          if (b.id == booking.id && (b.cancellation != null || b.status == BookingStatus.cancelled)) return b;
+        }
+        rethrow;
+      }
       _turn++;
-      _server = [for (final b in _server) b.id == booking.id ? updated : b];
+      _setServer([for (final b in _server) b.id == booking.id ? updated : b]);
       notifyListeners();
       return updated;
     }
@@ -467,6 +559,16 @@ class BookingStore extends ChangeNotifier {
       return (t, true);
     } on BookingBackendUnavailable catch (e) {
       backendUnavailableReason = e.reason;
+      if (_mayHaveArrived(e.reason)) {
+        try {
+          for (final t in await _remote.myTrips()) {
+            if (t.titleEn == trip.titleEn && t.start.isAtSameMomentAs(trip.start)) return (t, true);
+          }
+        } on Object {
+          throw const BackendFailure(BackendIssue.refused, noAnswerText);
+        }
+        if (e.reason == 'timeout') throw const BackendFailure(BackendIssue.refused, noAnswerText);
+      }
     }
     final local = GroupTrip.fromJson({
       ...trip.toJson(),
@@ -646,5 +748,6 @@ class BookingStore extends ChangeNotifier {
     _deviceGuideTrips = const [];
     _hiddenSamples = const {};
     _loadedFor = null;
+    _serverOwner = null;
   }
 }

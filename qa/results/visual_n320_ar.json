@@ -1,0 +1,41 @@
+{
+ "role": "guest",
+ "vp": "320x568",
+ "lang": "ar",
+ "theme": "dark",
+ "errs": [],
+ "out": [
+  {
+   "name": "welcome",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "انضم كمزوّد 98x32"
+   ],
+   "eng": [
+    "JordanSide",
+    "English"
+   ],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "login",
+   "ok": true,
+   "cut": [],
+   "small": [
+    "نسيت كلمة المرور؟ 104x18",
+    "إنشاء حساب 67x7"
+   ],
+   "eng": [],
+   "unnamedButtons": 0
+  },
+  {
+   "name": "provider",
+   "ok": true,
+   "cut": [],
+   "small": [],
+   "eng": [],
+   "unnamedButtons": 0
+  }
+ ]
+}

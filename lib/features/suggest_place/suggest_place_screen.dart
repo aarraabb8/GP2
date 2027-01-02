@@ -182,7 +182,7 @@ class _SuggestPlaceScreenState extends State<SuggestPlaceScreen> {
                       : const Icon(Icons.my_location),
                   label: Text(context.tr('Use my current location', 'استخدم موقعي الحالي')),
                 ),
-                Text(context.tr('Pin-on-map selection arrives with the map feature.', 'تحديد الدبوس على الخريطة يأتي مع ميزة الخرائط.'),
+                Text(context.tr('You can’t choose a point on the map here yet. The nearest landmark above is enough.', 'لسا ما بتقدر تختار نقطة على الخريطة من هون. أقرب معلم فوق بيكفي.'),
                     style: JsType.of(context, JsText.bodyS, color: c.textTertiary)),
               ]),
             ],

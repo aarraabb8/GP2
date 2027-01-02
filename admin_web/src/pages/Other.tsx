@@ -18,6 +18,7 @@ export function Overview() {
   const reminded = (id: string) => s.notices.some((n) => n.related === `provider/${id}` && n.subject === 'Your licence expires soon');
   const tiles: [string, number, string, string, boolean][] = [
     ['Applications waiting', s.providers.filter((p) => p.status === 'pending').length, '#verification', 'shield', true],
+    ['Trips waiting for approval', s.listings.filter((l) => l.status === 'draft').length, '#listings', 'ticket', true],
     ['Open disputes', s.disputes.filter((d) => d.status === 'open').length, '#disputes', 'scale', true],
     ['Reported reviews', s.reviews.filter((r) => r.reported).length, '#reviews', 'star', true],
     ['Licences expiring (30 days)', expiring.length, '#overview-expiring', 'key', true],
@@ -240,7 +241,7 @@ export function Listings() {
         <table>
           <thead><tr><th>{t('Title')}</th><th>{t('Type')}</th><th>{t('Provider')}</th><th>{t('Region')}</th><th className="right">{t('Price / person')}</th><th>{t('Group')}</th><th>{t('Status')}</th><th /></tr></thead>
           <tbody>
-            {listings.map((l) => (
+            {[...listings].sort((a, b) => Number(b.status === 'draft') - Number(a.status === 'draft')).map((l) => (
               <tr key={l.id}>
                 <td><strong>{l.title}</strong> {l.isDemo && <DemoTag />}{l.startsAt && <div className="muted small">{fmtDate(l.startsAt.slice(0, 10))}</div>}{l.suspendedReason && <div className="muted small">{l.suspendedReason}</div>}{l.reviewNote && <div className="muted small">{t(l.reviewNote)}</div>}</td>
                 <td>{t(l.type.replace('_', ' '))}</td>
@@ -248,14 +249,14 @@ export function Listings() {
                 <td>{l.region}</td>
                 <td className="right nowrap">JOD {l.pricePerPersonJod}</td>
                 <td className="nowrap">{l.minGroup}–{l.maxGroup}</td>
-                <td><StatusPill status={l.status} /></td>
+                <td>{l.hiddenByGuide ? <span className="pill pill-muted">{t('Hidden by the guide')}</span> : l.rejected ? <StatusPill status="rejected" /> : <StatusPill status={l.status} />}</td>
                 <td className="right">
                   {l.status === 'draft' && <>
                     <button className="btn btn-primary btn-sm" disabled={!allowed} onClick={() => run(() => api.reviewListing(l.id, true), t('Trip approved — tourists can see it'))}>{t('Approve')}</button>{' '}
                     <button className="btn btn-danger btn-sm" disabled={!allowed} onClick={() => reject(l.id, l.title)}>{t('Reject')}</button>
                   </>}
                   {l.status === 'published' && <button className="btn btn-danger btn-sm" disabled={!allowed} onClick={() => suspend(l.id, l.title)}>{t('Suspend')}</button>}
-                  {l.status === 'suspended' && <button className="btn btn-secondary btn-sm" disabled={!allowed} onClick={() => run(() => api.setListingSuspended(l.id, false), t('Listing restored'))}>{t('Restore')}</button>}
+                  {l.status === 'suspended' && !l.hiddenByGuide && <button className="btn btn-secondary btn-sm" disabled={!allowed} onClick={() => run(() => api.setListingSuspended(l.id, false), t('Listing restored'))}>{t('Restore')}</button>}
                 </td>
               </tr>
             ))}

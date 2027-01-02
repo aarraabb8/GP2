@@ -66,6 +66,10 @@ export interface Listing {
   maxGroup: number;
   status: ListingStatus;
   suspendedReason?: string;
+  /** Live only: approved, but its guide turned it off for travellers. */
+  hiddenByGuide?: boolean;
+  /** Live only: an admin said no. */
+  rejected?: boolean;
   /** Live only: why the listing is not public yet. */
   reviewNote?: string;
   /** Live only: when the trip starts (ISO). */

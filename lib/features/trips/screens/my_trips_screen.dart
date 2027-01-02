@@ -221,7 +221,9 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                   if (upcoming.isEmpty && rideSoon.isEmpty && foodSoon.isEmpty && joinedSoon.isEmpty && askedSoon.isEmpty)
                     StateMessage(
                       icon: Icons.luggage_outlined,
-                      title: context.tr('No upcoming trips', 'لا رحلات قادمة'),
+                      title: bookings.loadFailed
+                          ? context.tr('Your trips could not be read', 'ما قدرنا نقرأ رحلاتك')
+                          : context.tr('No upcoming trips', 'لا رحلات قادمة'),
                       body: context.tr('Join a group trip, request a private guide or build your own plan.',
                           'انضم إلى رحلة جماعية أو اطلب مرشدًا خاصًا أو خطّط رحلتك بنفسك.'),
                       action: context.tr('Plan a trip', 'خطّط رحلة'),

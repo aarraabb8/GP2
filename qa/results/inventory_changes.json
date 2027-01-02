@@ -1,0 +1,153 @@
+{
+ "new": [
+  {
+   "id": "features/authentication/screens/account_recovery_screen.dart:545:onChanged",
+   "file": "features/authentication/screens/account_recovery_screen.dart",
+   "line": 545,
+   "cls": "AccountRecoveryScreen",
+   "on": "onChanged",
+   "label": "",
+   "kind": "control",
+   "track": "full",
+   "feature": "authentication",
+   "reach": true
+  },
+  {
+   "id": "features/authentication/screens/otp_verification_screen.dart:230:onChanged",
+   "file": "features/authentication/screens/otp_verification_screen.dart",
+   "line": 230,
+   "cls": "OtpVerificationScreen",
+   "on": "onChanged",
+   "label": "",
+   "kind": "control",
+   "track": "full",
+   "feature": "authentication",
+   "reach": true
+  },
+  {
+   "id": "features/discover/screens/home_screen.dart:246:onTap",
+   "file": "features/discover/screens/home_screen.dart",
+   "line": 246,
+   "cls": "HomeScreen",
+   "on": "onTap",
+   "label": "Search trips, places, people",
+   "kind": "control",
+   "track": "full",
+   "feature": "discover",
+   "reach": true
+  },
+  {
+   "id": "features/discover/screens/home_screen.dart:247:onFilter",
+   "file": "features/discover/screens/home_screen.dart",
+   "line": 247,
+   "cls": "HomeScreen",
+   "on": "onFilter",
+   "label": "Search trips, places, people",
+   "kind": "control",
+   "track": "full",
+   "feature": "discover",
+   "reach": true
+  },
+  {
+   "id": "features/discover/screens/home_screen.dart:250:onSelected",
+   "file": "features/discover/screens/home_screen.dart",
+   "line": 250,
+   "cls": "HomeScreen",
+   "on": "onSelected",
+   "label": "Search trips, places, people",
+   "kind": "control",
+   "track": "full",
+   "tear": true,
+   "feature": "discover",
+   "reach": true
+  },
+  {
+   "id": "features/discover/screens/home_screen.dart:251:onShowAll",
+   "file": "features/discover/screens/home_screen.dart",
+   "line": 251,
+   "cls": "HomeScreen",
+   "on": "onShowAll",
+   "label": "Search trips, places, people",
+   "kind": "control",
+   "track": "full",
+   "feature": "discover",
+   "reach": true
+  }
+ ],
+ "gone": [
+  {
+   "id": "features/authentication/code_boxes.dart:123:onTap",
+   "file": "features/authentication/code_boxes.dart",
+   "line": 123,
+   "cls": "CodeBoxes",
+   "on": "onTap",
+   "label": "",
+   "kind": "control",
+   "track": "full",
+   "tear": true,
+   "feature": "authentication",
+   "reach": true
+  },
+  {
+   "id": "features/authentication/screens/otp_verification_screen.dart:336:onChanged",
+   "file": "features/authentication/screens/otp_verification_screen.dart",
+   "line": 336,
+   "cls": "OtpVerificationScreen",
+   "on": "onChanged",
+   "label": "Please enter the complete 6-digit code.",
+   "kind": "control",
+   "track": "full",
+   "feature": "authentication",
+   "reach": true
+  },
+  {
+   "id": "features/discover/screens/home_screen.dart:246:onTap",
+   "file": "features/discover/screens/home_screen.dart",
+   "line": 246,
+   "cls": "HomeScreen",
+   "on": "onTap",
+   "label": "Search places",
+   "kind": "control",
+   "track": "full",
+   "feature": "discover",
+   "reach": true
+  },
+  {
+   "id": "features/discover/screens/home_screen.dart:247:onFilter",
+   "file": "features/discover/screens/home_screen.dart",
+   "line": 247,
+   "cls": "HomeScreen",
+   "on": "onFilter",
+   "label": "Search places",
+   "kind": "control",
+   "track": "full",
+   "feature": "discover",
+   "reach": true
+  },
+  {
+   "id": "features/discover/screens/home_screen.dart:250:onSelected",
+   "file": "features/discover/screens/home_screen.dart",
+   "line": 250,
+   "cls": "HomeScreen",
+   "on": "onSelected",
+   "label": "Search places",
+   "kind": "control",
+   "track": "full",
+   "tear": true,
+   "feature": "discover",
+   "reach": true
+  },
+  {
+   "id": "features/discover/screens/home_screen.dart:251:onShowAll",
+   "file": "features/discover/screens/home_screen.dart",
+   "line": 251,
+   "cls": "HomeScreen",
+   "on": "onShowAll",
+   "label": "Search places",
+   "kind": "control",
+   "track": "full",
+   "feature": "discover",
+   "reach": true
+  }
+ ]
+}

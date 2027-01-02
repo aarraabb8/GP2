@@ -1,0 +1,4 @@
+// Puts several pictures side by side in one file, to look at many screens at once. usage: node sheet.js <out.jpg> <height> <pictures...>
+const D = require('./driver'), fs = require('fs'), { chromium } = require(D.LAB + '/node_modules/playwright-core');
+(async () => { const [out, h, ...f] = process.argv.slice(2); const b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' }); const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
+  await p.setContent('<body style="margin:4px;background:#777;font:12px sans-serif;color:#fff">' + f.map(z => `<span style="display:inline-block;margin:2px"><div>${z.split('/').pop()}</div><img height=${h} src="data:image/jpeg;base64,${fs.readFileSync(z).toString('base64')}"></span>`).join('')); await p.screenshot({ path: out, type: 'jpeg', quality: 72, fullPage: true }); await b.close(); })();

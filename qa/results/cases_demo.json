@@ -1,0 +1,219 @@
+{
+ "DM-01": {
+  "id": "DM-01",
+  "feature": "demo build",
+  "screen": "Reserve seats, Test payment",
+  "role": "demo tourist",
+  "pre": "Demo build, nothing stored.",
+  "severityIfFail": "high",
+  "title": "A tourist books a sample trip: a declined test card books nothing, the working one confirms it",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "the payment page says it is a test",
+    "pass": true,
+    "actual": "Back ¶ Payment ¶ Test mode, no real money | Do not type a real card. Only the test cards work here. ¶ Downtown Amman on foot ¶ Card number ¶ Expiry ¶ Security code ¶ Fill in the test card ¶ Seats · 1 × JOD 20 | JOD 20 | Total | JOD 20 ¶ Cancel 48 hours or more before and you get all of it back. Betw"
+   },
+   {
+    "expected": "a declined card is told and nothing is booked",
+    "pass": true,
+    "actual": "Back ¶ Payment ¶ The card was declined ¶ Nothing was charged and nothing was booked. ¶ Try another card ¶ Go back ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   },
+   {
+    "expected": "the working card confirms it",
+    "pass": true,
+    "actual": "Back ¶ Booking ¶ Your seats are booked ¶ Your guide has your booking. ¶ Confirmed ¶ Trip | Downtown Amman on foot | When | Tue 5 Jan · 16:00 | Guide | Salma Odeh | Seats | 1 | Amount | JOD 20 | Payment | Paid, test · Card •••• 4242 ¶ View my bookings ¶ Done ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   },
+   {
+    "expected": "only the last four digits show",
+    "pass": true,
+    "actual": ""
+   },
+   {
+    "expected": "nothing was sent to a server",
+    "pass": true,
+    "actual": "[]"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/demo/DM-01_trip.jpg",
+   "qa/evidence/demo/DM-01_pay.jpg",
+   "qa/evidence/demo/DM-01_declined.jpg",
+   "qa/evidence/demo/DM-01_paid.jpg"
+  ],
+  "when": "2027-01-02T05:37:19.211Z",
+  "status": "PASS",
+  "seconds": 14
+ },
+ "DM-02": {
+  "id": "DM-02",
+  "feature": "demo build",
+  "screen": "Guide workspace",
+  "role": "demo guide",
+  "pre": "Demo build, nothing stored.",
+  "severityIfFail": "medium",
+  "title": "Guide: every tab opens with content and no error",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "the bottom bar shows",
+    "pass": true,
+    "actual": "[\"Today\",\"Requests\",\"Listings\",\"Calendar\",\"Earnings\"]"
+   },
+   {
+    "expected": "Today has content",
+    "pass": true,
+    "actual": "Today ¶ Sat 2 Jan ¶ Provider mode ¶ Next session ¶ Downtown Amman on foot | Tue 5 Jan · Roman Theatre | 6 of 15 seats bo"
+   },
+   {
+    "expected": "Requests has content",
+    "pass": true,
+    "actual": "Requests ¶ Travellers looking for an experience | Not active yet ¶ No requests yet | Private guide requests sent to you "
+   },
+   {
+    "expected": "Listings has content",
+    "pass": true,
+    "actual": "Listings ¶ New listing ¶ Dana to Feynan | Thu 14 Jan · Dana Guest House | 15 of 15 seats booked | Full 100 ¶ Open partic"
+   },
+   {
+    "expected": "Calendar has content",
+    "pass": true,
+    "actual": "Calendar ¶ Tue 5 Jan ¶ Downtown Amman on foot | 4:00 PM · 6/15 ¶ Thu 7 Jan ¶ Sunrise walk: the Siq & Little Petra | 6:00"
+   },
+   {
+    "expected": "Earnings has content",
+    "pass": true,
+    "actual": "Earnings ¶ PILOT · explorers pay you directly. In-app payments and payouts are Phase 2. ¶ Expected from booked seats | J"
+   },
+   {
+    "expected": "no error in the console",
+    "pass": true,
+    "actual": "[]"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/demo/DM-02_Today.jpg",
+   "qa/evidence/demo/DM-02_Requests.jpg",
+   "qa/evidence/demo/DM-02_Listings.jpg",
+   "qa/evidence/demo/DM-02_Calendar.jpg",
+   "qa/evidence/demo/DM-02_Earnings.jpg"
+  ],
+  "when": "2027-01-02T05:37:33.456Z",
+  "status": "PASS",
+  "seconds": 9
+ },
+ "DM-03": {
+  "id": "DM-03",
+  "feature": "demo build",
+  "screen": "Home cook workspace",
+  "role": "demo home cook",
+  "pre": "Demo build, nothing stored.",
+  "severityIfFail": "medium",
+  "title": "Home cook: every tab opens with content and no error",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "the bottom bar shows",
+    "pass": true,
+    "actual": "[\"Today\",\"Requests\",\"Dishes\",\"Calendar\",\"Earnings\"]"
+   },
+   {
+    "expected": "Today has content",
+    "pass": true,
+    "actual": "Today ¶ Sat 2 Jan ¶ Home cook · Umm Saeed, sample ¶ 2 orders waiting | Answer the first within 6 hours | Open requests ¶"
+   },
+   {
+    "expected": "Requests has content",
+    "pass": true,
+    "actual": "Requests ¶ Refresh ¶ Travellers looking for an experience | Not active yet ¶ All ¶ From guides ¶ From people ¶ 10 × Msak"
+   },
+   {
+    "expected": "Dishes has content",
+    "pass": true,
+    "actual": "My dishes ¶ Dawali | JOD 5 · Available ¶ Dawali available ¶ Maqluba | JOD 6 · Available ¶ Maqluba available ¶ Msakhan | "
+   },
+   {
+    "expected": "Calendar has content",
+    "pass": true,
+    "actual": "Calendar ¶ Sat | Sun | Mon | Tue | Wed | Thu | Fri ¶ Sat 2 Jan | Sun 3 Jan | Mon 4 Jan | Tue 5 Jan, Waiting | Wed 6 Jan "
+   },
+   {
+    "expected": "Earnings has content",
+    "pass": true,
+    "actual": "Earnings ¶ Test mode, no real money | These amounts are samples. ¶ This month ¶ JOD 0 ¶ Finished orders ¶ 12 × Dawali | "
+   },
+   {
+    "expected": "no error in the console",
+    "pass": true,
+    "actual": "[]"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/demo/DM-03_Today.jpg",
+   "qa/evidence/demo/DM-03_Requests.jpg",
+   "qa/evidence/demo/DM-03_Dishes.jpg",
+   "qa/evidence/demo/DM-03_Calendar.jpg",
+   "qa/evidence/demo/DM-03_Earnings.jpg"
+  ],
+  "when": "2027-01-02T05:37:42.709Z",
+  "status": "PASS",
+  "seconds": 10
+ },
+ "DM-04": {
+  "id": "DM-04",
+  "feature": "demo build",
+  "screen": "Transport provider workspace",
+  "role": "demo transport provider",
+  "pre": "Demo build, nothing stored.",
+  "severityIfFail": "medium",
+  "title": "Transport provider: every tab opens with content and no error",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "the bottom bar shows",
+    "pass": true,
+    "actual": "[\"Today\",\"Requests\",\"Offers\",\"Calendar\",\"Earnings\"]"
+   },
+   {
+    "expected": "Today has content",
+    "pass": true,
+    "actual": "Today ¶ Sat 2 Jan ¶ Provider mode · Rose Road Rides, sample ¶ 2 requests waiting | The oldest ends in 5 hours | Open req"
+   },
+   {
+    "expected": "Requests has content",
+    "pass": true,
+    "actual": "Requests ¶ Refresh ¶ Waiting · 2 ¶ Upcoming · 1 ¶ Done · 3 ¶ Amman to Petra (Wadi Musa) | JOD 60 | Sun 10 Jan · 07:00 · "
+   },
+   {
+    "expected": "Offers has content",
+    "pass": true,
+    "actual": "Offers ¶ 3 on, 1 paused ¶ Add an offer ¶ Amman to Petra (Wadi Musa) | Saloon, 4 seats · JOD 60 | On | Offer on ¶ Amman t"
+   },
+   {
+    "expected": "Calendar has content",
+    "pass": true,
+    "actual": "Calendar ¶ Sat | Sun | Mon | Tue | Wed | Thu | Fri ¶ Sat 2 Jan | Sun 3 Jan | Mon 4 Jan, Ride | Tue 5 Jan | Wed 6 Jan | T"
+   },
+   {
+    "expected": "Earnings has content",
+    "pass": true,
+    "actual": "Earnings ¶ Paid to you directly in the last 30 days · sample | JOD 165 ¶ Completed rides ¶ Amman to Petra (Wadi Musa) | "
+   },
+   {
+    "expected": "no error in the console",
+    "pass": true,
+    "actual": "[]"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/demo/DM-04_Today.jpg",
+   "qa/evidence/demo/DM-04_Requests.jpg",
+   "qa/evidence/demo/DM-04_Offers.jpg",
+   "qa/evidence/demo/DM-04_Calendar.jpg",
+   "qa/evidence/demo/DM-04_Earnings.jpg"
+  ],
+  "when": "2027-01-02T05:37:52.637Z",
+  "status": "PASS",
+  "seconds": 9
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "url": "http://127.0.0.1:8837/",
+ "when": "2027-01-02T05:10:46.301Z",
+ "freeMemGB": 2,
+ "firstLoadMs": 1632,
+ "firstLoadKB": 14884,
+ "biggest": [
+  [
+   6780,
+   "127.0.0.1:8837/main.dart.js"
+  ],
+  [
+   5336,
+   "chromium/canvaskit.wasm"
+  ],
+  [
+   756,
+   "fonts/CormorantGaramond-Medium.ttf"
+  ],
+  [
+   756,
+   "fonts/CormorantGaramond-SemiBold.ttf"
+  ],
+  [
+   325,
+   "redesign/amman_limestone.jpg"
+  ],
+  [
+   168,
+   "fallback/Roboto-Regular.ttf"
+  ],
+  [
+   99,
+   "fonts/ReadexPro-Medium.ttf"
+  ],
+  [
+   99,
+   "fonts/ReadexPro-SemiBold.ttf"
+  ]
+ ],
+ "laterLoadMs": [
+  932,
+  505,
+  486
+ ],
+ "tabSwitchMs": {
+  "Places": 143,
+  "Planner": 168,
+  "Bookings": 70,
+  "Stamps": 171,
+  "Home": 56
+ },
+ "scrollHome": {
+  "frames": 393,
+  "medianMs": 6.1,
+  "p95Ms": 6.2,
+  "worstMs": 36.3,
+  "over50ms": 0
+ },
+ "scrollPlaces": {
+  "frames": 372,
+  "medianMs": 6.1,
+  "p95Ms": 12.1,
+  "worstMs": 30.3,
+  "over50ms": 0
+ },
+ "jsHeapMB": 88
+}

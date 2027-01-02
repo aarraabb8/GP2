@@ -1,0 +1,317 @@
+{
+ "ACC-01": {
+  "id": "ACC-01",
+  "feature": "accounts",
+  "screen": "Sign up, log in, profile",
+  "role": "guest",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "Sign-up: empty form, bad email, weak password, two different passwords are refused with a reason",
+  "steps": [
+   "Continue with an empty form",
+   "Bad email, weak password"
+  ],
+  "checks": [
+   {
+    "expected": "reasons for email and phone",
+    "pass": true,
+    "actual": "Back ¶ Sign up ¶ 1 of 3 ¶ Create account ¶ Start your journey through Jordan. ¶ First name ¶ Last name ¶ First name ¶ Last name ¶ Email address ¶ name@example.com ¶ Enter a valid email address ¶ Phone number ¶ +962 ¶ Phone number ¶ Enter a valid phone number ¶ Password ¶ Enter password ¶ Show password ¶ Confirm password ¶ Confirm password ¶ Show password ¶ Confirm your password ¶ 8–16 characters ¶"
+   },
+   {
+    "expected": "reasons for the names",
+    "pass": false,
+    "actual": "Back ¶ Sign up ¶ 1 of 3 ¶ Create account ¶ Start your journey through Jordan. ¶ First name ¶ Last name ¶ First name ¶ Last name ¶ Email address ¶ name@example.com ¶ Enter a valid email address ¶ Phone number ¶ +962 ¶ Phone number ¶ Enter a valid phon"
+   },
+   {
+    "expected": "nothing was sent",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "still nothing was sent",
+    "pass": true,
+    "actual": "as expected"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/accounts/ACC-01_empty.jpg",
+   "qa/evidence/accounts/ACC-01_empty_top.jpg",
+   "qa/evidence/accounts/ACC-01_bad.jpg",
+   "qa/evidence/accounts/ACC-01_end0.jpg"
+  ],
+  "when": "2027-01-02T04:25:24.253Z",
+  "status": "FAIL",
+  "seconds": 8
+ },
+ "ACC-02": {
+  "id": "ACC-02",
+  "feature": "accounts",
+  "screen": "Sign up, log in, profile",
+  "role": "guest",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "Sign-up: wrong code refused, right code accepted, three welcome steps, Home with the name",
+  "steps": [
+   "Sign up, all fields, Continue",
+   "Reload"
+  ],
+  "checks": [
+   {
+    "expected": "asks for the code",
+    "pass": true,
+    "actual": "Back ¶ Verification ¶ 2 of 3 ¶ Check your email ¶ We sent a 6-digit verification code to ¶ qa.new3751554@jordanside.test ¶ Verification code ¶ Didn't receive the code? ¶ Resend code in 00:60 ¶ Verify & Continue ¶ Change email address"
+   },
+   {
+    "expected": "a wrong code is refused",
+    "pass": true,
+    "actual": "Back ¶ Verification ¶ 2 of 3 ¶ Check your email ¶ We sent a 6-digit verification code to ¶ qa.new3751554@jordanside.test ¶ Verification code ¶ =0 ¶ =0 ¶ =0 ¶ =0 ¶ =0 ¶ =0 ¶ This code or link is invalid or has expired. Request a new one. ¶ Didn't receive the code? ¶ Resend code in 00:58 ¶ Verify & Continue ¶ Change email address"
+   },
+   {
+    "expected": "the right code opens the welcome steps",
+    "pass": true,
+    "actual": "What do you love? ¶ Choose the experiences you love in Jordan. ¶ Hidden Gems ¶ Hiking & Nature ¶ Camping & Stargazing ¶ History & Heritage ¶ Local Food ¶ Adventure ¶ Culture & Traditions ¶ Desert Experiences ¶ Next ¶ Skip"
+   },
+   {
+    "expected": "Home with the name",
+    "pass": true,
+    "actual": "Marhaba, Lina | Where to today? ¶ Account | L ¶ Notifications ¶ Search trips, places, people ¶ Filters ¶ All ¶ Hiking ¶ Historical Sites ¶ Adventure ¶ Camping ¶ Nature ¶ Cultural Experiences ¶ Local Experiences ¶ Religious & Heritage Sites ¶ Request an experience | Say what you want and your budget. Locals send you offers. ¶ Trips with locals ¶ See all ¶ Group trip | A night in Wadi Rum | Fri 8 Ja"
+   },
+   {
+    "expected": "a tourist account in the database",
+    "pass": true,
+    "actual": "{\"id\":\"23906c5b-3d8d-461c-a24c-684e8e2c7274\",\"role\":\"tourist\",\"first_name\":\"Lina\"}"
+   },
+   {
+    "expected": "still signed in after a restart, and the welcome steps do not come back",
+    "pass": true,
+    "actual": "Marhaba, Lina | Where to today? ¶ Account | L ¶ Notifications ¶ Search trips, places, people ¶ Filters ¶ All ¶ Hiking ¶ Historical Sites ¶ Adventure ¶ Camping ¶ Nature ¶ Cultural Experiences ¶ Local Experiences ¶ Religious & Heritage Sites ¶ Request an experience | Say what you want and your budget. Locals send you offers. ¶ Trips with locals ¶ See all ¶ Group trip | A night in Wadi Rum | Fri 8 Ja"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/accounts/ACC-02_code.jpg",
+   "qa/evidence/accounts/ACC-02_love.jpg",
+   "qa/evidence/accounts/ACC-02_where.jpg",
+   "qa/evidence/accounts/ACC-02_set.jpg",
+   "qa/evidence/accounts/ACC-02_home.jpg"
+  ],
+  "when": "2027-01-02T04:22:31.554Z",
+  "status": "PASS",
+  "seconds": 20
+ },
+ "ACC-03": {
+  "id": "ACC-03",
+  "feature": "accounts",
+  "screen": "Sign up, log in, profile",
+  "role": "guest",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "Log in: wrong password, unknown email, then the right one",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "wrong password: refused in words",
+    "pass": true,
+    "actual": "Back ¶ Log in ¶ Welcome back ¶ Email ¶ =qa.new3751554@jordanside.test ¶ Password ¶ =Wrong!Pass77 ¶ Show password ¶ Forgot password? ¶ Log in ¶ or ¶ G | Continue with Google ¶ New here? ¶ Sign up ¶ Incorrect email or password."
+   },
+   {
+    "expected": "unknown email gives the same answer, so nobody can find out who has an account",
+    "pass": true,
+    "actual": "Back ¶ Log in ¶ Welcome back ¶ Email ¶ =nobody.qa@jordanside.test ¶ Password ¶ =Wrong!Pass77 ¶ Show password ¶ Forgot password? ¶ Log in ¶ or ¶ G | Continue with Google ¶ New here? ¶ Sign up ¶ Incorrect email or password."
+   },
+   {
+    "expected": "the right one opens Home",
+    "pass": true,
+    "actual": "Marhaba, Lina | Where to today? ¶ Account | L ¶ Notifications ¶ Search trips, places, people ¶ Filters ¶ All ¶ Hiking ¶ Historical Sites ¶ Adventure ¶ Camping ¶ Nature ¶ Cultural Experiences ¶ Local Experiences ¶ Religious & Heritage Sites ¶ Request an experience | Say what you want and your budget. Locals send you offers. ¶ Trips with locals ¶ See all ¶ Group trip | A night in Wadi Rum | Fri 8 Ja"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/accounts/ACC-03_wrong.jpg",
+   "qa/evidence/accounts/ACC-03_ok.jpg"
+  ],
+  "when": "2027-01-02T04:22:51.745Z",
+  "status": "PASS",
+  "seconds": 10
+ },
+ "ACC-04": {
+  "id": "ACC-04",
+  "feature": "accounts",
+  "screen": "Sign up, log in, profile",
+  "role": "guest",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "Change password, old one stops working, log out",
+  "steps": [
+   "Log out"
+  ],
+  "checks": [
+   {
+    "expected": "the welcome page shows after logging out",
+    "pass": true,
+    "actual": "JordanSide ¶ Experience Jordan with the people who live here ¶ Local guides and hosts, places worth the trip, and a passport of everywhere you’ve been — for visitors and for Jordanians. ¶ English ¶ العربية ¶ Start exploring ¶ Sign in or create account ¶ Guide, host or operator? ¶ Join as a provider"
+   },
+   {
+    "expected": "the old password is refused",
+    "pass": true,
+    "actual": "Back ¶ Log in ¶ Welcome back ¶ Email ¶ =qa.new3751554@jordanside.test ¶ Password ¶ =(password) ¶ Show password ¶ Forgot password? ¶ Log in ¶ or ¶ G | Continue with Google ¶ New here? ¶ Sign up ¶ Incorrect email or password."
+   },
+   {
+    "expected": "the new password works",
+    "pass": true,
+    "actual": "Marhaba, Lina | Where to today? ¶ Account | L ¶ Notifications ¶ Search trips, places, people ¶ Filters ¶ All ¶ Hiking ¶ Historical Sites ¶ Adventure ¶ Camping ¶ Nature ¶ Cultural Experiences ¶ Local Experiences ¶ Religious & Heritage Sites ¶ Request an experience | Say what you want and your budget. Locals send you offers. ¶ Trips with locals ¶ See all ¶ Group trip | A night in Wadi Rum | Fri 8 Ja"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/accounts/ACC-04_form.jpg",
+   "fields: Current password, New password, Confirm new password",
+   "qa/evidence/accounts/ACC-04_saved.jpg",
+   "after: Offline maps | Use them with no signal ¶ Trip history and private photos ¶ Join as a guide, cook or driver ¶ My group and its activities | For hiking, cycling and camping groups ¶ Offline & sync | 0 m",
+   "qa/evidence/accounts/ACC-04_ask.jpg"
+  ],
+  "when": "2027-01-02T04:23:01.438Z",
+  "status": "PASS",
+  "seconds": 19
+ },
+ "ACC-05": {
+  "id": "ACC-05",
+  "feature": "accounts",
+  "screen": "Sign up, log in, profile",
+  "role": "guest",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "Forgot password: code by email, new password",
+  "steps": [
+   "Forgot password, email, Send code, code, new password"
+  ],
+  "checks": [
+   {
+    "expected": "the Verify button can be reached at once (no message on top of it)",
+    "pass": false,
+    "actual": "the message covers the button for some seconds"
+   },
+   {
+    "expected": "the new password works",
+    "pass": true,
+    "actual": "Marhaba, Lina | Where to today? ¶ Account | L ¶ Notifications ¶ Search trips, places, people ¶ Filters ¶ All ¶ Hiking ¶ Historical Sites ¶ Adventure ¶ Camping ¶ Nature ¶ Cultural Experiences ¶ Local Experiences ¶ Religious & Heritage Sites ¶ Request an experience | Say what you want and your budget. Locals send you offers. ¶ Trips with locals ¶ See all ¶ Group trip | A night in Wadi Rum | Fri 8 Ja"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/accounts/ACC-05_code.jpg",
+   "after Send code: Check your email ¶ Enter the code ¶ Sent to qa.new3751554@jordanside.test ¶ Resend code ¶ If the address is registered, check your email for the code. ¶ Verify",
+   "qa/evidence/accounts/ACC-05_new.jpg",
+   "qa/evidence/accounts/ACC-05_end.jpg",
+   "end: Password updated ¶ Log in with your new password ¶ Log in",
+   "qa/evidence/accounts/ACC-05_end0.jpg"
+  ],
+  "when": "2027-01-02T04:25:32.208Z",
+  "status": "FAIL",
+  "seconds": 22
+ },
+ "ACC-06": {
+  "id": "ACC-06",
+  "feature": "accounts",
+  "screen": "Sign up, log in, profile",
+  "role": "guest",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "Edit profile: name and phone are saved on the server",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "saved in the database",
+    "pass": true,
+    "actual": "{\"first_name\":\"Salma\",\"last_name\":\"Haddad\"}"
+   },
+   {
+    "expected": "Home greets with the new name",
+    "pass": true,
+    "actual": "Marhaba, Salma | Where to today? ¶ Account | S ¶ Notifications ¶ Search trips, places, people ¶ Filters ¶ All ¶ Hiking ¶ Historical Sites ¶ Adventure ¶ Camping ¶ Nature ¶ Cultural Experiences ¶ Local "
+   }
+  ],
+  "evidence": [
+   "qa/evidence/accounts/ACC-06_form.jpg",
+   "fields: First name=, Last name=, Phone=, Email="
+  ],
+  "when": "2027-01-02T04:25:53.933Z",
+  "status": "PASS",
+  "seconds": 12
+ },
+ "ACC-07": {
+  "id": "ACC-07",
+  "feature": "accounts",
+  "screen": "Sign up, log in, profile",
+  "role": "tourist",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "A traveller applies as a guide: three steps, documents, request in the database",
+  "steps": [
+   "Submit without documents"
+  ],
+  "checks": [
+   {
+    "expected": "refused without documents",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "Application sent",
+    "pass": true,
+    "actual": "Back ¶ Under review ¶ APPLICATION SENT ¶ Sent to JordanSide ¶ Application sent | An admin at JordanSide reviews your profile and documents. You get a notification with the decision. ¶ Done ¶ Home ¶ Places ¶ Planner ¶ Bookings ¶ Stamps"
+   },
+   {
+    "expected": "pending with 3 documents",
+    "pass": true,
+    "actual": "{\"id\":\"a8351749-23ab-45f9-b736-4f5296ecc87d\",\"applicant_id\":\"23906c5b-3d8d-461c-a24c-684e8e2c7274\",\"applicant_type\":\"guide\",\"submitted_documents\":[\"23906c5b-3d8d-461c-a24c-684e8e2c7274/1798864011955-0-national-id.pdf\",\"23906c5b-3d8d-461c-a24c-684e8e2c7274/1798864011955-1-tourist-guide-licence.pdf\",\"23906c5b-3d8d-461c-a24c-684e8e2c7274/1798864011955-2-portfolio-photos-or-videos.pdf\"],\"submission_da"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/accounts/ACC-07_nodocs.jpg",
+   "qa/evidence/accounts/ACC-07_docs.jpg",
+   "qa/evidence/accounts/ACC-07_sent.jpg"
+  ],
+  "when": "2027-01-02T04:26:30.947Z",
+  "status": "PASS",
+  "seconds": 22
+ },
+ "ACC-08": {
+  "id": "ACC-08",
+  "feature": "accounts",
+  "screen": "Sign up, log in, profile",
+  "role": "admin, guide",
+  "pre": "Local copy of the server.",
+  "severityIfFail": "critical",
+  "title": "The admin reads the documents and approves; the traveller becomes a guide and can publish",
+  "steps": [],
+  "checks": [
+   {
+    "expected": "the request is in the queue",
+    "pass": true,
+    "actual": "Admin\nVerification queue\nالعربية\nRefresh\nVerification queue\n\nOldest first. A provider is visible to tourists only after approval here.\n\nWaiting (1)\nDecided\nAPPLICANT\tCATEGORY\tREGION\tSUBMITTED\tDOCUMENTS\tSTATUS\t\nSalma Haddad\tLicensed guide\tAjloun, Jerash\t02 Jan 2027\t3\tPending\tReview"
+   },
+   {
+    "expected": "role guide, approved",
+    "pass": true,
+    "actual": "{\"role\":\"guide\",\"s\":\"approved\"}"
+   },
+   {
+    "expected": "the applicant was told",
+    "pass": true,
+    "actual": "as expected"
+   },
+   {
+    "expected": "the new guide has provider mode",
+    "pass": true,
+    "actual": "Back ¶ Today ¶ Sat 2 Jan ¶ Provider mode ¶ Next session ¶ No upcoming sessions | Create a listing to start receiving bookings. | New listing ¶ This week ¶ Nothing else scheduled in the next 7 days. ¶ Today ¶ Requests ¶ Listings ¶ Calendar ¶ Earnings"
+   }
+  ],
+  "evidence": [
+   "qa/evidence/accounts/ACC-08_queue.jpg",
+   "qa/evidence/accounts/ACC-08_review.jpg",
+   "buttons: العربية ; Refresh ; View document ; View document ; View document ; Approve(off) ; Reject(off)",
+   "qa/evidence/accounts/ACC-08_after.jpg",
+   "qa/evidence/accounts/ACC-08_guide.jpg"
+  ],
+  "when": "2027-01-02T04:26:52.800Z",
+  "status": "PASS",
+  "seconds": 16
+ }
+}
