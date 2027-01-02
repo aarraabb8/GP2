@@ -1,6 +1,8 @@
 import '../../discover/models/discover_item.dart';
 import '../../discover/models/live_destination.dart';
 import '../../discover/models/place_data.dart';
+import '../../planner/engine/planner_catalog.dart';
+import '../../planner/engine/planner_models.dart';
 import '../models/group_trip.dart';
 
 // The server stores where a trip goes as text, not as a link to a place, so
@@ -49,6 +51,28 @@ Set<String> _namesOf(PlaceData place) {
 bool namesPlace(String text, PlaceData place) {
   final t = _plain(text);
   return t.length >= 4 && _namesOf(place).any((n) => _has(t, n) || _has(n, t));
+}
+
+/// The youngest age that suits the places named in [texts] (what a guide typed
+/// as title and destination, in English or Arabic), and the place behind it.
+/// 0 when our list of places knows no limit.
+(int, PlannerPlace?) placeAge(Iterable<String> texts) {
+  (int, PlannerPlace?) best = (0, null);
+  for (final p in PlannerCatalog.places) {
+    final age = p.minAge > 0 ? p.minAge : (p.walk == Walk.hard ? PlannerPlace.hardWalkAge : 0);
+    if (age <= best.$1) continue;
+    final en = _plain(p.nameEn);
+    final named = texts.any((text) {
+      final t = _plain(text), raw = text.trim();
+      // Part of the name is enough only for a place with a real age limit:
+      // "Petra" alone does not mean the climb to the High Place.
+      return (en.isNotEmpty && _has(t, en)) ||
+          raw.contains(p.nameAr) ||
+          (p.minAge > 0 && (t.length >= 8 && _has(en, t) || raw.length >= 8 && p.nameAr.contains(raw)));
+    });
+    if (named) best = (age, p);
+  }
+  return best;
 }
 
 /// Whether [trip] goes to [place].

@@ -17,13 +17,17 @@ class TripPlanStore extends ChangeNotifier {
   /// The app-wide store.
   static final TripPlanStore instance = TripPlanStore._();
 
-  List<TripPlan> _plans = const [];
+  List<TripPlan> _plans = const [], _deleted = const [];
   String? _loadedFor;
   String? _activePlanId;
   int _idCounter = 0;
 
   /// Plans for the current account, newest first.
   List<TripPlan> get plans => _plans;
+
+  /// Plans the user deleted, newest first. They stay on this device, so they
+  /// show with the cancelled bookings and can come back.
+  List<TripPlan> get deletedPlans => _deleted;
 
   /// The plan that "Add to trip" adds to: the one last opened, else newest.
   TripPlan? get activePlan {
@@ -43,28 +47,48 @@ class TripPlanStore extends ChangeNotifier {
 
   static String get _owner => DemoMode.onboardingUserId() ?? 'guest';
   static String _key(String owner) => 'trip_plans_$owner';
+  static String _deletedKey(String owner) => 'trip_plans_deleted_$owner';
+  static const _keepDeleted = 30;
+
+  static List<TripPlan> _read(String? raw) {
+    if (raw == null) return [];
+    try {
+      return [for (final e in jsonDecode(raw) as List) TripPlan.fromJson(Map<String, Object?>.from(e as Map))];
+    } on Object {
+      // Corrupt local data: start with an empty list rather than crash.
+      return [];
+    }
+  }
 
   /// Loads the current account's plans if not already loaded.
   Future<void> ensureLoaded() async {
     final owner = _owner;
     if (_loadedFor == owner) return;
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_key(owner));
-    var loaded = <TripPlan>[];
-    if (raw != null) {
-      try {
-        loaded = (jsonDecode(raw) as List)
-            .map((e) => TripPlan.fromJson(Map<String, Object?>.from(e as Map)))
-            .toList();
-      } on FormatException {
-        // Corrupt local data: start with an empty list rather than crash.
-        loaded = [];
-      }
+    var loaded = _read(prefs.getString(_key(owner)));
+    var deleted = _read(prefs.getString(_deletedKey(owner)));
+    // Plans made before signing in go with the person into the account, like
+    // the saved places. Without this they were left behind and looked lost.
+    final moved = owner != 'guest' && !DemoMode.isActive && prefs.containsKey(_key('guest'));
+    if (moved) {
+      final known = {for (final p in [...loaded, ...deleted]) p.id};
+      loaded = [
+        for (final p in _read(prefs.getString(_key('guest')))) if (!known.contains(p.id)) p,
+        ...loaded,
+      ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      deleted = [
+        for (final p in _read(prefs.getString(_deletedKey('guest')))) if (!known.contains(p.id)) p,
+        ...deleted,
+      ];
     }
     _plans = loaded;
+    _deleted = deleted;
     _loadedFor = owner;
     _activePlanId = null;
-    notifyListeners();
+    if (!moved) return notifyListeners();
+    await _persist();
+    await prefs.remove(_key('guest'));
+    await prefs.remove(_deletedKey('guest'));
   }
 
   /// Marks [planId] as the plan "Add to trip" should use.
@@ -134,10 +158,27 @@ class TripPlanStore extends ChangeNotifier {
     );
   }
 
-  /// Deletes a plan.
+  /// Takes a plan out of the plans. It can come back with [restore].
   Future<void> delete(String planId) async {
+    final plan = byId(planId);
+    if (plan != null) _deleted = [plan, ..._deleted].take(_keepDeleted).toList();
     _plans = _plans.where((p) => p.id != planId).toList();
     if (_activePlanId == planId) _activePlanId = null;
+    await _persist();
+  }
+
+  /// Brings a deleted plan back.
+  Future<void> restore(String planId) async {
+    final plan = _deleted.where((p) => p.id == planId).firstOrNull;
+    if (plan == null) return;
+    _deleted = [for (final p in _deleted) if (p.id != planId) p];
+    _plans = [plan, ..._plans];
+    await _persist();
+  }
+
+  /// Removes a deleted plan from this device for good.
+  Future<void> forget(String planId) async {
+    _deleted = [for (final p in _deleted) if (p.id != planId) p];
     await _persist();
   }
 
@@ -153,6 +194,11 @@ class TripPlanStore extends ChangeNotifier {
       _key(owner),
       jsonEncode(_plans.map((p) => p.toJson()).toList()),
     );
+    if (_deleted.isEmpty) {
+      await prefs.remove(_deletedKey(owner));
+    } else {
+      await prefs.setString(_deletedKey(owner), jsonEncode([for (final p in _deleted) p.toJson()]));
+    }
     notifyListeners();
   }
 
@@ -163,6 +209,7 @@ class TripPlanStore extends ChangeNotifier {
   Future<void> resetDemo() async {
     if (!DemoMode.isActive) return;
     _plans = const [];
+    _deleted = const [];
     _activePlanId = null;
     _loadedFor = _owner;
     await _persist();
@@ -172,6 +219,7 @@ class TripPlanStore extends ChangeNotifier {
   @visibleForTesting
   void debugReset() {
     _plans = const [];
+    _deleted = const [];
     _loadedFor = null;
     _activePlanId = null;
   }

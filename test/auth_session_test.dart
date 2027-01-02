@@ -183,7 +183,7 @@ void main() {
     await _logIn(tester);
     expect(find.byType(LoginScreen), findsNothing);
     expect(find.byType(RootShell, skipOffstage: false), findsOneWidget);
-    for (final tab in ['Explore', 'Plan', 'Trips', 'Passport', 'Home']) {
+    for (final tab in ['Places', 'Planner', 'Bookings', 'Stamps', 'Home']) {
       await tester.tap(find.descendant(of: find.byType(JsTabBar), matching: find.text(tab)));
       await _settle(tester);
       expect(find.byType(JsTabBar), findsOneWidget, reason: tab);

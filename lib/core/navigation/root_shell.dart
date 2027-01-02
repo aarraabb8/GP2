@@ -18,9 +18,9 @@ import '../theme/js_colors.dart';
 import '../theme/js_typography.dart';
 import '../widgets/js_components.dart';
 
-/// The five root destinations (Figma "Nav/Tab Bar V4", local-first):
-/// Home (local trips & people) · Explore (places) · Plan (trip planner) ·
-/// Trips · Passport. Profile opens from the Home header avatar.
+/// The five root destinations. On screen they are called (Figma V5, page 56):
+/// Home · Places (explore) · Planner (plan) · Bookings (trips) · Stamps
+/// (passport). Profile opens from the Home header avatar.
 enum RootTab { home, explore, plan, trips, passport }
 
 /// Lets screens inside the shell switch tabs without knowing about it.
@@ -181,8 +181,8 @@ class _RootShellState extends State<RootShell> {
   }
 }
 
-/// Bottom tab bar (Figma "Nav/Tab Bar V4"): Home · Explore · Plan ·
-/// Trips · Passport, always labelled. Row order follows the reading
+/// Bottom tab bar (Figma V5, page 56): Home · Places · Planner · Bookings ·
+/// Stamps, always labelled. The names are in [labelsOf] and nowhere else. Row order follows the reading
 /// direction, so Home sits on the right in Arabic.
 class JsTabBar extends StatelessWidget {
   const JsTabBar({super.key, required this.selected, required this.onTap});
@@ -196,12 +196,15 @@ class JsTabBar extends StatelessWidget {
   /// Width of the centred content column on wide screens.
   static const double wideContentWidth = 720;
 
+  /// "Explore", "Plan" and "Trips" all sounded like the same thing. Each name
+  /// now says what is inside: where to go, a plan made for you, what you
+  /// booked, and the stamps you collected.
   static List<String> labelsOf(BuildContext context) => [
         context.tr('Home', 'الرئيسية'),
-        context.tr('Explore', 'استكشف'),
-        context.tr('Plan', 'خطّط'),
-        context.tr('Trips', 'رحلاتي'),
-        context.tr('Passport', 'الجواز'),
+        context.tr('Places', 'أماكن'),
+        context.tr('Planner', 'رتّبلي'),
+        context.tr('Bookings', 'حجوزاتي'),
+        context.tr('Stamps', 'أختامي'),
       ];
 
   static Widget iconOf(BuildContext context, int i, bool on) {
@@ -212,22 +215,16 @@ class JsTabBar extends StatelessWidget {
 
   static const _icons = [
     Icons.home_outlined,
-    Icons.explore_outlined,
-    Icons.route_outlined,
-    Icons.calendar_month_outlined,
+    Icons.place_outlined,
+    Icons.auto_awesome_outlined,
+    Icons.confirmation_number_outlined,
     Icons.badge_outlined,
   ];
 
   @override
   Widget build(BuildContext context) {
     final c = context.js;
-    final labels = [
-      context.tr('Home', 'الرئيسية'),
-      context.tr('Explore', 'استكشف'),
-      context.tr('Plan', 'خطّط'),
-      context.tr('Trips', 'رحلاتي'),
-      context.tr('Passport', 'الجواز'),
-    ];
+    final labels = labelsOf(context);
     return Material(
       color: c.navBg,
       child: SafeArea(
@@ -259,9 +256,7 @@ class JsTabBar extends StatelessWidget {
                               ),
                               // Basalt on brass = 7.1:1.
                               alignment: Alignment.center,
-                              child: i == 4
-                                  ? JsPassportIcon(size: 22, color: selected == i ? JsColors.basalt : c.navFgMuted)
-                                  : Icon(_icons[i], size: 22, color: selected == i ? JsColors.basalt : c.navFgMuted),
+                              child: iconOf(context, i, selected == i),
                             ),
                             const SizedBox(height: 3),
                             Text(

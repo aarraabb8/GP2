@@ -88,7 +88,7 @@ class _PlacesExploreScreenState extends State<PlacesExploreScreen> {
                       padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
                       child: Column(children: [
                         Row(children: [
-                          Expanded(child: JsLabel(context.tr('Explore Jordan', 'استكشف الأردن'), role: JsText.h2)),
+                          Expanded(child: JsLabel(context.tr('Places in Jordan', 'أماكن بالأردن'), role: JsText.h2)),
                           IconButton(
                             tooltip: context.tr('Map', 'الخريطة'),
                             icon: const Icon(Icons.map_outlined),

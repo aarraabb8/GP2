@@ -204,7 +204,7 @@ void main() {
         await pumpAt(tester, const PassportScreen(), size: size);
         await tester.pump();
         expect(tester.takeException(), isNull);
-        expect(find.text('My Passport'), findsOneWidget);
+        expect(find.text('My stamps'), findsOneWidget);
         expect(find.text('Your first stamp is waiting'), findsOneWidget);
       });
     }
@@ -222,7 +222,7 @@ void main() {
 
       await pumpAt(tester, const PassportScreen(), direction: TextDirection.rtl);
       expect(tester.takeException(), isNull);
-      expect(find.text('جوازي'), findsOneWidget);
+      expect(find.text('أختام جوازي'), findsOneWidget);
       expect(find.text('الخزنة'), findsWidgets);
     });
   });
@@ -255,7 +255,7 @@ void main() {
       expect(find.byType(SearchScreen), findsOneWidget);
 
       // Switch to Passport and back: search is still on top of Home.
-      await tester.tap(find.descendant(of: tabs, matching: find.text('Passport')));
+      await tester.tap(find.descendant(of: tabs, matching: find.text('Stamps')));
       await tester.pumpAndSettle();
       expect(find.byType(PassportScreen), findsOneWidget);
       await tester.tap(find.descendant(of: tabs, matching: find.text('Home')));
@@ -269,7 +269,7 @@ void main() {
       expect(find.byType(HomeScreen), findsOneWidget);
 
       // On another root tab, Back returns to Home instead of leaving.
-      await tester.tap(find.descendant(of: tabs, matching: find.text('Passport')));
+      await tester.tap(find.descendant(of: tabs, matching: find.text('Stamps')));
       await tester.pumpAndSettle();
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -280,7 +280,7 @@ void main() {
     testWidgets('Arabic tab bar puts Home on the right', (tester) async {
       await pumpAt(tester, const RootShell(), direction: TextDirection.rtl);
       final home = tester.getCenter(find.descendant(of: find.byType(JsTabBar), matching: find.text('الرئيسية')));
-      final passport = tester.getCenter(find.descendant(of: find.byType(JsTabBar), matching: find.text('الجواز')));
+      final passport = tester.getCenter(find.descendant(of: find.byType(JsTabBar), matching: find.text('أختامي')));
       expect(home.dx, greaterThan(passport.dx));
     });
 
@@ -290,7 +290,7 @@ void main() {
       expect(find.byType(JsSideRail), findsOneWidget);
       expect(find.byType(JsTabBar), findsNothing);
       expect(tester.getSize(find.byType(HomeScreen)).width, lessThanOrEqualTo(JsTabBar.wideContentWidth));
-      await tester.tap(find.descendant(of: find.byType(JsSideRail), matching: find.text('Plan')));
+      await tester.tap(find.descendant(of: find.byType(JsSideRail), matching: find.text('Planner')));
       await tester.pumpAndSettle();
       expect(find.byType(TripPlannerScreen), findsOneWidget);
     });

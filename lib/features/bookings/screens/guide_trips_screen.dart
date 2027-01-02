@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/day_picker.dart';
 import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
@@ -11,6 +12,7 @@ import '../../cooks/data/cook_store.dart';
 import '../../cooks/screens/guide_food.dart';
 import '../data/booking_remote.dart';
 import '../data/booking_store.dart';
+import '../data/place_match.dart' show placeAge;
 import '../data/booking_support.dart';
 import '../models/family_suitability.dart';
 import '../models/group_trip.dart';
@@ -266,9 +268,22 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
   TimeOfDay startTime = const TimeOfDay(hour: 8, minute: 0);
   int durationHours = 8;
   int capacity = 25;
-  bool childrenAllowed = true, familyFriendly = true;
-  int? minAge;
-  RangeValues ages = const RangeValues(8, 65);
+
+  /// What the trip is like, ticked by the guide.
+  final traits = <TripTrait>{};
+
+  /// Who can come: 0 every age, 18 adults only, otherwise children from this
+  /// age. Null until the guide decides.
+  int? fromAge;
+
+  /// Our suggestion to the guide: the highest age the ticked things or the
+  /// place itself ask for.
+  (int, String) _suggestedAge(BuildContext context) {
+    final (byTrait, trait) = TripTrait.suggest(traits);
+    final (byPlace, place) = placeAge([title.text, destination.text]);
+    if (byPlace > byTrait) return (byPlace, context.tr(place!.nameEn, place.nameAr));
+    return (byTrait, trait == null ? '' : traitText(context, trait));
+  }
   bool transport = false, food = false;
   bool busy = false;
 
@@ -305,6 +320,7 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
         2 when !_start.isAfter(widget.store.now()) => 'past',
         2 when meeting.text.trim().isEmpty => 'meeting',
         3 when _price == null || _price! < widget.store.config.minimumGuideFee => 'price',
+        4 when fromAge == null => 'who',
         5 when cookFood != null && (cookFood!.issue(capacity, _start) != null || eatingPlace.text.trim().length < 3) => 'food',
         _ => null,
       };
@@ -346,12 +362,10 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
       pricePerSeat: f == null ? _price! : _price! + f.perPerson,
       descriptionEn: description.text.trim(),
       descriptionAr: description.text.trim(),
-      family: FamilySuitability(
-        childrenAllowed: childrenAllowed,
-        familyFriendly: familyFriendly && childrenAllowed,
-        minimumAge: minAge,
-        recommendedMinAge: ages.start.round(),
-        recommendedMaxAge: ages.end.round(),
+      family: FamilySuitability.decided(
+        adultsOnly: fromAge == 18,
+        fromAge: fromAge ?? 0,
+        traits: {for (final t in TripTrait.values) if (traits.contains(t)) t},
         safetyNote: safety.text.trim().isEmpty ? null : safety.text.trim(),
       ),
       itinerary: [
@@ -392,6 +406,85 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
     }
   }
 
+  /// Step 4 (Figma V5, page 56, C1): the guide says what the trip is like,
+  /// then decides who can come.
+  List<Widget> _childrenStep(BuildContext context) {
+    final c = context.js;
+    final (age, because) = _suggestedAge(context);
+    final from = fromAge != null && fromAge! > 0 && fromAge! < 18;
+    Widget choice(String label, bool on, VoidCallback onTap, {Widget? below}) => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Semantics(
+            selected: on,
+            child: Material(
+              color: on ? c.oliveTint : c.surface,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(JsRadius.xl),
+                side: BorderSide(color: on ? c.primary : c.border, width: on ? 1.5 : 1),
+              ),
+              child: Column(children: [
+                ListTile(
+                  title: Text(label),
+                  trailing: Icon(on ? Icons.check_circle : Icons.circle_outlined, color: on ? c.primary : c.textTertiary),
+                  onTap: onTap,
+                ),
+                ?below,
+              ]),
+            ),
+          ),
+        );
+    return [
+      JsLabel(context.tr('What is the trip like?', 'كيف هي الرحلة؟'), role: JsText.title),
+      const SizedBox(height: 8),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final t in TripTrait.values)
+          JsChip(
+            label: traitText(context, t),
+            selected: traits.contains(t),
+            onTap: () => setState(() => traits.contains(t) ? traits.remove(t) : traits.add(t)),
+          ),
+      ]),
+      if (age > 0) ...[
+        const SizedBox(height: 12),
+        JsNotice(
+          tone: JsTone.neutral,
+          icon: Icons.info_outline,
+          title: age >= 18
+              ? context.tr('Our suggestion: adults only', 'اقتراحنا: للكبار بس')
+              : context.tr('Our suggestion: from ${yearsText(context, age)}', 'اقتراحنا: من عمر ${yearsText(context, age)}'),
+          text: context.tr('Because of: $because. You decide.', 'السبب: $because. القرار إلك.'),
+        ),
+      ],
+      const SizedBox(height: 16),
+      JsLabel(context.tr('Who can come?', 'مين بقدر ييجي؟'), role: JsText.title),
+      const SizedBox(height: 8),
+      choice(context.tr('All ages', 'كل الأعمار'), fromAge == 0, () => setState(() => fromAge = 0)),
+      choice(
+        context.tr('Children from an age', 'الأطفال من عمر معيّن'),
+        from,
+        () => setState(() => fromAge = from ? fromAge : (age > 0 && age < 18 ? age : 6)),
+        below: !from
+            ? null
+            : Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 12, 12),
+                child: Row(children: [
+                  Expanded(child: Text(context.tr('From ${yearsText(context, fromAge!)}', 'من عمر ${yearsText(context, fromAge!)}'))),
+                  CountStepper(value: fromAge!, min: 1, max: 17, onChanged: (v) => setState(() => fromAge = v)),
+                ]),
+              ),
+      ),
+      choice(context.tr('Adults only (18+)', 'للكبار بس (18+)'), fromAge == 18, () => setState(() => fromAge = 18)),
+      const SizedBox(height: 8),
+      TextField(
+        controller: safety,
+        maxLines: 3,
+        maxLength: 300,
+        decoration: InputDecoration(labelText: context.tr('Anything parents should know?', 'في إشي لازم الأهل يعرفوه؟')),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.js;
@@ -399,7 +492,7 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
       context.tr('Trip basics', 'أساسيات الرحلة'),
       context.tr('Date & meeting point', 'الموعد ونقطة اللقاء'),
       context.tr('Seats & price', 'المقاعد والسعر'),
-      context.tr('Family & safety', 'العائلات والسلامة'),
+      context.tr('Children & safety', 'الأطفال والسلامة'),
       context.tr('Services & itinerary', 'الخدمات وخط السير'),
       context.tr('Review & publish', 'المراجعة والنشر'),
     ];
@@ -411,6 +504,11 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
         onBack: () => step == 1 ? Navigator.pop(context) : setState(() => step--),
       ),
       bottomNavigationBar: JsCtaBar(children: [
+        if (err == 'who') ...[
+          Text(context.tr('Choose who can come to continue.', 'اختار مين بقدر ييجي عشان تكمّل.'),
+              style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
+          const SizedBox(height: 8),
+        ],
         FilledButton(
           onPressed: err != null || busy ? null : (step < 6 ? () => setState(() => step++) : _publish),
           child: Text(step < 6 ? context.tr('Continue', 'متابعة') : context.tr('Publish trip', 'نشر الرحلة')),
@@ -434,7 +532,7 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
                 title: Text(date == null ? context.tr('Choose a date', 'اختر تاريخًا') : tripDate(context, date!, time: false)),
                 onTap: () async {
                   final now = widget.store.now();
-                  final d = await showDatePicker(context: context, firstDate: now, lastDate: now.add(const Duration(days: 365)), initialDate: date ?? now.add(const Duration(days: 7)));
+                  final d = await pickDay(context: context, firstDate: now, lastDate: now.add(const Duration(days: 365)), initialDate: date ?? now.add(const Duration(days: 7)));
                   if (d != null) setState(() => date = d);
                 },
               ),
@@ -479,36 +577,7 @@ class _CreateGroupTripScreenState extends State<CreateGroupTripScreen> {
                 ),
               ),
             ],
-          4 => [
-              SwitchListTile(
-                title: Text(context.tr('Children allowed', 'يُسمح بالأطفال')),
-                value: childrenAllowed,
-                onChanged: (v) => setState(() => childrenAllowed = v),
-              ),
-              SwitchListTile(
-                title: Text(context.tr('Family friendly', 'مناسبة للعائلات')),
-                value: familyFriendly && childrenAllowed,
-                onChanged: childrenAllowed ? (v) => setState(() => familyFriendly = v) : null,
-              ),
-              Text(context.tr('Recommended ages: ${ages.start.round()}–${ages.end.round()}', 'الأعمار المناسبة: ${ages.start.round()}–${ages.end.round()}')),
-              RangeSlider(values: ages, min: 0, max: 90, divisions: 90, onChanged: (v) => setState(() => ages = v)),
-              Row(children: [
-                Expanded(child: Text(context.tr('Minimum age', 'الحد الأدنى للعمر'))),
-                DropdownButton<int?>(
-                  value: minAge,
-                  items: [
-                    DropdownMenuItem(value: null, child: Text(context.tr('None', 'بلا'))),
-                    for (final a in const [3, 6, 8, 10, 12, 14, 16, 18]) DropdownMenuItem(value: a, child: Text('$a')),
-                  ],
-                  onChanged: (v) => setState(() => minAge = v),
-                ),
-              ]),
-              TextField(
-                controller: safety,
-                maxLines: 3,
-                decoration: InputDecoration(labelText: context.tr('Restrictions & safety notes', 'القيود وملاحظات السلامة')),
-              ),
-            ],
+          4 => _childrenStep(context),
           5 => [
               if (DemoMode.isActive) ...[
                 FoodPicker(value: cookFood, onChanged: (v) => setState(() => cookFood = v), people: capacity, when: _start),

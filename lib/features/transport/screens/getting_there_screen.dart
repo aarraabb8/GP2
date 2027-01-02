@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/demo/demo_clock.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/day_picker.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../bookings/widgets/booking_widgets.dart' show CountStepper;
@@ -125,7 +126,7 @@ class _GettingThereScreenState extends State<GettingThereScreen> {
             title: context.tr('Date', 'التاريخ'),
             subtitle: jsDate(context, _date),
             onTap: () async {
-              final d = await showDatePicker(context: context, initialDate: _date, firstDate: today, lastDate: today.add(const Duration(days: 365)));
+              final d = await pickDay(context: context, initialDate: _date, firstDate: today, lastDate: today.add(const Duration(days: 365)));
               if (d != null) setState(() => _date = d);
             },
           ),

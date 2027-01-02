@@ -15,7 +15,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(const MaterialApp(home: RootShell()));
     await tester.pumpAndSettle();
-    final plan = find.semantics.byLabel('Plan');
+    final plan = find.semantics.byLabel('Planner');
     expect(plan, findsOne);
     tester.semantics.tap(plan);
     await tester.pumpAndSettle();

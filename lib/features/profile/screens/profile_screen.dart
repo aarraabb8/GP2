@@ -211,9 +211,9 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _section(context, [
-                _row(context, Icons.confirmation_number_outlined, context.tr('My bookings', 'حجوزاتي'),
+                _row(context, Icons.confirmation_number_outlined, context.tr('Guide bookings and refunds', 'حجوزات المرشدين والمبالغ المستردة'),
                     () => gpOpen(context, const MyBookingsScreen())),
-                _row(context, Icons.luggage_outlined, context.tr('My trips', 'رحلاتي'),
+                _row(context, Icons.luggage_outlined, context.tr('My plans and bookings', 'خططي وحجوزاتي'),
                     () => openDiscoverTab(context, 3, current: 4)),
                 _row(context, Icons.favorite_border, context.tr('Saved places', 'الأماكن المحفوظة'),
                     () => gpOpen(context, const SavedScreen())),

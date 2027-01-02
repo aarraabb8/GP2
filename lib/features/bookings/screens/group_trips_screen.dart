@@ -180,8 +180,7 @@ class _FilterSheet extends StatefulWidget {
 }
 
 class _FilterSheetState extends State<_FilterSheet> {
-  late bool family = widget.filter.familyFriendlyOnly;
-  late bool children = widget.filter.childrenAllowedOnly;
+  late bool children = widget.filter.isActive;
   late int? age = widget.filter.childAge;
   late bool hideFull = widget.hideFull;
 
@@ -194,31 +193,26 @@ class _FilterSheetState extends State<_FilterSheet> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           JsLabel(context.tr('Filters', 'الفلاتر'), role: JsText.h2),
           const SizedBox(height: 8),
-          JsKicker(context.tr('FAMILY & CHILDREN', 'العائلات والأطفال')),
+          JsKicker(context.tr('CHILDREN', 'الأطفال')),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(context.tr('Family friendly', 'مناسبة للعائلات')),
-            value: family,
-            onChanged: (v) => setState(() => family = v),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(context.tr('Children allowed', 'يُسمح بالأطفال')),
+            title: Text(context.tr('Trips that suit children', 'رحلات بتناسب الأطفال')),
+            subtitle: Text(context.tr('As the guide of each trip decided', 'حسب ما حدّد مرشد كل رحلة')),
             value: children,
             onChanged: (v) => setState(() => children = v),
           ),
-          Row(children: [
-            Expanded(child: Text(context.tr('Youngest traveller', 'أصغر مسافر'), style: JsType.of(context, JsText.bodyM))),
-            DropdownButton<int?>(
-              value: age,
-              items: [
-                DropdownMenuItem(value: null, child: Text(context.tr('Any age', 'أي عمر'))),
-                for (final a in const [3, 5, 8, 10, 12, 14, 16])
-                  DropdownMenuItem(value: a, child: Text(context.tr('$a years', '$a سنوات'))),
-              ],
-              onChanged: (v) => setState(() => age = v),
-            ),
-          ]),
+          if (children)
+            Row(children: [
+              Expanded(child: Text(context.tr('Your youngest child', 'أصغر طفل معك'), style: JsType.of(context, JsText.bodyM))),
+              DropdownButton<int?>(
+                value: age,
+                items: [
+                  DropdownMenuItem(value: null, child: Text(context.tr('Any age', 'أي عمر'))),
+                  for (final a in const [3, 5, 8, 10, 12, 14, 16]) DropdownMenuItem(value: a, child: Text(yearsText(context, a))),
+                ],
+                onChanged: (v) => setState(() => age = v),
+              ),
+            ]),
           const SizedBox(height: 6),
           JsKicker(context.tr('SEATS', 'المقاعد')),
           SwitchListTile(
@@ -231,7 +225,7 @@ class _FilterSheetState extends State<_FilterSheet> {
           FilledButton(
             onPressed: () => Navigator.pop(
               context,
-              (FamilyFilter(familyFriendlyOnly: family, childrenAllowedOnly: children, childAge: age), hideFull),
+              (FamilyFilter(childrenAllowedOnly: children, childAge: children ? age : null), hideFull),
             ),
             child: Text(context.tr('Show trips', 'عرض الرحلات')),
           ),
@@ -290,7 +284,7 @@ class GroupTripCard extends StatelessWidget {
                 JsIconLine(Icons.restaurant_outlined, context.tr(trip.foodEn!, trip.foodAr)),
               ],
               const SizedBox(height: 10),
-              FamilyTags(trip.family, compact: true),
+              FamilyTags(trip.family),
               const SizedBox(height: 12),
               CapacityMeter(trip),
               const SizedBox(height: 12),
@@ -349,15 +343,39 @@ class TripFoodCard extends StatelessWidget {
 }
 
 /// Trip details (Figma G3): what, when, who it suits, itinerary, seats.
-class GroupTripDetailScreen extends StatelessWidget {
+class GroupTripDetailScreen extends StatefulWidget {
   const GroupTripDetailScreen({super.key, required this.trip, required this.store});
   final GroupTrip trip;
   final BookingStore store;
 
   @override
+  State<GroupTripDetailScreen> createState() => _GroupTripDetailScreenState();
+}
+
+class _GroupTripDetailScreenState extends State<GroupTripDetailScreen> {
+  late GroupTrip trip = widget.trip;
+  BookingStore get store => widget.store;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  /// The list may be minutes old: read the seats again.
+  Future<void> _refresh() async {
+    final now = await store.latestTrip(trip);
+    if (now != null && mounted) setState(() => trip = now);
+  }
+
+  Future<void> _reserve() async {
+    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => GroupBookingScreen(trip: trip, store: store)));
+    await _refresh();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = context.js;
-    final f = trip.family;
     final full = trip.availability == SeatAvailability.full;
     final policy = store.config.cancellationPolicy;
     return Scaffold(
@@ -372,10 +390,7 @@ class GroupTripDetailScreen extends StatelessWidget {
           const SizedBox(width: 16),
           Expanded(
             child: FilledButton(
-              onPressed: full
-                  ? null
-                  : () => Navigator.push(
-                      context, MaterialPageRoute<void>(builder: (_) => GroupBookingScreen(trip: trip, store: store))),
+              onPressed: full ? null : _reserve,
               child: Text(full ? context.tr('Fully booked', 'مكتملة الحجز') : context.tr('Reserve seats', 'احجز مقاعد')),
             ),
           ),
@@ -425,19 +440,7 @@ class GroupTripDetailScreen extends StatelessWidget {
           ),
         ]),
         const SizedBox(height: 12),
-        SectionCard(title: context.tr('Family & children', 'العائلات والأطفال'), children: [
-          FamilyTags(f),
-          const SizedBox(height: 8),
-          KeyValueRow(context.tr('Children allowed', 'يُسمح بالأطفال'), f.childrenAllowed ? context.tr('Yes', 'نعم') : context.tr('No', 'لا')),
-          KeyValueRow(context.tr('Family friendly', 'مناسبة للعائلات'), f.familyFriendly ? context.tr('Yes', 'نعم') : context.tr('No', 'لا')),
-          if (f.ageRange != null) KeyValueRow(context.tr('Recommended age', 'العمر المناسب'), f.ageRange!),
-          if (f.minimumAge != null)
-            KeyValueRow(context.tr('Minimum age', 'الحد الأدنى للعمر'), context.tr('${f.minimumAge} years', '${f.minimumAge} سنوات')),
-          if (f.safetyNote != null && f.safetyNote!.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            DeviceOnlyBanner(en: f.safetyNote!, ar: f.safetyNote!),
-          ],
-        ]),
+        ChildrenCard(trip.family),
         if (trip.itinerary.isNotEmpty) ...[
           const SizedBox(height: 12),
           SectionCard(title: context.tr('Itinerary', 'خط سير الرحلة'), children: [
@@ -492,7 +495,11 @@ class GroupTripDetailScreen extends StatelessWidget {
   }
 }
 
-/// Seats + optional services + price (Figma G5–G6).
+/// "1 seat" / "3 seats" / "مقعدين" / "3 مقاعد".
+String _seatsText(BuildContext context, int n) =>
+    context.tr(n == 1 ? '1 seat' : '$n seats', arCount(n, one: 'مقعد واحد', two: 'مقعدين', few: 'مقاعد', many: 'مقعد'));
+
+/// Seats + optional services + price (Figma G5–G6; V5, page 56, S1).
 class GroupBookingScreen extends StatefulWidget {
   const GroupBookingScreen({super.key, required this.trip, required this.store});
   final GroupTrip trip;
@@ -507,9 +514,15 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
   final selected = <String>{};
   final notes = TextEditingController();
   bool busy = false;
-  bool ageConfirmed = false;
 
-  bool get _needsAgeConfirm => !widget.trip.family.childrenAllowed || widget.trip.family.minimumAge != null;
+  /// The trip as last read: the seats left can change while the page is open.
+  late GroupTrip trip = widget.trip;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshSeats();
+  }
 
   @override
   void dispose() {
@@ -517,13 +530,35 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
     super.dispose();
   }
 
-  List<OptionalService> get _services => [for (final s in widget.trip.services) if (selected.contains(s.id)) s];
+  /// Reads the seats left again, and lowers the number chosen when fewer are
+  /// left than that.
+  Future<void> _refreshSeats() async {
+    final now = await widget.store.latestTrip(trip);
+    if (now == null || !mounted) return;
+    setState(() {
+      trip = now;
+      seats = seats.clamp(1, _maxSeats);
+    });
+  }
+
+  /// Every seat that is left can be booked. A guest does not see the number.
+  int get _maxSeats => trip.seatsLeft < 1 ? 1 : trip.seatsLeft;
+
+  List<OptionalService> get _services => [for (final s in trip.services) if (selected.contains(s.id)) s];
+
+  /// What the guide decided about children, as a line to agree with.
+  String? _ageRule(BuildContext context) {
+    final f = trip.family, min = f.minimumAge;
+    if (!f.childrenAllowed) return context.tr('This trip is for adults only (18+).', 'الرحلة للكبار بس (18+).');
+    if (min != null && min > 0) return context.tr('The guide takes children from ${yearsText(context, min)}.', 'المرشد بياخذ الأطفال من عمر ${yearsText(context, min)}.');
+    return null;
+  }
 
   /// Demo: pay with a test card, then the seats are booked at once.
   Future<void> _payAndBook(PriceQuote quote) async {
     final card = await openTestPayment(
       context,
-      title: context.tr(widget.trip.titleEn, widget.trip.titleAr),
+      title: context.tr(trip.titleEn, trip.titleAr),
       lines: [for (final l in quote.lines) (context.tr(l.labelEn, l.labelAr), l.amount ?? Jod.zero)],
       note: demoRefundText(context),
     );
@@ -532,17 +567,20 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
   }
 
   Future<void> _book() async {
-    final quote = PriceQuote.groupTrip(pricePerSeat: widget.trip.pricePerSeat, seats: seats, selected: _services);
+    final quote = PriceQuote.groupTrip(pricePerSeat: trip.pricePerSeat, seats: seats, selected: _services);
     if (DemoMode.isActive && quote.isComplete) return _payAndBook(quote);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
-        title: Text(ctx.tr('Reserve $seats seat(s)?', 'حجز $seats مقعد؟')),
-        content: Text(ctx.tr(
-          'Total ${quote.isComplete ? '' : 'from '}${jod(ctx, quote.total)}. No payment is taken in the app.',
-          'الإجمالي ${quote.isComplete ? '' : 'من '}${jod(ctx, quote.total)}. لا يتم أي دفع داخل التطبيق.',
-        )),
+        title: Text(ctx.tr('Reserve ${_seatsText(ctx, seats)}?', 'حجز ${_seatsText(ctx, seats)}؟')),
+        content: Text([
+          ctx.tr(
+            'Total ${quote.isComplete ? '' : 'from '}${jod(ctx, quote.total)}. No payment is taken in the app.',
+            'الإجمالي ${quote.isComplete ? '' : 'من '}${jod(ctx, quote.total)}. لا يتم أي دفع داخل التطبيق.',
+          ),
+          ?_ageRule(ctx),
+        ].join('\n\n')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(ctx.tr('Back', 'رجوع'))),
           FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(ctx.tr('Reserve', 'احجز'))),
@@ -564,7 +602,7 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
     final notAllowed = context.tr('You can’t book this trip with this account.', 'لا يمكنك حجز هذه الرحلة بهذا الحساب.');
     try {
       final booking = await widget.store.bookGroupTrip(
-        trip: widget.trip,
+        trip: trip,
         seats: seats,
         services: _services,
         notes: notes.text.trim().isEmpty ? null : notes.text.trim(),
@@ -581,6 +619,7 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
           _ => seatsGone,
         }),
       ));
+      if (mounted) await _refreshSeats();
     } on Object catch (e) {
       if (mounted) messenger.showSnackBar(SnackBar(content: Text(backendMessage(context, e))));
     } finally {
@@ -591,14 +630,15 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.js;
-    final t = widget.trip;
+    final t = trip;
+    final ageRule = _ageRule(context);
     final quote = PriceQuote.groupTrip(pricePerSeat: t.pricePerSeat, seats: seats, selected: _services);
     return Scaffold(
       backgroundColor: c.canvas,
       appBar: JsTopBar(title: context.tr('Reserve seats', 'احجز مقاعد')),
       bottomNavigationBar: JsCtaBar(children: [
         FilledButton(
-          onPressed: busy || !t.canBook(seats) || (_needsAgeConfirm && !ageConfirmed) ? null : _book,
+          onPressed: busy || !t.canBook(seats) ? null : _book,
           child: busy
               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
               : Text(DemoMode.isActive && quote.isComplete
@@ -620,14 +660,31 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
                       : context.tr('Sign in to reserve', 'سجّل الدخول للحجز'),
                   style: JsType.of(context, JsText.bodyM, color: c.textSecondary)),
             ),
-            CountStepper(value: seats, min: 1, max: t.seatsLeft.clamp(1, 10), onChanged: (v) => setState(() => seats = v)),
+            CountStepper(value: seats, min: 1, max: _maxSeats, onChanged: (v) => setState(() => seats = v)),
           ]),
-          if (!t.family.childrenAllowed)
+          // Why the plus is grey.
+          if (t.seatsKnown && seats >= t.seatsLeft)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: StatusPill(context.tr('Adults only on this trip', 'هذه الرحلة للبالغين فقط'), tone: PillTone.danger),
+              child: Text(
+                t.seatsLeft < 1
+                    ? context.tr('This trip is fully booked.', 'الرحلة انحجزت كلها.')
+                    : context.tr('That is all that is left.', 'هاد كل اللي باقي.'),
+                style: JsType.of(context, JsText.bodyS, color: c.warning),
+              ),
             ),
         ]),
+        if (ageRule != null) ...[
+          const SizedBox(height: 12),
+          JsNotice(
+            tone: JsTone.neutral,
+            icon: Icons.family_restroom,
+            title: ageRule,
+            text: t.family.traits.where((x) => !x.helps).isEmpty
+                ? context.tr('Everyone you book for must be that age or older.', 'كل اللي بتحجزلهم لازم يكونوا بهالعمر أو أكبر.')
+                : [for (final x in t.family.traits) if (!x.helps) traitText(context, x)].join(' · '),
+          ),
+        ],
         if (t.services.isNotEmpty) ...[
           const SizedBox(height: 16),
           JsSectionHeader(title: context.tr('Optional services', 'خدمات اختيارية')),
@@ -643,22 +700,6 @@ class _GroupBookingScreenState extends State<GroupBookingScreen> {
             ),
             const SizedBox(height: 8),
           ],
-        ],
-        if (_needsAgeConfirm) ...[
-          const SizedBox(height: 8),
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-            value: ageConfirmed,
-            onChanged: (v) => setState(() => ageConfirmed = v ?? false),
-            title: Text(
-              t.family.childrenAllowed
-                  ? context.tr('Every traveller is at least ${t.family.minimumAge} years old',
-                      'جميع المسافرين أعمارهم ${t.family.minimumAge} سنة على الأقل')
-                  : context.tr('Every traveller is an adult (18+)', 'جميع المسافرين بالغون (18+)'),
-              style: JsType.of(context, JsText.bodyM),
-            ),
-          ),
         ],
         const SizedBox(height: 8),
         TextField(

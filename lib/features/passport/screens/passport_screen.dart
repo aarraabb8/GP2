@@ -155,7 +155,7 @@ class _PassportScreenState extends State<PassportScreen> {
                 Row(children: [
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      JsLabel(context.tr('My Passport', 'جوازي'), role: JsText.h1),
+                      JsLabel(context.tr('My stamps', 'أختام جوازي'), role: JsText.h1),
                       JsLabel(context.tr('Every stamp is a place you really visited.', 'كل ختم مكانٌ زرته فعلاً.'),
                           role: JsText.bodyS, color: c.textSecondary),
                     ]),

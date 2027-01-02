@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/data/live_service.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/day_picker.dart';
 import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/not_active.dart';
@@ -104,13 +105,18 @@ class _ExperienceFormScreenState extends State<ExperienceFormScreen> {
   Future<void> _pickDay() async {
     final d = ExperienceStore.days(DateTime.now());
     final initial = _day == null || _day!.isBefore(d.first) ? d.first : _day!;
-    final v = await showDatePicker(context: context, initialDate: initial, firstDate: d.first, lastDate: d.last);
+    final v = await pickDay(context: context, initialDate: initial, firstDate: d.first, lastDate: d.last);
     if (v != null && mounted) setState(() => _day = v);
   }
 
   Future<void> _send() async {
     if (!_store.live) {
       return showNotActive(context, text: context.tr('Sending requests does not work yet. Nothing was sent.', 'إرسال الطلبات لسا ما بيشتغل. ما انبعث إشي.'));
+    }
+    // The first day moves at 16:00: a form left open can hold a day that passed.
+    if (_day!.isBefore(ExperienceStore.days(DateTime.now()).first)) {
+      setState(() => _day = null);
+      return;
     }
     setState(() => _busy = true);
     final navigator = Navigator.of(context);
@@ -134,11 +140,29 @@ class _ExperienceFormScreenState extends State<ExperienceFormScreen> {
           final preview = _store.phase == ServicePhase.preview;
           final budget = readPrice(_budget.text);
           final ready = !_busy && !guest && (_store.live || preview) && _body.text.trim().length >= 20 && _day != null && budget != null;
+          // Why the button is grey, in words.
+          final missing = guest || _busy
+              ? const <String>[]
+              : [
+                  if (_body.text.trim().length < 20) context.tr('what you want (20 letters or more)', 'شو بدك (20 حرف أو أكثر)'),
+                  if (_day == null) context.tr('the day', 'اليوم'),
+                  if (budget == null) context.tr('your budget', 'ميزانيتك'),
+                ];
           void changed(String _) => setState(() {});
           return Scaffold(
             backgroundColor: c.canvas,
             appBar: JsTopBar(title: context.tr('Request an experience', 'اطلب تجربتك')),
-            bottomNavigationBar: JsCtaBar(children: [FilledButton(onPressed: ready ? _send : null, child: Text(context.tr('Send my request', 'ابعث طلبي')))]),
+            bottomNavigationBar: JsCtaBar(children: [
+              if (missing.isNotEmpty) ...[
+                JsLabel(
+                  context.tr('Still missing: ${missing.join(', ')}', 'ناقص: ${missing.join('، ')}'),
+                  role: JsText.bodyS,
+                  color: c.textSecondary,
+                ),
+                const SizedBox(height: 8),
+              ],
+              FilledButton(onPressed: ready ? _send : null, child: Text(context.tr('Send my request', 'ابعث طلبي'))),
+            ]),
             body: JsReadableWidth(
               child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 32), children: [
                 if (preview) NotActiveStrip(text: context.tr('You can look at the steps. Nothing is sent.', 'بتقدر تشوف الخطوات. ما بينبعث إشي.')),

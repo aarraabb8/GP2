@@ -37,7 +37,8 @@ import 'trip_details_screen.dart';
 import '../../../core/theme/js_palette.dart';
 
 /// "Trips" tab — Trips hub (Figma page 12 · PROPOSED T1): one place for
-/// Upcoming bookings, Plans saved on this device, and Past trips. Replaces the
+/// Upcoming bookings, Plans saved on this device, Past trips, and everything
+/// Cancelled (Figma V5, page 56, B1). Replaces the
 /// separate V1 "My trips" (D17–D19) and V3 "My bookings" lists as the entry;
 /// the full bookings screen stays one tap away.
 class MyTripsScreen extends StatefulWidget {
@@ -72,16 +73,25 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final tab = RootShellScope.maybeOf(context)?.index;
-    if (_shellTab != null && _shellTab != tab && tab == RootTab.trips.index) {
-      bookings.reload();
-      rides.ensureLoaded();
-      cooks.ensureLoaded();
-      activities.ensureLoaded();
-      experiences.ensureLoaded();
-      impact.ensureLoaded();
-    }
+    if (_shellTab != null && _shellTab != tab && tab == RootTab.trips.index) _reload();
     _shellTab = tab;
   }
+
+  /// Reads everything on this page again: on opening the tab, on pulling the
+  /// list down, and from the "could not load" line.
+  Future<void> _reload() => Future.wait([
+        store.ensureLoaded(),
+        bookings.reload(),
+        rides.ensureLoaded(),
+        cooks.ensureLoaded(),
+        activities.ensureLoaded(),
+        experiences.ensureLoaded(),
+        impact.ensureLoaded(),
+      ]);
+
+  /// Whether something on this page could not be read.
+  bool get _incomplete =>
+      bookings.loadFailed || [rides.failure, cooks.failure, activities.failure, experiences.failure].any((f) => f != null);
 
   Future<void> _load() async {
     // The list does not wait for the extras: they show when they come.
@@ -114,9 +124,13 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
               ..sort((a, b) => a.start.compareTo(b.start));
             final past = all.where((b) {
               final k = bookingBucket(b, now);
-              return k == BookingBucket.completed || k == BookingBucket.cancelled;
+              return k == BookingBucket.completed;
             }).toList()
               ..sort((a, b) => b.start.compareTo(a.start));
+            final cancelled = [for (final b in all) if (bookingBucket(b, now) == BookingBucket.cancelled) b];
+            // Called off, refused, or never answered in time.
+            bool rideOff(Ride r) => r.status == RideStatus.cancelled || r.status == RideStatus.declined || r.status == RideStatus.waiting;
+            bool foodOff(FoodOrder o) => o.status == FoodStatus.cancelled || o.status == FoodStatus.declined || o.status == FoodStatus.waiting;
             final rideSoon = [
               for (final r in rides.visitorRides)
                 if (r.isWaiting(now) || r.isActive) r,
@@ -125,25 +139,35 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
               for (final r in rides.visitorRides.reversed)
                 if (!r.isWaiting(now) && !r.isActive) r,
             ];
+            final rideGone = [for (final r in ridePast) if (rideOff(r)) r];
+            ridePast.removeWhere(rideOff);
             bool foodOpen(FoodOrder o) => o.isWaiting(now) || o.isActive;
             final foodSoon = [for (final o in cooks.visitorOrders) if (foodOpen(o)) o];
-            final foodPast = [for (final o in cooks.visitorOrders) if (!foodOpen(o)) o];
+            final foodPast = [for (final o in cooks.visitorOrders) if (!foodOpen(o) && !foodOff(o)) o];
+            final foodGone = [for (final o in cooks.visitorOrders) if (!foodOpen(o) && foodOff(o)) o];
             final joinedSoon = [for (final a in activities.joined) if (!a.isCancelled && a.ends.isAfter(now)) a]..sort((a, b) => a.starts.compareTo(b.starts));
-            final joinedPast = [for (final a in activities.joined) if (a.isCancelled || !a.ends.isAfter(now)) a];
+            final joinedPast = [for (final a in activities.joined) if (!a.isCancelled && !a.ends.isAfter(now)) a];
+            final joinedGone = [for (final a in activities.joined) if (a.isCancelled) a];
             // Samples stay out of the person's own trips.
             final asked = experiences.live ? experiences.requests : const <ExperienceRequest>[];
             final askedSoon = [for (final r in asked) if (r.isActive) r];
-            final askedPast = [for (final r in asked) if (!r.isActive) r];
+            final askedPast = [for (final r in asked) if (r.status == RequestStatus.completed) r];
+            final askedGone = [for (final r in asked) if (!r.isActive && r.status != RequestStatus.completed) r];
+            final gone = cancelled.length + rideGone.length + foodGone.length + joinedGone.length + activities.left.length + askedGone.length + store.deletedPlans.length;
             final labels = [
               '${context.tr('Upcoming', 'القادمة')} · ${upcoming.length + rideSoon.length + foodSoon.length + joinedSoon.length + askedSoon.length}',
               '${context.tr('Plans', 'الخطط')} · ${store.plans.length}',
               '${context.tr('Past', 'السابقة')} · ${past.length + ridePast.length + foodPast.length + joinedPast.length + askedPast.length}',
+              '${context.tr('Cancelled', 'الملغاة')} · $gone',
             ];
-            return ListView(
+            return RefreshIndicator(
+              onRefresh: _reload,
+              child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
               children: [
                 Row(children: [
-                  Expanded(child: JsLabel(context.tr('My Trips', 'رحلاتي'), role: JsText.h2)),
+                  Expanded(child: JsLabel(context.tr('My bookings', 'حجوزاتي'), role: JsText.h2)),
                   IconButton.filledTonal(
                     tooltip: context.tr('Plan a trip', 'خطّط رحلة'),
                     onPressed: () => showPlanTripSheet(context),
@@ -153,7 +177,17 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                 const SizedBox(height: 12),
                 _Tabs(selected: tab, labels: labels, onChanged: (i) => setState(() => tab = i)),
                 const SizedBox(height: 16),
-                if (tab != 2) ...[
+                if (!loading && _incomplete) ...[
+                  _LinkTile(
+                    icon: Icons.cloud_off_outlined,
+                    title: context.tr('The list may not be complete', 'ممكن القائمة مش كاملة'),
+                    subtitle: context.tr('JordanSide could not be reached. Tap to try again.', 'ما قدرنا نوصل لـ JordanSide. اضغط وجرّب مرة ثانية.'),
+                    trailing: Icons.refresh,
+                    onTap: _reload,
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (tab < 2) ...[
                   _LinkTile(
                     icon: Icons.download_for_offline_outlined,
                     title: context.tr('Trip maps without internet', 'خرائط رحلاتك بدون نت'),
@@ -213,6 +247,32 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                       onAction: () => showPlanTripSheet(context),
                     ),
                   ...store.plans.map((plan) => _TripCard(plan: plan)),
+                ] else if (tab == 3) ...[
+                  if (gone == 0)
+                    StateMessage(
+                      icon: Icons.event_busy_outlined,
+                      title: context.tr('Nothing cancelled', 'ما في إشي ملغي'),
+                      body: context.tr('What you cancel, leave or delete shows here.', 'اللي بتلغيه أو بتطلع منه أو بتحذفه بيظهر هون.'),
+                    ),
+                  for (final b in cancelled..sort((a, b) => b.start.compareTo(a.start)))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: BookingTile(booking: b, onTap: () => _openBooking(b.id)),
+                    ),
+                  for (final a in joinedGone)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: ActivityTile(activity: a, badge: JsBadge(context.tr('Cancelled by the group', 'لغاها القروب'), tone: JsTone.danger)),
+                    ),
+                  for (final a in activities.left)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: ActivityTile(activity: a, badge: JsBadge(context.tr('You left', 'طلعت منه'))),
+                    ),
+                  for (final r in rideGone) Padding(padding: const EdgeInsets.only(bottom: 12), child: RideTile(ride: r)),
+                  for (final o in foodGone) Padding(padding: const EdgeInsets.only(bottom: 12), child: FoodOrderTile(order: o)),
+                  for (final r in askedGone) Padding(padding: const EdgeInsets.only(bottom: 12), child: ExperienceRequestTile(request: r)),
+                  for (final p in store.deletedPlans) _DeletedPlanCard(plan: p, onRestored: () => setState(() => tab = 1)),
                 ] else ...[
                   if (impact.items.isNotEmpty) ...[
                     _LinkTile(
@@ -236,7 +296,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                     StateMessage(
                       icon: Icons.verified_outlined,
                       title: context.tr('No past trips yet', 'لا رحلات سابقة بعد'),
-                      body: context.tr('Completed and cancelled bookings appear here.', 'تظهر هنا الحجوزات المكتملة والملغاة.'),
+                      body: context.tr('Finished bookings appear here.', 'الحجوزات اللي خلصت بتظهر هون.'),
                     ),
                   for (final b in past)
                     Padding(
@@ -248,11 +308,9 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: ActivityTile(
                         activity: a,
-                        badge: a.isCancelled
-                            ? JsBadge(context.tr('Cancelled', 'ملغية'), tone: JsTone.danger)
-                            : a.attended == true
-                                ? JsBadge(context.tr('Attended', 'حضرتها'), tone: JsTone.success)
-                                : JsBadge(context.tr('Finished', 'انتهت')),
+                        badge: a.attended == true
+                            ? JsBadge(context.tr('Attended', 'حضرتها'), tone: JsTone.success)
+                            : JsBadge(context.tr('Finished', 'انتهت')),
                       ),
                     ),
                   for (final r in ridePast) Padding(padding: const EdgeInsets.only(bottom: 12), child: RideTile(ride: r)),
@@ -268,6 +326,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                   ),
                 ),
               ],
+              ),
             );
           },
         ),
@@ -346,6 +405,43 @@ class _TripCard extends StatelessWidget {
   }
 }
 
+/// A plan the user deleted: it can come back, or go for good.
+class _DeletedPlanCard extends StatelessWidget {
+  const _DeletedPlanCard({required this.plan, required this.onRestored});
+  final TripPlan plan;
+  final VoidCallback onRestored;
+
+  @override
+  Widget build(BuildContext context) {
+    final store = TripPlanStore.instance;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: JsCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          JsLabel(context.tr('Your plan: ${plan.title}', 'خطتك: ${bidi(planTitle(context, plan.title))}'), role: JsText.labelL, maxLines: 2),
+          const SizedBox(height: 6),
+          JsBadge(context.tr('Plan deleted', 'خطة محذوفة')),
+          Wrap(spacing: 4, children: [
+            TextButton.icon(
+              onPressed: () async {
+                await store.restore(plan.id);
+                onRestored();
+              },
+              icon: const Icon(Icons.undo, size: 18),
+              label: Text(context.tr('Bring it back', 'رجّعها')),
+            ),
+            TextButton(
+              onPressed: () => store.forget(plan.id),
+              style: TextButton.styleFrom(foregroundColor: context.js.danger),
+              child: Text(context.tr('Delete for good', 'احذفها نهائيًا')),
+            ),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
 /// Small pill telling the user a plan is only saved locally.
 class LocalPlanBadge extends StatelessWidget {
   const LocalPlanBadge({super.key});
@@ -395,29 +491,43 @@ class _Tabs extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(color: c.surfaceAlt, borderRadius: BorderRadius.circular(JsRadius.lg + 2)),
-      child: Row(
+      // Four names do not always fit on a small phone or in big text: then the
+      // row slides instead of cutting them.
+      child: LayoutBuilder(
+        builder: (context, box) => SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: box.maxWidth),
+            child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           for (var i = 0; i < labels.length; i++)
-            Expanded(
-              child: Semantics(
+              Semantics(
                 button: true,
                 selected: i == selected,
-                child: GestureDetector(
-                  onTap: () => onChanged(i),
+                // A name that is half hidden slides into view when it is chosen.
+                child: Builder(builder: (tab) => GestureDetector(
+                  onTap: () {
+                    onChanged(i);
+                    Scrollable.ensureVisible(tab, alignment: .5, duration: const Duration(milliseconds: 180));
+                  },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
-                    height: 40,
+                    constraints: const BoxConstraints(minHeight: 40),
                     alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
                     decoration: BoxDecoration(
                       color: i == selected ? c.surface : Colors.transparent,
                       borderRadius: BorderRadius.circular(JsRadius.lg - 1),
                     ),
                     child: JsLabel(labels[i], role: JsText.labelM, color: i == selected ? c.textPrimary : c.textSecondary, maxLines: 1),
                   ),
-                ),
+                )),
               ),
-            ),
         ],
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/data/live_service.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/day_picker.dart';
 import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/not_active.dart';
@@ -71,7 +72,7 @@ class _RideOffersScreenState extends State<RideOffersScreen> {
 
   Future<void> _pickDate() async {
     final today = DateUtils.dateOnly(_store.now());
-    final d = await showDatePicker(
+    final d = await pickDay(
       context: context,
       initialDate: _date.isBefore(today) ? today : _date,
       firstDate: today,

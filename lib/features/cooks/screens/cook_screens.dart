@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/data/live_service.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/day_picker.dart';
 import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/not_active.dart';
@@ -263,7 +264,7 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
     if (ok && order != null) await navigator.pushReplacement(MaterialPageRoute<void>(builder: (_) => FoodOrderStatusScreen(orderId: order!.id)), result: true);
     if (ok && order == null && !refused && mounted) {
       // Sent, but the list could not be read again: do not leave the form open.
-      messenger.showSnackBar(SnackBar(content: Text(context.tr('Your order was sent. Find it in Trips.', 'انبعث طلبك. بتلاقيه برحلاتي.'))));
+      messenger.showSnackBar(SnackBar(content: Text(context.tr('Your order was sent. Find it in Bookings.', 'انبعث طلبك. بتلاقيه بحجوزاتي.'))));
       navigator.pop(true);
     }
   }
@@ -359,7 +360,7 @@ class _FoodOrderScreenState extends State<FoodOrderScreen> {
                   title: jsDate(context, day),
                   subtitle: context.tr('Change the day', 'غيّر اليوم'),
                   onTap: () async {
-                    final d = await showDatePicker(context: context, initialDate: day, firstDate: first, lastDate: first.add(const Duration(days: 60)));
+                    final d = await pickDay(context: context, initialDate: day, firstDate: first, lastDate: first.add(const Duration(days: 60)));
                     if (d != null) setState(() => _day = d);
                   },
                 ),

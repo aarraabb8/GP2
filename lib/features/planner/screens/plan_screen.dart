@@ -4,6 +4,7 @@ import '../../../core/demo/demo_clock.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/day_picker.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../discover/models/live_destination.dart';
@@ -377,7 +378,9 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final store = TripPlanStore.instance;
-    final title = context.tr('$days-day Jordan plan', 'خطة الأردن لـ $days أيام');
+    // With the towns in the name, several saved plans can be told apart.
+    final towns = [for (final t in {for (final d in p.days) d.town}.take(3)) context.tr(t.nameEn, t.nameAr)].join(context.tr(', ', '، '));
+    final title = context.tr('$days-day plan: $towns', 'خطة ${arCount(days, one: 'يوم', two: 'يومين', few: 'أيام', many: 'يوم')}: $towns');
     final created = await store.createPlan(title: title, region: p.days.first.town.nameEn);
     await store.update(created.copyWith(date: r.startDate, people: r.people));
     for (var i = 0; i < p.days.length; i++) {
@@ -398,7 +401,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
     }
     if (!mounted) return;
     setState(() => saving = false);
-    messenger.showSnackBar(SnackBar(content: Text(context.tr('Saved — find it in Trips › Plans', 'حُفظت — تجدها في رحلاتي › الخطط'))));
+    messenger.showSnackBar(SnackBar(content: Text(context.tr('Saved. Find it in Bookings › Plans', 'انحفظت. بتلاقيها في حجوزاتي › الخطط'))));
     navigator.push(MaterialPageRoute<void>(builder: (_) => TripDetailsScreen(planId: created.id)));
   }
 
@@ -479,7 +482,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
             icon: const Icon(Icons.calendar_today_outlined),
             label: Text(jsDate(context, start)),
             onPressed: () async {
-              final picked = await showDatePicker(
+              final picked = await pickDay(
                   context: context, initialDate: start, firstDate: DateUtils.dateOnly(DateTime.now()), lastDate: DateTime.now().add(const Duration(days: 730)));
               if (picked != null && mounted) setState(() => start = picked);
             },
@@ -690,7 +693,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
           OutlinedButton.icon(onPressed: () => setState(() => step = 0), icon: const Icon(Icons.tune), label: Text(context.tr('Change answers', 'غيّر الإجابات'))),
         ]),
       ),
-      _bottom(saving ? context.tr('Saving…', 'جارٍ الحفظ…') : context.tr('Save to My Trips', 'احفظ في رحلاتي'), saving ? () {} : _save),
+      _bottom(saving ? context.tr('Saving…', 'جارٍ الحفظ…') : context.tr('Save to my plans', 'احفظها بخططي'), saving ? () {} : _save),
     ]);
   }
 

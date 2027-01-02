@@ -50,8 +50,12 @@ class BookingStore extends ChangeNotifier {
   /// Sample trips the demo guide has hidden.
   Set<String> _hiddenSamples = const {};
   String? _loadedFor;
-  bool _loading = false;
+  bool _loading = false, _loadFailed = false;
   String? _lastError;
+
+  /// Counts reads and bookings, so an older answer never replaces a newer one.
+  int _turn = 0;
+  String? _serverOwner;
 
   /// Why the server could not be used last time, or null.
   String? backendUnavailableReason;
@@ -70,6 +74,10 @@ class BookingStore extends ChangeNotifier {
     CancellationTier(minHoursBefore: 24, feePercent: 50),
   ]);
   bool get loading => _loading;
+
+  /// The last read of the user's bookings failed, so the list can be old or
+  /// not complete.
+  bool get loadFailed => _loadFailed;
   String? get lastError => _lastError;
 
   /// All bookings, soonest first.
@@ -124,17 +132,39 @@ class BookingStore extends ChangeNotifier {
   Future<void> reload() => _loadedFor == _owner ? refreshFromServer() : ensureLoaded();
 
   /// Loads settings and the user's bookings from the server, if deployed.
+  ///
+  /// The two are read apart: without the settings the bookings still show. When
+  /// the server cannot be reached, the bookings already on screen stay and
+  /// [loadFailed] says so; they used to disappear as if they never were.
   Future<void> refreshFromServer() async {
+    final owner = _owner, turn = ++_turn;
+    if (_serverOwner != owner) {
+      // Another account: never show it the bookings of the one before.
+      _server = const [];
+      _serverOwner = owner;
+    }
     try {
       BookingConfig.current = await _remote.loadConfig();
-      _server = await _remote.myBookings();
+    } on Object {
+      // The settings of the last time stay.
+    }
+    try {
+      final mine = await _remote.myBookings();
+      // A booking made meanwhile, or a newer read, is more recent than this.
+      if (turn != _turn || owner != _owner) return;
+      _server = mine;
       backendUnavailableReason = null;
       _lastError = null;
+      _loadFailed = false;
     } on BookingBackendUnavailable catch (e) {
+      if (turn != _turn) return;
       backendUnavailableReason = e.reason;
-      _server = const [];
+      _loadFailed = e.reason == 'offline' || e.reason == 'auth';
+      if (!_loadFailed) _server = const [];
     } on Object catch (e) {
+      if (turn != _turn) return;
       _lastError = '$e';
+      _loadFailed = true;
     }
     notifyListeners();
   }
@@ -197,6 +227,18 @@ class BookingStore extends ChangeNotifier {
     }
   }
 
+  /// [trip] read again, for the seats left. Null when it cannot be read (a
+  /// guest, or no connection): then the screen keeps what it has.
+  Future<GroupTrip?> latestTrip(GroupTrip trip) async {
+    final local = _freshLocalTrip(trip.id);
+    if (local != null || trip.isSample) return local;
+    try {
+      return await _remote.trip(trip.id);
+    } on Object {
+      return null;
+    }
+  }
+
   /// Published trips from the server, or sample trips (plus trips the guide
   /// saved on this device) when the backend is not available.
   Future<TripList> groupTrips() async {
@@ -239,6 +281,7 @@ class BookingStore extends ChangeNotifier {
           serviceIds: [for (final s in services) s.id],
           notes: notes,
         );
+        _turn++;
         _server = [..._server, b];
         notifyListeners();
         return b;
@@ -340,6 +383,7 @@ class BookingStore extends ChangeNotifier {
     );
     try {
       final b = await _remote.requestPrivateGuide(draft);
+      _turn++;
       _server = [..._server, b];
       notifyListeners();
       return b;
@@ -361,6 +405,7 @@ class BookingStore extends ChangeNotifier {
     if (!booking.canRequestCancellation(_now())) throw const BookingRejected('too_late');
     if (booking.source == BookingSource.server) {
       final updated = await _remote.requestCancellation(bookingId: booking.id, reason: reason);
+      _turn++;
       _server = [for (final b in _server) b.id == booking.id ? updated : b];
       notifyListeners();
       return updated;

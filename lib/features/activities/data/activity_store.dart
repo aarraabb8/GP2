@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/data/live_service.dart';
 import '../../bookings/models/money.dart';
@@ -12,7 +15,7 @@ class ActivityStore extends ChangeNotifier with LiveService {
   ActivityStore._();
   static final instance = ActivityStore._();
 
-  List<Activity> _board = const [], _joined = const [];
+  List<Activity> _board = const [], _joined = const [], _left = const [];
   MyGroup? _group;
   bool _groupLoaded = false;
 
@@ -22,12 +25,15 @@ class ActivityStore extends ChangeNotifier with LiveService {
   /// What the signed-in user joined.
   List<Activity> get joined => live && isOwner ? _joined : const [];
 
+  /// What the user joined and then left, newest first.
+  List<Activity> get left => live && isOwner ? _left : const [];
+
   MyGroup? get group => live && isOwner ? _group : null;
   bool get groupLoaded => _groupLoaded && isOwner;
 
   /// The joined version first: it knows how many people come.
   Activity? byId(String id) =>
-      joined.where((a) => a.id == id).firstOrNull ?? open.where((a) => a.id == id).firstOrNull ?? group?.activities.where((a) => a.id == id).firstOrNull;
+      joined.where((a) => a.id == id).firstOrNull ?? open.where((a) => a.id == id).firstOrNull ?? group?.activities.where((a) => a.id == id).firstOrNull ?? left.where((a) => a.id == id).firstOrNull;
 
   bool isMine(String id) => group?.activities.any((a) => a.id == id) ?? false;
 
@@ -38,9 +44,54 @@ class ActivityStore extends ChangeNotifier with LiveService {
   Future<void> _read() async {
     final board = [for (final r in jsonRows(await callServer('activity_board'))) Activity.fromJson(r)];
     final mine = !signedIn ? const <Activity>[] : [for (final r in jsonRows(await callServer('my_activities'))) Activity.fromJson(r)];
+    final gone = await _readLeft({for (final a in mine) a.id});
     if (!isOwner) _groupLoaded = false;
     _board = board;
     _joined = mine;
+    _left = gone;
+  }
+
+  // ── What the user left ────────────────────────────────────────────────────
+  //
+  // my_activities answers only what is still joined. my_left_activities
+  // (migration 20270101010001) answers the rest. On a server without it, the
+  // app keeps its own short list on this device, from now on.
+
+  static String _leftKey(String user) => 'left_activities_$user';
+
+  Future<List<Activity>> _readLeft(Set<String> joinedIds) async {
+    final user = ServerCalls.source?.userId;
+    if (!signedIn || user == null) return const [];
+    List<Map<String, Object?>> rows;
+    try {
+      rows = jsonRows(await callServer('my_left_activities'));
+    } on Object {
+      rows = await _leftHere(user);
+    }
+    return [for (final r in rows) if (!joinedIds.contains(r['id'])) Activity.fromJson(r)];
+  }
+
+  Future<List<Map<String, Object?>>> _leftHere(String user) async {
+    try {
+      final raw = (await SharedPreferences.getInstance()).getString(_leftKey(user));
+      return raw == null ? const [] : jsonRows(jsonDecode(raw));
+    } on Object {
+      return const [];
+    }
+  }
+
+  /// Keeps the row of [id] as it was when the user left.
+  Future<void> _rememberLeft(String id) async {
+    final user = ServerCalls.source?.userId;
+    if (user == null) return;
+    try {
+      final row = jsonRows(await callServer('my_activities')).where((r) => r['id'] == id).firstOrNull;
+      if (row == null) return;
+      final rows = [row, for (final r in await _leftHere(user)) if (r['id'] != id) r].take(30).toList();
+      await (await SharedPreferences.getInstance()).setString(_leftKey(user), jsonEncode(rows));
+    } on Object {
+      // Leaving matters more than the note about it.
+    }
   }
 
   /// Loads the group of the signed-in organiser too.
@@ -61,6 +112,7 @@ class ActivityStore extends ChangeNotifier with LiveService {
   }
 
   Future<void> leave(String id) async {
+    await _rememberLeft(id);
     await callServer('leave_activity', {'p_activity': id});
     await _again();
   }
@@ -136,6 +188,7 @@ class ActivityStore extends ChangeNotifier with LiveService {
     forgetLive();
     _board = const [];
     _joined = const [];
+    _left = const [];
     _group = null;
     _groupLoaded = false;
     notifyListeners();

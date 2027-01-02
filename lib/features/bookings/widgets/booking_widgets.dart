@@ -122,23 +122,92 @@ class ConfigTag extends StatelessWidget {
   }
 }
 
-/// Family & children tags for a trip (Figma "V3/Family Tag").
+/// "8 years" / "8 سنين" / "12 سنة".
+String yearsText(BuildContext context, int n) =>
+    context.tr(n == 1 ? '1 year' : '$n years', arCount(n, one: 'سنة', two: 'سنتين', few: 'سنين', many: 'سنة'));
+
+/// Who can come, in one short line. The guide of the trip decided it.
+String suitsText(BuildContext context, FamilySuitability f) {
+  final min = f.minimumAge, best = f.recommendedMinAge;
+  if (!f.childrenAllowed) return context.tr('Adults only', 'للكبار بس');
+  if (min != null && min > 0) return context.tr('Children from ${yearsText(context, min)}', 'الأطفال من عمر ${yearsText(context, min)}');
+  if (best != null && best > 0) return context.tr('Best from ${yearsText(context, best)}', 'أنسب من عمر ${yearsText(context, best)}');
+  return context.tr('Suits all ages', 'مناسبة لكل الأعمار');
+}
+
+String traitText(BuildContext context, TripTrait t) => switch (t) {
+      TripTrait.longWalk => context.tr('Long walk', 'مشي طويل'),
+      TripTrait.stairs => context.tr('Many stairs', 'درج كثير'),
+      TripTrait.highEdges => context.tr('High edges', 'حواف عالية'),
+      TripTrait.water => context.tr('Deep or fast water', 'ميّ عميقة أو قوية'),
+      TripTrait.dark => context.tr('Dark or narrow places', 'أماكن معتمة أو ضيقة'),
+      TripTrait.nightOut => context.tr('Night outdoors', 'نومة برّا'),
+      TripTrait.bumpyRide => context.tr('Bumpy car ride', 'سيارة بتخضّ'),
+      TripTrait.pushchair => context.tr('Pushchair works', 'عرباية الأطفال بتمشي'),
+      TripTrait.playSpace => context.tr('Space to play', 'في مكان يلعبوا'),
+      TripTrait.toilets => context.tr('Toilets nearby', 'في حمّامات قريبة'),
+    };
+
+IconData traitIcon(TripTrait t) => switch (t) {
+      TripTrait.longWalk => Icons.directions_walk,
+      TripTrait.stairs => Icons.stairs_outlined,
+      TripTrait.highEdges => Icons.landscape_outlined,
+      TripTrait.water => Icons.waves,
+      TripTrait.dark => Icons.flashlight_on_outlined,
+      TripTrait.nightOut => Icons.nights_stay_outlined,
+      TripTrait.bumpyRide => Icons.directions_car_outlined,
+      TripTrait.pushchair => Icons.child_friendly_outlined,
+      TripTrait.playSpace => Icons.toys_outlined,
+      TripTrait.toilets => Icons.wc_outlined,
+    };
+
+/// Who a trip suits, as one pill (Figma V5, page 56, C2).
 class FamilyTags extends StatelessWidget {
-  const FamilyTags(this.f, {super.key, this.compact = false});
+  const FamilyTags(this.f, {super.key});
   final FamilySuitability f;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    final range = f.ageRange;
-    return Wrap(spacing: 6, runSpacing: 6, children: [
-      if (f.familyFriendly)
-        StatusPill(context.tr('Family friendly', 'مناسبة للعائلات'), tone: PillTone.brand, icon: Icons.family_restroom),
-      if (!f.childrenAllowed)
-        StatusPill(context.tr('Not suitable for children', 'غير مناسبة للأطفال'), tone: PillTone.danger, icon: Icons.child_care)
-      else if (!compact)
-        StatusPill(context.tr('Children allowed', 'يُسمح بالأطفال'), tone: PillTone.success, icon: Icons.child_care),
-      if (range != null) StatusPill(context.tr('Ages $range', 'الأعمار $range'), icon: Icons.cake_outlined),
+    final limited = (f.minimumAge ?? f.recommendedMinAge ?? 0) > 0;
+    return StatusPill(
+      suitsText(context, f),
+      tone: !f.childrenAllowed ? PillTone.danger : (limited ? PillTone.warning : PillTone.success),
+      icon: Icons.family_restroom,
+    );
+  }
+}
+
+/// "Is it good for children?" on a trip page: the answer, why, and what the
+/// guide wrote for parents (Figma V5, page 56, C2).
+class ChildrenCard extends StatelessWidget {
+  const ChildrenCard(this.f, {super.key});
+  final FamilySuitability f;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.js;
+    final note = f.safetyNote?.trim() ?? '';
+    return SectionCard(title: context.tr('Is it good for children?', 'مناسبة للأطفال؟'), children: [
+      Align(alignment: AlignmentDirectional.centerStart, child: FamilyTags(f)),
+      const SizedBox(height: 10),
+      if (f.traits.isEmpty && note.isEmpty)
+        Text(context.tr('The guide did not write why. Ask before you book.', 'المرشد ما كتب السبب. اسأله قبل ما تحجز.'),
+            style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
+      for (final t in f.traits)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(children: [
+            Icon(traitIcon(t), size: 18, color: t.helps ? c.success : c.textSecondary),
+            const SizedBox(width: 8),
+            Expanded(child: Text(traitText(context, t), style: JsType.of(context, JsText.bodyM))),
+          ]),
+        ),
+      if (note.isNotEmpty) ...[
+        const SizedBox(height: 6),
+        DeviceOnlyBanner(en: note, ar: note),
+      ],
+      const SizedBox(height: 8),
+      Text(context.tr('Set by the guide of this trip', 'حدّدها مرشد الرحلة نفسه'), style: JsType.of(context, JsText.bodyS, color: c.textSecondary)),
     ]);
   }
 }

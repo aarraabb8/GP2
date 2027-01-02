@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/data/live_service.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/day_picker.dart';
 import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/not_active.dart';
@@ -345,7 +346,7 @@ class _ActivityFormScreenState extends State<ActivityFormScreen> {
   Future<DateTime?> _pick(DateTime initial) async {
     final now = DateTime.now();
     final first = DateUtils.dateOnly(now);
-    final d = await showDatePicker(context: context, initialDate: initial.isBefore(first) ? first : initial, firstDate: first, lastDate: first.add(const Duration(days: 370)));
+    final d = await pickDay(context: context, initialDate: initial.isBefore(first) ? first : initial, firstDate: first, lastDate: first.add(const Duration(days: 370)));
     if (d == null || !mounted) return null;
     final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(initial));
     return t == null ? null : DateTime(d.year, d.month, d.day, t.hour, t.minute);

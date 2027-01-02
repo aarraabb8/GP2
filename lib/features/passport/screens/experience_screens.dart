@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../../../core/demo/demo_clock.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/day_picker.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../discover/data/demo_discover_catalog.dart';
@@ -184,7 +185,7 @@ class _DocumentExperienceScreenState extends State<DocumentExperienceScreen> {
 
   Future<void> _chooseDate() async {
     final now = DemoClock.now();
-    final d = await showDatePicker(context: context, initialDate: _date, firstDate: now.subtract(const Duration(days: 365)), lastDate: now);
+    final d = await pickDay(context: context, initialDate: _date, firstDate: now.subtract(const Duration(days: 365)), lastDate: now);
     if (d != null) setState(() => _date = d);
   }
 

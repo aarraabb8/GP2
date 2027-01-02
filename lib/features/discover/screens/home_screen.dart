@@ -259,7 +259,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       JsSectionHeader(
                         title: context.tr('Your next trip', 'رحلتك القادمة'),
-                        action: context.tr('My Trips', 'رحلاتي'),
+                        action: context.tr('My bookings', 'حجوزاتي'),
                         onAction: () => _tab(RootTab.trips, const MyTripsScreen()),
                       ),
                       card,
@@ -353,7 +353,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 gap,
                 JsSectionHeader(
                   title: context.tr('Places to start with', 'أماكن تبدأ فيها'),
-                  action: context.tr('Explore', 'استكشف'),
+                  action: context.tr('All places', 'كل الأماكن'),
                   onAction: () => _tab(RootTab.explore, const ExploreMapScreen()),
                 ),
                 const SizedBox(height: 8),

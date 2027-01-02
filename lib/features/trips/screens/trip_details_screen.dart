@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../trip_actions.dart' show planTitle;
 
 import '../../../core/data/backend.dart';
+import '../../../core/widgets/day_picker.dart';
 import '../../../core/widgets/js_back_button.dart';
 import '../../../core/widgets/v5_kit.dart';
 import '../../../core/widgets/js_components.dart';
@@ -57,7 +58,7 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
     final initial = saved == null
         ? today.add(const Duration(days: 7))
         : (saved.isBefore(today) ? today : saved);
-    final picked = await showDatePicker(
+    final picked = await pickDay(
       context: context,
       initialDate: initial,
       firstDate: today,
@@ -76,8 +77,8 @@ class _TripDetailsScreenState extends State<TripDetailsScreen> {
         scrollable: true,
         title: Text(context.tr('Delete this trip plan?', 'حذف خطة الرحلة هذه؟')),
         content: Text(
-          context.tr('"${planTitle(context, plan.title)}" and its ${plan.items.length} services will be removed from this device.',
-              'ستُحذف «${planTitle(context, plan.title)}» وخدماتها (${plan.items.length}) من هذا الجهاز.'),
+          context.tr('"${planTitle(context, plan.title)}" moves to Bookings › Cancelled. You can bring it back from there.',
+              '«${planTitle(context, plan.title)}» بتنتقل لـ حجوزاتي › الملغاة. بتقدر ترجّعها من هناك.'),
         ),
         actions: [
           TextButton(

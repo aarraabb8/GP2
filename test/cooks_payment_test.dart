@@ -450,8 +450,6 @@ void main() {
       await tester.runAsync(freshDemo);
       await pump(tester, GroupBookingScreen(trip: trip, store: bookings), height: 2000);
       final before = bookings.demoBookings.length;
-      await tester.tap(find.byType(CheckboxListTile));
-      await tester.pump();
       await tester.tap(find.textContaining('Continue to payment'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Fill in the test card'));
@@ -503,6 +501,8 @@ void main() {
       await tester.pump();
       await next();
       await next();
+      await tester.tap(find.text('All ages'));
+      await tester.pump();
       await next();
       await tester.tap(find.text('Umm Saeed'));
       await tester.pumpAndSettle();

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/demo/demo_mode.dart';
 import '../../../core/theme/js_colors.dart';
 import '../../../core/theme/js_typography.dart';
+import '../../../core/widgets/day_picker.dart';
 import '../../../core/widgets/backend_state.dart';
 import '../../../core/widgets/js_components.dart';
 import '../../../core/widgets/v5_kit.dart';
@@ -474,7 +475,7 @@ class _PrivateGuideScreenState extends State<PrivateGuideScreen> {
           subtitle: Text(date == null ? context.tr('Choose a date', 'اختر تاريخًا') : tripDate(context, date!, time: false)),
           onTap: () async {
             final now = store.now();
-            final d = await showDatePicker(
+            final d = await pickDay(
               context: context,
               firstDate: DateTime(now.year, now.month, now.day).add(const Duration(days: 1)),
               lastDate: now.add(const Duration(days: 365)),
